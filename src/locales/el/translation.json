@@ -70,7 +70,11 @@
     "leftAfterBills": "μένουν αυτόν τον μήνα μετά τις προγραμματισμένες πληρωμές",
     "overPlan": "Έχεις ξεπεράσει το πλάνο σου γι᾽ αυτόν τον μήνα.",
     "upcoming": {
-      "title": "Έρχονται σύντομα"
+      "title": "Έρχονται σύντομα",
+      "today": "Σήμερα",
+      "tomorrow": "Αύριο",
+      "count_one": "{{count}} πληρωμή",
+      "count_other": "{{count}} πληρωμές"
     },
     "recent": {
       "title": "Πρόσφατη δραστηριότητα",
@@ -128,8 +132,6 @@
       "budgetUsedAria": "Χρήση προϋπολογισμού: {{percent}} τοις εκατό του μηνιαίου πλάνου σου",
       "dayOfMonth": "Ημέρα {{day}} από {{days}}",
       "monthPaceAria": "Έξοδα των τελευταίων επτά ημερών, ημέρα {{day}} από {{days}}",
-      "billsSummary_one": "{{amount}} · {{count}} πληρωμή",
-      "billsSummary_other": "{{amount}} · {{count}} πληρωμές",
       "debtCount_one": "{{count}} χρέος",
       "debtCount_other": "{{count}} χρέη"
     },
@@ -1731,7 +1733,9 @@
         },
         {
           "heading": "Επικοινωνία",
-          "paragraphs": ["Ερωτήσεις για τους όρους: {{email}}."]
+          "paragraphs": [
+            "Ερωτήσεις για τους όρους: {{email}}."
+          ]
         }
       ]
     },

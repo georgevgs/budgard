@@ -70,7 +70,11 @@
     "leftAfterBills": "left this month after planned bills",
     "overPlan": "You're past your plan for this month.",
     "upcoming": {
-      "title": "Coming up"
+      "title": "Coming up",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "count_one": "{{count}} bill",
+      "count_other": "{{count}} bills"
     },
     "recent": {
       "title": "Recent activity",
@@ -128,8 +132,6 @@
       "budgetUsedAria": "Budget used: {{percent}} percent of your monthly plan",
       "dayOfMonth": "Day {{day}} of {{days}}",
       "monthPaceAria": "Spending over the last seven days, on day {{day}} of {{days}}",
-      "billsSummary_one": "{{amount}} · {{count}} bill",
-      "billsSummary_other": "{{amount}} · {{count}} bills",
       "debtCount_one": "{{count}} debt",
       "debtCount_other": "{{count}} debts"
     },
@@ -1731,7 +1733,9 @@
         },
         {
           "heading": "Contact",
-          "paragraphs": ["Questions about these terms: {{email}}."]
+          "paragraphs": [
+            "Questions about these terms: {{email}}."
+          ]
         }
       ]
     },
