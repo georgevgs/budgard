@@ -67,7 +67,7 @@ export const QuickAddSheet = ({
           {/* Only the amount drags the sheet. The strip and the keypad below
               are controls, and arming a dismissal on them is what made the
               category swipe feel like it was fighting back. */}
-          <div className="grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-x-2 py-5">
+          <div className="grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-x-2 pt-4 pb-7">
             <span aria-hidden="true" />
             <p
               data-draggable-area
@@ -102,7 +102,7 @@ export const QuickAddSheet = ({
             />
           </div>
 
-          <div className="mt-4">
+          <div className="mt-6">
             <AmountKeypad pad={draft.pad} />
           </div>
         </div>
