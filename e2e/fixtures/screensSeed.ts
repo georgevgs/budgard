@@ -21,6 +21,10 @@ export const seed = (data: Record<string, Record<string, unknown>[]>) => {
     bill('rec-2', 'Groceries box', 54.9, 3, 'cat-groceries'),
     bill('rec-3', 'Train pass', 29, 6, 'cat-transport'),
   );
+  data.expense_templates.push(
+    template('tpl-1', 'Flat white', 3.4, 'cat-groceries'),
+    template('tpl-2', 'Bus ticket', 1.8, 'cat-transport'),
+  );
   data.recurring_expenses.push({
     id: 'rec-income-1',
     user_id: E2E_USER_ID,
@@ -67,3 +71,19 @@ const localDay = (daysAhead: number): string => {
     date.getDate().toString().padStart(2, '0'),
   ].join('-');
 };
+
+const template = (
+  id: string,
+  description: string,
+  amount: number,
+  categoryId: string,
+) => ({
+  id,
+  user_id: E2E_USER_ID,
+  description,
+  amount,
+  category_id: categoryId,
+  tag_id: null,
+  original_currency: null,
+  created_at: new Date().toISOString(),
+});

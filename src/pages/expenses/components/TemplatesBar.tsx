@@ -58,13 +58,11 @@ const TemplatesBarComponent = ({
     <>
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <p className="text-xs font-medium text-muted-foreground">
-            {t('templates.title')}
-          </p>
+          <p className="tile-label">{t('templates.title')}</p>
           <Button
             variant="ghost"
             size="sm"
-            className="px-2 text-xs text-muted-foreground"
+            className="h-8 rounded-full px-2.5 text-[0.8125rem] font-semibold text-muted-foreground hover:bg-transparent hover:text-foreground"
             onClick={() => setIsManaging(!isManaging)}
           >
             {renderManageLabel(isManaging, t)}
@@ -84,8 +82,8 @@ const TemplatesBarComponent = ({
                 onClick={() => handleTemplateClick(template)}
                 disabled={isManaging}
                 className={cn(
-                  'flex items-center gap-2 rounded-xl border border-border/50 px-3 py-2',
-                  'bg-card text-sm whitespace-nowrap transition-colors',
+                  'flex min-h-10 items-center gap-1.5 rounded-full bg-tile px-3',
+                  'text-[0.8125rem] whitespace-nowrap transition-colors',
                   getTemplateButtonStateClass(isManaging),
                 )}
                 aria-label={t('templates.useTemplate', {
