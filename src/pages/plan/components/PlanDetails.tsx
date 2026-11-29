@@ -10,6 +10,7 @@ type PlanDetailsProps = {
   monthKey: string;
   monthlyBudget: number | null;
   monthlySpent: number;
+  monthlyLeft: number | null;
   currency: string;
   rhythm: ReturnType<typeof useSavingsRhythm>;
   onOpenChange: (isOpen: boolean) => void;
@@ -52,6 +53,7 @@ export const PlanDetails = (props: PlanDetailsProps) => {
           <BudgetProgress
             monthlyBudget={props.monthlyBudget}
             monthlySpent={props.monthlySpent}
+            monthlyLeft={props.monthlyLeft}
             onBudgetUpdate={props.onBudgetUpdate}
             currencyCode={props.currency}
           />

@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDataConfig } from '@/common/contexts/DataContext';
 import { useForecastData } from '@/pages/analytics/hooks/useForecastData';
-import { formatCurrency, cn } from '@/constants/utils';
+import { formatCurrency } from '@/constants/utils';
 import { getCurrencySymbol } from '@/constants/currencies';
 import { lazyWithRetry } from '@/constants/lazyWithRetry';
 import type { TranslateFunction } from '@/constants/translate';
@@ -97,9 +97,9 @@ const renderNoBalanceHint = (t: TranslateFunction) => (
   </p>
 );
 
-// Only rendered when a monthly budget exists. Negative values stay visible
-// in destructive red — an
-// honest "you are over" beats a clamped zero.
+// Only rendered when a monthly budget exists. Past the budget the figure is
+// the size of the overspend and the label says which way round it is, in
+// words, the way Today's slab does. No red, no green: green means money in.
 const renderSafeToSpend = (
   safeToSpend: number | null,
   currency: string,
@@ -112,15 +112,10 @@ const renderSafeToSpend = (
   return (
     <div className="pb-4 border-b border-border/40">
       <p className="text-sm text-muted-foreground">
-        {t('analytics.forecast.safeToSpend')}
+        {t(getSafeToSpendLabelKey(safeToSpend))}
       </p>
-      <p
-        className={cn(
-          'text-3xl font-bold tabular-nums tracking-tight',
-          getSafeToSpendClass(safeToSpend),
-        )}
-      >
-        {formatCurrency(safeToSpend, currency)}
+      <p className="text-3xl font-bold tabular-nums tracking-tight">
+        {formatCurrency(Math.abs(safeToSpend), currency)}
       </p>
       <p className="text-xs text-muted-foreground mt-1">
         {t('analytics.forecast.safeToSpendHint')}
@@ -129,10 +124,10 @@ const renderSafeToSpend = (
   );
 };
 
-const getSafeToSpendClass = (value: number): string => {
-  if (value >= 0) {
-    return 'text-income-ink';
+const getSafeToSpendLabelKey = (value: number): string => {
+  if (0 <= value) {
+    return 'analytics.forecast.safeToSpend';
+  } else {
+    return 'analytics.forecast.overBudget';
   }
-
-  return 'text-destructive-ink';
 };

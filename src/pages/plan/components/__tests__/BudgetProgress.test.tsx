@@ -50,6 +50,7 @@ describe('BudgetProgress', () => {
       <BudgetProgress
         monthlyBudget={null}
         monthlySpent={0}
+        monthlyLeft={null}
         onBudgetUpdate={vi.fn()}
       />,
     );
@@ -64,6 +65,7 @@ describe('BudgetProgress', () => {
       <BudgetProgress
         monthlyBudget={null}
         monthlySpent={0}
+        monthlyLeft={null}
         onBudgetUpdate={vi.fn()}
       />,
     );
@@ -77,6 +79,7 @@ describe('BudgetProgress', () => {
       <BudgetProgress
         monthlyBudget={1000}
         monthlySpent={500}
+        monthlyLeft={500}
         onBudgetUpdate={vi.fn()}
       />,
     );
@@ -90,6 +93,7 @@ describe('BudgetProgress', () => {
       <BudgetProgress
         monthlyBudget={1000}
         monthlySpent={850}
+        monthlyLeft={150}
         onBudgetUpdate={vi.fn()}
       />,
     );
@@ -103,6 +107,7 @@ describe('BudgetProgress', () => {
       <BudgetProgress
         monthlyBudget={1000}
         monthlySpent={1200}
+        monthlyLeft={-200}
         onBudgetUpdate={vi.fn()}
       />,
     );
@@ -112,11 +117,26 @@ describe('BudgetProgress', () => {
     expect(indicator).not.toBeNull();
   });
 
+  it('says over plan, not money left, when bills due tip the month over', () => {
+    render(
+      <BudgetProgress
+        monthlyBudget={1000}
+        monthlySpent={900}
+        monthlyLeft={-50}
+        onBudgetUpdate={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText('budget.overBudget')).toBeInTheDocument();
+    expect(screen.queryByText(/budget\.remaining/)).not.toBeInTheDocument();
+  });
+
   it('opens the form via the edit button', () => {
     render(
       <BudgetProgress
         monthlyBudget={1000}
         monthlySpent={500}
+        monthlyLeft={500}
         onBudgetUpdate={vi.fn()}
       />,
     );
@@ -130,6 +150,7 @@ describe('BudgetProgress', () => {
       <BudgetProgress
         monthlyBudget={1000}
         monthlySpent={5000}
+        monthlyLeft={-4000}
         onBudgetUpdate={vi.fn()}
       />,
     );

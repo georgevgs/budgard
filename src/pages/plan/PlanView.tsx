@@ -92,6 +92,7 @@ const PlanView = () => {
         monthKey={monthly.monthKey}
         monthlyBudget={config.monthlyBudget}
         monthlySpent={monthly.position.spent}
+        monthlyLeft={monthly.position.available}
         currency={config.defaultCurrency}
         rhythm={monthly.rhythm}
         onOpenChange={setDetailsOpen}

@@ -27,6 +27,9 @@ import type { CategoryBudget } from '@/types/CategoryBudget';
 type BudgetProgressProps = {
   monthlyBudget: number | null;
   monthlySpent: number;
+  /** What the plan leaves after spending, bills due and savings, the figure
+   *  Plan's gauge shows. Null without a budget. */
+  monthlyLeft: number | null;
   onBudgetUpdate: (amount: number) => Promise<void>;
   currencyCode?: string;
 };
@@ -34,6 +37,7 @@ type BudgetProgressProps = {
 const BudgetProgressComponent = ({
   monthlyBudget,
   monthlySpent,
+  monthlyLeft,
   onBudgetUpdate,
   currencyCode = 'EUR',
 }: BudgetProgressProps) => {
@@ -63,7 +67,7 @@ const BudgetProgressComponent = ({
     setIsManagerOpen(true);
   };
 
-  if (monthlyBudget === null) {
+  if (null === monthlyBudget || null === monthlyLeft) {
     return renderNoBudgetState({
       isFormOpen,
       onOpen: openForm,
@@ -77,6 +81,7 @@ const BudgetProgressComponent = ({
   return renderBudgetState({
     monthlyBudget,
     monthlySpent,
+    monthlyLeft,
     currencyCode,
     onBudgetUpdate,
     isFormOpen,
@@ -136,6 +141,7 @@ const renderNoBudgetState = ({
 type BudgetStateProps = {
   monthlyBudget: number;
   monthlySpent: number;
+  monthlyLeft: number;
   currencyCode: string;
   onBudgetUpdate: (amount: number) => Promise<void>;
   isFormOpen: boolean;
@@ -152,6 +158,7 @@ type BudgetStateProps = {
 const renderBudgetState = ({
   monthlyBudget,
   monthlySpent,
+  monthlyLeft,
   currencyCode,
   onBudgetUpdate,
   isFormOpen,
@@ -165,10 +172,14 @@ const renderBudgetState = ({
   t,
 }: BudgetStateProps) => {
   const percentage = Math.min((monthlySpent / monthlyBudget) * 100, 100);
-  const remaining = monthlyBudget - monthlySpent;
-  const isOverBudget = monthlySpent >= monthlyBudget;
+  // Left and over come from the same position as the gauge above, so bills
+  // still due cannot read as money left here while the gauge says over.
+  const remaining = monthlyLeft;
+  const isOverBudget = monthlyLeft < 0;
   const isWarning =
-    percentage >= WARNING_THRESHOLD && percentage < EXCEEDED_THRESHOLD;
+    false === isOverBudget &&
+    percentage >= WARNING_THRESHOLD &&
+    percentage < EXCEEDED_THRESHOLD;
   const progressColor = pickProgressColor(isOverBudget, isWarning);
 
   return (
