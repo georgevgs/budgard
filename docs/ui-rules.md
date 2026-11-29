@@ -20,7 +20,7 @@ The display face is named in exactly one place: the `.type-*` scale in
 | `.type-slab`      | the figure a screen exists to answer       | 4rem      | 800    |
 | `.type-figure-xl` | an amount being entered or inspected       | 2.75rem   | 780    |
 | `.type-figure-lg` | the headline figure of a section           | 2rem      | 760    |
-| `.type-figure`    | a number inside a module                   | 1.5rem    | 720    |
+| `.type-figure`    | a number inside a module                   | 1.625rem  | 780    |
 | `.type-figure-sm` | a number inside a row or a small tile      | 1.25rem   | 700    |
 | `.type-title`     | a screen's own name (`PageHeader`)         | 2rem      | 800    |
 | `.type-heading`   | a section's name                           | 1.25rem   | 750    |

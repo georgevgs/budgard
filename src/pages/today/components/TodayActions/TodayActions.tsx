@@ -4,8 +4,9 @@ import Emoji3D from '@/common/components/common/Emoji3D/Emoji3D';
 import { useQuickAdd } from '@/common/contexts/QuickAddContext';
 import { haptics } from '@/constants/haptics';
 
-// The row of actions under the headline figure, each a 3D object in a quiet
-// round tile over its label. Logging is one tap from here, and
+// The row of actions under the headline figure, each a 3D object in a white
+// circle lifted off the page over its label. It owns the 32px under it, so
+// whatever module the user put next starts at the same distance. Logging is one tap from here, and
 // so are the two places a month gets planned around.
 const TodayActions = () => {
   const { t } = useTranslation();
@@ -15,7 +16,7 @@ const TodayActions = () => {
     <div
       role="group"
       aria-label={t('today.actions.ariaLabel')}
-      className="bento-wide grid grid-cols-4 gap-2 px-1 pt-1 pb-2"
+      className="bento-wide grid grid-cols-4 gap-2 pt-3 pb-5 [&+*]:mt-0"
     >
       <ActionButton
         emoji="🧾"
@@ -43,12 +44,12 @@ const ACTION_CLASS_NAME =
   'group flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-2xl py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 const TILE_CLASS_NAME =
-  'object-tile flex h-13 w-13 items-center justify-center rounded-full';
+  'object-tile lift-soft flex size-13 items-center justify-center rounded-full';
 
 const OBJECT_CLASS_NAME = 'object-press h-7.5 w-7.5';
 
 const LABEL_CLASS_NAME =
-  'w-full truncate text-center text-xs font-semibold text-foreground';
+  'w-full truncate text-center text-xs font-medium text-secondary-foreground';
 
 const ActionButton = ({
   emoji,

@@ -73,8 +73,7 @@
       "title": "Coming up",
       "today": "Today",
       "tomorrow": "Tomorrow",
-      "count_one": "{{count}} bill",
-      "count_other": "{{count}} bills"
+      "seePlan": "See plan"
     },
     "recent": {
       "title": "Recent activity",
@@ -112,28 +111,33 @@
     "tiles": {
       "safeToSpend": "Safe to spend",
       "overBudget": "Over budget",
-      "budgetUsed": "Budget used",
-      "monthPace": "Month pace",
+      "budgetUsed": "Left for today",
+      "monthPace": "Under allowance",
       "upcoming": "Next 7 days",
       "topCategory": "Top category",
       "insight": "Worth noticing",
       "recentActivity": "Recent activity",
       "weeklyRecap": "Weekly recap",
       "netWorth": "Net worth",
-      "debts": "Debts"
+      "debts": "Debts",
+      "overToday": "Over for today"
     },
     "tile": {
-      "dailyPace_one": "{{amount}} a day for the {{count}} day left",
-      "dailyPace_other": "{{amount}} a day for the {{count}} days left",
       "spentOfBudget": "{{spent}} of {{budget}}",
       "noBudgetYet": "No budget set yet",
       "slabAria": "{{label}}: {{amount}}",
       "noBudgetSlabAria": "{{amount}} spent so far this month. Set a monthly budget",
-      "budgetUsedAria": "Budget used: {{percent}} percent of your monthly plan",
-      "dayOfMonth": "Day {{day}} of {{days}}",
-      "monthPaceAria": "Spending over the last seven days, on day {{day}} of {{days}}",
       "debtCount_one": "{{count}} debt",
-      "debtCount_other": "{{count}} debts"
+      "debtCount_other": "{{count}} debts",
+      "slabCaption": "Left this month after planned bills",
+      "daysLeft_one": "{{count}} day left",
+      "daysLeft_other": "{{count}} days left",
+      "ofDaily": "of {{amount}} a day",
+      "overDaily": "over today's {{amount}}",
+      "spentToday": "spent today",
+      "dailyAllowanceAria": "of a {{amount}} daily allowance",
+      "underAllowanceDays": "{{count}} of {{total}} days",
+      "underAllowanceAria": "Under allowance on {{count}} of the last {{total}} days"
     },
     "arrange": {
       "open": "Arrange your grid",

@@ -28,7 +28,9 @@ const renderTile = (overrides: Overrides = {}) => {
         status="comfortable"
         safeToSpend={420}
         spentThisMonth={580}
-        dailyAllowance={35}
+        budgetSpent={580}
+        monthlyBudget={1000}
+        timeProgress={60}
         typicalDay={24}
         daysRemaining={12}
         currency="EUR"
@@ -39,39 +41,69 @@ const renderTile = (overrides: Overrides = {}) => {
 };
 
 describe('SafeToSpendTile', () => {
-  it('shows the amount left with its label, accessible name and Plan link', () => {
-    renderTile();
+  describe('on track', () => {
+    it('shows the amount left with its label, accessible name and Plan link', () => {
+      renderTile();
 
-    expect(screen.getByText('today.tiles.safeToSpend')).toHaveClass(
-      'tile-label',
-    );
-    expect(screen.getByText('420')).toBeInTheDocument();
-    expect(screen.getByRole('link')).toHaveAccessibleName(
-      /today.tiles.safeToSpend.*420/,
-    );
-    expect(screen.getByRole('link')).toHaveAttribute('href', '/plan');
-  });
-
-  it('states an overspend once, shows its size and offers a recovery', () => {
-    renderTile({
-      status: 'tight',
-      safeToSpend: -200,
-      dailyAllowance: -16.67,
+      expect(screen.getByText('today.tiles.safeToSpend')).not.toHaveClass(
+        'tile-badge',
+      );
+      expect(screen.getByText('420')).toBeInTheDocument();
+      expect(screen.getByRole('link')).toHaveAccessibleName(
+        /today.tiles.safeToSpend.*420/,
+      );
+      expect(screen.getByRole('link')).toHaveAttribute('href', '/plan');
     });
 
-    expect(
-      screen.queryByText('today.tiles.safeToSpend'),
-    ).not.toBeInTheDocument();
-    expect(screen.getByText('today.tiles.overBudget')).toHaveClass(
-      'tile-badge',
-    );
-    expect(screen.getByText('200')).toBeInTheDocument();
-    expect(screen.queryByText(/-200/)).not.toBeInTheDocument();
-    expect(screen.queryByText('today.chip.tight')).not.toBeInTheDocument();
-    expect(screen.getByText(/today.recovery/)).toBeInTheDocument();
-    expect(screen.getByRole('link')).toHaveAccessibleName(
-      /today.tiles.overBudget.*200/,
-    );
+    it('labels the status in an ink chip and explains the figure', () => {
+      renderTile();
+
+      expect(screen.getByText('today.chip.comfortable')).toHaveClass(
+        'bg-foreground',
+        'text-background',
+      );
+      expect(screen.getByText('today.tile.slabCaption')).toBeInTheDocument();
+    });
+
+    it('draws the plan used and a tick at the even pace for today', () => {
+      renderTile();
+
+      expect(
+        screen.getByText(/today.tile.spentOfBudget\(580.*1.?000/),
+      ).toBeInTheDocument();
+      expect(screen.getByText('today.tile.daysLeft(12)')).toBeInTheDocument();
+      expect(screen.getByTestId('pace-tick')).toHaveStyle({ left: '60%' });
+    });
+  });
+
+  describe('over budget', () => {
+    const over: Overrides = { status: 'tight', safeToSpend: -200 };
+
+    it('states the overspend once, as a badge, and shows its size', () => {
+      renderTile(over);
+
+      expect(
+        screen.queryByText('today.tiles.safeToSpend'),
+      ).not.toBeInTheDocument();
+      expect(screen.getByText('today.tiles.overBudget')).toHaveClass(
+        'tile-badge',
+      );
+      expect(screen.getByText('200')).toBeInTheDocument();
+      expect(screen.queryByText(/-200/)).not.toBeInTheDocument();
+      expect(screen.queryByText('today.chip.tight')).not.toBeInTheDocument();
+      expect(screen.getByRole('link')).toHaveAccessibleName(
+        /today.tiles.overBudget.*200/,
+      );
+    });
+
+    it('offers a recovery instead of the on-track caption', () => {
+      renderTile({ ...over, budgetSpent: 1200 });
+
+      expect(screen.getByText(/today.recovery/)).toBeInTheDocument();
+      expect(
+        screen.queryByText('today.tile.slabCaption'),
+      ).not.toBeInTheDocument();
+    });
   });
 
   it('keeps the chip when the label does not already carry the status', () => {
@@ -80,11 +112,16 @@ describe('SafeToSpendTile', () => {
     expect(screen.getByText('today.chip.watchful')).toBeInTheDocument();
   });
 
-  it('shows spending so far without a budget, including in the accessible name', () => {
-    renderTile({ status: 'noBudget', safeToSpend: null, dailyAllowance: null });
+  it('shows spending so far without a budget, and no plan bar', () => {
+    renderTile({
+      status: 'noBudget',
+      safeToSpend: null,
+      monthlyBudget: null,
+    });
 
     expect(screen.getByText('today.spentSoFar')).toBeInTheDocument();
     expect(screen.getByText('580')).toBeInTheDocument();
     expect(screen.getByRole('link')).toHaveAccessibleName(/580/);
+    expect(screen.queryByTestId('pace-tick')).not.toBeInTheDocument();
   });
 });

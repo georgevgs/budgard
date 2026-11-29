@@ -4,122 +4,142 @@ import { BentoTile, TileLabel } from '@/common/components/bento';
 import type { TranslateFunction } from '@/constants/translate';
 
 type BudgetUsedTileProps = {
-  spentThisMonth: number;
-  monthlyBudget: number | null;
+  /** Today's share of what is safe to spend. Null without a budget. */
+  allowance: number | null;
+  spentToday: number;
   currency: string;
   isWide: boolean;
 };
 
-const RADIUS = 34;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+type TodayReading = {
+  labelKey: string;
+  figure: number;
+  caption: string;
+  /** How much of today's allowance is left, 0 to 1, for the ring. */
+  share: number;
+};
 
-// How much of the plan is gone, as one ring. A bar would have to be read
-// against its own ends; a ring at this size is a shape you recognise before
-// you read the number in it.
-//
-// The percentage is HTML laid over the ring rather than an SVG `<text>`. A
-// `<text>` is positioned by its BASELINE, so centring it means guessing the
-// display face's cap height — the old `y="47"` guessed low and left the number
-// sitting a few pixels above the middle of the circle. Flex centring a span
-// over the square is exact and stays exact if the face or the size changes.
+// What is left for today, beside the slab's month. The slab now carries how
+// much of the plan is gone, so this cell answers the smaller, more useful
+// question: what can today still take. The tile id stays `budgetUsed`, it is
+// stored in every saved Today layout.
 export const BudgetUsedTile = ({
-  spentThisMonth,
-  monthlyBudget,
+  allowance,
+  spentToday,
   currency,
   isWide,
 }: BudgetUsedTileProps) => {
   const { t } = useTranslation();
-  const percent = resolvePercent(spentThisMonth, monthlyBudget);
+  const reading = readToday(allowance, spentToday, currency, t);
 
   return (
     <BentoTile
       isWide={isWide}
       to="/plan"
-      ariaLabel={resolveAriaLabel(spentThisMonth, monthlyBudget, t)}
-      className="@container flex flex-col p-4"
+      ariaLabel={describeAria(reading, allowance, currency, t)}
+      className="flex flex-col p-4.5"
     >
-      <TileLabel>{t('today.tiles.budgetUsed')}</TileLabel>
-      <div className="flex flex-1 flex-col @xs:flex-row @xs:items-center @xs:gap-5">
-        <div
-          className="relative mt-3 flex flex-1 items-center justify-center @xs:flex-none"
-          aria-hidden="true"
-        >
-          <svg viewBox="0 0 84 84" className="h-21 w-21">
-            <circle
-              cx="42"
-              cy="42"
-              r={RADIUS}
-              fill="none"
-              className="stroke-border/60"
-              strokeWidth="9"
-            />
-            <circle
-              cx="42"
-              cy="42"
-              r={RADIUS}
-              fill="none"
-              className="stroke-primary"
-              strokeWidth="9"
-              strokeLinecap="round"
-              strokeDasharray={`${(percent / 100) * CIRCUMFERENCE} ${CIRCUMFERENCE}`}
-              transform="rotate(-90 42 42)"
-            />
-          </svg>
-          <span className="absolute inset-0 flex items-center justify-center type-figure-sm">
-            {percent}%
-          </span>
-        </div>
-        <p className="mt-3 text-[0.72rem] leading-snug text-muted-foreground">
-          {describeCaption(spentThisMonth, monthlyBudget, currency, t)}
-        </p>
+      <div className="flex items-start justify-between gap-2">
+        <TileLabel>{t(reading.labelKey)}</TileLabel>
+        <AllowanceRing share={reading.share} />
       </div>
+      <p className="mt-3.5 type-figure">
+        {formatCurrency(reading.figure, currency)}
+      </p>
+      <p className="mt-1.5 text-[0.8125rem] leading-snug text-muted-foreground">
+        {reading.caption}
+      </p>
     </BentoTile>
   );
 };
 
-// Past 100% the ring stops growing — it has run out of circle, and a second
-// lap would read as a smaller number than the first. The caption still tells
-// the truth about the amounts.
-const resolvePercent = (spent: number, budget: number | null): number => {
-  if (budget === null || budget <= 0) {
-    return 0;
-  }
+const RING_RADIUS = 14;
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 
-  return Math.min(Math.round((spent / budget) * 100), 100);
+// A small ink ring, never the accent: orange is the slab's, and a ring that
+// empties through the day is a reading, not an action.
+const AllowanceRing = ({ share }: { share: number }) => {
+  return (
+    <svg viewBox="0 0 36 36" aria-hidden="true" className="size-6 shrink-0">
+      <circle
+        cx="18"
+        cy="18"
+        r={RING_RADIUS}
+        fill="none"
+        strokeWidth="5"
+        className="stroke-muted"
+      />
+      <circle
+        cx="18"
+        cy="18"
+        r={RING_RADIUS}
+        fill="none"
+        strokeWidth="5"
+        strokeLinecap="round"
+        className="stroke-foreground"
+        strokeDasharray={`${share * RING_LENGTH} ${RING_LENGTH}`}
+        transform="rotate(-90 18 18)"
+      />
+    </svg>
+  );
 };
 
-// The ring reads 0% with no budget, which is true of the ring and false of
-// the user — the caption says "no budget set yet", and the accessible name has
-// to say the same thing rather than announce a percentage of nothing.
-//
-// It quotes the TRUE percentage, not the ring's clamped one: someone relying
-// on it should hear "130 percent", which is the whole point of asking.
-const resolveAriaLabel = (
-  spent: number,
-  budget: number | null,
+// Without an allowance there is nothing to be under, so the tile states what
+// today has cost. Past the allowance it states the size of the overspend, in
+// words, the same way the slab does.
+const readToday = (
+  allowance: number | null,
+  spentToday: number,
+  currency: string,
   t: TranslateFunction,
-): string => {
-  if (budget === null || budget <= 0) {
-    return t('today.tile.noBudgetYet');
+): TodayReading => {
+  if (null === allowance || allowance <= 0) {
+    return {
+      labelKey: 'today.tiles.budgetUsed',
+      figure: spentToday,
+      caption: t('today.tile.spentToday'),
+      share: 0,
+    };
+  } else if (spentToday <= allowance) {
+    return {
+      labelKey: 'today.tiles.budgetUsed',
+      figure: allowance - spentToday,
+      caption: t('today.tile.ofDaily', {
+        amount: formatCurrency(allowance, currency),
+      }),
+      share: (allowance - spentToday) / allowance,
+    };
+  } else {
+    return {
+      labelKey: 'today.tiles.overToday',
+      figure: spentToday - allowance,
+      caption: t('today.tile.overDaily', {
+        amount: formatCurrency(allowance, currency),
+      }),
+      share: 0,
+    };
   }
-
-  return t('today.tile.budgetUsedAria', {
-    percent: Math.round((spent / budget) * 100),
-  });
 };
 
-const describeCaption = (
-  spent: number,
-  budget: number | null,
+const describeAria = (
+  reading: TodayReading,
+  allowance: number | null,
+  currency: string,
+  t: TranslateFunction,
+): string =>
+  `${t(reading.labelKey)}: ${formatCurrency(reading.figure, currency)}, ${describeAllowance(reading, allowance, currency, t)}`;
+
+const describeAllowance = (
+  reading: TodayReading,
+  allowance: number | null,
   currency: string,
   t: TranslateFunction,
 ): string => {
-  if (budget === null || budget <= 0) {
-    return t('today.tile.noBudgetYet');
+  if (null === allowance || allowance <= 0) {
+    return reading.caption;
+  } else {
+    return t('today.tile.dailyAllowanceAria', {
+      amount: formatCurrency(allowance, currency),
+    });
   }
-
-  return t('today.tile.spentOfBudget', {
-    spent: formatCurrency(spent, currency),
-    budget: formatCurrency(budget, currency),
-  });
 };

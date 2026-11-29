@@ -33,21 +33,24 @@ const TransactionRow = ({
       aria-label={t('activity.openTransaction', {
         description: transaction.description,
       })}
-      className="flex w-full cursor-pointer items-center gap-3.5 px-4 py-3 text-left transition-[background-color,transform] hover:bg-foreground/4 active:scale-[0.985] active:bg-foreground/7 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      className="flex w-full cursor-pointer items-center gap-3.5 px-4.5 py-3 text-left transition-[background-color,transform] hover:bg-foreground/4 active:scale-[0.985] active:bg-foreground/7 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
     >
-      <CategoryGlyph transaction={transaction} className="h-10 w-10" />
+      <CategoryGlyph
+        transaction={transaction}
+        className="h-11 w-11 rounded-[0.875rem]"
+      />
       <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3.5 gap-y-1">
         <span className="min-w-0 flex-[1_1_6rem]">
-          <span className="block truncate text-[0.9rem] font-medium leading-tight">
+          <span className="block truncate text-[0.9375rem] font-semibold leading-tight">
             {transaction.description}
           </span>
-          <span className="mt-0.5 block truncate text-[0.75rem] leading-tight text-muted-foreground">
+          <span className="mt-1 block truncate text-[0.8125rem] leading-tight text-muted-foreground">
             {meta}
           </span>
         </span>
         <span
           className={cn(
-            'ml-auto shrink-0 text-[0.9rem] font-semibold tabular-nums',
+            'ml-auto shrink-0 text-[0.9375rem] font-semibold tabular-nums',
             amount.tone,
           )}
         >

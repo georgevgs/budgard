@@ -13,8 +13,8 @@ type RecentActivityTileProps = {
 
 type Locale = ReturnType<typeof useDateLocale>;
 
-// What already happened, as one grouped card under its heading. The heading
-// sits outside the card, so the module itself has no ground, see the `bare`
+// What already happened, as one white panel under its heading. The heading
+// sits outside the panel, so the module itself has no ground, see the `bare`
 // tone in BentoTile.
 export const RecentActivityTile = ({
   items,
@@ -28,18 +28,18 @@ export const RecentActivityTile = ({
   }
 
   return (
-    <BentoTile tone="bare" isWide className="mt-1">
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-1">
+    <BentoTile tone="bare" isWide className="mt-5">
+      <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h2 className="type-heading">{t('today.recent.title')}</h2>
         <Link
           to="/activity"
           viewTransition
-          className="rounded-full text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="rounded-full text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {t('today.recent.viewAll')}
         </Link>
       </div>
-      <div className="tile-flush py-1.5">
+      <div className="tile-flush py-2">
         {items.map((item) => (
           <TransactionRow
             key={`${item.kind}-${item.transaction.id}`}

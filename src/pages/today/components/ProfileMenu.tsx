@@ -51,10 +51,10 @@ export const ProfileMenu = () => {
         <Button
           variant="ghost"
           size="icon"
-          className="h-10 w-10 rounded-full bg-tile p-0 text-primary-ink shadow-[inset_0_0_0_1px_hsl(var(--tile-ring))] hover:bg-accent"
+          className="h-11 w-11 rounded-full bg-foreground p-0 text-background hover:bg-foreground/90"
           aria-label={t('navigation.openProfileMenu')}
         >
-          <span className="text-sm font-semibold">{initial}</span>
+          <span className="type-heading text-[1.0625rem]">{initial}</span>
         </Button>
       </ScrollSafeDropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">

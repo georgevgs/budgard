@@ -2,71 +2,104 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/constants/utils';
 import type { DailyPace, PaceDay } from '@/pages/today/hooks/useDailyPace';
 import { BentoTile, TileLabel } from '@/common/components/bento';
+import type { TranslateFunction } from '@/constants/translate';
 
 type MonthPaceTileProps = {
   pace: DailyPace;
+  /** False without a budget, when no day can be over or under anything. */
+  hasAllowance: boolean;
   isWide: boolean;
 };
 
-// Seven days, one bar each, the ones that ran hot in the accent. Where the
-// ring next to it answers "how much of the plan is gone", this answers the
-// question that follows: "and was that steady, or was it one bad Saturday".
-export const MonthPaceTile = ({ pace, isWide }: MonthPaceTileProps) => {
+// The last seven days, one bar each: ink for a day that stayed under the
+// allowance, a short grey stub for one that did not. The good days carry the
+// weight, so the tile reads as a streak to keep rather than a list of
+// failures, and no day is ever painted in a warning colour.
+export const MonthPaceTile = ({
+  pace,
+  hasAllowance,
+  isWide,
+}: MonthPaceTileProps) => {
   const { t } = useTranslation();
+  const underCount = countUnder(pace.days, hasAllowance);
 
   return (
     <BentoTile
       isWide={isWide}
       to="/trends"
-      ariaLabel={t('today.tile.monthPaceAria', {
-        day: pace.dayOfMonth,
-        days: pace.daysInMonth,
-      })}
-      className="flex flex-col justify-between p-4"
+      ariaLabel={describeAria(underCount, pace.days.length, hasAllowance, t)}
+      className="flex flex-col p-4.5"
     >
       <TileLabel>{t('today.tiles.monthPace')}</TileLabel>
-      <div
-        className="mt-3 flex h-[4.6rem] items-end gap-[5px]"
-        aria-hidden="true"
-      >
-        {pace.days.map((day) => renderBar(day, pace.peak))}
+      <PaceFigure
+        underCount={underCount}
+        total={pace.days.length}
+        hasAllowance={hasAllowance}
+      />
+      <div aria-hidden="true" className="mt-2.5 flex h-3.5 items-end gap-1">
+        {pace.days.map((day) => (
+          <span
+            key={day.date}
+            className={cn(
+              'flex-1 rounded-[4px]',
+              getBarClassName(isUnder(day, hasAllowance)),
+            )}
+          />
+        ))}
       </div>
-      <p className="mt-3 text-[0.72rem] leading-snug text-muted-foreground">
-        {t('today.tile.dayOfMonth', {
-          day: pace.dayOfMonth,
-          days: pace.daysInMonth,
-        })}
-      </p>
     </BentoTile>
   );
 };
 
-// A day with nothing spent still gets a stub, so seven days always read as
-// seven days rather than as a gap in the data.
-const MIN_HEIGHT = 8;
+const PaceFigure = ({
+  underCount,
+  total,
+  hasAllowance,
+}: {
+  underCount: number;
+  total: number;
+  hasAllowance: boolean;
+}) => {
+  const { t } = useTranslation();
 
-const renderBar = (day: PaceDay, peak: number) => {
-  return (
-    <span
-      key={day.date}
-      className={cn('flex-1 rounded-[4px]', getBarToneClassName(day))}
-      style={{ height: `${getBarHeight(day.amount, peak)}%` }}
-    />
-  );
+  if (hasAllowance) {
+    return (
+      <p className="mt-3.5 type-figure">
+        {t('today.tile.underAllowanceDays', { count: underCount, total })}
+      </p>
+    );
+  } else {
+    return (
+      <p className="mt-3.5 text-[0.8125rem] leading-snug text-muted-foreground">
+        {t('today.tile.noBudgetYet')}
+      </p>
+    );
+  }
 };
 
-const getBarHeight = (amount: number, peak: number): number => {
-  if (peak <= 0) {
-    return MIN_HEIGHT;
-  }
+const isUnder = (day: PaceDay, hasAllowance: boolean): boolean =>
+  hasAllowance && false === day.isOverPace;
 
-  return Math.max((amount / peak) * 100, MIN_HEIGHT);
+const countUnder = (days: PaceDay[], hasAllowance: boolean): number =>
+  days.filter((day) => isUnder(day, hasAllowance)).length;
+
+const getBarClassName = (isUnderAllowance: boolean): string => {
+  if (isUnderAllowance) {
+    return 'h-full bg-foreground';
+  } else {
+    return 'h-[45%] bg-muted';
+  }
 };
 
-const getBarToneClassName = (day: PaceDay): string => {
-  if (day.isOverPace) {
-    return 'bg-primary';
+const describeAria = (
+  underCount: number,
+  total: number,
+  hasAllowance: boolean,
+  t: TranslateFunction,
+): string => {
+  if (hasAllowance) {
+    return t('today.tile.underAllowanceAria', { count: underCount, total });
+  } else {
+    return `${t('today.tiles.monthPace')}: ${t('today.tile.noBudgetYet')}`;
   }
-
-  return 'bg-border/70';
 };

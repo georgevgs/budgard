@@ -43,7 +43,7 @@ export const TodayGrid = (props: TodayGridProps) => {
   );
 
   return (
-    <BentoGrid className="bento-enter mt-4">
+    <BentoGrid className="bento-enter mt-6">
       {props.visible.map((id) =>
         renderTileOrNull(id, unpairedTiles.includes(id), props),
       )}
@@ -108,7 +108,9 @@ const renderTileOrNull = (
           status={guidance.status}
           safeToSpend={guidance.safeToSpend}
           spentThisMonth={guidance.spentThisMonth}
-          dailyAllowance={guidance.dailyAllowance}
+          budgetSpent={guidance.budgetSpent}
+          monthlyBudget={props.monthlyBudget}
+          timeProgress={guidance.timeProgress}
           typicalDay={guidance.typicalDay}
           daysRemaining={guidance.daysRemaining}
           currency={guidance.currency}
@@ -120,14 +122,21 @@ const renderTileOrNull = (
     return (
       <BudgetUsedTile
         key={id}
-        spentThisMonth={guidance.budgetSpent}
-        monthlyBudget={props.monthlyBudget}
+        allowance={guidance.paceAllowance}
+        spentToday={getSpentToday(props.pace)}
         currency={guidance.currency}
         isWide={isWide}
       />
     );
   } else if ('monthPace' === id) {
-    return <MonthPaceTile key={id} pace={props.pace} isWide={isWide} />;
+    return (
+      <MonthPaceTile
+        key={id}
+        pace={props.pace}
+        hasAllowance={hasAllowance(guidance.paceAllowance)}
+        isWide={isWide}
+      />
+    );
   } else if ('upcoming' === id) {
     return (
       <UpcomingTile
@@ -165,6 +174,13 @@ const renderTileOrNull = (
     return renderUnhandled(id);
   }
 };
+
+// The pace window ends on today, so its last bar is today's everyday spending.
+const getSpentToday = (pace: DailyPace): number =>
+  pace.days[pace.days.length - 1].amount;
+
+const hasAllowance = (allowance: number | null): boolean =>
+  null !== allowance && 0 < allowance;
 
 // `id` is narrowed to `never` by the branches above, so adding a tile to
 // TODAY_TILES without a branch here stops compiling — rather than quietly

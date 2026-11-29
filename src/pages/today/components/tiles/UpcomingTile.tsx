@@ -1,5 +1,6 @@
 import { differenceInCalendarDays, format } from 'date-fns';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { CategoryIcon } from '@/common/components/common/CategoryIcon';
 import { useDateLocale } from '@/common/hooks/useDateLocale';
 import { formatCurrency } from '@/constants/utils';
@@ -9,7 +10,7 @@ import type {
   UpcomingBills,
   UpcomingEntry,
 } from '@/pages/today/utils/upcomingBills';
-import { BentoTile, TileLabel } from '@/common/components/bento';
+import { BentoTile } from '@/common/components/bento';
 
 type UpcomingTileProps = {
   upcoming: UpcomingBills;
@@ -18,8 +19,9 @@ type UpcomingTileProps = {
 
 type Locale = ReturnType<typeof useDateLocale>;
 
-// What is about to leave the account. The week's total is the answer, the
-// rows under it say where it goes and when, nearest first.
+// What is about to leave the account, as a row of cards that runs off the
+// right edge of the screen, nearest first. The last card bleeding past the
+// gutter is what says the row scrolls.
 export const UpcomingTile = ({ upcoming, currency }: UpcomingTileProps) => {
   const { t } = useTranslation();
   const dateLocale = useDateLocale();
@@ -30,24 +32,20 @@ export const UpcomingTile = ({ upcoming, currency }: UpcomingTileProps) => {
   }
 
   return (
-    <BentoTile
-      isWide
-      to="/recurring"
-      ariaLabel={t('today.upcoming.title')}
-      className="p-5"
-    >
-      <TileLabel>{t('today.tiles.upcoming')}</TileLabel>
-      <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-        <span className="type-figure tabular-nums">
-          {formatCurrency(upcoming.total, currency)}
-        </span>
-        <span className="text-sm text-muted-foreground">
-          {t('today.upcoming.count', { count: upcoming.count })}
-        </span>
-      </p>
-      <ul className="mt-5 flex flex-col gap-4">
+    <BentoTile tone="bare" isWide className="mt-5">
+      <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h2 className="type-heading">{t('today.upcoming.title')}</h2>
+        <Link
+          to="/plan"
+          viewTransition
+          className="rounded-full text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {t('today.upcoming.seePlan')}
+        </Link>
+      </div>
+      <ul className="scrollbar-none -mx-5 -my-4 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 py-4">
         {upcoming.items.map((entry) => (
-          <UpcomingRow
+          <UpcomingCard
             key={entry.item.id}
             entry={entry}
             day={describeDay(entry.nextDate, now, dateLocale, t)}
@@ -59,7 +57,7 @@ export const UpcomingTile = ({ upcoming, currency }: UpcomingTileProps) => {
   );
 };
 
-const UpcomingRow = ({
+const UpcomingCard = ({
   entry,
   day,
   currency,
@@ -69,27 +67,33 @@ const UpcomingRow = ({
   currency: string;
 }) => {
   return (
-    <li className="flex items-center gap-3.5">
-      <span
-        aria-hidden="true"
-        className="object-tile flex h-10 w-10 shrink-0 items-center justify-center rounded-[32%]"
+    <li className="w-37 shrink-0 snap-start">
+      <Link
+        to="/recurring"
+        viewTransition
+        className="group tile flex h-full flex-col gap-3 p-2 pb-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <CategoryIcon
-          icon={getCategoryIconOrNull(entry.item)}
-          className="h-[68%] w-[68%]"
-        />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-[0.9rem] font-medium leading-tight">
-          {entry.item.description}
+        <span
+          aria-hidden="true"
+          className="object-tile flex h-24 items-center justify-center rounded-[1.125rem]"
+        >
+          <CategoryIcon
+            icon={getCategoryIconOrNull(entry.item)}
+            className="object-press size-14 drop-shadow-[0_8px_10px_hsl(0_0%_0%/0.14)]"
+          />
         </span>
-        <span className="mt-0.5 block truncate text-[0.75rem] leading-tight text-muted-foreground">
-          {day}
+        <span className="flex min-w-0 flex-col gap-1 px-2">
+          <span className="text-xs font-semibold text-muted-foreground">
+            {day}
+          </span>
+          <span className="truncate text-[0.9375rem] font-semibold leading-tight">
+            {entry.item.description}
+          </span>
+          <span className="text-[0.9375rem] tabular-nums text-secondary-foreground">
+            {formatCurrency(entry.item.amount, currency)}
+          </span>
         </span>
-      </span>
-      <span className="shrink-0 text-[0.9rem] font-semibold tabular-nums">
-        {formatCurrency(entry.item.amount, currency)}
-      </span>
+      </Link>
     </li>
   );
 };

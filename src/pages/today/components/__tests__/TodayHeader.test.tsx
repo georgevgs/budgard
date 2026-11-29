@@ -38,6 +38,6 @@ describe('TodayHeader Arrange flow', () => {
       name: 'today.arrange.open',
     });
     await waitFor(() => expect(trigger).toHaveFocus());
-    expect(trigger).toHaveClass('h-11', 'w-11');
+    expect(trigger).toHaveClass('glass-button', 'size-11');
   });
 });

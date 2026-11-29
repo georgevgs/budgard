@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import LayoutGrid from 'lucide-react/dist/esm/icons/layout-grid';
 import { ProfileMenu } from '@/pages/today/components/ProfileMenu';
+import GlassIconButton from '@/common/components/common/GlassIconButton/GlassIconButton';
 
 type TodayHeaderProps = {
   greeting: 'morning' | 'afternoon' | 'evening';
@@ -47,25 +48,23 @@ export const TodayHeader = (props: TodayHeaderProps) => {
   }
 
   return (
-    <div className="flex items-start justify-between gap-3">
-      <div className="min-w-0 flex-1 py-0.5">
-        <h1 className="type-title leading-tight">
+    <div className="flex min-h-12 items-center justify-between gap-3">
+      <div className="flex min-w-0 flex-1 flex-col-reverse gap-0.5">
+        <h1 className="type-title text-[1.5rem] leading-[1.15]">
           {t(`today.greeting.${props.greeting}`)}
         </h1>
-        <p className="mt-1 text-xs leading-snug text-muted-foreground">
+        <p className="text-[0.8125rem] leading-snug font-medium text-muted-foreground">
           {props.dateLabel}
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-2">
-        <button
-          type="button"
+        <GlassIconButton
+          label={t('today.arrange.open')}
           onClick={props.onArrange}
-          aria-label={t('today.arrange.open')}
           data-today-arrange-trigger
-          className="tile flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <LayoutGrid className="h-4.5 w-4.5" />
-        </button>
+          <LayoutGrid />
+        </GlassIconButton>
         <ProfileMenu />
       </div>
     </div>

@@ -102,18 +102,15 @@ const getToneClassName = (tone: BentoTone): string => {
   // say — rather than one surface. It still occupies a cell and still reorders
   // and hides with the rest; it just has no ground of its own, because a tile
   // holding tiles reads as a box someone forgot to take the lid off.
-  if (tone === 'bare') {
+  if ('bare' === tone) {
     return 'relative';
-  }
-  if (tone === 'slab') {
-    return 'tile-slab lift';
-  }
-  if (tone === 'ink') {
+  } else if ('slab' === tone) {
+    return 'tile-slab';
+  } else if ('ink' === tone) {
     return 'tile-ink';
-  }
-  if (tone === 'ghost') {
+  } else if ('ghost' === tone) {
     return 'tile-ghost';
+  } else {
+    return 'tile';
   }
-
-  return 'tile';
 };

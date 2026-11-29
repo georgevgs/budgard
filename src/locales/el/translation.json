@@ -73,8 +73,7 @@
       "title": "Έρχονται σύντομα",
       "today": "Σήμερα",
       "tomorrow": "Αύριο",
-      "count_one": "{{count}} πληρωμή",
-      "count_other": "{{count}} πληρωμές"
+      "seePlan": "Δες το πλάνο"
     },
     "recent": {
       "title": "Πρόσφατη δραστηριότητα",
@@ -112,28 +111,33 @@
     "tiles": {
       "safeToSpend": "Διαθέσιμα",
       "overBudget": "Πάνω από τον προϋπολογισμό",
-      "budgetUsed": "Χρήση προϋπολογισμού",
-      "monthPace": "Ρυθμός μήνα",
+      "budgetUsed": "Απομένουν για σήμερα",
+      "monthPace": "Εντός ορίου",
       "upcoming": "Επόμενες 7 ημέρες",
       "topCategory": "Κορυφαία κατηγορία",
       "insight": "Αξίζει να προσέξεις",
       "recentActivity": "Πρόσφατη δραστηριότητα",
       "weeklyRecap": "Περασμένη εβδομάδα",
       "netWorth": "Καθαρή θέση",
-      "debts": "Χρέη"
+      "debts": "Χρέη",
+      "overToday": "Πάνω από το όριο σήμερα"
     },
     "tile": {
-      "dailyPace_one": "{{amount}} την ημέρα για την {{count}} ημέρα που απομένει",
-      "dailyPace_other": "{{amount}} την ημέρα για τις {{count}} ημέρες που απομένουν",
       "spentOfBudget": "{{spent}} από {{budget}}",
       "noBudgetYet": "Δεν έχεις ορίσει προϋπολογισμό",
       "slabAria": "{{label}}: {{amount}}",
       "noBudgetSlabAria": "{{amount}} έχουν ξοδευτεί μέχρι τώρα αυτόν τον μήνα. Ορισμός μηνιαίου προϋπολογισμού",
-      "budgetUsedAria": "Χρήση προϋπολογισμού: {{percent}} τοις εκατό του μηνιαίου πλάνου σου",
-      "dayOfMonth": "Ημέρα {{day}} από {{days}}",
-      "monthPaceAria": "Έξοδα των τελευταίων επτά ημερών, ημέρα {{day}} από {{days}}",
       "debtCount_one": "{{count}} χρέος",
-      "debtCount_other": "{{count}} χρέη"
+      "debtCount_other": "{{count}} χρέη",
+      "slabCaption": "Απομένουν αυτόν τον μήνα μετά τους προγραμματισμένους λογαριασμούς",
+      "daysLeft_one": "Απομένει {{count}} ημέρα",
+      "daysLeft_other": "Απομένουν {{count}} ημέρες",
+      "ofDaily": "από {{amount}} την ημέρα",
+      "overDaily": "πάνω από τα {{amount}} της ημέρας",
+      "spentToday": "ξοδεύτηκαν σήμερα",
+      "dailyAllowanceAria": "από ημερήσιο όριο {{amount}}",
+      "underAllowanceDays": "{{count}} από {{total}} ημέρες",
+      "underAllowanceAria": "Εντός ορίου {{count}} από τις τελευταίες {{total}} ημέρες"
     },
     "arrange": {
       "open": "Διαμόρφωση πλέγματος",
