@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useDialogDirty } from '@/common/hooks/useDialogDirty';
 import type { TranslateFunction } from '@/constants/translate';
@@ -13,7 +13,7 @@ import { CategoryManager } from '@/common/components/categories/CategoryManager'
 import { Form } from '@/common/ui/form';
 import { useDateLocale } from '@/common/hooks/useDateLocale';
 import { useDataConfig } from '@/common/contexts/DataContext';
-import { useIncomeCurrencyConversion } from '@/pages/income/hooks/useIncomeCurrencyConversion';
+import { useCurrencyConversionCore } from '@/common/hooks/currency/useCurrencyConversionCore';
 import { useIncomeCategoryPicker } from '@/pages/income/hooks/useIncomeCategoryPicker';
 import { useIncomeSubmit } from '@/pages/income/hooks/useIncomeSubmit';
 import { incomeSchema, type IncomeFormData } from '@/pages/income/validations';
@@ -52,7 +52,13 @@ export const IncomeForm = ({ income, onClose }: IncomeFormProps) => {
 
   useDialogDirty(form.formState.isDirty);
 
-  const conversion = useIncomeCurrencyConversion(form, income);
+  const watchedAmount = useWatch({ control: form.control, name: 'amount' });
+  const watchedDate = useWatch({ control: form.control, name: 'date' });
+  const conversion = useCurrencyConversionCore(
+    watchedAmount,
+    watchedDate,
+    getOriginalCurrencyOrNull(income),
+  );
   const picker = useIncomeCategoryPicker(form);
   const { isSubmitting, handleSubmit } = useIncomeSubmit({
     income,
@@ -128,3 +134,11 @@ const renderActions = (
     </Button>
   </div>
 );
+
+const getOriginalCurrencyOrNull = (income: Expense | undefined) => {
+  if (undefined === income) {
+    return null;
+  }
+
+  return income.original_currency ?? null;
+};

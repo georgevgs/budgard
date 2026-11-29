@@ -9,10 +9,7 @@ vi.mock('@/common/api/productEventService', () => ({
 }));
 vi.mock('@/constants/dataCache', () => cache);
 vi.mock('@/common/contexts/AuthContext', () => ({
-  useAuth: () => ({ session: { user: { id: 'user-1' } } }),
-}));
-vi.mock('@/common/contexts/FinancialSpaceContext', () => ({
-  useFinancialSpace: () => ({ activeOwnerId: 'user-1' }),
+  useAuth: () => ({ session: { user: { id: 'user-1' } }, userId: 'user-1' }),
 }));
 
 import { useProductMetrics } from '@/common/components/routing/hooks/useProductMetrics';

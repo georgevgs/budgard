@@ -14,7 +14,9 @@ finance table and the receipts bucket. It asks
 own id, and nothing at all for a password or anonymous session. A signed-in
 person reaches their own space and no other.
 
-`expenses.created_by` stays and still records the actor.
+`expenses.created_by` and `recurring_suggestion_dismissals.dismissed_by` were
+dropped by `20261129200000_drop_dead_objects.sql`, the owner is always the
+actor.
 
 The history is in `20260831151127_add_secure_household_spaces.sql` and
 `20261112110000_hoist_financial_space_policy_check.sql`. Read the

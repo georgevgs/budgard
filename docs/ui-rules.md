@@ -85,12 +85,11 @@ Two rules hold it together:
   swipe continues from the finger's release position; the sheet stays opaque
   while it exits and the backdrop owns the fade.
 - Today and Trends are bento grids: `BentoGrid` + `BentoTile`, two columns,
-  one full-span slab, half tiles under it. Tones are `plain` / `slab` / `ink` /
-  `ghost` / `bare` — at most one `ink` and one `slab` per screen.
-- Today's grid is the user's: order and visibility live in `useTodayLayout`
-  (localStorage for the instant/offline copy, synchronized through the
-  owner-scoped `user_ui_preferences` row). A tile with nothing to say returns
-  `null` and gives its cell back.
+  one full-span slab, half tiles under it. Tones are `plain` / `slab` / `bare`,
+  at most one `slab` per screen. `.tile-ink` is the one ink panel.
+- Today's grid is fixed: the slab with its actions, upcoming bills, one
+  insight, recent activity. A tile with nothing to say returns `null` and
+  gives its cell back.
 
 ---
 

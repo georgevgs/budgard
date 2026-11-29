@@ -4,7 +4,7 @@
      Regenerate with `npm run docs:schema`. -->
 
 An index from each database object to the migrations that touch it, built by
-scanning `supabase/migrations`. Covers 105 migrations: 56 functions, 30 triggers, 28 tables, 88 policies, 59 indexes.
+scanning `supabase/migrations`. Covers 106 migrations: 56 functions, 30 triggers, 28 tables, 88 policies, 59 indexes.
 
 This is a **map, not a schema definition**. Migrations are append-only history
 and the live schema is what you get by replaying them, so nothing here states
@@ -113,6 +113,7 @@ First defined in `20250104165613_remote_schema.sql`.
 - alters — `20260831161403_add_transaction_review_and_rules.sql`
 - alters — `20260831163506_add_account_funded_goals_and_investable_surplus.sql`
 - alters — `20260831171142_add_financial_connection_boundary.sql`
+- alters — `20261129200000_drop_dead_objects.sql`
 
 ### `feedback_reports`
 
@@ -184,6 +185,7 @@ First defined in `20260913165741_add_product_events.sql`.
 - creates — `20260913165741_add_product_events.sql`
 - alters — `20260913165741_add_product_events.sql`
 - alters — `20261004171713_product_event_retention_and_usage.sql`
+- alters — `20261129200000_drop_dead_objects.sql`
 
 ### `push_subscriptions`
 
@@ -206,6 +208,7 @@ First defined in `20250104165613_remote_schema.sql`.
 - alters — `20260511170657_add_debt_payment_type.sql`
 - alters — `20260612152230_cap_recurring_trigger_tighten_grants.sql`
 - alters — `20260831162712_add_recurring_reconciliation.sql`
+- alters — `20261129200000_drop_dead_objects.sql`
 
 ### `recurring_suggestion_dismissals`
 
@@ -213,6 +216,7 @@ First defined in `20260831162712_add_recurring_reconciliation.sql`.
 
 - creates — `20260831162712_add_recurring_reconciliation.sql`
 - alters — `20260831162712_add_recurring_reconciliation.sql`
+- alters — `20261129200000_drop_dead_objects.sql`
 
 ### `subscriptions`
 
@@ -246,6 +250,7 @@ First defined in `20250104165613_remote_schema.sql`.
 - alters — `20260423211108_add_daily_reminder_hour.sql`
 - alters — `20260426181145_income_tracking_foundation.sql`
 - alters — `20260516165543_add_notification_preferences.sql`
+- alters — `20261129200000_drop_dead_objects.sql`
 
 ### `user_notification_settings`
 
@@ -444,15 +449,16 @@ First defined in `20250104165613_remote_schema.sql`.
 - grants on — `20260430000000_revoke_cron_helpers_from_public.sql`
 - revokes on — `20260430000000_revoke_cron_helpers_from_public.sql`
 
-### `get_upcoming_recurring_expenses`
+### `get_upcoming_recurring_expenses` — dropped
 
-First defined in `20250104165613_remote_schema.sql`.
+Removed by `20261129200000_drop_dead_objects.sql`; listed so the name is findable.
 
 - defines — `20250104165613_remote_schema.sql`
 - grants on — `20250104165613_remote_schema.sql`
 - revokes on — `20250104165613_remote_schema.sql`
 - defines — `20260405000000_security_fixes.sql`
 - revokes on — `20260501110000_revoke_remaining_helper_functions.sql`
+- drops — `20261129200000_drop_dead_objects.sql`
 
 ### `get_users_approaching_budget`
 
@@ -510,9 +516,9 @@ First defined in `20260517000001_add_budget_alert_helpers.sql`.
 - grants on — `20260822000000_fix_recurring_anchor_and_exclusions.sql`
 - revokes on — `20260822000000_fix_recurring_anchor_and_exclusions.sql`
 
-### `get_weekly_recap_push_users`
+### `get_weekly_recap_push_users` — dropped
 
-First defined in `20260517000000_add_weekly_recap_helper.sql`.
+Removed by `20261129200000_drop_dead_objects.sql`; listed so the name is findable.
 
 - defines — `20260517000000_add_weekly_recap_helper.sql`
 - grants on — `20260517000000_add_weekly_recap_helper.sql`
@@ -521,6 +527,7 @@ First defined in `20260517000000_add_weekly_recap_helper.sql`.
 - defines — `20260822000000_fix_recurring_anchor_and_exclusions.sql`
 - grants on — `20260822000000_fix_recurring_anchor_and_exclusions.sql`
 - revokes on — `20260822000000_fix_recurring_anchor_and_exclusions.sql`
+- drops — `20261129200000_drop_dead_objects.sql`
 
 ### `ingest_connected_transactions` — dropped
 
@@ -622,12 +629,13 @@ First defined in `20260925110000_bound_client_writes.sql`.
 - defines — `20260925110000_bound_client_writes.sql`
 - revokes on — `20260925110000_bound_client_writes.sql`
 
-### `private.prevent_expense_creator_change`
+### `private.prevent_expense_creator_change` — dropped
 
-First defined in `20260831151127_add_secure_household_spaces.sql`.
+Removed by `20261129200000_drop_dead_objects.sql`; listed so the name is findable.
 
 - defines — `20260831151127_add_secure_household_spaces.sql`
 - revokes on — `20260831151127_add_secure_household_spaces.sql`
+- drops — `20261129200000_drop_dead_objects.sql`
 
 ### `private.protect_expense_connection_origin` — dropped
 
@@ -710,9 +718,9 @@ First defined in `20250104165613_remote_schema.sql`.
 - grants on — `20260822000000_fix_recurring_anchor_and_exclusions.sql`
 - revokes on — `20260822000000_fix_recurring_anchor_and_exclusions.sql`
 
-### `process_recurring_expenses`
+### `process_recurring_expenses` — dropped
 
-First defined in `20250104165613_remote_schema.sql`.
+Removed by `20261129200000_drop_dead_objects.sql`; listed so the name is findable.
 
 - defines — `20250104165613_remote_schema.sql`
 - grants on — `20250104165613_remote_schema.sql`
@@ -729,6 +737,7 @@ First defined in `20250104165613_remote_schema.sql`.
 - defines — `20261112100000_guard_remaining_password_session_paths.sql`
 - grants on — `20261112100000_guard_remaining_password_session_paths.sql`
 - revokes on — `20261112100000_guard_remaining_password_session_paths.sql`
+- drops — `20261129200000_drop_dead_objects.sql`
 
 ### `push_cron_secret_matches`
 
@@ -758,6 +767,7 @@ First defined in `20260831162712_add_recurring_reconciliation.sql`.
 - defines — `20260831162712_add_recurring_reconciliation.sql`
 - grants on — `20260831162712_add_recurring_reconciliation.sql`
 - revokes on — `20260831162712_add_recurring_reconciliation.sql`
+- defines — `20261129200000_drop_dead_objects.sql`
 
 ### `refresh_debt_balances` — dropped
 
@@ -857,25 +867,32 @@ Removed by `20261129100000_drop_removed_features.sql`; listed so the name is fin
 
 Row-level automation.
 
-### `account_balances_sync`
+### `account_balances_sync` — dropped
 
-First defined in `20250104165613_remote_schema.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20250104165613_remote_schema.sql`
+- drops — `20250104165613_remote_schema.sql`
 - defines — `20260502000000_add_accounts.sql`
+- drops — `20260502000000_add_accounts.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
-### `accounts_free_cap`
+### `accounts_free_cap` — dropped
 
-First defined in `20260727000001_enforce_free_account_cap.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20260727000001_enforce_free_account_cap.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
-### `accounts_set_updated_at`
+### `accounts_set_updated_at` — dropped
 
-First defined in `20250104165613_remote_schema.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20250104165613_remote_schema.sql`
+- drops — `20250104165613_remote_schema.sql`
 - defines — `20260502000000_add_accounts.sql`
+- drops — `20260502000000_add_accounts.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
 ### `categories_free_cap`
 
@@ -894,26 +911,34 @@ First defined in `20260727000000_enforce_pro_only_tables.sql`.
 First defined in `20250104165613_remote_schema.sql`.
 
 - defines — `20250104165613_remote_schema.sql`
+- drops — `20250104165613_remote_schema.sql`
 - defines — `20260504000000_add_category_budgets.sql`
+- drops — `20260504000000_add_category_budgets.sql`
 
-### `create_default_categories_trigger`
+### `create_default_categories_trigger` — dropped
 
-First defined in `20240104123456_create_default_expense_categories.sql`.
+Removed by `20260329000000_drop_default_categories_trigger.sql`; listed so the name is findable.
 
 - defines — `20240104123456_create_default_expense_categories.sql`
+- drops — `20260329000000_drop_default_categories_trigger.sql`
 
-### `debts_set_updated_at`
+### `debts_set_updated_at` — dropped
 
-First defined in `20250104165613_remote_schema.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20250104165613_remote_schema.sql`
+- drops — `20250104165613_remote_schema.sql`
 - defines — `20260503000000_add_debts.sql`
+- drops — `20260503000000_add_debts.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
-### `debts_sync_on_terms_change`
+### `debts_sync_on_terms_change` — dropped
 
-First defined in `20260822000001_debt_balance_freshness.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20260822000001_debt_balance_freshness.sql`
+- drops — `20260822000001_debt_balance_freshness.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
 ### `enforce_push_subscription_limit`
 
@@ -933,43 +958,53 @@ First defined in `20260831161403_add_transaction_review_and_rules.sql`.
 
 - defines — `20260831161403_add_transaction_review_and_rules.sql`
 
-### `expenses_keep_creator`
+### `expenses_keep_creator` — dropped
 
-First defined in `20260831151127_add_secure_household_spaces.sql`.
+Removed by `20261129200000_drop_dead_objects.sql`; listed so the name is findable.
 
 - defines — `20260831151127_add_secure_household_spaces.sql`
+- drops — `20261129200000_drop_dead_objects.sql`
 
-### `expenses_protect_connection_origin`
+### `expenses_protect_connection_origin` — dropped
 
-First defined in `20260831171142_add_financial_connection_boundary.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20260831171142_add_financial_connection_boundary.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
-### `expenses_sync_debt`
+### `expenses_sync_debt` — dropped
 
-First defined in `20250104165613_remote_schema.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20250104165613_remote_schema.sql`
+- drops — `20250104165613_remote_schema.sql`
 - defines — `20260503000000_add_debts.sql`
+- drops — `20260503000000_add_debts.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
-### `expenses_sync_linked_investment`
+### `expenses_sync_linked_investment` — dropped
 
-First defined in `20250104165613_remote_schema.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20250104165613_remote_schema.sql`
+- drops — `20250104165613_remote_schema.sql`
 - defines — `20260505000000_link_recurring_to_investment_accounts.sql`
+- drops — `20260505000000_link_recurring_to_investment_accounts.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
-### `expenses_validate_connection_space`
+### `expenses_validate_connection_space` — dropped
 
-First defined in `20260831171142_add_financial_connection_boundary.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20260831171142_add_financial_connection_boundary.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
-### `expenses_validate_goal_space`
+### `expenses_validate_goal_space` — dropped
 
-First defined in `20260831163506_add_account_funded_goals_and_investable_surplus.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20260831163506_add_account_funded_goals_and_investable_surplus.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
 ### `expenses_validate_rule_owner`
 
@@ -983,30 +1018,36 @@ First defined in `20260925110000_bound_client_writes.sql`.
 
 - defines — `20260925110000_bound_client_writes.sql`
 
-### `financial_connection_accounts_validate_space`
+### `financial_connection_accounts_validate_space` — dropped
 
-First defined in `20260831171142_add_financial_connection_boundary.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20260831171142_add_financial_connection_boundary.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
-### `goals_pro_only`
+### `goals_pro_only` — dropped
 
-First defined in `20260727000000_enforce_pro_only_tables.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20260727000000_enforce_pro_only_tables.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
-### `goals_set_updated_at`
+### `goals_set_updated_at` — dropped
 
-First defined in `20250104165613_remote_schema.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20250104165613_remote_schema.sql`
+- drops — `20250104165613_remote_schema.sql`
 - defines — `20260501200000_add_goals.sql`
+- drops — `20260501200000_add_goals.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
-### `goals_validate_linked_account_space`
+### `goals_validate_linked_account_space` — dropped
 
-First defined in `20260831163506_add_account_funded_goals_and_investable_surplus.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20260831163506_add_account_funded_goals_and_investable_surplus.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
 ### `product_events_limit`
 
@@ -1031,12 +1072,14 @@ First defined in `20260719000000_add_subscriptions.sql`.
 First defined in `20250104165613_remote_schema.sql`.
 
 - defines — `20250104165613_remote_schema.sql`
+- drops — `20250104165613_remote_schema.sql`
 
 ### `update_user_budgets_updated_at`
 
 First defined in `20250104165613_remote_schema.sql`.
 
 - defines — `20250104165613_remote_schema.sql`
+- drops — `20250104165613_remote_schema.sql`
 
 ### `user_ui_preferences_set_updated_at`
 
@@ -1097,12 +1140,13 @@ First defined in `20250104165613_remote_schema.sql`.
 - defines — `20250104165613_remote_schema.sql`
 - defines — `20260504000000_add_category_budgets.sql`
 
-### `category_budgets_user_id_idx`
+### `category_budgets_user_id_idx` — dropped
 
-First defined in `20250104165613_remote_schema.sql`.
+Removed by `20261129200000_drop_dead_objects.sql`; listed so the name is findable.
 
 - defines — `20250104165613_remote_schema.sql`
 - defines — `20260504000000_add_category_budgets.sql`
+- drops — `20261129200000_drop_dead_objects.sql`
 
 ### `checkout_attempts_user_time_idx`
 
@@ -1167,11 +1211,12 @@ First defined in `20250104165613_remote_schema.sql`.
 - defines — `20250104165613_remote_schema.sql`
 - defines — `20260503000000_add_debts.sql`
 
-### `expenses_excluded_idx`
+### `expenses_excluded_idx` — dropped
 
-First defined in `20260821180000_add_transaction_note_and_exclusion.sql`.
+Removed by `20261129200000_drop_dead_objects.sql`; listed so the name is findable.
 
 - defines — `20260821180000_add_transaction_note_and_exclusion.sql`
+- drops — `20261129200000_drop_dead_objects.sql`
 
 ### `expenses_external_transaction_unique_idx`
 
@@ -1191,11 +1236,12 @@ First defined in `20260822000002_link_refunds_to_original.sql`.
 
 - defines — `20260822000002_link_refunds_to_original.sql`
 
-### `expenses_user_merchant_idx`
+### `expenses_user_merchant_idx` — dropped
 
-First defined in `20260831161403_add_transaction_review_and_rules.sql`.
+Removed by `20261129200000_drop_dead_objects.sql`; listed so the name is findable.
 
 - defines — `20260831161403_add_transaction_review_and_rules.sql`
+- drops — `20261129200000_drop_dead_objects.sql`
 
 ### `expenses_user_review_date_idx`
 
@@ -1203,12 +1249,13 @@ First defined in `20260831161403_add_transaction_review_and_rules.sql`.
 
 - defines — `20260831161403_add_transaction_review_and_rules.sql`
 
-### `expenses_user_type_date_idx`
+### `expenses_user_type_date_idx` — dropped
 
-First defined in `20250104165613_remote_schema.sql`.
+Removed by `20261129200000_drop_dead_objects.sql`; listed so the name is findable.
 
 - defines — `20250104165613_remote_schema.sql`
 - defines — `20260426181145_income_tracking_foundation.sql`
+- drops — `20261129200000_drop_dead_objects.sql`
 
 ### `expenses_user_type_history_cursor_idx`
 
@@ -1228,11 +1275,12 @@ First defined in `20260925110000_bound_client_writes.sql`.
 
 - defines — `20260925110000_bound_client_writes.sql`
 
-### `feedback_reports_user_id_idx`
+### `feedback_reports_user_id_idx` — dropped
 
-First defined in `20260826160000_add_ui_preferences_and_feedback.sql`.
+Removed by `20261129200000_drop_dead_objects.sql`; listed so the name is findable.
 
 - defines — `20260826160000_add_ui_preferences_and_feedback.sql`
+- drops — `20261129200000_drop_dead_objects.sql`
 
 ### `financial_connection_accounts_account_id_idx`
 
@@ -1297,11 +1345,12 @@ First defined in `20260831151127_add_secure_household_spaces.sql`.
 
 - defines — `20260831151127_add_secure_household_spaces.sql`
 
-### `idx_categories_user_id`
+### `idx_categories_user_id` — dropped
 
-First defined in `20250104165613_remote_schema.sql`.
+Removed by `20261129200000_drop_dead_objects.sql`; listed so the name is findable.
 
 - defines — `20250104165613_remote_schema.sql`
+- drops — `20261129200000_drop_dead_objects.sql`
 
 ### `idx_expense_templates_category_id`
 
@@ -1331,24 +1380,27 @@ First defined in `20250104165613_remote_schema.sql`.
 - defines — `20250104165613_remote_schema.sql`
 - defines — `20260425000001_add_missing_fk_indexes.sql`
 
-### `idx_expenses_recurring_expense_id`
+### `idx_expenses_recurring_expense_id` — dropped
 
-First defined in `20250104165613_remote_schema.sql`.
+Removed by `20261129200000_drop_dead_objects.sql`; listed so the name is findable.
 
 - defines — `20250104165613_remote_schema.sql`
+- drops — `20261129200000_drop_dead_objects.sql`
 
 ### `idx_expenses_tag_id`
 
 First defined in `20250104165613_remote_schema.sql`.
 
 - defines — `20250104165613_remote_schema.sql`
+- drops — `20260425000002_drop_unused_index.sql`
 - defines — `20260507203740_add_expenses_tag_id_index.sql`
 
-### `idx_expenses_user_id`
+### `idx_expenses_user_id` — dropped
 
-First defined in `20250104165613_remote_schema.sql`.
+Removed by `20261112120000_drop_redundant_expenses_user_index.sql`; listed so the name is findable.
 
 - defines — `20250104165613_remote_schema.sql`
+- drops — `20261112120000_drop_redundant_expenses_user_index.sql`
 
 ### `idx_push_subscriptions_user_id`
 
@@ -1364,17 +1416,19 @@ First defined in `20250104165613_remote_schema.sql`.
 - defines — `20250104165613_remote_schema.sql`
 - defines — `20260425000001_add_missing_fk_indexes.sql`
 
-### `idx_recurring_expenses_user_id`
+### `idx_recurring_expenses_user_id` — dropped
 
-First defined in `20250104165613_remote_schema.sql`.
+Removed by `20261129200000_drop_dead_objects.sql`; listed so the name is findable.
 
 - defines — `20250104165613_remote_schema.sql`
+- drops — `20261129200000_drop_dead_objects.sql`
 
-### `product_events_name_occurred_idx`
+### `product_events_name_occurred_idx` — dropped
 
-First defined in `20260913165741_add_product_events.sql`.
+Removed by `20261129200000_drop_dead_objects.sql`; listed so the name is findable.
 
 - defines — `20260913165741_add_product_events.sql`
+- drops — `20261129200000_drop_dead_objects.sql`
 
 ### `product_events_occurred_idx`
 

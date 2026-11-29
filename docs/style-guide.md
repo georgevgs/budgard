@@ -131,7 +131,7 @@
   `export type UseTagPickerReturn = ReturnType<typeof useTagPicker>`, never
   `TagPickerApi`. A hook returning a primitive (`boolean`, `void`, `Date`)
   needs no named type, and a shared domain model keeps its own name —
-  `SavingsRhythm` and `GoalProgress` are models the app passes around, not
+  `MonthlyPosition` and `WeeklyAnomaly` are models the app passes around, not
   hook plumbing. An _internal_ state shape is not a return type: `OtpState`
   and `AlertState` are named for what they hold.
 - **`t` is typed once.** A helper that renders a string takes
@@ -148,10 +148,10 @@
   Three kinds of name are exempt because they are not ours to choose: a DOM or
   Radix prop (`disabled`, `open`, `asChild`), a field on an external payload
   (Stripe's `livemode`), and a name that is a database column or a persisted
-  localStorage key (`active` on a recurring row, `biometrics` on the app-lock
-  record, `secondaryLoaded` in the snapshot cache) — renaming one of those
+  localStorage key (`active` on a recurring row, `secondaryLoaded` in the
+  snapshot cache) — renaming one of those
   silently changes a wire format or orphans data users already have.
-- **Hook files match the hook:** `useTodayLayout.ts` exports `useTodayLayout`.
+- **Hook files match the hook:** `useTodayGuidance.ts` exports `useTodayGuidance`.
 - **Test files** mirror the source name with `.test.tsx`.
 
 ## Comments and documentation
@@ -274,11 +274,9 @@ only barrel:
   that `npm run budget` exists to protect.
 - A feature's `components/` folder is a large, constantly-growing export set.
 
-- `src/types/` looks like the free case, because 359 of its 373 imports are
-  `import type` and erase at build. It is not: two modules there export runtime
-  values (`isLiability`, `DEBT_KINDS`), and a schema change would invalidate
-  every one of those 373 consumers — the guide's "frequently updated" caution,
-  at the widest fan-out in the codebase.
+- `src/types/` has no runtime exports, and it has the widest fan-out in the
+  codebase: a schema change would invalidate every consumer of a barrel over
+  it, the guide's "frequently updated" caution.
 
 The bento trio qualifies on every count: three exports, stable, tiny, and
 always reached for together.

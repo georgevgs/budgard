@@ -169,13 +169,7 @@ const renderTemplateMenuItem = (
   );
 };
 
-const canRefund = (expense: Expense): boolean => {
-  if (expense.type === 'debt_payment' || expense.debt_id) {
-    return false;
-  }
-
-  return expense.amount > 0;
-};
+const canRefund = (expense: Expense): boolean => 0 < expense.amount;
 
 const renderSplitMenuItem = (
   expense: Expense,

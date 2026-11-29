@@ -2,7 +2,7 @@ import { EmbeddedCategory } from '@/types/Category.ts';
 import { EmbeddedTag } from '@/types/Tag.ts';
 
 // Only Expense.type consumes this; nothing imports it.
-type TransactionType = 'expense' | 'income' | 'debt_payment';
+type TransactionType = 'expense' | 'income';
 
 export type Expense = {
   id: string;
@@ -12,17 +12,11 @@ export type Expense = {
   category_id?: string | null;
   recurring_expense_id?: string | null;
   tag_id?: string | null;
-  debt_id?: string | null;
   user_id: string;
-  created_by?: string | null;
   merchant_name?: string | null;
   review_status?: 'pending' | 'reviewed';
-  review_reason?: 'import' | 'connection' | null;
+  review_reason?: 'import' | null;
   reviewed_at?: string | null;
-  applied_rule_id?: string | null;
-  goal_id?: string | null;
-  financial_connection_id?: string | null;
-  external_transaction_id?: string | null;
   receipt_path?: string | null;
   created_at: string;
   // Free text, distinct from `description` — the description is the row's
@@ -36,16 +30,13 @@ export type Expense = {
   original_amount?: number | null;
   original_currency?: string | null;
   exchange_rate?: number | null;
-  // Discriminator: 'expense' (outflow), 'income' (inflow), or 'debt_payment'
-  // (outflow that reduces a liability — excluded from spending aggregations).
-  // DB default is 'expense'.
+  // Discriminator: 'expense' (outflow) or 'income' (inflow). DB default is
+  // 'expense'.
   type?: TransactionType;
   // For a refund row, the expense it reverses. Null on ordinary rows. Lets
   // the refund dialog cap against what is still refundable rather than
   // against the original amount every time.
   refunded_expense_id?: string | null;
-  // Savings nudge: portion of an income row earmarked as savings.
-  savings_allocation_amount?: number | null;
   category?: EmbeddedCategory;
   // Primary tag (the free tier's single tag). Additional tags — Pro only —
   // arrive flattened from the expense_tags join table.

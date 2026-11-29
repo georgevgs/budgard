@@ -225,22 +225,6 @@ describe('useMutationRunner', () => {
     expect(mockHaptics.success).toHaveBeenCalled();
   });
 
-  it('uses the selection haptic when asked', async () => {
-    const runner = renderRunner();
-
-    await act(async () => {
-      await runner.current({
-        operation: 'op',
-        errorMessage: 'e',
-        successHaptic: 'selection',
-        perform: async () => undefined,
-      });
-    });
-
-    expect(mockHaptics.selection).toHaveBeenCalled();
-    expect(mockHaptics.success).not.toHaveBeenCalled();
-  });
-
   it('fires no success haptic when told none', async () => {
     const runner = renderRunner();
 

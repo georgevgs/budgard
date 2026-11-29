@@ -20,7 +20,7 @@ export const useProGate = () => {
   const { t } = useTranslation();
 
   // True when the action may proceed. When it may not, this explains the limit
-  // (where the gate has a message) and opens the upgrade flow, so callers read
+  // and opens the upgrade flow, so callers read
   // as `if (!allow('categories', categories.length)) return;`.
   const allow = useCallback(
     (
@@ -44,7 +44,7 @@ export const useProGate = () => {
       // upgrade dialog asks them for money.
       if (isCapGate(gate)) {
         toast({ title: t(gate.messageKey, { limit: gate.limit }) });
-      } else if (gate.messageKey) {
+      } else {
         toast({ title: t(gate.messageKey) });
       }
 

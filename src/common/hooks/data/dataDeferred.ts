@@ -8,7 +8,7 @@ export const fetchDeferredData = async (
   signal: AbortSignal,
 ): Promise<void> => {
   const recurringIncomes = await dataService.getRecurringIncomes(
-    session.ownerId,
+    session.userId,
     signal,
   );
   signal.throwIfAborted();

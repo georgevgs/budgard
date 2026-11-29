@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  areaPath,
   bandScale,
   linePath,
   linearScale,
   niceMax,
   niceTicks,
-  pointScale,
 } from '@/common/components/charts/chartScales';
 
 const plot = { left: 40, top: 8, width: 300, height: 200 };
@@ -33,30 +31,6 @@ describe('linearScale', () => {
 
     expect(scale.to(42)).toBe(100);
     expect(Number.isNaN(scale.to(42))).toBe(false);
-  });
-});
-
-describe('pointScale', () => {
-  it('spans the full plot width', () => {
-    const scale = pointScale(5, plot);
-
-    expect(scale.at(0)).toBe(40);
-    expect(scale.at(4)).toBe(340);
-  });
-
-  it('finds the nearest index for a pointer position', () => {
-    const scale = pointScale(5, plot);
-
-    expect(scale.indexAt(40)).toBe(0);
-    expect(scale.indexAt(120)).toBe(1);
-    expect(scale.indexAt(9999)).toBe(4);
-    expect(scale.indexAt(-9999)).toBe(0);
-  });
-
-  it('centres a single point', () => {
-    const scale = pointScale(1, plot);
-
-    expect(scale.at(0)).toBe(190);
   });
 });
 
@@ -99,22 +73,11 @@ describe('paths', () => {
     [20, 5],
   ];
 
-  it('draws straight segments when not smoothing', () => {
-    expect(linePath(points, false)).toBe('M0,10 L10,0 L20,5');
-  });
-
-  it('draws cubic segments when smoothing', () => {
-    expect(linePath(points, true)).toContain('C');
-  });
-
-  it('closes an area down to the baseline', () => {
-    const path = areaPath(points, false, 100);
-
-    expect(path.endsWith('L20,100 L0,100 Z')).toBe(true);
+  it('draws straight segments', () => {
+    expect(linePath(points)).toBe('M0,10 L10,0 L20,5');
   });
 
   it('returns nothing for no points rather than a broken path', () => {
-    expect(linePath([], true)).toBe('');
-    expect(areaPath([], true, 100)).toBe('');
+    expect(linePath([])).toBe('');
   });
 });

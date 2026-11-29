@@ -72,7 +72,7 @@ const performFetch = async (
   const writeMark = session.localWrites.mark();
   try {
     const { expenses, incomes, ...values } = await fetchEssentialData(
-      session.ownerId,
+      session.userId,
       controller.signal,
       sinceDate,
     );
@@ -163,17 +163,17 @@ const readWindowStart = (
 // together and committed in one go. Other summaries load independently;
 // data used only by a form or settings screen loads on demand.
 const fetchEssentialData = async (
-  ownerId: string,
+  userId: string,
   signal: AbortSignal,
   recentCutoff: string | undefined,
 ) => {
   const [categories, expenses, incomes, recurringExpenses, budget] =
     await Promise.all([
-      dataService.getCategories(ownerId, signal),
-      dataService.getExpenses(ownerId, signal, recentCutoff),
-      dataService.getIncomes(ownerId, signal, recentCutoff),
-      dataService.getRecurringExpenses(ownerId, signal),
-      dataService.getBudget(ownerId, signal),
+      dataService.getCategories(userId, signal),
+      dataService.getExpenses(userId, signal, recentCutoff),
+      dataService.getIncomes(userId, signal, recentCutoff),
+      dataService.getRecurringExpenses(userId, signal),
+      dataService.getBudget(userId, signal),
     ]);
 
   return {

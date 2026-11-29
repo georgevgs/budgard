@@ -247,17 +247,32 @@ BEGIN
   INSERT INTO public.expenses (user_id, amount, description, date)
   VALUES (other_uuid, 1, 'Own space fixture', CURRENT_DATE);
 
-  BEGIN
-    INSERT INTO public.expenses (user_id, amount, description, date, created_by)
-    VALUES (other_uuid, 1, 'Forged creator fixture', CURRENT_DATE, owner_uuid);
-    RAISE EXCEPTION 'An expense was recorded under another creator';
-  EXCEPTION WHEN insufficient_privilege THEN NULL;
-  END;
-
   IF to_regclass('public.household_shares') IS NOT NULL
      OR to_regprocedure('public.accept_household_invite(uuid)') IS NOT NULL
      OR to_regprocedure('public.create_household_invite(text)') IS NOT NULL THEN
     RAISE EXCEPTION 'Household sharing was not removed';
+  END IF;
+
+  IF to_regprocedure('public.process_recurring_expenses(uuid,date)') IS NOT NULL
+     OR to_regprocedure('public.get_upcoming_recurring_expenses(uuid,integer)') IS NOT NULL
+     OR to_regprocedure('public.get_weekly_recap_push_users(date)') IS NOT NULL
+     OR to_regprocedure('private.prevent_expense_creator_change()') IS NOT NULL
+     OR EXISTS (
+       SELECT 1 FROM pg_catalog.pg_attribute AS col
+       WHERE NOT col.attisdropped AND col.attnum > 0
+         AND (col.attrelid, col.attname) IN (
+           ('public.expenses'::regclass, 'debt_id'),
+           ('public.expenses'::regclass, 'goal_id'),
+           ('public.expenses'::regclass, 'financial_connection_id'),
+           ('public.expenses'::regclass, 'external_transaction_id'),
+           ('public.expenses'::regclass, 'savings_allocation_amount'),
+           ('public.expenses'::regclass, 'created_by'),
+           ('public.recurring_suggestion_dismissals'::regclass, 'dismissed_by'),
+           ('public.user_budgets'::regclass, 'daily_reminder_hour'),
+           ('public.user_budgets'::regclass, 'notification_preferences')
+         )
+     ) THEN
+    RAISE EXCEPTION 'A removed feature object came back';
   END IF;
 END;
 $$;

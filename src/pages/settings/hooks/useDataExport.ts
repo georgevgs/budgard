@@ -5,7 +5,7 @@ import { captureException } from '@/config/sentry';
 import { dataService } from '@/common/api/dataService';
 import { useDataConfig } from '@/common/contexts/DataContext';
 import { toast } from '@/common/hooks/useToast';
-import { useFinancialSpace } from '@/common/contexts/FinancialSpaceContext';
+import { useAuth } from '@/common/contexts/AuthContext';
 import { todayIso } from '@/constants/dates';
 import { downloadBlob } from '@/constants/download';
 
@@ -13,7 +13,7 @@ import { downloadBlob } from '@/constants/download';
 // the server so the file is complete even when the UI has only loaded recent
 // history. Receipt images live in storage and are not included.
 export const useDataExport = () => {
-  const { activeOwnerId } = useFinancialSpace();
+  const { userId } = useAuth();
   const { t } = useTranslation();
   const { monthlyBudget, defaultCurrency, defaultSavingsPct } = useDataConfig();
   const [isExporting, setIsExporting] = useState(false);
@@ -31,14 +31,14 @@ export const useDataExport = () => {
         templates,
         categoryBudgets,
       ] = await Promise.all([
-        dataService.getCategories(activeOwnerId),
-        dataService.getTags(activeOwnerId),
-        dataService.getExpenses(activeOwnerId),
-        dataService.getIncomes(activeOwnerId),
-        dataService.getRecurringExpenses(activeOwnerId),
-        dataService.getRecurringIncomes(activeOwnerId),
-        dataService.getTemplates(activeOwnerId),
-        dataService.getCategoryBudgets(activeOwnerId),
+        dataService.getCategories(userId),
+        dataService.getTags(userId),
+        dataService.getExpenses(userId),
+        dataService.getIncomes(userId),
+        dataService.getRecurringExpenses(userId),
+        dataService.getRecurringIncomes(userId),
+        dataService.getTemplates(userId),
+        dataService.getCategoryBudgets(userId),
       ]);
 
       const payload = {
@@ -73,7 +73,7 @@ export const useDataExport = () => {
       });
     }
     setIsExporting(false);
-  }, [activeOwnerId, monthlyBudget, defaultCurrency, defaultSavingsPct, t]);
+  }, [userId, monthlyBudget, defaultCurrency, defaultSavingsPct, t]);
 
   return { isExporting, handleExport };
 };

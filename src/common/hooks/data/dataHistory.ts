@@ -41,12 +41,12 @@ const fetchHistoryTopUp = async (
   session: DataSession,
   signal: AbortSignal,
 ): Promise<void> => {
-  const { ownerId, setters } = session;
+  const { userId, setters } = session;
   const recentCutoff = getRecentCutoff();
   try {
     const [expenses, incomes] = await Promise.all([
-      dataService.getExpenses(ownerId, signal, undefined, recentCutoff),
-      dataService.getIncomes(ownerId, signal, undefined, recentCutoff),
+      dataService.getExpenses(userId, signal, undefined, recentCutoff),
+      dataService.getIncomes(userId, signal, undefined, recentCutoff),
     ]);
     if (signal.aborted) {
       return;

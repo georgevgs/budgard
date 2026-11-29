@@ -7,7 +7,7 @@ const migration = readFileSync(
 );
 const service = readFileSync('src/common/api/productEventService.ts', 'utf8');
 const vocabularyMigration = readFileSync(
-  'supabase/migrations/20261004171713_product_event_retention_and_usage.sql',
+  'supabase/migrations/20261129200000_drop_dead_objects.sql',
   'utf8',
 );
 

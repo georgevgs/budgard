@@ -39,27 +39,8 @@ export const linearScale = (
   };
 };
 
-// Evenly spaced positions for a categorical axis. Line and area series sit ON
-// the positions; bars are centred on them and share the band between.
-export const pointScale = (count: number, plot: Plot) => {
-  if (count <= 1) {
-    const centre = plot.left + plot.width / 2;
-
-    return { at: () => centre, step: plot.width, indexAt: () => 0 };
-  }
-
-  const step = plot.width / (count - 1);
-
-  return {
-    at: (index: number) => plot.left + index * step,
-    step,
-    indexAt: (pixel: number) =>
-      clamp(Math.round((pixel - plot.left) / step), 0, count - 1),
-  };
-};
-
-// Bars need a slot rather than a position, so the first and last are not half
-// off the edge of the plot the way a point scale would put them.
+// Evenly spaced slots for a categorical axis. Bars are centred on them and
+// share the band, and line marks sit on the same centres so the two line up.
 export const bandScale = (count: number, plot: Plot) => {
   const band = plot.width / Math.max(count, 1);
 
@@ -69,16 +50,6 @@ export const bandScale = (count: number, plot: Plot) => {
     indexAt: (pixel: number) =>
       clamp(Math.floor((pixel - plot.left) / band), 0, Math.max(count - 1, 0)),
   };
-};
-
-// A chart holding bars puts its line marks on band centres so the two line up;
-// otherwise points sit on the plot edges and use the full width.
-export const scaleFor = (hasBars: boolean, count: number, plot: Plot) => {
-  if (hasBars) {
-    return bandScale(count, plot);
-  }
-
-  return pointScale(count, plot);
 };
 
 // Axis labels land on round numbers rather than wherever the data happens to
@@ -110,11 +81,7 @@ export const niceMax = (max: number, count = 4): number => {
   return ticks[ticks.length - 1] || 1;
 };
 
-// Builds the `d` of a polyline through the given points. `smooth` uses a
-// monotone-ish cubic: control points sit on the horizontal midpoint, which
-// keeps the curve from overshooting past a local maximum the way a plain
-// cardinal spline does — an overshoot on a spending chart draws a peak that
-// never happened.
+// Builds the `d` of a polyline through the given points.
 const moveOrLine = (index: number): string => {
   if (index === 0) {
     return 'M';
@@ -123,45 +90,10 @@ const moveOrLine = (index: number): string => {
   return 'L';
 };
 
-export const linePath = (
-  points: readonly [number, number][],
-  isSmooth: boolean,
-): string => {
-  if (points.length === 0) {
-    return '';
-  }
-  if (points.length === 1 || !isSmooth) {
-    return points
-      .map(([x, y], index) => `${moveOrLine(index)}${round(x)},${round(y)}`)
-      .join(' ');
-  }
-
-  let path = `M${round(points[0][0])},${round(points[0][1])}`;
-  for (let index = 1; index < points.length; index += 1) {
-    const [previousX, previousY] = points[index - 1];
-    const [x, y] = points[index];
-    const midX = (previousX + x) / 2;
-    path += ` C${round(midX)},${round(previousY)} ${round(midX)},${round(y)} ${round(x)},${round(y)}`;
-  }
-
-  return path;
-};
-
-// Closes a line path down to the baseline so it can be filled.
-export const areaPath = (
-  points: readonly [number, number][],
-  isSmooth: boolean,
-  baseline: number,
-): string => {
-  if (points.length === 0) {
-    return '';
-  }
-
-  const line = linePath(points, isSmooth);
-  const lastX = points[points.length - 1][0];
-  const firstX = points[0][0];
-
-  return `${line} L${round(lastX)},${round(baseline)} L${round(firstX)},${round(baseline)} Z`;
+export const linePath = (points: readonly [number, number][]): string => {
+  return points
+    .map(([x, y], index) => `${moveOrLine(index)}${round(x)},${round(y)}`)
+    .join(' ');
 };
 
 const clamp = (value: number, min: number, max: number): number => {

@@ -28,12 +28,6 @@ describe('countsAsSpending', () => {
     expect(countsAsSpending(row({ type: 'income' }))).toBe(false);
   });
 
-  // A debt payment leaves the account but reduces a liability rather than
-  // consuming anything, so it has never counted as spending.
-  it('never counts a debt payment', () => {
-    expect(countsAsSpending(row({ type: 'debt_payment' }))).toBe(false);
-  });
-
   it('does not count a row the user excluded', () => {
     expect(countsAsSpending(row({ is_excluded: true }))).toBe(false);
   });
@@ -109,9 +103,5 @@ describe('countsInTotals', () => {
     expect(countsInTotals(row({ type: 'income', is_excluded: true }))).toBe(
       false,
     );
-  });
-
-  it('drops a debt payment, which is neither spending nor income', () => {
-    expect(countsInTotals(row({ type: 'debt_payment' }))).toBe(false);
   });
 });

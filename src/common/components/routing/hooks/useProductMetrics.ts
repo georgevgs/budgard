@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import { useAuth } from '@/common/contexts/AuthContext';
-import { useFinancialSpace } from '@/common/contexts/FinancialSpaceContext';
 import { trackProductEvent } from '@/common/api/productEventService';
 import type { ProductEventName } from '@/common/api/productEventService';
 import { hasDataSnapshot } from '@/constants/dataCache';
@@ -9,15 +8,12 @@ export const useProductMetrics = (
   pathname: string,
   isInitialized: boolean,
 ): void => {
-  const { session } = useAuth();
-  const { activeOwnerId } = useFinancialSpace();
+  const { session, userId } = useAuth();
   const hasTrackedOpen = useRef(false);
   const hasTrackedToday = useRef(false);
   const lastVisit = useRef<string | null>(null);
   const initialPath = useRef(pathname);
-  const hadSnapshot = useRef(
-    hasDataSnapshot(`${session?.user.id ?? ''}:${activeOwnerId}`),
-  );
+  const hadSnapshot = useRef(hasDataSnapshot(userId));
 
   useEffect(() => {
     if (!session?.user.id || hasTrackedOpen.current) {

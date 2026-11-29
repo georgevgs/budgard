@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useDialogDirty } from '@/common/hooks/useDialogDirty';
 import {
@@ -11,7 +11,7 @@ import {
 import { Form } from '@/common/ui/form';
 import { useDataConfig } from '@/common/contexts/DataContext';
 import { useDateLocale } from '@/common/hooks/useDateLocale';
-import { useCurrencyConversion } from '@/pages/expenses/hooks/useCurrencyConversion';
+import { useCurrencyConversionCore } from '@/common/hooks/currency/useCurrencyConversionCore';
 import { useExpenseAttachments } from '@/pages/expenses/hooks/useExpenseAttachments';
 import { useDescriptionSuggestions } from '@/pages/expenses/hooks/useDescriptionSuggestions';
 import { useTagPicker } from '@/pages/expenses/hooks/useTagPicker';
@@ -82,7 +82,13 @@ export const ExpensesForm = ({
 
   useDialogDirty(form.formState.isDirty);
 
-  const conversion = useCurrencyConversion(form, expense);
+  const watchedAmount = useWatch({ control: form.control, name: 'amount' });
+  const watchedDate = useWatch({ control: form.control, name: 'date' });
+  const conversion = useCurrencyConversionCore(
+    watchedAmount,
+    watchedDate,
+    getOriginalCurrencyOrNull(expense),
+  );
   const suggestions = useDescriptionSuggestions(form);
   const tagPicker = useTagPicker(form);
   const { isSubmitting, handleSubmit } = useExpenseSubmit({
@@ -159,3 +165,11 @@ const renderDragHandle = () => (
     <div className="w-12 h-1.5 bg-muted-foreground/20 rounded-full" />
   </div>
 );
+
+const getOriginalCurrencyOrNull = (expense: Expense | undefined) => {
+  if (undefined === expense) {
+    return null;
+  }
+
+  return expense.original_currency ?? null;
+};

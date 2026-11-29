@@ -24,7 +24,7 @@ export const PullToRefreshIndicator = ({
     <>
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-[calc(var(--header-height)+env(safe-area-inset-top))] z-40 flex justify-center"
+        className="pointer-events-none fixed inset-x-0 top-[env(safe-area-inset-top)] z-40 flex justify-center"
       >
         <div className="pull-puck lift flex size-9 items-center justify-center rounded-full border border-border/70 bg-card">
           <ProgressRing />

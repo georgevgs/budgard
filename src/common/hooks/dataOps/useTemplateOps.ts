@@ -10,10 +10,10 @@ import {
   replaceById,
 } from '@/common/hooks/dataOps/helpers';
 import { useMutationRunner } from '@/common/hooks/dataOps/useMutationRunner';
-import { useFinancialSpace } from '@/common/contexts/FinancialSpaceContext';
+import { useAuth } from '@/common/contexts/AuthContext';
 
 export const useTemplateOps = () => {
-  const { activeOwnerId } = useFinancialSpace();
+  const { userId } = useAuth();
   const { isInitialized } = useDataConfig();
   const { setTemplates } = useDataActions();
   const { t } = useTranslation();
@@ -35,7 +35,7 @@ export const useTemplateOps = () => {
         errorMessage: t('templates.saveFailed'),
         successMessage: t('templates.saved'),
         optimistic: () => prependOptimistic(setTemplates, optimistic),
-        perform: () => dataService.createTemplate(templateData, activeOwnerId),
+        perform: () => dataService.createTemplate(templateData, userId),
         commit: (saved) =>
           setTemplates((prev) => replaceById(prev, optimistic.id, saved)),
       });
@@ -52,5 +52,5 @@ export const useTemplateOps = () => {
       });
 
     return { handleTemplateCreate, handleTemplateDelete };
-  }, [activeOwnerId, isInitialized, setTemplates, runMutation, t]);
+  }, [userId, isInitialized, setTemplates, runMutation, t]);
 };

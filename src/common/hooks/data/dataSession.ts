@@ -16,8 +16,7 @@ type DataFeedback = {
 // Each boot owns its request state. Disposing a session invalidates even
 // responses from services that settle after their signal was aborted.
 export type DataSession = {
-  ownerId: string;
-  spaceKey: string;
+  userId: string;
   setters: DataSetters;
   dispatch: (action: DataAction) => void;
   getFeedback: () => DataFeedback;
@@ -37,15 +36,13 @@ export type DataSession = {
 };
 
 export const createDataSession = (
-  ownerId: string,
-  spaceKey: string,
+  userId: string,
   setters: DataSetters,
   dispatch: (action: DataAction) => void,
   getFeedback: () => DataFeedback,
   localWrites: LocalWriteLog,
 ): DataSession => ({
-  ownerId,
-  spaceKey,
+  userId,
   setters,
   dispatch,
   getFeedback,
@@ -57,7 +54,7 @@ export const createDataSession = (
   optionalRequests: new Map(),
   lastFetchAt: 0,
   wasAborted: false,
-  isHydratedFromCache: hasDataSnapshot(spaceKey),
+  isHydratedFromCache: hasDataSnapshot(userId),
   isHistoryLoaded: false,
   isHistoryRequested: false,
   historyController: null,

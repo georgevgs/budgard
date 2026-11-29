@@ -6,7 +6,6 @@ import {
   useIncomesData,
   useRecurringData,
 } from '@/common/contexts/DataContext';
-import { useDateLocale } from '@/common/hooks/useDateLocale';
 import { useSpendingInsights } from '@/common/hooks/useSpendingInsights';
 import { useMonthlyPosition } from '@/common/hooks/useMonthlyPosition';
 import { computeUpcomingRecurringThisMonth } from '@/constants/forecast';
@@ -36,34 +35,13 @@ export const useTodayGuidance = (
   const { recurringExpenses } = useRecurringData();
   const { monthlyBudget, defaultCurrency } = useDataConfig();
   const { position } = useMonthlyPosition(expenses, now);
-  const dateLocale = useDateLocale();
   const monthKey = format(now, 'yyyy-MM');
-  const previousMonthKey = format(
-    new Date(now.getFullYear(), now.getMonth() - 1, 1),
-    'yyyy-MM',
-  );
 
   const model = useMemo(() => {
     const monthExpenses = expenses.filter(
       (expense) => expense.date.slice(0, 7) === monthKey,
     );
     const spentThisMonth = sumTransactions(monthExpenses);
-    const spentLastMonth = sumTransactions(
-      expenses.filter(
-        (expense) => expense.date.slice(0, 7) === previousMonthKey,
-      ),
-    );
-    // Same-day-of-month cut. Comparing a part-month against a whole one would
-    // tell every user on the 5th that they are doing brilliantly.
-    const spentLastMonthToDate = sumTransactions(
-      expenses.filter((expense) => {
-        if (expense.date.slice(0, 7) !== previousMonthKey) {
-          return false;
-        }
-
-        return Number(expense.date.slice(8, 10)) <= now.getDate();
-      }),
-    );
     const upcomingThisMonth = computeUpcomingRecurringThisMonth(
       recurringExpenses,
       now,
@@ -71,7 +49,6 @@ export const useTodayGuidance = (
     );
     const safeToSpend = position.available;
     const daysRemaining = getDaysInMonth(now) - now.getDate() + 1;
-    const dailyAllowance = computeDailyAllowance(safeToSpend, daysRemaining);
     const savingsCategoryIds = buildSavingsCategoryIds(expenseCategories);
     const typicalDay = computeTypicalDayOrNull(
       expenses,
@@ -111,23 +88,17 @@ export const useTodayGuidance = (
     });
 
     return {
-      monthExpenses,
       spentThisMonth,
       // What the budget ring reads: the same outflow Plan's decision card
       // splits into Spent / Due / Save, never below zero. `spentThisMonth` is
       // spending alone, for month-on-month comparison, and a refund-heavy
       // month could take it negative — which drew a ring of negative length.
       budgetSpent: position.spent,
-      spentLastMonth,
-      spentLastMonthToDate,
       upcomingThisMonth,
       safeToSpend,
-      dailyAllowance,
       typicalDay,
       daysRemaining,
       timeProgress,
-      everydayBudget,
-      everydayProgress,
       status,
       upcomingWeek: buildUpcomingBills(recurringExpenses, now, {
         withinDays: 7,
@@ -144,27 +115,25 @@ export const useTodayGuidance = (
     now,
     position.available,
     position.spent,
-    previousMonthKey,
     recurringExpenses,
   ]);
 
+  const { upcomingThisMonth, ...today } = model;
   const insights = useSpendingInsights({
     expenses,
     monthlyBudget,
     safeToSpend: model.safeToSpend,
     monthComparison: {
       thisMonthAmount: model.spentThisMonth,
-      lastMonthAmount: model.spentLastMonth,
     },
-    upcomingThisMonth: model.upcomingThisMonth,
+    upcomingThisMonth,
     categories: expenseCategories,
     defaultCurrency,
   });
 
   return {
-    ...model,
+    ...today,
     insights: insights.slice(0, 2),
-    monthLabel: format(now, 'LLLL', { locale: dateLocale }),
     greeting: resolveGreeting(now.getHours()),
     currency: defaultCurrency,
   };
@@ -184,20 +153,6 @@ const sumEverydaySpending = (
       )
       .map((expense) => expense.amount),
   );
-
-const computeDailyAllowance = (
-  safeToSpend: number | null,
-  daysRemaining: number,
-): number | null => {
-  if (safeToSpend === null) {
-    return null;
-  }
-  if (daysRemaining <= 0) {
-    return safeToSpend;
-  }
-
-  return safeToSpend / daysRemaining;
-};
 
 const TYPICAL_DAY_WINDOW = 60;
 

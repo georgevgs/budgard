@@ -48,10 +48,9 @@ describe('NavTabs', () => {
     expect(links[3].className).toContain('active');
   });
 
-  it('does not include Goals or Settings tabs (moved to header menus)', () => {
+  it('does not include a Settings tab (moved to the header menu)', () => {
     renderAt('/today');
 
-    expect(screen.queryByText('navigation.goals')).not.toBeInTheDocument();
     expect(screen.queryByText('navigation.settings')).not.toBeInTheDocument();
   });
 

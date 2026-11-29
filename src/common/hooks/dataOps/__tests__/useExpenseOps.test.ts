@@ -11,8 +11,8 @@ vi.mock('@/common/hooks/useToast', () => ({
   useToast: () => ({ toast: mockToast }),
 }));
 
-vi.mock('@/common/contexts/FinancialSpaceContext', () => ({
-  useFinancialSpace: () => ({ activeOwnerId: 'u1' }),
+vi.mock('@/common/contexts/AuthContext', () => ({
+  useAuth: () => ({ userId: 'u1' }),
 }));
 
 const mockShowErrorToast = vi.fn();
@@ -91,7 +91,6 @@ const makeExpense = (overrides: Partial<Expense> = {}): Expense =>
     amount: 3.5,
     category_id: 'c1',
     receipt_path: null,
-    debt_id: null,
     type: 'expense',
     created_at: '2026-08-01',
     ...overrides,

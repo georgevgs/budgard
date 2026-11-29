@@ -11,14 +11,14 @@ import { TransactionRulesSection } from '@/pages/settings/components/Transaction
 import type { TransactionRule } from '@/types/TransactionRule';
 
 const service = vi.hoisted(() => ({ getRules: vi.fn(), deleteRule: vi.fn() }));
-const space = vi.hoisted(() => ({ activeOwnerId: 'owner-1' }));
+const auth = vi.hoisted(() => ({ userId: 'owner-1' }));
 const showError = vi.hoisted(() => vi.fn());
 
 vi.mock('@/common/api/transactionRuleService', () => ({
   transactionRuleService: service,
 }));
-vi.mock('@/common/contexts/FinancialSpaceContext', () => ({
-  useFinancialSpace: () => space,
+vi.mock('@/common/contexts/AuthContext', () => ({
+  useAuth: () => auth,
 }));
 vi.mock('@/common/contexts/DataContext', () => ({
   useDataConfig: () => ({ isInitialized: true }),
@@ -63,7 +63,7 @@ const confirmDeletion = () =>
 
 beforeEach(() => {
   vi.resetAllMocks();
-  space.activeOwnerId = 'owner-1';
+  auth.userId = 'owner-1';
   service.getRules.mockResolvedValue([rule]);
   service.deleteRule.mockResolvedValue(undefined);
 });
@@ -134,7 +134,7 @@ describe('TransactionRulesSection', () => {
         }),
     );
     const { rerender } = render(view());
-    space.activeOwnerId = 'owner-2';
+    auth.userId = 'owner-2';
     service.getRules.mockResolvedValue([
       { ...rule, id: 'rule-2', user_id: 'owner-2', match_value: 'new owner' },
     ]);
@@ -158,7 +158,7 @@ describe('TransactionRulesSection', () => {
     openDeletion();
     confirmDeletion();
     await waitFor(() => expect(screen.queryByText('coffee')).toBeNull());
-    space.activeOwnerId = 'owner-2';
+    auth.userId = 'owner-2';
     service.getRules.mockResolvedValue([
       { ...rule, id: 'rule-2', user_id: 'owner-2', match_value: 'new owner' },
     ]);

@@ -31,8 +31,10 @@ const patterns = [
   { kind: 'function', verb: 'grants on', re: /grant\s+[\w\s,]+?\s+on\s+function\s+([\w".]+)/gi },
   { kind: 'function', verb: 'revokes on', re: /revoke\s+[\w\s,]+?\s+on\s+function\s+([\w".]+)/gi },
   { kind: 'trigger', verb: 'defines', re: /create\s+(?:or\s+replace\s+)?trigger\s+([\w".]+)/gi },
+  { kind: 'trigger', verb: 'drops', re: /drop\s+trigger\s+(?:if\s+exists\s+)?([\w".]+)/gi },
   { kind: 'policy', verb: 'defines', re: /create\s+policy\s+"?([^"\n]+?)"?\s+on/gi },
   { kind: 'index', verb: 'defines', re: /create\s+(?:unique\s+)?index\s+(?:concurrently\s+)?(?:if\s+not\s+exists\s+)?([\w".]+)/gi },
+  { kind: 'index', verb: 'drops', re: /drop\s+index\s+(?:concurrently\s+)?(?:if\s+exists\s+)?([\w".]+)/gi },
 ];
 
 const files = readdirSync(MIGRATIONS_DIR)
@@ -59,8 +61,15 @@ for (const file of files) {
 
       const hits = byName.get(name);
       // One line per migration per verb, however many statements it contains.
-      if (!hits.some((h) => h.file === file && h.verb === verb)) {
-        hits.push({ file, verb });
+      // The last position decides what a migration left behind when it drops
+      // and recreates the same object.
+      const existing = hits.find(
+        (hit) => hit.file === file && hit.verb === verb,
+      );
+      if (undefined === existing) {
+        hits.push({ file, verb, position: match.index });
+      } else {
+        existing.position = match.index;
       }
     }
   }
@@ -76,7 +85,16 @@ const section = (kind, title, note) => {
   for (const name of names) {
     const hits = byName.get(name);
     const created = hits.find((h) => h.verb === 'creates' || h.verb === 'defines');
-    const lifecycle = hits.filter((h) => h.verb === 'drops' || h.verb === 'creates' || h.verb === 'defines');
+    const lifecycle = hits
+      .filter(
+        (hit) =>
+          'drops' === hit.verb || 'creates' === hit.verb || 'defines' === hit.verb,
+      )
+      .sort(
+        (first, second) =>
+          first.file.localeCompare(second.file) ||
+          first.position - second.position,
+      );
     const dropped = lifecycle.length > 0 && lifecycle[lifecycle.length - 1].verb === 'drops';
     out += `### \`${name}\`${dropped ? ' — dropped' : ''}\n\n`;
     if (dropped) {

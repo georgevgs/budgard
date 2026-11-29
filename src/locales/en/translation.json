@@ -111,7 +111,6 @@
     "searchPlaceholder": "Search activity…",
     "searchLabel": "Search activity",
     "searchScope": "All time",
-    "filterLabel": "Filter activity",
     "filterByTag": "Filter activity by tag",
     "allTags": "All tags",
     "exportCsv": "Export CSV",
@@ -239,10 +238,6 @@
     "recurring": {
       "title": "Recurring expenses",
       "description": "{{count}} active recurring items"
-    },
-    "commitments": {
-      "title": "Coming up this month",
-      "summary": "{{amount}} across {{count}} planned payments in the next 30 days"
     },
     "gauge": {
       "title": "This month's budget",
@@ -424,7 +419,7 @@
     "deleteImpactSummary_other": "This category has {{count}} transactions totaling {{amount}}, going back to {{date}}. This can't be undone.",
     "kind": {
       "label": "50/30/20 bucket (optional)",
-      "helpText": "Classify this category for the spending split insight on your dashboard.",
+      "helpText": "Savings stays out of your spending pace and budget alerts.",
       "need": "Need",
       "want": "Want",
       "savings": "Savings"
@@ -830,9 +825,6 @@
       "title": "Last 6 months",
       "average": "Avg {{amount}}",
       "aria": "The last six months of spending. {{month}} so far: {{amount}}. Six-month average: {{average}}"
-    },
-    "whereItWent": {
-      "all": "All categories"
     }
   },
   "review": {
@@ -1048,8 +1040,7 @@
           "heading": "The data we store",
           "paragraphs": [
             "Your account is your email address — we use it to sign you in with one-time codes and to send account emails. No password is stored.",
-            "Everything you enter in the app is stored so we can show it back to you and sync it across your devices: expenses, income, merchants, transaction rules, categories, tags, budgets, goals, recurring expenses, debts, accounts and net-worth snapshots, plus your preferences such as language, currency, theme, Today layout and notification choices.",
-            "If you join household sharing, the owner and invited partner can both view and manage the financial records in that shared space. Either person can end access in Settings; billing, notification and security settings are never shared.",
+            "Everything you enter in the app is stored so we can show it back to you and sync it across your devices: expenses, income, merchants, transaction rules, categories, tags, budgets and recurring expenses, plus your preferences such as language, currency, theme and notification choices.",
             "If you send feedback or report a problem, we store the message with your account, the screen you sent it from and the app version so we can understand the request or fix the issue. Financial records are not attached automatically.",
             "If you turn on push notifications, we also store the push token your browser issues for your device."
           ]
@@ -1131,13 +1122,13 @@
         {
           "heading": "Your account",
           "paragraphs": [
-            "You sign in with one-time email codes, so your account is as safe as your inbox — keep access to your email secure. Each login belongs to one person; household sharing lets an invited partner collaborate through their own login."
+            "You sign in with one-time email codes, so your account is as safe as your inbox — keep access to your email secure. Each login belongs to one person."
           ]
         },
         {
           "heading": "Free and Pro",
           "paragraphs": [
-            "The core of Budgard is free. Pro is an optional paid subscription that unlocks additional features such as household sharing, account-funded investment goals, unlimited recurring expenses, full history and CSV exports.",
+            "The core of Budgard is free. Pro is an optional paid subscription that unlocks additional features such as unlimited recurring expenses, full history and CSV exports.",
             "Plans may evolve over time. If we materially reduce what Pro includes, we will tell you before your next renewal."
           ]
         },
@@ -1248,7 +1239,7 @@
       "body": "Today answers now. Activity remembers. Plan looks ahead. Trends shows the pattern. Every feature has a clear home, so the app never turns into a dashboard maze.",
       "today": {
         "title": "Know what today can hold",
-        "body": "Safe-to-spend, upcoming bills, budget pace and the tiles you choose — in your own order.",
+        "body": "Safe-to-spend, upcoming bills and budget pace, all on one screen.",
         "figure": "€742 safe",
         "caption": "after this month's spending and planned bills"
       },

@@ -1,7 +1,7 @@
 import {
   type Plot,
   type Scale,
-  scaleFor,
+  bandScale,
 } from '@/common/components/charts/chartScales';
 import type {
   ChartPoint,
@@ -55,12 +55,10 @@ type XAxisProps = {
   data: ChartPoint[];
   xKey: string;
   plot: Plot;
-  hasBars: boolean;
-  format?: (value: string, index: number) => string;
 };
 
-export const XAxis = ({ data, xKey, plot, hasBars, format }: XAxisProps) => {
-  const scale = scaleFor(hasBars, data.length, plot);
+export const XAxis = ({ data, xKey, plot }: XAxisProps) => {
+  const scale = bandScale(data.length, plot);
   const visible = visibleTickIndices(data.length, plot.width);
 
   return (
@@ -76,10 +74,10 @@ export const XAxis = ({ data, xKey, plot, hasBars, format }: XAxisProps) => {
             key={`${raw}-${index}`}
             x={scale.at(index)}
             y={plot.top + plot.height + 16}
-            textAnchor={anchorFor(index, data.length, hasBars)}
+            textAnchor="middle"
             className="fill-muted-foreground text-[11px]"
           >
-            {formatLabel(raw, index, format)}
+            {raw}
           </text>
         );
       })}
@@ -152,40 +150,6 @@ const gridOpacity = (tick: number): number => {
   }
 
   return 0.4;
-};
-
-// Edge labels on a point scale sit exactly on the plot boundary, so centring
-// them would hang half the text outside the chart.
-type TextAnchor = 'start' | 'middle' | 'end';
-
-const anchorFor = (
-  index: number,
-  count: number,
-  hasBars: boolean,
-): TextAnchor => {
-  if (hasBars) {
-    return 'middle';
-  }
-  if (index === 0) {
-    return 'start';
-  }
-  if (index === count - 1) {
-    return 'end';
-  }
-
-  return 'middle';
-};
-
-const formatLabel = (
-  raw: string,
-  index: number,
-  format?: (value: string, index: number) => string,
-): string => {
-  if (!format) {
-    return raw;
-  }
-
-  return format(raw, index);
 };
 
 const renderReferenceLabel = (

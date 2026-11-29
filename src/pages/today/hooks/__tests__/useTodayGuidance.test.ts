@@ -20,9 +20,6 @@ vi.mock('@/common/contexts/DataContext', () => ({
   }),
 }));
 
-vi.mock('@/common/hooks/useDateLocale', () => ({
-  useDateLocale: () => undefined,
-}));
 vi.mock('@/common/hooks/useSpendingInsights', () => ({
   useSpendingInsights: () => [],
 }));
@@ -94,8 +91,7 @@ describe('useTodayGuidance pace', () => {
       ]),
     );
 
-    expect(result.current.everydayBudget).toBe(400);
-    expect(Math.round(result.current.everydayProgress)).toBe(10);
+    expect(result.current.status).toBe('comfortable');
     expect(result.current.spentThisMonth).toBe(640);
   });
 
@@ -136,7 +132,6 @@ describe('useTodayGuidance pace', () => {
       useTodayGuidance([spend('rent', 1000, '2026-08-01', 'r1')]),
     );
 
-    expect(result.current.everydayBudget).toBe(0);
     expect(result.current.status).toBe('comfortable');
   });
 
@@ -151,20 +146,6 @@ describe('useTodayGuidance pace', () => {
     expect(result.current.safeToSpend).toBeNull();
   });
 
-  it('compares against the same day of last month, not the whole of it', () => {
-    atDay(10);
-    const { result } = renderHook(() =>
-      useTodayGuidance([
-        spend('now', 100, '2026-08-05'),
-        spend('then-early', 60, '2026-07-05'),
-        spend('then-late', 500, '2026-07-25'),
-      ]),
-    );
-
-    // Only the 5 July row falls on or before day 10.
-    expect(result.current.spentLastMonthToDate).toBe(60);
-  });
-
   it('paces on everyday spend only', () => {
     atDay(3);
     const { result } = renderHook(() =>
@@ -174,8 +155,8 @@ describe('useTodayGuidance pace', () => {
       ]),
     );
 
-    // 40 of the 400 everyday budget — the 600 rent is absent from the pace.
-    expect(Math.round(result.current.everydayProgress)).toBe(10);
+    // 40 of the 400 everyday budget, the 600 rent is absent from the pace.
+    expect(result.current.status).toBe('comfortable');
   });
 
   // Setting money aside is the opposite of a fast month. Counting the
@@ -188,7 +169,6 @@ describe('useTodayGuidance pace', () => {
     } as Expense;
     const { result } = renderHook(() => useTodayGuidance([toSavings]));
 
-    expect(result.current.everydayProgress).toBe(0);
     expect(result.current.status).toBe('comfortable');
   });
 });

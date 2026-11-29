@@ -6,13 +6,13 @@ import { authApi } from '@/common/api/authApi';
 import type { NotificationPreferenceKey } from '@/types/Budget';
 import { setScalarOptimistic } from '@/common/hooks/dataOps/helpers';
 import { useMutationRunner } from '@/common/hooks/dataOps/useMutationRunner';
-import { useFinancialSpace } from '@/common/contexts/FinancialSpaceContext';
+import { useAuth } from '@/common/contexts/AuthContext';
 
 // Every setting here is the same write: show the new value, save it, put the
 // old one back if that fails. None of them buzz on success — the control
 // moving under the user's finger is the confirmation.
 export const useSettingsOps = () => {
-  const { activeOwnerId } = useFinancialSpace();
+  const { userId } = useAuth();
   const {
     defaultCurrency,
     defaultSavingsPct,
@@ -37,8 +37,7 @@ export const useSettingsOps = () => {
         successHaptic: 'none',
         optimistic: () =>
           setScalarOptimistic(setDefaultCurrency, defaultCurrency, currency),
-        perform: () =>
-          dataService.updateDefaultCurrency(currency, activeOwnerId),
+        perform: () => dataService.updateDefaultCurrency(currency, userId),
       });
 
     const handleDailyReminderHourUpdate = (hour: number | null) =>
@@ -78,7 +77,7 @@ export const useSettingsOps = () => {
         successHaptic: 'none',
         optimistic: () =>
           setScalarOptimistic(setDefaultSavingsPct, defaultSavingsPct, pct),
-        perform: () => dataService.updateDefaultSavingsPct(pct, activeOwnerId),
+        perform: () => dataService.updateDefaultSavingsPct(pct, userId),
       });
 
     // No retry: re-running an account deletion on a tap is not a kindness.
@@ -102,7 +101,7 @@ export const useSettingsOps = () => {
       handleDeleteAccount,
     };
   }, [
-    activeOwnerId,
+    userId,
     defaultCurrency,
     defaultSavingsPct,
     dailyReminderHour,

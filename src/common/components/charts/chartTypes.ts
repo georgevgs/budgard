@@ -7,7 +7,7 @@ type TokenName = string;
 
 export type ChartPoint = Record<string, string | number | null | undefined>;
 
-type SeriesKind = 'area' | 'line' | 'bar';
+type SeriesKind = 'line' | 'bar';
 
 export type Series = {
   kind: SeriesKind;
@@ -16,14 +16,6 @@ export type Series = {
   // Legend and screen-reader name.
   label: string;
   color: TokenName;
-  // Lines only: draws dashed, for a projection or a cost basis — something
-  // that is modelled rather than measured.
-  isDashed?: boolean;
-  // Areas and lines only. Off for a step-like series where a curve would
-  // invent motion between two readings that never happened.
-  isSmooth?: boolean;
-  // Areas only: skip the gradient and draw the stroke alone.
-  shouldFill?: boolean;
 };
 
 export type ReferenceMarker = {
@@ -51,12 +43,10 @@ export type CartesianChartProps = {
   // Allows the y axis to run below zero, for a net figure that can be negative.
   shouldAllowNegative?: boolean;
   formatY?: (value: number) => string;
-  formatX?: (value: string, index: number) => string;
   reference?: ReferenceMarker;
   highlight?: ChartHighlight;
   renderTooltip?: (point: ChartPoint, index: number) => ReactNode;
   onPointClick?: (index: number) => void;
-  shouldShowLegend?: boolean;
   // Sentence describing the chart for anyone who cannot see it. Required —
   // an unlabelled chart is invisible to a screen reader, not merely awkward.
   ariaLabel: string;

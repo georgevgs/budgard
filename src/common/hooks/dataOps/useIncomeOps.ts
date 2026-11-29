@@ -16,7 +16,7 @@ import {
 } from '@/common/hooks/dataOps/helpers';
 import { mergeUniqueById } from '@/common/contexts/dataContextHelpers';
 import { useMutationRunner } from '@/common/hooks/dataOps/useMutationRunner';
-import { useFinancialSpace } from '@/common/contexts/FinancialSpaceContext';
+import { useAuth } from '@/common/contexts/AuthContext';
 
 type BulkIncomeRow = {
   date: string;
@@ -26,7 +26,7 @@ type BulkIncomeRow = {
 };
 
 export const useIncomeOps = () => {
-  const { activeOwnerId } = useFinancialSpace();
+  const { userId } = useAuth();
   const { isInitialized } = useDataConfig();
   const { setIncomes, refreshIncomes } = useDataActions();
   const { toast } = useToast();
@@ -42,7 +42,7 @@ export const useIncomeOps = () => {
       error: unknown,
     ): Promise<boolean> =>
       queueIncomeOffline(incomeData, incomeId, error, {
-        ownerId: activeOwnerId,
+        ownerId: userId,
         setIncomes,
         toast,
         t,
@@ -76,7 +76,7 @@ export const useIncomeOps = () => {
             return dataService.updateIncome(writeData, incomeId);
           }
 
-          return dataService.createIncome(writeData, activeOwnerId);
+          return dataService.createIncome(writeData, userId);
         },
         commit: (row) =>
           setIncomes((prev) => {
@@ -135,17 +135,17 @@ export const useIncomeOps = () => {
         perform: async () => {
           const created = await dataService.createIncomesBulk(
             incomesData,
-            activeOwnerId,
+            userId,
           );
           setIncomes((prev) => mergeUniqueById(prev, created));
-          await reconcileImportedRows(activeOwnerId, refreshIncomes);
+          await reconcileImportedRows(userId, refreshIncomes);
         },
       });
     };
 
     return { handleIncomeSubmit, handleIncomeDelete, handleBulkIncomeImport };
   }, [
-    activeOwnerId,
+    userId,
     isInitialized,
     setIncomes,
     refreshIncomes,

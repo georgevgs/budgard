@@ -1,8 +1,8 @@
 // Sentry records whole URLs: the page an error happened on, every fetch in a
 // trace, every navigation breadcrumb. In this app the query string is where
-// the sensitive part lives — a household invite token (`/join?token=…`) and
-// PostgREST filters that name ids, dates and amounts. The path says what
-// happened; the query says to whom. Only the path is sent.
+// the sensitive part lives, PostgREST filters that name ids, dates and
+// amounts. The path says
+// what happened; the query says to whom. Only the path is sent.
 
 type UrlBag = Record<string, unknown>;
 

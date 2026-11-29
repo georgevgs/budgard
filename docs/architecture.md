@@ -95,8 +95,7 @@ RootProvider
 AuthenticatedProviders             # behind the auth boundary only
   └── SubscriptionProvider
       └── UpgradeDialogProvider
-          └── FinancialSpaceProvider
-              └── DataProvider     # remounts when active owner changes
+          └── DataProvider         # remounts when the signed-in user changes
 ```
 
 Data and billing have no consumers on the landing or legal pages, so their
@@ -111,31 +110,28 @@ Responsible for:
 
 - Managing the Supabase authentication session
 - Listening to `onAuthStateChange`
-- Backing `useAuth()`, exported from `contexts/AuthContext.tsx`
+- Backing `useAuth()`, exported from `contexts/AuthContext.tsx`, which also
+  exposes `userId` (the session user's id, or `''` when signed out)
 
 ---
 
 ### DataProvider (`common/contexts/DataProvider.tsx`)
 
 Holds global app state and fetches it after login. Every read is explicitly
-scoped to `FinancialSpaceProvider.activeOwnerId`; the owner/member space key
-also scopes the local cache and offline queue. The consumer hooks live in
-`contexts/DataContext.tsx`.
+scoped to `useAuth().userId`, which also keys the local snapshot cache. The
+consumer hooks live in `contexts/DataContext.tsx`.
 
 `useDataLayer` composes the reducer, session lifecycle, snapshot persistence,
 and memoised context slices. `useDataLifecycle` owns one mutable request
-session per financial space; its helpers read that session only in effects
+session per signed-in user; its helpers read that session only in effects
 and action callbacks. Disposing it aborts primary, secondary and history reads
 and invalidates late refresh results and retry actions. The public setters and
 action identities stay stable while data changes.
 
-### FinancialSpaceProvider (`contexts/FinancialSpaceProvider.tsx`)
-
-Exposes `activeOwnerId`, which is always the signed-in user's id. Household
-sharing was removed from the app and the database: every finance table is
-still scoped through `private.can_access_financial_space()`, which now
-resolves to the caller's own id, and the owner id the client supplies is never
-an authorization decision.
+Household sharing was removed from the app and the database: every finance
+table is still scoped through `private.can_access_financial_space()`, which
+now resolves to the caller's own id, and the user id the client supplies is
+never an authorization decision.
 
 #### Fetch Strategy
 
@@ -316,26 +312,17 @@ months-stale PWA bundles with PGRST201.
 
 ## Transaction automation
 
-Statement imports and future provider rows enter the same pipeline:
+Statement imports enter one pipeline:
 
 1. Normalize the merchant and apply the highest-priority matching rule.
 2. Mark the row `pending` and show it in `/review`.
 3. Reconcile only exact recurring matches automatically; looser cadence
    patterns remain suggestions that require confirmation.
-4. Use provider external transaction ids as the idempotency boundary for
-   connected rows.
 
-The provider-neutral connection tables contain status and account mappings,
-never access tokens or raw provider payloads. A server-side provider adapter
-must normalize data and call the service-role-only
-`ingest_connected_transactions` RPC. Until an adapter and regulated provider
-are configured, the app truthfully offers statement import rather than a fake
-"connect bank" action. Settings → Imports and rules opens statement import
+Settings → Imports and rules opens statement import
 and lists owner-scoped transaction rules. Deletion uses `useTransactionRuleOps`
 and the shared mutation runner; failure restores the removed row. The old
-`/settings/connections` URL still resolves to this section. The frontend no
-longer queries inactive connection status; the database ingestion boundary
-and its security guards remain for a future adapter.
+`/settings/connections` URL still resolves to this section.
 
 ## Product usage lifecycle
 
@@ -528,10 +515,13 @@ Supabase PostgreSQL. Every table is RLS-protected and owner-scoped.
   `feedback_reports`, `product_events`
 - Dropped on 2026-11-29 by `20261129100000_drop_removed_features.sql`:
   `goals`, `no_spend_days`, `accounts`, `account_balances`, `debts`,
-  `user_ui_preferences`, `household_shares`, `financial_connections*`. The
-  plain columns `expenses.debt_id`, `goal_id`, `financial_connection_id`,
-  `external_transaction_id` and `recurring_expenses.linked_account_id` stay so
-  old bundles keep writing, only their foreign keys went
+  `user_ui_preferences`, `household_shares`, `financial_connections*`.
+- Dropped on 2026-11-29 by `20261129200000_drop_dead_objects.sql`: the plain
+  columns `expenses.debt_id`, `goal_id`, `financial_connection_id`,
+  `external_transaction_id` and `savings_allocation_amount`, the household
+  actor columns (`expenses.created_by`, `dismissed_by`), and the
+  `debt_payment` transaction type. `recurring_expenses.linked_account_id` stays
+  until old bundles age out
 
 Migrations are in `supabase/migrations/` and are append-only history — never
 edit an applied one. Run `supabase migration list --remote` to see what is
@@ -574,7 +564,7 @@ narrowing it.
 
 The data provider boots with a bounded 12-month transaction window. Activity
 requests the older tail for all-time search or an older selected month; Pro
-Trends and annual export request it when those screens mount. Concurrent
+Trends requests it when that screen mounts. Concurrent
 requests share one fetch, and routine foreground refreshes remain bounded.
 
 Recurring expense generation is **not** an edge function. It runs in Postgres:

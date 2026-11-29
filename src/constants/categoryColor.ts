@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 
-// Category, tag, goal, debt and account colours are user-picked hues stored as
-// raw hex, so they are the one part of the UI the design tokens cannot own.
+// Category and tag colours are user-picked hues stored as raw hex, so
+// they are the one part of the UI the design tokens cannot own.
 //
 // Two ways to draw one. A chart mark, a bar, a dot or a picker swatch carries
 // nothing that has to be read on it, so it gets the stored colour exactly as

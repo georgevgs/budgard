@@ -47,18 +47,16 @@ It's a PWA so it installs on your phone like a native app, syncs across devices,
 
 - Log one-off and recurring income alongside expenses
 - Net cash flow card (income − expenses) with savings rate
-- 50/30/20 ring (needs / wants / savings) computed live from your data
-- Optional savings allocation per income entry
 - Stored in a single transactions table with a `type` discriminator
 
 **Analytics**
 
 - Monthly spending snapshot with month-over-month comparison
-- Interactive area chart with clickable month drill-down — last 3 months free, full history with Pro
-- Category breakdown with sparkline trends and drill-down details
+- Interactive bar chart with clickable month drill-down — last 3 months free, full history with Pro
+- Category breakdown with drill-down details
 - Budget progress indicator with color-coded alerts
 - Proactive insights: weekly category anomalies, daily budget remaining, spending pace, and month-end projection
-- Cash flow trends and annual CSV export (Pro)
+- Cash flow trends and CSV export (Pro)
 
 **Budget**
 
@@ -67,42 +65,12 @@ It's a PWA so it installs on your phone like a native app, syncs across devices,
 - Real-time progress tracking with color-coded alerts at 80% and 100%
 - Budget reference line on analytics chart
 
-**Savings Goals** (Pro)
-
-- Create goals with a target amount and optional deadline
-- Link a goal to an investment account so progress is backed by its real balance
-- Invest yesterday's unspent daily allowance directly from Today
-- Visual progress bar with on-track / behind status
-- Edit or delete from a single goal card
-
-**Net Worth**
-
-- Manual accounts (checking, savings, cash, investment, other)
-- Snapshot-based balance history per account, with verb-style actions (Add money, Withdraw, Update value)
-- Net worth chart with month-over-month delta
-- Account groups roll up totals by category
-- Investment accounts get an annualized return (XIRR), cost-basis line on the per-account chart, and an allocation donut across holdings
-- Recurring expenses can target an investment account so contributions roll into the balance automatically
-
-**Debt Tracker**
-
-- Track debts with balance, APR, and minimum payment
-- Snowball or avalanche payoff plan with payoff date estimate
-- Log payments as linked expenses; balance auto-updates via DB trigger
-- Per-debt progress bar and detail sheet
-
 **Categories and Tags**
 
 - Custom categories with user-chosen colors and emoji icons
-- Categories can be tagged as Need, Want, or Savings to feed the 50/30/20 ring
+- Categories can be marked Need, Want or Savings, and Savings stays out of spending pace and budget alerts
 - Tags for finer-grained expense grouping
 - Filter by category or tag in the expense list
-
-**Household Sharing** (Pro)
-
-- Invite one partner into a shared financial space
-- Switch between personal and shared finances without sharing logins
-- Keep billing, notifications, push subscriptions, and security settings personal
 
 **Imports and Automation**
 
@@ -114,17 +82,15 @@ It's a PWA so it installs on your phone like a native app, syncs across devices,
 **Notifications**
 
 - Bill reminders for recurring expenses due tomorrow
-- Debt-payment reminders the day before they're due
 - Budget warning when monthly or per-category spend crosses 80%
 - Budget exceeded when monthly or per-category spend crosses 100%
 - Configurable daily reminder at the hour you choose
-- In-app weekly recap card every Monday summarizing the prior week
 - Per-type toggles in settings; works across mobile and desktop
 
 **Customization**
 
 - Three themes: dark, light, and Barbie
-- Seven accent colors: Sunset, Ocean, Lavender, Mint, Coral, Gold, Slate
+- Eight accent colors: Fanta, Hot coral, Solar, Cyber lime, Neon mint, Electric blue, Ultra violet, Voltage
 - English and Greek (auto-detected from browser)
 - Default currency setting
 
@@ -138,9 +104,9 @@ It's a PWA so it installs on your phone like a native app, syncs across devices,
 
 ## Free and Pro
 
-The core app is free — not a trial, not metered. The free plan includes unlimited expenses in 23 currencies, a monthly total budget, up to 3 recurring expenses, the last 3 months of analytics, and one tag per expense. Net worth and debt tracking are free too.
+The core app is free — not a trial, not metered. The free plan includes unlimited expenses in 23 currencies, a monthly total budget, up to 3 recurring expenses, the last 3 months of analytics, and one tag per expense.
 
-**Budgard Pro** — €1.99/month or €19.99/year — unlocks household sharing, account-funded investment goals, unlimited recurring expenses, full analytics history with cash flow trends, and CSV exports, plus early access to new features.
+**Budgard Pro** — €1.99/month or €19.99/year — unlocks unlimited recurring expenses, full analytics history with cash flow trends, and CSV exports, plus early access to new features.
 
 Payments run through Stripe as merchant of record; subscriptions are managed or cancelled anytime from Settings via the Stripe customer portal.
 
@@ -152,7 +118,7 @@ UI components from shadcn/ui, charts hand-rolled as inline SVG in `src/common/co
 
 ### Key architecture
 
-- **State**: Context API — `AuthContext` for sessions, `FinancialSpaceContext` for owner/household scope, and narrow `DataContext` slices so consumers don't re-render on unrelated mutations
+- **State**: Context API — `AuthContext` for sessions and the user id, and narrow `DataContext` slices so consumers don't re-render on unrelated mutations
 - **Data**: Supabase queries live at feature-root `*Api.ts` modules or `src/common/api/`; the last 12 months load first, with older history fetched on demand
 - **Mutations**: Operation hooks in `src/common/hooks/dataOps/*` share `useMutationRunner` for guards, optimistic updates, rollback and retries
 - **Validation**: Feature-local Zod schemas in `validations.ts`, shared primitives in `src/constants/validations.ts`, react-hook-form for forms

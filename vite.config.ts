@@ -15,7 +15,6 @@ import { PWA_NAVIGATION_DENYLIST } from "./src/boot/pwaNavigation.ts";
 // These suites need Node's WebCrypto or a replaceable window.location,
 // which jsdom's VM context does not provide. Keep their process isolation.
 const BROWSER_GLOBAL_TEST_FILES = [
-  'src/constants/__tests__/appLock.test.ts',
   'src/common/components/pro/__tests__/UpgradeDialog.test.tsx',
   'src/test/invariants/stripeWebhookHandler.test.ts',
 ];

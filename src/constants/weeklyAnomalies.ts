@@ -20,9 +20,6 @@ const WEEK_DAYS = 7;
 const BASELINE_WEEKS = 13;
 const BASELINE_DAYS = BASELINE_WEEKS * WEEK_DAYS;
 
-// Below this many weeks of history there is no usual week to compare with.
-const MIN_OBSERVED_WEEKS = 4;
-
 // A category must have enough baseline signal to compare against — otherwise
 // ratios explode on noise (one €40 expense 80 days ago vs €20 this week
 // shouldn't read as "2× normal").
@@ -45,27 +42,17 @@ export type WeeklyAnomaly = {
   deviations: number;
 };
 
-export type WeeklyRecap = {
-  windowStart: string;
-  windowEnd: string;
-  weekTotal: number;
-  weekCount: number;
-  baselineWeeklyAverage: number;
-  totalRatio: number | null;
-  anomalies: WeeklyAnomaly[];
-};
-
 type BuildArgs = {
   now: Date;
   expenses: Expense[];
   categories: Category[];
 };
 
-export const buildWeeklyRecap = ({
+export const buildWeeklyAnomalies = ({
   now,
   expenses,
   categories,
-}: BuildArgs): WeeklyRecap | null => {
+}: BuildArgs): WeeklyAnomaly[] => {
   // Window = last completed Mon–Sun. startOfWeek({ weekStartsOn: 1 }) gives
   // the Monday at the start of *this* week; the prior Sunday is one day
   // before that, and the prior Monday seven days before that.
@@ -78,47 +65,27 @@ export const buildWeeklyRecap = ({
   const windowEnd = format(windowEndDate, 'yyyy-MM-dd');
   const baselineStart = format(baselineStartDate, 'yyyy-MM-dd');
 
-  const spendable = expenses.filter(isSpendable);
+  const spendable = expenses.filter(countsAsSpending);
 
   const weekExpenses = spendable.filter(
-    (e) => e.date >= windowStart && e.date <= windowEnd,
+    (expense) => expense.date >= windowStart && expense.date <= windowEnd,
   );
 
-  if (weekExpenses.length === 0) {
-    return null;
+  if (0 < weekExpenses.length) {
+    const baselineExpenses = spendable.filter(
+      (expense) => expense.date >= baselineStart && expense.date < windowStart,
+    );
+
+    return computeAnomalies(
+      weekExpenses,
+      baselineExpenses,
+      categories,
+      baselineStartDate,
+      countObservedWeeks(spendable, baselineStartDate),
+    );
+  } else {
+    return [];
   }
-
-  const baselineExpenses = spendable.filter(
-    (e) => e.date >= baselineStart && e.date < windowStart,
-  );
-
-  const weekTotal = sumAmount(weekExpenses);
-  const baselineTotal = sumAmount(baselineExpenses);
-  const observedWeeks = countObservedWeeks(spendable, baselineStartDate);
-  const baselineWeeklyAverage = averageOrZero(baselineTotal, observedWeeks);
-  const totalRatio = ratioOrNull(
-    weekTotal,
-    baselineWeeklyAverage,
-    observedWeeks,
-  );
-
-  const anomalies = computeAnomalies(
-    weekExpenses,
-    baselineExpenses,
-    categories,
-    baselineStartDate,
-    observedWeeks,
-  );
-
-  return {
-    windowStart,
-    windowEnd,
-    weekTotal,
-    weekCount: weekExpenses.length,
-    baselineWeeklyAverage,
-    totalRatio,
-    anomalies,
-  };
 };
 
 // The baseline weeks the user was already tracking in. Weeks before their first
@@ -156,25 +123,6 @@ const averageOrZero = (total: number, weeks: number): number => {
     return 0;
   }
 };
-
-const ratioOrNull = (
-  weekTotal: number,
-  weeklyAverage: number,
-  observedWeeks: number,
-): number | null => {
-  if (MIN_OBSERVED_WEEKS <= observedWeeks && 0 < weeklyAverage) {
-    return weekTotal / weeklyAverage;
-  } else {
-    return null;
-  }
-};
-
-// Was `type !== 'debt_payment'` — now the same decision the rest of the app
-// makes in one place, including rows the user marked as not spending.
-const isSpendable = (e: Expense): boolean => countsAsSpending(e);
-
-const sumAmount = (rows: Expense[]): number =>
-  rows.reduce((sum, e) => sum + e.amount, 0);
 
 type CategoryBucket = {
   total: number;

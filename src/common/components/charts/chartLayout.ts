@@ -32,9 +32,9 @@ export const buildPlot = (
   };
 };
 
-// The vertical range every series has to fit inside. Bars always include zero
-// — a bar chart whose baseline is not zero misrepresents every comparison on
-// it — while a line chart of, say, net worth may legitimately start above it.
+// The vertical range every series has to fit inside. It always includes zero,
+// because a bar chart whose baseline is not zero misrepresents every comparison
+// on it.
 export const seriesExtent = (
   data: ChartPoint[],
   series: Series[],

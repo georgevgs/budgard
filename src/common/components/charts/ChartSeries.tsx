@@ -1,10 +1,8 @@
 import {
   type Plot,
   type Scale,
-  areaPath,
   bandScale,
   linePath,
-  scaleFor,
 } from '@/common/components/charts/chartScales';
 import type {
   ChartHighlight,
@@ -17,7 +15,6 @@ type Context = {
   plot: Plot;
   y: Scale;
   activeIndex: number | null;
-  hasBars: boolean;
   // How many bar series share each column, so a bar knows how wide its own
   // slot is. A series cannot work this out from itself.
   barCount: number;
@@ -79,35 +76,24 @@ const runsOf = (
 };
 
 const renderCurve = (series: Series, context: Context) => {
-  const { data, plot, y, activeIndex, hasBars } = context;
-  const scale = scaleFor(hasBars, data.length, plot);
+  const { data, plot, y, activeIndex } = context;
+  const scale = bandScale(data.length, plot);
   const xAt = (index: number) => scale.at(index);
   const values = valuesOf(data, series.key);
   const runs = runsOf(values, xAt, y);
-  const isSmooth = series.isSmooth !== false;
-  // The fill meets zero, not the floor of the plot. On a chart that runs below
-  // zero — a deviation from a personal baseline, a net cash flow — filling to
-  // the bottom would shade the area under a negative month as though it were
-  // the same quantity as the area above a positive one, when the two point in
-  // opposite directions. On a chart that never goes negative this is the floor
-  // anyway, so nothing else changes.
-  const baseline = clampToPlot(y.to(0), plot);
   const color = stroke(series.color);
-  const shouldShowFill = series.kind === 'area' && series.shouldFill !== false;
 
   return (
     <g key={series.key}>
-      {renderFills(shouldShowFill, runs, isSmooth, baseline, series.key)}
       {runs.map((run, runIndex) => (
         <path
           key={`line-${runIndex}`}
-          d={linePath(run, isSmooth)}
+          d={linePath(run)}
           fill="none"
           stroke={color}
           strokeWidth={2}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeDasharray={dashFor(series.isDashed)}
         />
       ))}
       {runs
@@ -118,39 +104,6 @@ const renderCurve = (series: Series, context: Context) => {
       {renderActiveDot(values, activeIndex, xAt, y, color)}
     </g>
   );
-};
-
-const renderFills = (
-  shouldShowFill: boolean,
-  runs: [number, number][][],
-  isSmooth: boolean,
-  baseline: number,
-  key: string,
-) => {
-  if (!shouldShowFill) {
-    return null;
-  }
-
-  return runs.map((run, runIndex) => (
-    <path
-      key={`fill-${runIndex}`}
-      d={areaPath(run, isSmooth, baseline)}
-      fill={`url(#chart-fill-${key})`}
-      stroke="none"
-    />
-  ));
-};
-
-const clampToPlot = (value: number, plot: Plot): number => {
-  return Math.min(Math.max(value, plot.top), plot.top + plot.height);
-};
-
-const dashFor = (isDashed: boolean | undefined): string | undefined => {
-  if (!isDashed) {
-    return undefined;
-  }
-
-  return '5 5';
 };
 
 // Only the hovered point gets a dot. A dot on every point turns a twelve-month

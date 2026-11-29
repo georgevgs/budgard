@@ -20,7 +20,6 @@ const makeSubscription = (
   trial_ends_at: null,
   renews_at: '2026-08-20T12:00:00Z',
   ends_at: null,
-  livemode: true,
   created_at: '2026-07-20T10:00:00Z',
   updated_at: '2026-07-20T10:00:00Z',
   ...overrides,

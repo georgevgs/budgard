@@ -78,12 +78,6 @@ export const BASE_TOKENS: TokenMap = {
     "'Commissioner', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif",
   '--font-sans':
     "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-  // Chrome above the content, which the bento redesign took to nothing: every
-  // screen now draws its own header and it scrolls away with the page. Kept as
-  // a token rather than deleted because the things that pin below the chrome —
-  // the Activity feed's day dividers, the pull-to-refresh indicator — should
-  // go on reading the height from one place if a bar ever comes back.
-  '--header-height': '0rem',
   // The dock is set in px, not rem. On iOS the root rem follows Dynamic Type,
   // and iOS itself never grows a tab bar with the text size, a rem dock grew
   // until it covered the screen it was meant to navigate.
@@ -116,7 +110,6 @@ const light: TokenMap = {
   '--background': neutral[30],
   '--foreground': neutral[900],
   '--card': neutral[0],
-  '--card-foreground': neutral[900],
   '--popover': neutral[0],
   '--popover-foreground': neutral[900],
   '--modal-scrim': neutral[900],
@@ -150,13 +143,9 @@ const light: TokenMap = {
   '--income-foreground': status.income.on,
   '--income-ink': status.income.ink,
   '--warning': status.warning.solid,
-  '--warning-foreground': status.warning.on,
   '--warning-ink': status.warning.ink,
   '--info': status.info.solid,
-  '--info-foreground': status.info.on,
-  '--info-ink': status.info.ink,
   '--radius': '1rem',
-  '--surface-ring': '1',
   // Alpha on the neutral drop shadow under a raised control. See `.lift` in
   // index.css — grey, never the accent.
   '--lift-strength': lift.light,
@@ -188,7 +177,6 @@ const dark: TokenMap = {
   '--background': ink[950],
   '--foreground': ink[50],
   '--card': ink[950],
-  '--card-foreground': ink[50],
   '--popover': ink[950],
   '--popover-foreground': ink[50],
   '--modal-scrim': ink[950],
@@ -218,12 +206,8 @@ const dark: TokenMap = {
   '--income-foreground': status.income.onDark,
   '--income-ink': status.income.inkDark,
   '--warning': status.warning.solidDark,
-  '--warning-foreground': status.warning.on,
   '--warning-ink': status.warning.inkDark,
   '--info': status.info.solidDark,
-  '--info-foreground': status.info.on,
-  '--info-ink': status.info.inkDark,
-  '--surface-ring': '1',
   '--lift-strength': lift.dark,
   '--panel-shadow-strength': '0',
   '--skeleton-sheen': '0 0% 100% / 0.07',
@@ -241,7 +225,6 @@ const barbieTheme: TokenMap = {
   '--background': barbie.canvas,
   '--foreground': barbie.ink,
   '--card': neutral[0],
-  '--card-foreground': barbie.ink,
   '--popover': neutral[0],
   '--popover-foreground': barbie.ink,
   '--modal-scrim': barbie.ink,
@@ -270,13 +253,9 @@ const barbieTheme: TokenMap = {
   '--income-foreground': status.income.on,
   '--income-ink': status.income.ink,
   '--warning': status.warning.solid,
-  '--warning-foreground': status.warning.on,
   '--warning-ink': status.warning.ink,
   '--info': status.info.solid,
-  '--info-foreground': status.info.on,
-  '--info-ink': status.info.ink,
   '--radius': '1.25rem',
-  '--surface-ring': '0.45',
   '--lift-strength': lift.barbie,
   '--glass-bg': barbie.glass,
   '--glass-alpha': '0.7',
@@ -311,7 +290,6 @@ export const HIGH_CONTRAST_THEMES: ThemeDefinition[] = [
       '--destructive': status.danger.ink,
       '--destructive-foreground': status.danger.on,
       '--info': status.info.ink,
-      '--info-foreground': status.info.on,
       '--muted-foreground': neutral[700],
       '--tile-ring': '0 0% 7% / 0.22',
       '--border': neutral[500],
@@ -326,7 +304,6 @@ export const HIGH_CONTRAST_THEMES: ThemeDefinition[] = [
       '--destructive': status.danger.ink,
       '--destructive-foreground': status.danger.on,
       '--info': status.info.ink,
-      '--info-foreground': status.info.on,
       '--muted-foreground': ink[50],
       '--tile-ring': '0 0% 100% / 0.22',
       '--border': ink[300],
@@ -343,7 +320,6 @@ export const HIGH_CONTRAST_THEMES: ThemeDefinition[] = [
       '--destructive': status.danger.ink,
       '--destructive-foreground': status.danger.on,
       '--info': status.info.ink,
-      '--info-foreground': status.info.on,
       '--muted-foreground': barbie.ink,
       '--tile-ring': `${barbie.rule} / 0.9`,
       '--border': barbie.mutedInk,

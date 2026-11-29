@@ -15,15 +15,11 @@ export type ProductEventName =
   | 'activity_opened'
   | 'trends_opened'
   | 'plan_opened'
-  | 'accounts_opened'
-  | 'goals_opened'
-  | 'debts_opened'
   | 'review_opened'
   | 'settings_opened'
   | 'receipt_scan_completed'
   | 'statement_import_completed'
   | 'csv_export_completed'
-  | 'annual_pdf_export_completed'
   | 'data_export_completed';
 
 export type ProductEventInput = {

@@ -65,7 +65,7 @@ this redesign overrides:
 - `LABEL_ON_FILL = 2.3` still holds for every new pairing (orange 2.47, green
   3.10, red 4.83). Keep it.
 - "ink tokens can be read on the canvas" will fail for `--income-ink` at 2.84:1.
-  Add an APCA helper to `src/design/contrast.ts` (APCA 0.0.98G-4g, the same
+  Add an APCA helper to `src/test/contrast.ts` (APCA 0.0.98G-4g, the same
   constants the canvas was checked with) and assert ink tokens at
   **Lc >= 50** on `--background`, with a comment pointing at Decision 3. Do not
   delete the test: change what it measures.
@@ -192,7 +192,7 @@ Run them in order on a branch, one phase per session, each ending green.
 > those docs or tests, and the files each phase will touch. Do not edit yet.
 
 **1. Tokens**
-> Implement README section 1. Add the APCA helper to `src/design/contrast.ts`
+> Implement README section 1. Add the APCA helper to `src/test/contrast.ts`
 > with unit tests against known values (white on #FF8300 is Lc about 53, black
 > on it about 55). Change the ink-on-canvas test to APCA Lc >= 50, keep
 > `LABEL_ON_FILL`. Update the palette.ts reasoning and docs/ui-rules.md colour

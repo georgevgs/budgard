@@ -1,8 +1,8 @@
 import type { Expense } from '@/types/Expense';
 
 // A tag "belongs" to an expense when it is the primary tag OR one of the
-// Pro-only extras. Every feature that means "expense has this tag" (filtering,
-// tag goals, …) must check both, so the rule lives in one place.
+// Pro-only extras. Every feature that means "expense has this tag" (filtering)
+// must check both, so the rule lives in one place.
 export const expenseHasTag = (expense: Expense, tagId: string): boolean => {
   if (expense.tag_id === tagId) {
     return true;

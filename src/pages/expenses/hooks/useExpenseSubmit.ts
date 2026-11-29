@@ -5,7 +5,7 @@ import { useAuth } from '@/common/contexts/AuthContext';
 import { collectExpenseTagIds } from '@/constants/expenseTags';
 import { prepareStoredTransactionAmount } from '@/constants/transactionAmount';
 import type { ReceiptOptions } from '@/common/hooks/dataOps/useExpenseOps';
-import type { UseCurrencyConversionCoreReturn } from '@/pages/expenses/hooks/useCurrencyConversion';
+import type { UseCurrencyConversionCoreReturn } from '@/common/hooks/currency/useCurrencyConversionCore';
 import type { ExpenseFormData } from '@/pages/expenses/validations';
 import type { ExpenseWritePayload } from '@/common/api/dataService';
 import type { Expense } from '@/types/Expense';

@@ -2,19 +2,16 @@ import { useEffect, useRef } from 'react';
 import { toSnapshot, type DataState } from '@/common/hooks/data/dataReducer';
 import { saveDataSnapshot } from '@/constants/dataCache';
 
-export const useDataSnapshot = (
-  data: DataState,
-  spaceKey: string | null,
-): void => {
+export const useDataSnapshot = (data: DataState, userId: string): void => {
   const persistRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    if (!data.isInitialized || !spaceKey) {
+    if (false === data.isInitialized || '' === userId) {
       persistRef.current = null;
 
       return;
     }
-    const persist = () => saveDataSnapshot(spaceKey, toSnapshot(data));
+    const persist = () => saveDataSnapshot(userId, toSnapshot(data));
     persistRef.current = persist;
     const timer = setTimeout(persist, 2000);
 
@@ -22,7 +19,7 @@ export const useDataSnapshot = (
       clearTimeout(timer);
       persistRef.current = null;
     };
-  }, [data, spaceKey]);
+  }, [data, userId]);
 
   useEffect(() => {
     // Flush the latest committed data before iOS freezes the page, including

@@ -10,7 +10,7 @@ export const isSameName = (a: string, b: string): boolean =>
   toNameKey(a) === toNameKey(b);
 
 // PostgREST's code for a unique_violation: the local list was stale — another
-// device or the household partner took the name first.
+// device took the name first.
 export const isNameConflictError = (error: unknown): boolean => {
   if (!error || typeof error !== 'object') {
     return false;

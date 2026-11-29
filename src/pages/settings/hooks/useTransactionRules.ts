@@ -1,24 +1,24 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useFinancialSpace } from '@/common/contexts/FinancialSpaceContext';
+import { useAuth } from '@/common/contexts/AuthContext';
 import { transactionRuleService } from '@/common/api/transactionRuleService';
 import type { TransactionRule } from '@/types/TransactionRule';
 
 export const useTransactionRules = () => {
-  const { activeOwnerId } = useFinancialSpace();
-  const [state, setState] = useState(() => initialState(activeOwnerId));
+  const { userId } = useAuth();
+  const [state, setState] = useState(() => initialState(userId));
   const [revision, setRevision] = useState(0);
-  if (state.ownerId !== activeOwnerId) {
-    setState(initialState(activeOwnerId));
+  if (state.ownerId !== userId) {
+    setState(initialState(userId));
   }
 
   useEffect(() => {
     const controller = new AbortController();
     void transactionRuleService
-      .getRules(activeOwnerId, controller.signal)
+      .getRules(userId, controller.signal)
       .then((rules) => {
         if (!controller.signal.aborted) {
           setState({
-            ownerId: activeOwnerId,
+            ownerId: userId,
             rules,
             isLoading: false,
             hasError: false,
@@ -28,7 +28,7 @@ export const useTransactionRules = () => {
       .catch(() => {
         if (!controller.signal.aborted) {
           setState({
-            ownerId: activeOwnerId,
+            ownerId: userId,
             rules: [],
             isLoading: false,
             hasError: true,
@@ -37,7 +37,7 @@ export const useTransactionRules = () => {
       });
 
     return () => controller.abort();
-  }, [activeOwnerId, revision]);
+  }, [userId, revision]);
 
   const setRules = useCallback(
     (
@@ -45,7 +45,7 @@ export const useTransactionRules = () => {
         TransactionRule[] | ((current: TransactionRule[]) => TransactionRule[]),
     ) => {
       setState((current) => {
-        if (current.ownerId !== activeOwnerId) {
+        if (current.ownerId !== userId) {
           return current;
         }
         let rules: TransactionRule[];
@@ -58,11 +58,11 @@ export const useTransactionRules = () => {
         return { ...current, rules };
       });
     },
-    [activeOwnerId],
+    [userId],
   );
 
   const retry = () => {
-    setState(initialState(activeOwnerId));
+    setState(initialState(userId));
     setRevision((current) => current + 1);
   };
 

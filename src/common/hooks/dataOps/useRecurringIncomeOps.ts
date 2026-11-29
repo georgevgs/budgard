@@ -12,10 +12,10 @@ import {
   replaceById,
 } from '@/common/hooks/dataOps/helpers';
 import { useMutationRunner } from '@/common/hooks/dataOps/useMutationRunner';
-import { useFinancialSpace } from '@/common/contexts/FinancialSpaceContext';
+import { useAuth } from '@/common/contexts/AuthContext';
 
 export const useRecurringIncomeOps = () => {
-  const { activeOwnerId } = useFinancialSpace();
+  const { userId } = useAuth();
   const { isInitialized } = useDataConfig();
   const { setRecurringIncomes, refreshIncomes } = useDataActions();
   const { t } = useTranslation();
@@ -50,7 +50,7 @@ export const useRecurringIncomeOps = () => {
             return dataService.updateRecurringIncome(incomeData, incomeId);
           }
 
-          return dataService.createRecurringIncome(incomeData, activeOwnerId);
+          return dataService.createRecurringIncome(incomeData, userId);
         },
         commit: (saved) =>
           setRecurringIncomes((prev) => {
@@ -109,7 +109,7 @@ export const useRecurringIncomeOps = () => {
       handleRecurringIncomeToggle,
     };
   }, [
-    activeOwnerId,
+    userId,
     isInitialized,
     setRecurringIncomes,
     refreshIncomes,

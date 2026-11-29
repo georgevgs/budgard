@@ -14,7 +14,7 @@ export const useActivityCsvExport = (
   const { t } = useTranslation();
   const { categories } = useCategoriesData();
   const tags = useTagsData();
-  const { isPro, allow } = useProGate();
+  const { allow } = useProGate();
   const { toast } = useToast();
 
   const handleExport = useCallback(() => {
@@ -40,6 +40,5 @@ export const useActivityCsvExport = (
   return {
     handleExport,
     isExportDisabled: transactions.length === 0,
-    isPro,
   };
 };

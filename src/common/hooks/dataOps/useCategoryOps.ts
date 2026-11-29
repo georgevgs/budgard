@@ -11,13 +11,13 @@ import {
   replaceById,
 } from '@/common/hooks/dataOps/helpers';
 import { useMutationRunner } from '@/common/hooks/dataOps/useMutationRunner';
-import { useFinancialSpace } from '@/common/contexts/FinancialSpaceContext';
+import { useAuth } from '@/common/contexts/AuthContext';
 
 // Categories are embedded in expense and income rows, so editing one has to
 // sweep those slices too — and put all of them back together on failure.
 // That is why these keep bespoke optimistic closures.
 export const useCategoryOps = () => {
-  const { activeOwnerId } = useFinancialSpace();
+  const { userId } = useAuth();
   const { isInitialized } = useDataConfig();
   const {
     setCategories,
@@ -57,7 +57,7 @@ export const useCategoryOps = () => {
           return () =>
             setCategories((prev) => prev.filter((c) => c.id !== optimistic.id));
         },
-        perform: () => dataService.createCategory(categoryData, activeOwnerId),
+        perform: () => dataService.createCategory(categoryData, userId),
         commit: (saved) =>
           setCategories((prev) =>
             sortByName([...prev.filter((c) => c.id !== optimistic.id), saved]),
@@ -118,8 +118,7 @@ export const useCategoryOps = () => {
         operation: 'createCategoriesBulk',
         shouldSkip,
         errorMessage: t('categories.toasts.bulkCreateFailed'),
-        perform: () =>
-          dataService.createCategories(categoriesData, activeOwnerId),
+        perform: () => dataService.createCategories(categoriesData, userId),
         commit: (created) =>
           setCategories((previous) =>
             sortByName(appendNewById(previous, created)),
@@ -134,7 +133,7 @@ export const useCategoryOps = () => {
       handleCategoriesAddBulk,
     };
   }, [
-    activeOwnerId,
+    userId,
     isInitialized,
     setCategories,
     setExpenses,

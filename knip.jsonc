@@ -38,12 +38,7 @@
   // The stub deliberately mirrors the real package surface, named export and
   // default both, so an incidental import of either still resolves. That is a
   // duplicate export on purpose; the reasoning is at the top of the file.
-  "ignore": [
-    "src/config/realtimeStub.ts",
-    // Contrast calculations validate token pairs in tests; they are not
-    // browser code. Keep this independent validation implementation.
-    "src/design/contrast.ts",
-  ],
+  "ignore": ["src/config/realtimeStub.ts"],
 
   "ignoreDependencies": [
     // scripts/edgeDependencies.mjs spawns the pinned local Deno executable.

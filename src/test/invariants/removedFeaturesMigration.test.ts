@@ -10,6 +10,14 @@ const sql = readFileSync(
   'utf8',
 );
 
+const deadObjectsSql = readFileSync(
+  path.resolve(
+    __dirname,
+    '../../../supabase/migrations/20261129200000_drop_dead_objects.sql',
+  ),
+  'utf8',
+);
+
 const DROPPED_TABLES = [
   'financial_connection_accounts',
   'financial_connections',
@@ -68,11 +76,19 @@ describe('removed features migration', () => {
     }
   });
 
-  it('keeps the creator check on expense inserts', () => {
-    const start = sql.indexOf('ALTER POLICY "Household can create expenses"');
-    const statement = sql.slice(start, sql.indexOf(');\n', start));
+  it('drops the creator check from expense inserts with the column', () => {
+    const start = deadObjectsSql.indexOf(
+      'ALTER POLICY "Household can create expenses"',
+    );
+    const statement = deadObjectsSql.slice(
+      start,
+      deadObjectsSql.indexOf(');\n', start),
+    );
 
-    expect(statement).toContain('created_by = (SELECT auth.uid())');
+    expect(start).toBeGreaterThan(-1);
+    expect(statement).toContain('private.can_access_financial_space(');
+    expect(statement).not.toContain('created_by');
+    expect(deadObjectsSql).toContain('DROP COLUMN IF EXISTS created_by');
   });
 
   it('unschedules only jobs that call a dropped function', () => {

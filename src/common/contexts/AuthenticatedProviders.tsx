@@ -2,8 +2,7 @@ import type { ReactNode } from 'react';
 import { SubscriptionProvider } from '@/common/contexts/SubscriptionProvider';
 import { UpgradeDialogProvider } from '@/common/contexts/UpgradeDialogProvider';
 import { DataProvider } from '@/common/contexts/DataProvider';
-import { FinancialSpaceProvider } from '@/common/contexts/FinancialSpaceProvider';
-import { useFinancialSpace } from '@/common/contexts/FinancialSpaceContext';
+import { useAuth } from '@/common/contexts/AuthContext';
 import { useSubscription } from '@/common/contexts/SubscriptionContext';
 import { AppLoadingSkeleton } from '@/common/components/common/AppLoadingSkeleton';
 
@@ -20,19 +19,17 @@ export const AuthenticatedProviders = ({
   return (
     <SubscriptionProvider>
       <UpgradeDialogProvider>
-        <FinancialSpaceProvider>
-          <SpaceDataProvider>{children}</SpaceDataProvider>
-        </FinancialSpaceProvider>
+        <SpaceDataProvider>{children}</SpaceDataProvider>
       </UpgradeDialogProvider>
     </SubscriptionProvider>
   );
 };
 
 const SpaceDataProvider = ({ children }: AuthenticatedProvidersProps) => {
-  const { activeOwnerId } = useFinancialSpace();
+  const { userId } = useAuth();
 
   return (
-    <DataProvider key={activeOwnerId}>
+    <DataProvider key={userId}>
       <SubscriptionReadinessGate>{children}</SubscriptionReadinessGate>
     </DataProvider>
   );

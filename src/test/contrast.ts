@@ -28,9 +28,9 @@ const toChannels = (value: string): [number, number, number] => {
 const toLinear = (channel: number): number => {
   if (channel <= 0.03928) {
     return channel / 12.92;
+  } else {
+    return Math.pow((channel + 0.055) / 1.055, 2.4);
   }
-
-  return Math.pow((channel + 0.055) / 1.055, 2.4);
 };
 
 /** Relative luminance, 0 (black) to 1 (white). */
@@ -53,7 +53,7 @@ export const contrastRatio = (
   return (lighter + 0.05) / (darker + 0.05);
 };
 
-/** WCAG AA for body-sized text — the bar every button label has to clear. */
+/** WCAG AA for body-sized text, the bar every button label has to clear. */
 export const AA_TEXT = 4.5;
 
 /** WCAG AA for large text, icons and UI boundaries. */

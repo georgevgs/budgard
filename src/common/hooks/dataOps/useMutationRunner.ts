@@ -19,7 +19,7 @@ import { useShowErrorToast } from '@/common/hooks/dataOps/useShowErrorToast';
 type Rollback = () => void;
 
 export type MutationSpec<TSaved> = {
-  // Names the write for Sentry, e.g. 'createGoal'.
+  // Names the write for Sentry, e.g. 'updateDefaultCurrency'.
   operation: string;
   // Already translated. Shown with a "Try again" action.
   errorMessage: string;
@@ -32,7 +32,7 @@ export type MutationSpec<TSaved> = {
   onStart?: () => void;
   // Defaults to 'success'. 'none' for writes the user did not explicitly
   // trigger, or where the UI change is its own confirmation.
-  successHaptic?: 'success' | 'selection' | 'none';
+  successHaptic?: 'success' | 'none';
   // Defaults to true. Set false where an automatic retry would be wrong —
   // deleting an account is not something to offer a one-tap re-run of.
   isRetryable?: boolean;
@@ -135,12 +135,6 @@ const fireSuccessHaptic = (
   kind: MutationSpec<unknown>['successHaptic'],
 ): void => {
   if (kind === 'none') {
-    return;
-  }
-
-  if (kind === 'selection') {
-    haptics.selection();
-
     return;
   }
 

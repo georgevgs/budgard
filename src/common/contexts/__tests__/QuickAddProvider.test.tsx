@@ -88,18 +88,10 @@ describe('contexts/QuickAddProvider', () => {
   });
 
   // Being a tab is not the test — owning the action is. Plan is where you set
-  // a budget, Trends is a report, Settings logs nothing, and the last four
-  // each own a different add button that would collide in the same dock slot.
+  // a budget, Trends is a report, Settings logs nothing, and
+  // Recurring owns its own add button, which would collide in the same dock slot.
   it('stays off screens whose primary action is not logging a transaction', () => {
-    for (const path of [
-      '/plan',
-      '/trends',
-      '/settings',
-      '/networth',
-      '/debts',
-      '/goals',
-      '/recurring',
-    ]) {
+    for (const path of ['/plan', '/trends', '/settings', '/recurring']) {
       const view = renderAt(path);
 
       expect(screen.queryByTestId('speed-dial')).toBeNull();

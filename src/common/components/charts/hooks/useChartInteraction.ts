@@ -4,29 +4,23 @@ import type {
   MouseEvent as ReactMouseEvent,
   KeyboardEvent,
 } from 'react';
-import { type Plot, scaleFor } from '@/common/components/charts/chartScales';
+import { type Plot, bandScale } from '@/common/components/charts/chartScales';
 
 type Params = {
   count: number;
   plot: Plot;
-  hasBars: boolean;
   onPointClick?: (index: number) => void;
 };
 
 // Reading a chart is a pointer gesture on touch and a keyboard one on desktop,
 // and both have to reach the same active index — a chart that only answers to
 // a mouse is unusable for anyone who does not have one.
-export const useChartInteraction = ({
-  count,
-  plot,
-  hasBars,
-  onPointClick,
-}: Params) => {
+export const useChartInteraction = ({ count, plot, onPointClick }: Params) => {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   const indexAt = (clientX: number, element: Element): number => {
     const bounds = element.getBoundingClientRect();
-    const scale = scaleFor(hasBars, count, plot);
+    const scale = bandScale(count, plot);
 
     return scale.indexAt(clientX - bounds.left);
   };

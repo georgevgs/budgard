@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDataActions } from '@/common/contexts/DataContext';
-import { useFinancialSpace } from '@/common/contexts/FinancialSpaceContext';
+import { useAuth } from '@/common/contexts/AuthContext';
 import { transactionRuleService } from '@/common/api/transactionRuleService';
 import { pickFields } from '@/common/hooks/dataOps/helpers';
 import { useMutationRunner } from '@/common/hooks/dataOps/useMutationRunner';
@@ -13,7 +13,7 @@ export const useTransactionReviewOps = (
   refreshQueue: () => Promise<void>,
 ) => {
   const { setExpenses, setIncomes, refreshData } = useDataActions();
-  const { activeOwnerId } = useFinancialSpace();
+  const { userId } = useAuth();
   const runMutation = useMutationRunner();
   const { t } = useTranslation();
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(
@@ -49,8 +49,7 @@ export const useTransactionReviewOps = (
               setIncomes(restore);
             };
           },
-          perform: () =>
-            transactionRuleService.markReviewed(ids, activeOwnerId),
+          perform: () => transactionRuleService.markReviewed(ids, userId),
           commit: async () => {
             clearSelection();
             await refreshQueue();
@@ -72,14 +71,8 @@ export const useTransactionReviewOps = (
         errorMessage: t('review.toasts.ruleFailed'),
         successMessage: t('review.toasts.ruleCreated'),
         perform: async () => {
-          const rule = await transactionRuleService.createRule(
-            draft,
-            activeOwnerId,
-          );
-          await transactionRuleService.markReviewed(
-            [transactionId],
-            activeOwnerId,
-          );
+          const rule = await transactionRuleService.createRule(draft, userId);
+          await transactionRuleService.markReviewed([transactionId], userId);
 
           return rule;
         },

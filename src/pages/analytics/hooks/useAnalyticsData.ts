@@ -157,7 +157,6 @@ export const useAnalyticsData = (now: Date = new Date()) => {
     selectedYear,
     setSelectedYear,
     availableYears,
-    expenses,
     yearExpenses,
     monthlyData,
     monthComparison,

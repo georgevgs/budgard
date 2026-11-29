@@ -171,9 +171,8 @@ const renderIncomeForm = (
 
 // Only the screens where adding a transaction IS the primary action — see
 // TRANSACTION_ENTRY_PATHS. Everywhere else either owns a different add button
-// (Net worth, Debts, Goals and Recurring each add their own kind of record,
-// and two buttons cannot share the one dock slot) or is not a place you log
-// anything at all.
+// (Recurring adds its own kind of record, and two buttons cannot share the one
+// dock slot) or is not a place you log anything at all.
 const renderSpeedDial = (
   pathname: string,
   onAddExpense: () => void,

@@ -9,12 +9,10 @@ import {
 // Two kinds of gate:
 //   - a CAP: allowed up to `limit`, then a toast naming the cap.
 //   - PRO-ONLY: not available on the free plan at all.
-// A gate with no `messageKey` opens the upgrade flow without saying anything
-// first. Every gate currently has one — say what was blocked before asking for
-// money.
+// Every gate names what was blocked before asking for money.
 
 export type CapGate = { limit: number; messageKey: string };
-export type ProOnlyGate = { proOnly: true; messageKey?: string };
+export type ProOnlyGate = { proOnly: true; messageKey: string };
 
 export const PRO_GATES = {
   categories: {

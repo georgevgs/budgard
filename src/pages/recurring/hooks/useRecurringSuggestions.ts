@@ -6,7 +6,7 @@ import {
   useIncomesData,
   useRecurringData,
 } from '@/common/contexts/DataContext';
-import { useFinancialSpace } from '@/common/contexts/FinancialSpaceContext';
+import { useAuth } from '@/common/contexts/AuthContext';
 import { useRecurringExpenseOps } from '@/common/hooks/dataOps/useRecurringExpenseOps';
 import { useRecurringIncomeOps } from '@/common/hooks/dataOps/useRecurringIncomeOps';
 import { useMutationRunner } from '@/common/hooks/dataOps/useMutationRunner';
@@ -52,7 +52,7 @@ export const useRecurringSuggestions = (mode: RecurringMode) => {
   const expenses = useExpensesData();
   const incomes = useIncomesData();
   const { recurringExpenses, recurringIncomes } = useRecurringData();
-  const { activeOwnerId } = useFinancialSpace();
+  const { userId } = useAuth();
   const expenseOps = useRecurringExpenseOps();
   const incomeOps = useRecurringIncomeOps();
   const runMutation = useMutationRunner();
@@ -61,20 +61,20 @@ export const useRecurringSuggestions = (mode: RecurringMode) => {
   const [dismissalState, setDismissalState] =
     useState<DismissalLoadState | null>(null);
   const [requestVersion, setRequestVersion] = useState(0);
-  const currentState = getDismissalStateForOwner(dismissalState, activeOwnerId);
+  const currentState = getDismissalStateForOwner(dismissalState, userId);
   const dismissed = getDismissals(currentState);
   const hasLoadError = currentState?.status === 'error';
 
   useEffect(() => {
     const controller = new AbortController();
     recurringSuggestionService
-      .getDismissals(activeOwnerId, controller.signal)
+      .getDismissals(userId, controller.signal)
       .then((rows) => {
         if (controller.signal.aborted) {
           return;
         }
         setDismissalState({
-          ownerId: activeOwnerId,
+          ownerId: userId,
           status: 'loaded',
           fingerprints: new Set(rows.map((row) => row.fingerprint)),
         });
@@ -86,11 +86,11 @@ export const useRecurringSuggestions = (mode: RecurringMode) => {
         captureException(error, {
           tags: { context: 'loadRecurringSuggestionDismissals' },
         });
-        setDismissalState({ ownerId: activeOwnerId, status: 'error' });
+        setDismissalState({ ownerId: userId, status: 'error' });
       });
 
     return () => controller.abort();
-  }, [activeOwnerId, requestVersion]);
+  }, [userId, requestVersion]);
 
   const suggestions = useMemo(() => {
     if (!dismissed) {
@@ -107,7 +107,7 @@ export const useRecurringSuggestions = (mode: RecurringMode) => {
   }, [expenses, incomes, recurringExpenses, recurringIncomes, dismissed, mode]);
 
   const retry = () => {
-    setDismissalState({ ownerId: activeOwnerId, status: 'loading' });
+    setDismissalState({ ownerId: userId, status: 'loading' });
     setRequestVersion((version) => version + 1);
   };
 
@@ -120,7 +120,7 @@ export const useRecurringSuggestions = (mode: RecurringMode) => {
     }
 
     const payload = {
-      user_id: activeOwnerId,
+      user_id: userId,
       amount: suggestion.amount,
       description: suggestion.description,
       category_id: suggestion.categoryId,
@@ -150,8 +150,9 @@ export const useRecurringSuggestions = (mode: RecurringMode) => {
         setDismissalState((current) => {
           const fingerprints = new Set<string>();
           if (
-            current?.ownerId === activeOwnerId &&
-            current.status === 'loaded'
+            null !== current &&
+            userId === current.ownerId &&
+            'loaded' === current.status
           ) {
             current.fingerprints.forEach((fingerprint) =>
               fingerprints.add(fingerprint),
@@ -159,24 +160,21 @@ export const useRecurringSuggestions = (mode: RecurringMode) => {
           }
           fingerprints.add(suggestion.fingerprint);
 
-          return { ownerId: activeOwnerId, status: 'loaded', fingerprints };
+          return { ownerId: userId, status: 'loaded', fingerprints };
         });
 
         return () => {
           setDismissalState((current) => {
-            if (current?.ownerId !== activeOwnerId) {
+            if (null !== current && userId === current.ownerId) {
+              return previous;
+            } else {
               return current;
             }
-
-            return previous;
           });
         };
       },
       perform: () =>
-        recurringSuggestionService.dismiss(
-          suggestion.fingerprint,
-          activeOwnerId,
-        ),
+        recurringSuggestionService.dismiss(suggestion.fingerprint, userId),
     });
   };
 

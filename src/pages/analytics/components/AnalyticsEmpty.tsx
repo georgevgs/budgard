@@ -4,25 +4,13 @@ import { PageHeader } from '@/common/components/common/PageHeader';
 import { EmptyStateCard } from '@/common/ui/empty-state-card';
 import Emoji3D from '@/common/components/common/Emoji3D/Emoji3D';
 
-type AnalyticsEmptyProps = {
-  title?: string;
-  subtitle?: string;
-};
-
-export const AnalyticsEmpty = ({
-  title: titleOverride,
-  subtitle,
-}: AnalyticsEmptyProps) => {
+export const AnalyticsEmpty = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  let title = t('navigation.trends');
-  if (titleOverride) {
-    title = titleOverride;
-  }
 
   return (
     <div className="page-shell">
-      <PageHeader title={title} subtitle={subtitle} />
+      <PageHeader title={t('navigation.trends')} />
       <div className="mt-8">
         <EmptyStateCard
           variant="page"

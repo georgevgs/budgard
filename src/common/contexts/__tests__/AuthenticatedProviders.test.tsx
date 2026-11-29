@@ -12,12 +12,8 @@ vi.mock('@/common/contexts/UpgradeDialogProvider', () => ({
   UpgradeDialogProvider: ({ children }: { children: ReactNode }) => children,
 }));
 
-vi.mock('@/common/contexts/FinancialSpaceProvider', () => ({
-  FinancialSpaceProvider: ({ children }: { children: ReactNode }) => children,
-}));
-
-vi.mock('@/common/contexts/FinancialSpaceContext', () => ({
-  useFinancialSpace: () => ({ activeOwnerId: 'owner-1' }),
+vi.mock('@/common/contexts/AuthContext', () => ({
+  useAuth: () => ({ userId: 'owner-1' }),
 }));
 
 vi.mock('@/common/contexts/SubscriptionContext', () => ({

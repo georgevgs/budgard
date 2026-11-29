@@ -83,7 +83,9 @@ describe('free-tier window', () => {
     const r = render();
 
     expect(
-      r.current.expenses.map((e) => e.amount).sort((a, b) => a - b),
+      [...r.current.yearExpenses.map((row) => row.amount)].sort(
+        (first, second) => first - second,
+      ),
     ).toEqual([25, 50, 100]);
   });
 
@@ -91,7 +93,7 @@ describe('free-tier window', () => {
     plan.isPro = true;
     const r = render();
 
-    expect(r.current.expenses).toHaveLength(5);
+    expect(r.current.yearExpenses).toHaveLength(4);
     expect(r.current.availableYears).toContain(2025);
     expect(data.loadHistory).toHaveBeenCalledOnce();
   });

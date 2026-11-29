@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { apcaContrast, contrastRatio } from '@/design/contrast';
+import { apcaContrast, contrastRatio } from '@/test/contrast';
 
 const WHITE = '0 0% 100%';
 const BLACK = '0 0% 0%';

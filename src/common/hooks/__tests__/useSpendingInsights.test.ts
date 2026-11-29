@@ -61,7 +61,7 @@ describe('useSpendingInsights', () => {
         expenses: [],
         monthlyBudget: null,
         safeToSpend: null,
-        monthComparison: { thisMonthAmount: 0, lastMonthAmount: 0 },
+        monthComparison: { thisMonthAmount: 0 },
         upcomingThisMonth: 0,
         categories,
         defaultCurrency: 'EUR',
@@ -81,7 +81,7 @@ describe('useSpendingInsights', () => {
       expenses: [makeExpense('2026-03-01', 100)],
       monthlyBudget: 500,
       safeToSpend: 340,
-      monthComparison: { thisMonthAmount: 100, lastMonthAmount: 0 },
+      monthComparison: { thisMonthAmount: 100 },
     });
     const insight = result.current.find((i) => i.id === 'dailyBudgetRemaining');
     expect(insight).toBeDefined();
@@ -103,7 +103,7 @@ describe('useSpendingInsights', () => {
       expenses: [makeExpense('2026-03-01', 600)],
       monthlyBudget: 500,
       safeToSpend: -100,
-      monthComparison: { thisMonthAmount: 600, lastMonthAmount: 0 },
+      monthComparison: { thisMonthAmount: 600 },
     });
     const insight = result.current.find((i) => i.id === 'dailyBudgetRemaining');
     expect(insight).toBeDefined();
@@ -127,7 +127,7 @@ describe('useSpendingInsights', () => {
     const { result } = render({
       expenses: [makeExpense('2026-03-01', 400)],
       monthlyBudget: 500,
-      monthComparison: { thisMonthAmount: 400, lastMonthAmount: 0 },
+      monthComparison: { thisMonthAmount: 400 },
     });
     const insight = result.current.find((i) => i.id === 'spendingPace');
     expect(insight).toBeDefined();
@@ -138,7 +138,7 @@ describe('useSpendingInsights', () => {
     const { result } = render({
       expenses: [makeExpense('2026-03-01', 50)],
       monthlyBudget: 500,
-      monthComparison: { thisMonthAmount: 50, lastMonthAmount: 0 },
+      monthComparison: { thisMonthAmount: 50 },
     });
     const insight = result.current.find((i) => i.id === 'spendingPace');
     expect(insight).toBeDefined();
@@ -152,7 +152,7 @@ describe('useSpendingInsights', () => {
       expenses: [makeExpense('2026-03-01', 50)],
       monthlyBudget: 500,
       safeToSpend: -20,
-      monthComparison: { thisMonthAmount: 50, lastMonthAmount: 0 },
+      monthComparison: { thisMonthAmount: 50 },
     });
 
     expect(
@@ -170,7 +170,7 @@ describe('useSpendingInsights', () => {
     const { result } = render({
       expenses: [rent, makeExpense('2026-03-10', 150)],
       monthlyBudget: 1000,
-      monthComparison: { thisMonthAmount: 750, lastMonthAmount: 0 },
+      monthComparison: { thisMonthAmount: 750 },
     });
 
     // 150 of the 400 everyday budget is 38%, against 48% of the month.
@@ -193,7 +193,7 @@ describe('useSpendingInsights', () => {
     };
     const { result } = render({
       expenses: [rent, makeExpense('2026-03-10', 150)],
-      monthComparison: { thisMonthAmount: 750, lastMonthAmount: 0 },
+      monthComparison: { thisMonthAmount: 750 },
       upcomingThisMonth: 80,
     });
 
@@ -208,7 +208,7 @@ describe('useSpendingInsights', () => {
   it('shows month projection when daily rate implies overshoot', () => {
     const { result } = render({
       expenses: [makeExpense('2026-03-01', 500)],
-      monthComparison: { thisMonthAmount: 500, lastMonthAmount: 0 },
+      monthComparison: { thisMonthAmount: 500 },
     });
     const insight = result.current.find((i) => i.id === 'monthProjection');
     expect(insight).toBeDefined();

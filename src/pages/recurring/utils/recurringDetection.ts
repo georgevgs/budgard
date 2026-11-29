@@ -78,7 +78,7 @@ const canSuggest = (transaction: Expense): boolean => {
   if (transaction.recurring_expense_id) {
     return false;
   }
-  if (transaction.debt_id || transaction.is_excluded) {
+  if (true === transaction.is_excluded) {
     return false;
   }
 

@@ -20,7 +20,7 @@ import {
 } from '@/common/hooks/dataOps/helpers';
 import { mergeUniqueById } from '@/common/contexts/dataContextHelpers';
 import { useMutationRunner } from '@/common/hooks/dataOps/useMutationRunner';
-import { useFinancialSpace } from '@/common/contexts/FinancialSpaceContext';
+import { useAuth } from '@/common/contexts/AuthContext';
 
 export type ReceiptOptions = {
   receiptFile: File | null;
@@ -41,7 +41,7 @@ type BulkExpenseRow = {
 };
 
 export const useExpenseOps = () => {
-  const { activeOwnerId } = useFinancialSpace();
+  const { userId } = useAuth();
   const { isInitialized, defaultCurrency } = useDataConfig();
   const { setExpenses, refreshExpenses, expensesRef } = useDataActions();
   const { toast } = useToast();
@@ -54,7 +54,7 @@ export const useExpenseOps = () => {
       t,
       toast,
       setExpenses,
-      activeOwnerId,
+      userId,
       defaultCurrency,
     };
 
@@ -79,12 +79,7 @@ export const useExpenseOps = () => {
         offlineFallback: (error) =>
           saveExpenseOffline(deps, writeData, expenseId, receiptOptions, error),
         perform: () =>
-          performExpenseSave(
-            writeData,
-            expenseId,
-            receiptOptions,
-            activeOwnerId,
-          ),
+          performExpenseSave(writeData, expenseId, receiptOptions, userId),
         commit: (saved) =>
           commitExpenseSave(deps, saved, expenseId, handleExpenseDelete),
       });
@@ -142,7 +137,7 @@ export const useExpenseOps = () => {
         optimistic: () => () => refreshExpenses(),
         // Retrying could duplicate the parts that already inserted.
         isRetryable: false,
-        perform: () => performSplit(expense, parts, activeOwnerId),
+        perform: () => performSplit(expense, parts, userId),
         commit: ({ created, updated }) =>
           setExpenses((prev) =>
             mergeUniqueById(replaceById(prev, expense.id, updated), created),
@@ -157,7 +152,7 @@ export const useExpenseOps = () => {
       handleExpenseSplit,
     };
   }, [
-    activeOwnerId,
+    userId,
     isInitialized,
     defaultCurrency,
     expensesRef,
@@ -176,7 +171,7 @@ type ExpenseOpDeps = {
   t: TranslateFunction;
   toast: (params: ToastParams) => void;
   setExpenses: Dispatch<SetStateAction<Expense[]>>;
-  activeOwnerId: string;
+  userId: string;
   defaultCurrency: string;
 };
 
@@ -201,7 +196,7 @@ const saveExpenseOffline = async (
   await queueExpenseOffline(
     expenseData,
     expenseId,
-    deps.activeOwnerId,
+    deps.userId,
     deps.setExpenses,
   );
   haptics.success();
@@ -237,13 +232,13 @@ const performExpenseSave = async (
   expenseData: ExpenseWritePayload,
   expenseId: string | undefined,
   receiptOptions: ReceiptOptions | undefined,
-  activeOwnerId: string,
+  userId: string,
 ): Promise<SavedExpense> => {
   let savedExpense: Expense;
   if (expenseId) {
     savedExpense = await dataService.updateExpense(expenseData, expenseId);
   } else {
-    savedExpense = await dataService.createExpense(expenseData, activeOwnerId);
+    savedExpense = await dataService.createExpense(expenseData, userId);
   }
 
   const { receiptPath, hasReceiptFailed, oldPathToDelete } =
@@ -314,12 +309,12 @@ const importExpenseRows = async (
 ): Promise<void> => {
   const created = await dataService.createExpensesBulk(
     rows,
-    deps.activeOwnerId,
+    deps.userId,
     'import',
   );
   deps.setExpenses((prev) => mergeUniqueById(prev, created));
 
-  await reconcileImportedRows(deps.activeOwnerId, refreshExpenses);
+  await reconcileImportedRows(deps.userId, refreshExpenses);
 };
 
 const deleteExpenseOffline = async (
@@ -360,7 +355,7 @@ const commitExpenseDelete = (
 const performSplit = async (
   expense: Expense,
   parts: SplitPart[],
-  activeOwnerId: string,
+  userId: string,
 ) => {
   const [firstPart, ...restParts] = parts;
 
@@ -374,7 +369,7 @@ const performSplit = async (
       note: expense.note ?? null,
       is_excluded: expense.is_excluded ?? false,
     })),
-    activeOwnerId,
+    userId,
   );
   const updated = await dataService.updateExpense(
     {

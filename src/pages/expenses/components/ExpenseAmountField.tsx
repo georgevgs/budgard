@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { UseFormReturn } from 'react-hook-form';
 import { FormField, FormItem, FormMessage } from '@/common/ui/form';
 import { TransactionAmountControl } from '@/common/components/common/TransactionAmountControl';
-import type { UseCurrencyConversionCoreReturn } from '@/pages/expenses/hooks/useCurrencyConversion';
+import type { UseCurrencyConversionCoreReturn } from '@/common/hooks/currency/useCurrencyConversionCore';
 import type { ExpenseFormData } from '@/pages/expenses/validations';
 
 type ExpenseAmountFieldProps = {

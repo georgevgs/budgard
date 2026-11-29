@@ -5,13 +5,13 @@ import { dataService } from '@/common/api/dataService';
 import type { Tag } from '@/types/Tag';
 import type { Expense } from '@/types/Expense';
 import { useMutationRunner } from '@/common/hooks/dataOps/useMutationRunner';
-import { useFinancialSpace } from '@/common/contexts/FinancialSpaceContext';
+import { useAuth } from '@/common/contexts/AuthContext';
 
 // Tags stay sorted by name, and renaming or deleting one has to sweep the
 // expense rows that embed it — so these keep bespoke optimistic closures
 // rather than the id-based shape helpers.
 export const useTagOps = () => {
-  const { activeOwnerId } = useFinancialSpace();
+  const { userId } = useAuth();
   const { setTags, setExpenses, refreshExpenses } = useDataActions();
   const { t } = useTranslation();
   const runMutation = useMutationRunner();
@@ -40,7 +40,7 @@ export const useTagOps = () => {
               prev.filter((tag) => tag.id !== optimisticTag.id),
             );
         },
-        perform: () => dataService.createTag({ name, color }, activeOwnerId),
+        perform: () => dataService.createTag({ name, color }, userId),
         commit: (savedTag) =>
           setTags((prev) =>
             sortByName([
@@ -124,7 +124,7 @@ export const useTagOps = () => {
       });
 
     return { handleTagCreate, handleTagUpdate, handleTagDelete };
-  }, [activeOwnerId, setTags, setExpenses, refreshExpenses, runMutation, t]);
+  }, [userId, setTags, setExpenses, refreshExpenses, runMutation, t]);
 };
 
 const sortByName = (tags: Tag[]): Tag[] =>

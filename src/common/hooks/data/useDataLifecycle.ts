@@ -22,8 +22,7 @@ import { clearDataSnapshot } from '@/constants/dataCache';
 // The mutable session stays in this hook. Helpers receive it only from
 // effects or action callbacks; no ref is read or passed to a helper in render.
 export const useDataLifecycle = (
-  ownerId: string,
-  spaceKey: string | null,
+  userId: string,
   isAuthLoading: boolean,
   setters: DataSetters,
   dispatch: (action: DataAction) => void,
@@ -42,14 +41,13 @@ export const useDataLifecycle = (
     if (isAuthLoading) {
       return;
     }
-    if (!spaceKey) {
+    if ('' === userId) {
       clearDataSnapshot();
 
       return;
     }
     const session = createDataSession(
-      ownerId,
-      spaceKey,
+      userId,
       setters,
       dispatch,
       () => feedbackRef.current,
@@ -62,7 +60,7 @@ export const useDataLifecycle = (
       disposeDataSession(session);
       sessionRef.current = null;
     };
-  }, [isAuthLoading, ownerId, spaceKey, setters, dispatch, writeLog]);
+  }, [isAuthLoading, userId, setters, dispatch, writeLog]);
 
   useEffect(() => {
     const onVisibilityChange = () => {
@@ -79,37 +77,35 @@ export const useDataLifecycle = (
   return useMemo(
     () => ({
       refreshData: () =>
-        runForSpace(sessionRef, spaceKey, (session) =>
-          fetchData(session, true),
-        ),
+        runForUser(sessionRef, userId, (session) => fetchData(session, true)),
       loadOptionalData: (domain: OnDemandDomain, isForced = false) =>
-        runForSpace(sessionRef, spaceKey, (session) =>
+        runForUser(sessionRef, userId, (session) =>
           loadOptionalData(session, domain, isForced),
         ),
-      loadHistory: () => runForSpace(sessionRef, spaceKey, loadHistory),
+      loadHistory: () => runForUser(sessionRef, userId, loadHistory),
       refreshExpenses: () =>
-        runForSpace(sessionRef, spaceKey, (session) =>
+        runForUser(sessionRef, userId, (session) =>
           refreshTransactions(session, 'expenses'),
         ),
       refreshIncomes: () =>
-        runForSpace(sessionRef, spaceKey, (session) =>
+        runForUser(sessionRef, userId, (session) =>
           refreshTransactions(session, 'incomes'),
         ),
     }),
-    [spaceKey],
+    [userId],
   );
 };
 
-const runForSpace = async (
+const runForUser = async (
   sessionRef: { current: DataSession | null },
-  spaceKey: string | null,
+  userId: string,
   run: (session: DataSession) => Promise<void>,
 ): Promise<void> => {
   // Cached screens can request history in a child effect before the parent's
   // boot effect. Let that commit finish before looking up its session.
   await Promise.resolve();
   const session = sessionRef.current;
-  if (session && session.spaceKey === spaceKey) {
+  if (null !== session && userId === session.userId) {
     await run(session);
   }
 };

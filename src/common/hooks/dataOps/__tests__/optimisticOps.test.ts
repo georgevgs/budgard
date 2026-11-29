@@ -10,8 +10,8 @@ vi.mock('@/common/hooks/useToast', () => ({
   useToast: () => ({ toast: mockToast }),
 }));
 
-vi.mock('@/common/contexts/FinancialSpaceContext', () => ({
-  useFinancialSpace: () => ({ activeOwnerId: 'u1' }),
+vi.mock('@/common/contexts/AuthContext', () => ({
+  useAuth: () => ({ userId: 'u1' }),
 }));
 
 const mockShowErrorToast = vi.fn();

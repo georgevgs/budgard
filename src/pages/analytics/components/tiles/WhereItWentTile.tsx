@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 import {
   useCategoryBudgetsData,
   useDataConfig,
@@ -52,16 +51,9 @@ export const WhereItWentTile = ({
   if (0 < leaders.length) {
     return (
       <BentoTile tone="bare" isWide>
-        <div className="mb-3.5 flex items-baseline justify-between gap-3">
-          <h2 className="type-heading">{t('analytics.tile.whereItWent')}</h2>
-          <Link
-            to="/trends/explore"
-            viewTransition
-            className="rounded-full text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {t('analytics.whereItWent.all')}
-          </Link>
-        </div>
+        <h2 className="type-heading mb-3.5">
+          {t('analytics.tile.whereItWent')}
+        </h2>
         <div className="tile pt-5 pb-2">
           <div className="mx-4.5 mb-2.5 flex h-3 gap-0.75" aria-hidden="true">
             {leaders.map((row, index) => (

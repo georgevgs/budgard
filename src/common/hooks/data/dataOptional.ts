@@ -81,7 +81,7 @@ const hasOfflineData = (
   if (request.lastFetchedAt !== null) {
     return true;
   }
-  const snapshot = loadDataSnapshot(session.spaceKey);
+  const snapshot = loadDataSnapshot(session.userId);
   if (!snapshot) {
     return false;
   }
@@ -108,7 +108,7 @@ const fetchOptionalDomain = async (
   signal: AbortSignal,
 ): Promise<void> => {
   if (domain === 'templates') {
-    const templates = await dataService.getTemplates(session.ownerId, signal);
+    const templates = await dataService.getTemplates(session.userId, signal);
     signal.throwIfAborted();
     session.setters.setTemplates(templates);
 

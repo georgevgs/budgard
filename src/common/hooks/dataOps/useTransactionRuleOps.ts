@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useDataConfig } from '@/common/contexts/DataContext';
-import { useFinancialSpace } from '@/common/contexts/FinancialSpaceContext';
+import { useAuth } from '@/common/contexts/AuthContext';
 import { transactionRuleService } from '@/common/api/transactionRuleService';
 import { useMutationRunner } from '@/common/hooks/dataOps/useMutationRunner';
 import { removeOptimistic } from '@/common/hooks/dataOps/helpers';
@@ -15,7 +15,7 @@ type TransactionRuleSetter = (
 export const useTransactionRuleOps = (setRules: TransactionRuleSetter) => {
   const { t } = useTranslation();
   const { isInitialized } = useDataConfig();
-  const { activeOwnerId } = useFinancialSpace();
+  const { userId } = useAuth();
   const runMutation = useMutationRunner();
 
   const deleteRule = (ruleId: string): Promise<void | undefined> =>
@@ -26,7 +26,7 @@ export const useTransactionRuleOps = (setRules: TransactionRuleSetter) => {
       successMessage: t('settings.rules.deleted'),
       onStart: () => haptics.warning(),
       optimistic: () => removeOptimistic(setRules, ruleId),
-      perform: () => transactionRuleService.deleteRule(ruleId, activeOwnerId),
+      perform: () => transactionRuleService.deleteRule(ruleId, userId),
     });
 
   return { deleteRule };

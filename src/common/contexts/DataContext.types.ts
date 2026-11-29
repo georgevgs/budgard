@@ -26,7 +26,6 @@ export type DataActions = {
   refreshIncomes: () => Promise<void>;
   // Refs to latest data — read inside callbacks without triggering re-renders.
   expensesRef: { readonly current: Expense[] };
-  incomesRef: { readonly current: Expense[] };
   setCategories: Dispatch<SetStateAction<Category[]>>;
   setExpenses: Dispatch<SetStateAction<Expense[]>>;
   setIncomes: Dispatch<SetStateAction<Expense[]>>;

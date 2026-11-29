@@ -5,13 +5,9 @@ import { sumAmounts } from '@/constants/money';
 /**
  * Whether a transaction counts towards what you have spent.
  *
- * Three kinds of row live in the same table and only one of them is spending:
+ * Two kinds of row live in the same table and only one of them is spending:
  *
  *   income          money arriving, never a cost
- *   debt_payment    an outflow, but it reduces a liability rather than
- *                   consuming anything, so it is excluded from spending
- *                   aggregations by long-standing convention (see the
- *                   `type` discriminator on Expense)
  *   is_excluded     money that moved without being spent — a transfer
  *                   between your own accounts, a cost a friend paid back
  *
@@ -21,14 +17,7 @@ import { sumAmounts } from '@/constants/money';
  * agreeing with each other and there is no way to tell which one is right.
  */
 export const countsAsSpending = (expense: Expense): boolean => {
-  if (expense.type === 'income') {
-    return false;
-  }
-  if (expense.type === 'debt_payment') {
-    return false;
-  }
-
-  return !expense.is_excluded;
+  return 'income' !== expense.type && true !== expense.is_excluded;
 };
 
 /**
@@ -41,11 +30,7 @@ export const countsAsSpending = (expense: Expense): boolean => {
  * silently zeroes the whole series.
  */
 export const countsInTotals = (expense: Expense): boolean => {
-  if (expense.type === 'debt_payment') {
-    return false;
-  }
-
-  return !expense.is_excluded;
+  return true !== expense.is_excluded;
 };
 
 /** Drops everything that is not spending. */
@@ -68,8 +53,8 @@ export const sumSpending = (expenses: Expense[]): number => {
  * the month began, so rent landing on the 1st is not a day that ran hot. A
  * transfer into a savings category leaves the spending pool without being
  * consumed, so setting money aside must never read as overspending. The Today
- * status, its seven-day pace chart and the savings rhythm all measure pace, and
- * they have to agree on what pace is made of.
+ * status and the pace insight both measure pace, and they have to agree on
+ * what pace is made of.
  */
 export const countsAsEverydaySpending = (
   expense: Expense,

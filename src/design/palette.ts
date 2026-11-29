@@ -363,9 +363,9 @@ export const lift = {
 } as const;
 
 /**
- * Swatches offered when the USER picks a colour — categories, tags, goals,
- * debts and accounts. Hex rather than HSL because these are written to the
- * database and read back by anything that renders a dot.
+ * Swatches offered when the USER picks a colour, categories and tags. Hex
+ * rather than HSL because these are written to the database and read back by
+ * anything that renders a dot.
  *
  * Kept here, with the rest of the palette, because five separate copies of
  * this list had drifted apart across the app: the category picker offered
@@ -416,7 +416,7 @@ export const incomeColors = [
   swatch.teal,
 ] as const;
 
-/** Fired on a reached goal or a cleared debt — the brightest of the ramp. */
+/** Fired when a Pro checkout completes, the brightest of the ramp. */
 export const celebrationColors = [
   swatch.orange,
   swatch.pink,

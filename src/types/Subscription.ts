@@ -19,7 +19,6 @@ export type Subscription = {
   trial_ends_at: string | null;
   renews_at: string | null;
   ends_at: string | null;
-  livemode: boolean;
   created_at: string;
   updated_at: string;
 };

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { dataService } from '@/common/api/dataService';
-import { useFinancialSpace } from '@/common/contexts/FinancialSpaceContext';
+import { useAuth } from '@/common/contexts/AuthContext';
 import { mergeUniqueById } from '@/common/contexts/dataContextHelpers';
 import type { Expense } from '@/types/Expense';
 
@@ -19,7 +19,7 @@ const INITIAL_STATE: QueueState = {
 };
 
 export const useReviewQueue = () => {
-  const { activeOwnerId } = useFinancialSpace();
+  const { userId } = useAuth();
   const [state, setState] = useState(INITIAL_STATE);
   const request = useRef<AbortController | null>(null);
 
@@ -34,8 +34,8 @@ export const useReviewQueue = () => {
       const { signal } = controller;
 
       return Promise.all([
-        dataService.getPendingReviewPage(activeOwnerId, cursor, signal),
-        getPageCountOrNull(activeOwnerId, cursor, signal),
+        dataService.getPendingReviewPage(userId, cursor, signal),
+        getPageCountOrNull(userId, cursor, signal),
       ])
         .then(([page, count]) => {
           if (false === signal.aborted) {
@@ -65,7 +65,7 @@ export const useReviewQueue = () => {
           }
         });
     },
-    [activeOwnerId],
+    [userId],
   );
   const refresh = useCallback(async () => {
     if (null !== request.current) {

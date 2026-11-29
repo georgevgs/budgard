@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { dataService } from '@/common/api/dataService';
 import { useExpensesData, useIncomesData } from '@/common/contexts/DataContext';
-import { useFinancialSpace } from '@/common/contexts/FinancialSpaceContext';
+import { useAuth } from '@/common/contexts/AuthContext';
 import { useOnlineStatus } from '@/common/hooks/useOnlineStatus';
 import type { Expense } from '@/types/Expense';
 
@@ -11,7 +11,7 @@ type UsePendingReviewCountReturn =
 
 export const usePendingReviewCount = (): UsePendingReviewCountReturn => {
   const { pathname } = useLocation();
-  const { activeOwnerId } = useFinancialSpace();
+  const { userId } = useAuth();
   const expenses = useExpensesData();
   const incomes = useIncomesData();
   const isOnline = useOnlineStatus();
@@ -28,7 +28,7 @@ export const usePendingReviewCount = (): UsePendingReviewCountReturn => {
     const controller = new AbortController();
     if (isActivityVisible) {
       void dataService
-        .getPendingReviewCount(activeOwnerId, controller.signal)
+        .getPendingReviewCount(userId, controller.signal)
         .then((count) => {
           if (false === controller.signal.aborted) {
             setResult({ status: 'ready', count });
@@ -42,7 +42,7 @@ export const usePendingReviewCount = (): UsePendingReviewCountReturn => {
     }
 
     return () => controller.abort();
-  }, [activeOwnerId, isActivityVisible, isOnline, localPendingCount]);
+  }, [userId, isActivityVisible, isOnline, localPendingCount]);
 
   return result;
 };

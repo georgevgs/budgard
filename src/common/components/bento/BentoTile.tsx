@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { cn } from '@/constants/utils';
 
 /** How loud the module is allowed to be. See `.tile-*` in index.css. */
-type BentoTone = 'plain' | 'slab' | 'ink' | 'ghost' | 'bare';
+type BentoTone = 'plain' | 'slab' | 'bare';
 
 type BentoTileProps = {
   children: ReactNode;
@@ -19,9 +19,9 @@ type BentoTileProps = {
   className?: string;
 };
 
-// One module of the bento grid. A tile is a thing you can tap, reorder and
-// hide, so most of them are doorways — but the shell is the same object either
-// way, which is what keeps a tapped tile and a static one visually identical.
+// One module of the bento grid. Most tiles are doorways, but the shell is the
+// same object either way, which keeps a tapped tile and a static one visually
+// identical.
 export const BentoTile = ({
   children,
   tone = 'plain',
@@ -43,14 +43,13 @@ export const BentoTile = ({
       className,
     );
 
-  if (to) {
-    return renderLink(to, shell(INTERACTIVE), ariaLabel, children);
-  }
-  if (onClick) {
+  if (undefined !== to) {
+    return renderLink(to, shell(INTERACTIVE), ariaLabel, onClick, children);
+  } else if (undefined !== onClick) {
     return renderButton(onClick, shell(INTERACTIVE), ariaLabel, children);
+  } else {
+    return <div className={shell('')}>{children}</div>;
   }
-
-  return <div className={shell('')}>{children}</div>;
 };
 
 // Interactive tiles keep the shell's own radius on the focus ring, so a
@@ -62,10 +61,17 @@ const renderLink = (
   to: string,
   shell: string,
   ariaLabel: string | undefined,
+  onClick: (() => void) | undefined,
   children: ReactNode,
 ) => {
   return (
-    <Link to={to} viewTransition aria-label={ariaLabel} className={shell}>
+    <Link
+      to={to}
+      viewTransition
+      aria-label={ariaLabel}
+      className={shell}
+      onClick={onClick}
+    >
       {children}
     </Link>
   );
@@ -98,18 +104,14 @@ const getSpanClassName = (isWide: boolean): string => {
 };
 
 const getToneClassName = (tone: BentoTone): string => {
-  // A module that is a group of its own objects — a list of transaction pills,
-  // say — rather than one surface. It still occupies a cell and still reorders
-  // and hides with the rest; it just has no ground of its own, because a tile
-  // holding tiles reads as a box someone forgot to take the lid off.
+  // A module that is a group of its own objects, like a list of transaction
+  // pills, rather than one surface. It still occupies a cell, it just has no
+  // ground of its own, because a tile holding tiles reads as a box someone
+  // forgot to take the lid off.
   if ('bare' === tone) {
     return 'relative';
   } else if ('slab' === tone) {
     return 'tile-slab';
-  } else if ('ink' === tone) {
-    return 'tile-ink';
-  } else if ('ghost' === tone) {
-    return 'tile-ghost';
   } else {
     return 'tile';
   }

@@ -57,7 +57,6 @@ export const expensesApi = {
     // extra_tag_ids/extra_tags are not row columns; extras are synced below.
     const {
       user_id: _u,
-      created_by: _creator,
       id: _i,
       created_at: _c,
       extra_tag_ids,
@@ -175,7 +174,7 @@ export const expensesApi = {
       is_excluded?: boolean;
     }>,
     ownerId: string,
-    reviewReason?: 'import' | 'connection',
+    reviewReason?: 'import',
   ) {
     const { data, error } = await supabase
       .from('expenses')

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { format, subDays } from 'date-fns';
-import { buildWeeklyRecap } from '@/constants/weeklyAnomalies';
+import { buildWeeklyAnomalies } from '@/constants/weeklyAnomalies';
 import type { Expense } from '@/types/Expense';
 import type { Category } from '@/types/Category';
 
@@ -51,19 +51,19 @@ const baselineSeries = (
   );
 };
 
-describe('buildWeeklyRecap', () => {
+describe('buildWeeklyAnomalies', () => {
   it('returns null when no expenses landed in the past 7 days', () => {
-    const recap = buildWeeklyRecap({
+    const anomalies = buildWeeklyAnomalies({
       now: NOW,
       expenses: baselineSeries('cat-groc', 30, 12),
       categories: [category('cat-groc', 'Groceries')],
     });
 
-    expect(recap).toBeNull();
+    expect(anomalies).toEqual([]);
   });
 
   it('flags an upward anomaly when this week is well above baseline', () => {
-    const recap = buildWeeklyRecap({
+    const anomalies = buildWeeklyAnomalies({
       now: NOW,
       expenses: [
         ...baselineSeries('cat-groc', 30, 12), // ~€28/week baseline
@@ -76,15 +76,16 @@ describe('buildWeeklyRecap', () => {
       categories: [category('cat-groc', 'Groceries')],
     });
 
-    expect(recap).not.toBeNull();
-    const anomaly = recap!.anomalies.find((a) => a.categoryId === 'cat-groc');
+    const anomaly = anomalies.find(
+      (anomaly) => 'cat-groc' === anomaly.categoryId,
+    );
     expect(anomaly).toBeDefined();
     expect(anomaly!.direction).toBe('up');
     expect(anomaly!.ratio).toBeGreaterThan(1.5);
   });
 
   it('flags a downward anomaly when this week is well below baseline', () => {
-    const recap = buildWeeklyRecap({
+    const anomalies = buildWeeklyAnomalies({
       now: NOW,
       // Heavy baseline: ~€7.7/week per item, 24 items → ~€185/week
       expenses: [
@@ -98,14 +99,16 @@ describe('buildWeeklyRecap', () => {
       categories: [category('cat-eat', 'Eating out')],
     });
 
-    const anomaly = recap!.anomalies.find((a) => a.categoryId === 'cat-eat');
+    const anomaly = anomalies.find(
+      (anomaly) => 'cat-eat' === anomaly.categoryId,
+    );
     expect(anomaly).toBeDefined();
     expect(anomaly!.direction).toBe('down');
     expect(anomaly!.ratio).toBeLessThan(0.5);
   });
 
   it('ignores categories with too few baseline transactions', () => {
-    const recap = buildWeeklyRecap({
+    const anomalies = buildWeeklyAnomalies({
       now: NOW,
       expenses: [
         // Only 2 baseline transactions → not enough signal
@@ -128,11 +131,11 @@ describe('buildWeeklyRecap', () => {
       categories: [category('cat-rare', 'Rare')],
     });
 
-    expect(recap!.anomalies).toHaveLength(0);
+    expect(anomalies).toHaveLength(0);
   });
 
-  it('excludes debt payments from both windows', () => {
-    const recap = buildWeeklyRecap({
+  it('excludes rows marked as not spending from both windows', () => {
+    const anomalies = buildWeeklyAnomalies({
       now: NOW,
       expenses: [
         ...baselineSeries('cat-x', 10, 12),
@@ -140,28 +143,13 @@ describe('buildWeeklyRecap', () => {
           amount: 500,
           category_id: 'cat-x',
           date: format(IN_WINDOW, 'yyyy-MM-dd'),
-          type: 'debt_payment',
+          is_excluded: true,
         }),
       ],
       categories: [category('cat-x', 'X')],
     });
 
-    expect(recap).toBeNull();
-  });
-
-  it('returns the week total and entry count for the past 7 days', () => {
-    const recap = buildWeeklyRecap({
-      now: NOW,
-      expenses: [
-        expense({ amount: 12, date: format(IN_WINDOW, 'yyyy-MM-dd') }),
-        expense({ amount: 18, date: format(subDays(NOW, 3), 'yyyy-MM-dd') }),
-        expense({ amount: 999, date: format(subDays(NOW, 8), 'yyyy-MM-dd') }),
-      ],
-      categories: [],
-    });
-
-    expect(recap!.weekTotal).toBeCloseTo(30);
-    expect(recap!.weekCount).toBe(2);
+    expect(anomalies).toEqual([]);
   });
 
   it('caps anomalies at 3', () => {
@@ -178,13 +166,17 @@ describe('buildWeeklyRecap', () => {
       );
     }
 
-    const recap = buildWeeklyRecap({ now: NOW, expenses, categories: cats });
+    const anomalies = buildWeeklyAnomalies({
+      now: NOW,
+      expenses,
+      categories: cats,
+    });
 
-    expect(recap!.anomalies.length).toBeLessThanOrEqual(3);
+    expect(anomalies.length).toBeLessThanOrEqual(3);
   });
 
   it('ranks upward anomalies before downward ones, then by deviation', () => {
-    const recap = buildWeeklyRecap({
+    const anomalies = buildWeeklyAnomalies({
       now: NOW,
       expenses: [
         // Up: ~3× normal
@@ -208,7 +200,7 @@ describe('buildWeeklyRecap', () => {
       ],
     });
 
-    expect(recap!.anomalies[0].direction).toBe('up');
+    expect(anomalies[0].direction).toBe('up');
   });
 
   // The reason the model moved off a flat ratio threshold. Both categories
@@ -234,7 +226,7 @@ describe('buildWeeklyRecap', () => {
       }),
     );
 
-    const recap = buildWeeklyRecap({
+    const anomalies = buildWeeklyAnomalies({
       now: NOW,
       expenses: [
         ...steadyRuns,
@@ -245,7 +237,7 @@ describe('buildWeeklyRecap', () => {
       categories: [category('steady', 'Steady'), category('lumpy', 'Lumpy')],
     });
 
-    const flagged = recap?.anomalies.map((a) => a.categoryId) ?? [];
+    const flagged = anomalies.map((anomaly) => anomaly.categoryId);
 
     // The steady category tripled its usual week — clearly worth saying.
     expect(flagged).toContain('steady');
@@ -253,43 +245,22 @@ describe('buildWeeklyRecap', () => {
     expect(flagged).not.toContain('lumpy');
   });
 
-  // Three weeks of history is not a usual week. Dividing it by the whole
-  // baseline window made a level week read as four times the average.
-  it('makes no comparison before four weeks of history exist', () => {
-    const weekly = [1, 8, 15, 22].map((daysBack) =>
+  it('flags a spike after a short history once four weeks exist', () => {
+    const weekly = [8, 15, 22, 29, 36].map((daysBack) =>
       expense({
         amount: 100,
         category_id: 'cat-groc',
         date: format(subDays(NOW, daysBack), 'yyyy-MM-dd'),
       }),
     );
-    const recap = buildWeeklyRecap({
+    const anomalies = buildWeeklyAnomalies({
       now: NOW,
-      expenses: weekly,
+      expenses: [...weekly, expense({ amount: 400, category_id: 'cat-groc' })],
       categories: [category('cat-groc', 'Groceries')],
     });
 
-    expect(recap).toMatchObject({ weekTotal: 100, totalRatio: null });
-  });
-
-  it('averages a short history over the weeks it covers', () => {
-    const weekly = [1, 8, 15, 22, 29, 36].map((daysBack) =>
-      expense({
-        amount: 100,
-        category_id: 'cat-groc',
-        date: format(subDays(NOW, daysBack), 'yyyy-MM-dd'),
-      }),
-    );
-    const recap = buildWeeklyRecap({
-      now: NOW,
-      expenses: weekly,
-      categories: [category('cat-groc', 'Groceries')],
-    });
-
-    expect(recap).toMatchObject({
-      baselineWeeklyAverage: 100,
-      totalRatio: 1,
-      anomalies: [],
-    });
+    expect(anomalies).toMatchObject([
+      { categoryId: 'cat-groc', direction: 'up', baselineWeeklyAverage: 100 },
+    ]);
   });
 });

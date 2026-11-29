@@ -97,13 +97,7 @@ export const incomeApi = {
   },
 
   async updateIncome(incomeData: Partial<Expense>, incomeId: string) {
-    const {
-      user_id: _u,
-      created_by: _creator,
-      id: _i,
-      created_at: _c,
-      ...safeUpdate
-    } = incomeData;
+    const { user_id: _u, id: _i, created_at: _c, ...safeUpdate } = incomeData;
 
     return row<Expense>(
       supabase

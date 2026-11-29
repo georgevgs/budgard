@@ -30,7 +30,7 @@ test('Data Saver leaves speculative features unloaded and still opens them on de
   ).toBe(false);
   expect(
     requests.some((url) =>
-      /\/rest\/v1\/(expense_templates|user_notification_settings|account_balances)\?/.test(
+      /\/rest\/v1\/(expense_templates|user_notification_settings)\?/.test(
         url,
       ),
     ),

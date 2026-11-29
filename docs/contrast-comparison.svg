@@ -33,5 +33,5 @@
     <rect x="810" y="405" width="360" height="55" rx="22" fill="#ff8300"/>
     <text x="990" y="439" fill="#171717" font-size="16" font-weight="700" text-anchor="middle">Save expense</text>
   </g>
-  <text x="30" y="495" fill="#6b6b6b" font-family="Inter,Arial,sans-serif" font-size="12">Contrast values use src/design/contrast.ts. Color comparison only; this is not a production screen.</text>
+  <text x="30" y="495" fill="#6b6b6b" font-family="Inter,Arial,sans-serif" font-size="12">Contrast values use src/test/contrast.ts. Color comparison only; this is not a production screen.</text>
 </svg>

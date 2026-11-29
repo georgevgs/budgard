@@ -10,6 +10,14 @@ const sql = readFileSync(
   'utf8',
 );
 
+const deadObjectsSql = readFileSync(
+  path.resolve(
+    __dirname,
+    '../../../supabase/migrations/20261129200000_drop_dead_objects.sql',
+  ),
+  'utf8',
+);
+
 const GUARDED_POLICIES = [
   'Users can view their own UI preferences',
   'Users can insert their own UI preferences',
@@ -25,19 +33,10 @@ const statementFor = (policy: string): string => {
 };
 
 describe('password sessions on the paths outside the finance predicate', () => {
-  it('refuses a password session before the recurring processor reads a row', () => {
-    const body = sql.slice(
-      sql.indexOf(
-        'CREATE OR REPLACE FUNCTION public.process_recurring_expenses',
-      ),
-      sql.indexOf('$function$;'),
+  it('drops the per-user recurring processor instead of guarding it', () => {
+    expect(deadObjectsSql).toContain(
+      'DROP FUNCTION IF EXISTS public.process_recurring_expenses(UUID, DATE);',
     );
-    const guard = body.indexOf(
-      'IF v_caller_id IS NULL OR NOT private.is_passwordless_session() THEN',
-    );
-
-    expect(guard).toBeGreaterThan(-1);
-    expect(guard).toBeLessThan(body.indexOf('FROM public.recurring_expenses'));
   });
 
   it.each(GUARDED_POLICIES)('gates "%s" on the session method', (policy) => {

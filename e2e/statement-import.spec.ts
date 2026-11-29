@@ -91,7 +91,7 @@ test.describe('statement import', () => {
     await expect(app.getByRole('button', { name: 'Load more transactions' })).toHaveCount(0);
   });
 
-  test('manages rules through the legacy settings link without a bank-status request', async ({
+  test('manages rules through the legacy settings link', async ({
     app,
     data,
   }) => {
@@ -111,12 +111,6 @@ test.describe('statement import', () => {
         updated_at: new Date().toISOString(),
       },
     ];
-    const bankRequests: string[] = [];
-    app.on('request', (request) => {
-      if (request.url().includes('/financial_connections')) {
-        bankRequests.push(request.url());
-      }
-    });
     await app.goto('/settings/connections');
     await expect(
       app.getByRole('heading', { name: 'Imports and rules' }),
@@ -135,7 +129,6 @@ test.describe('statement import', () => {
     await expect(
       app.getByText('No rules yet.', { exact: false }),
     ).toBeVisible();
-    expect(bankRequests).toEqual([]);
     await app
       .getByRole('button', { name: 'Import statement', exact: true })
       .click();

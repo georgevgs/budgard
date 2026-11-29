@@ -60,7 +60,7 @@ export const useDataConfig = () => {
 // ─── Per-slice hooks ────────────────────────────────────────────────────────
 // Each subscribes to a single domain context, so consumers only re-render
 // when that slice changes — e.g. a tag mutation doesn't re-render expense
-// list consumers, an expense add doesn't re-render goals consumers.
+// list consumers, an expense add does not re-render category consumers.
 
 export const useExpensesData = () => {
   const ctx = useContext(ExpensesDataContext);

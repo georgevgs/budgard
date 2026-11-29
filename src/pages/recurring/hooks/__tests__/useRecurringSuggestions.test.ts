@@ -17,9 +17,9 @@ vi.mock('@/common/contexts/DataContext', () => ({
   }),
 }));
 
-const financialSpace = vi.hoisted(() => ({ activeOwnerId: 'owner-1' }));
-vi.mock('@/common/contexts/FinancialSpaceContext', () => ({
-  useFinancialSpace: () => financialSpace,
+const auth = vi.hoisted(() => ({ userId: 'owner-1' }));
+vi.mock('@/common/contexts/AuthContext', () => ({
+  useAuth: () => auth,
 }));
 
 const expenseOps = vi.hoisted(() => ({
@@ -75,7 +75,6 @@ const SUGGESTION: RecurringSuggestion = {
 const dismissal = {
   user_id: 'owner-1',
   fingerprint: SUGGESTION.fingerprint,
-  dismissed_by: 'member-1',
   created_at: '2026-09-22T00:00:00Z',
 };
 
@@ -83,7 +82,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   service.getDismissals.mockReset();
   service.dismiss.mockReset();
-  financialSpace.activeOwnerId = 'owner-1';
+  auth.userId = 'owner-1';
   detection.detectRecurringSuggestions.mockImplementation(
     (_transactions, _recurring, dismissed: ReadonlySet<string>) =>
       dismissed.has(SUGGESTION.fingerprint) ? [] : [SUGGESTION],
@@ -147,7 +146,7 @@ describe('useRecurringSuggestions', () => {
     await act(async () => resolveFirstOwner([]));
     expect(result.current.suggestions).toEqual([SUGGESTION]);
 
-    financialSpace.activeOwnerId = 'owner-2';
+    auth.userId = 'owner-2';
     rerender();
 
     expect(result.current.suggestions).toEqual([]);

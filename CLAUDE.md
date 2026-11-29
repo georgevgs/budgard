@@ -181,8 +181,8 @@ constrain new work:
   nothing, so content fades out under the clock. A frosted band there washed
   the date out up to a hard line.
 - Today and Trends are bento grids: two columns, one full-span slab, half tiles
-  below. Tones: `plain` / `slab` / `ink` / `ghost` / `bare`. At most
-  one `slab` and one `ink` per screen — a second of either flattens the first.
+  below. Tones: `plain` / `slab` / `bare`. At most
+  one `slab` per screen, and one `.tile-ink` panel.
 - **Today is a fixed grid**: the slab with its actions, upcoming bills, one
   insight, recent activity. There is no user arrangement. A tile with nothing
   to say returns `null` and gives its cell back rather than leaving a hole in

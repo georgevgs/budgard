@@ -68,7 +68,7 @@ export const flattenExtraTags = (row: Expense): Expense => {
 export const buildBulkExpense = <T extends Record<string, unknown>>(
   expense: T,
   ownerId: string,
-  reviewReason: 'import' | 'connection' | undefined,
+  reviewReason: 'import' | undefined,
 ): T & Record<string, unknown> => {
   if (!reviewReason) {
     return { ...expense, user_id: ownerId };

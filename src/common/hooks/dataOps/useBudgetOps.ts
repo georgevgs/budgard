@@ -5,11 +5,11 @@ import { dataService } from '@/common/api/dataService';
 import type { CategoryBudget } from '@/types/CategoryBudget';
 import { setScalarOptimistic } from '@/common/hooks/dataOps/helpers';
 import { useMutationRunner } from '@/common/hooks/dataOps/useMutationRunner';
-import { useFinancialSpace } from '@/common/contexts/FinancialSpaceContext';
+import { useAuth } from '@/common/contexts/AuthContext';
 import { trackProductEvent } from '@/common/api/productEventService';
 
 export const useBudgetOps = () => {
-  const { activeOwnerId } = useFinancialSpace();
+  const { userId } = useAuth();
   const { isInitialized, monthlyBudget } = useDataConfig();
   const { setMonthlyBudget, setCategoryBudgets } = useDataActions();
   const { t } = useTranslation();
@@ -27,7 +27,7 @@ export const useBudgetOps = () => {
         successHaptic: 'none',
         optimistic: () =>
           setScalarOptimistic(setMonthlyBudget, monthlyBudget, amount),
-        perform: () => dataService.upsertBudget(amount, activeOwnerId),
+        perform: () => dataService.upsertBudget(amount, userId),
       });
       trackProductEvent({ name: 'monthly_budget_saved' });
     };
@@ -75,7 +75,7 @@ export const useBudgetOps = () => {
             });
         },
         perform: () =>
-          dataService.upsertCategoryBudget(categoryId, amount, activeOwnerId),
+          dataService.upsertCategoryBudget(categoryId, amount, userId),
         commit: (saved) =>
           setCategoryBudgets((prev) => [
             ...prev.filter(
@@ -109,8 +109,7 @@ export const useBudgetOps = () => {
               return [...prev, removed];
             });
         },
-        perform: () =>
-          dataService.deleteCategoryBudget(categoryId, activeOwnerId),
+        perform: () => dataService.deleteCategoryBudget(categoryId, userId),
       });
 
     return {
@@ -119,7 +118,7 @@ export const useBudgetOps = () => {
       handleCategoryBudgetDelete,
     };
   }, [
-    activeOwnerId,
+    userId,
     isInitialized,
     monthlyBudget,
     setMonthlyBudget,

@@ -12,17 +12,10 @@ const mockSentry = vi.hoisted(() => ({ captureException: vi.fn() }));
 vi.mock('@/config/sentry', () => mockSentry);
 
 const auth = vi.hoisted(() => ({
-  session: { user: { id: 'u1' } } as { user: { id: string } } | null,
+  userId: 'u1',
   isLoading: false,
-  ownerId: null as string | null,
 }));
 vi.mock('@/common/contexts/AuthContext', () => ({ useAuth: () => auth }));
-
-vi.mock('@/common/contexts/FinancialSpaceContext', () => ({
-  useFinancialSpace: () => ({
-    activeOwnerId: auth.ownerId ?? auth.session?.user.id ?? '',
-  }),
-}));
 
 const cache = vi.hoisted(() => ({
   loadDataSnapshot: vi.fn(() => null),
@@ -201,9 +194,8 @@ const twoStageIncomes = () =>
 
 beforeEach(() => {
   vi.clearAllMocks();
-  auth.session = { user: { id: 'u1' } };
+  auth.userId = 'u1';
   auth.isLoading = false;
-  auth.ownerId = null;
   cache.loadDataSnapshot.mockReturnValue(null);
   cache.hasDataSnapshot.mockReturnValue(false);
   cache.getRecentCutoff.mockReturnValue('2026-01-01');
@@ -426,7 +418,7 @@ describe('useDataLayer boot fetch', () => {
   });
 
   it('does not fetch when signed out', async () => {
-    auth.session = null;
+    auth.userId = '';
 
     renderHook(() => useDataLayer());
 
@@ -576,7 +568,7 @@ describe('on-demand data freshness', () => {
         .loadOptionalData('templates')
         .catch((error: unknown) => error);
     });
-    auth.ownerId = 'partner';
+    auth.userId = 'partner';
     rerender();
     await act(async () => {
       pending.resolve([{ id: 'private-old-template' }] as never[]);
@@ -651,7 +643,7 @@ describe('useDataLayer session lifecycle', () => {
       expect(result.current.config.isSecondaryLoaded).toBe(true),
     );
     const actions = result.current.actions;
-    auth.session = { user: { id: 'u1' } };
+    auth.userId = 'u1';
     rerender();
     expect(svc.getCategories).toHaveBeenCalledTimes(1);
     expect(result.current.actions).toBe(actions);
@@ -678,7 +670,6 @@ describe('useDataLayer session lifecycle', () => {
     expect(result.current.categoriesSlice).toBe(before.categoriesSlice);
     expect(result.current.recurringSlice).toBe(before.recurringSlice);
     expect(before.actions.expensesRef.current[0].id).toBe('optimistic');
-    expect(before.actions.incomesRef.current[0].id).toBe('income-optimistic');
   });
 
   it('hydrates before the first paint and loads history requested by a cached child', async () => {
@@ -714,7 +705,7 @@ describe('useDataLayer session lifecycle', () => {
       svc.getExpenses.mockImplementationOnce(() => pending.promise);
       const { result, rerender } = renderHook(() => useDataLayer());
       const signal = svc.getExpenses.mock.calls[0][1] as AbortSignal;
-      auth.session = null;
+      auth.userId = '';
       rerender();
       expect(signal.aborted).toBe(true);
       await act(async () => {
@@ -748,14 +739,12 @@ describe('useDataLayer session lifecycle', () => {
     });
     const newBoot = deferred<Awaited<ReturnType<typeof svc.getExpenses>>>();
     svc.getExpenses.mockImplementationOnce(() => newBoot.promise);
-    auth.ownerId = 'household-owner';
+    auth.userId = 'household-owner';
     rerender();
     expect(result.current.expenses).toEqual([]);
     expect(result.current.config.monthlyBudget).toBeNull();
     expect(result.current.config.isHistoryLoaded).toBe(false);
-    expect(cache.loadDataSnapshot).toHaveBeenLastCalledWith(
-      'u1:household-owner',
-    );
+    expect(cache.loadDataSnapshot).toHaveBeenLastCalledWith('household-owner');
     expect(svc.getExpenses).toHaveBeenLastCalledWith(
       'household-owner',
       expect.any(AbortSignal),
@@ -783,7 +772,7 @@ describe('useDataLayer session lifecycle', () => {
     await act(async () => {
       loading = result.current.actions.loadHistory();
     });
-    auth.session = null;
+    auth.userId = '';
     rerender();
     await act(async () => {
       secondary.resolve([{ id: 'late-schedule' }] as never);
@@ -812,7 +801,7 @@ describe('useDataLayer session lifecycle', () => {
       await act(async () => {
         refreshing = result.current.actions[action]();
       });
-      auth.session = null;
+      auth.userId = '';
       rerender();
       await act(async () => {
         pending.resolve([{ id: 'late', date: '2026-08-01' }] as never[]);
@@ -839,7 +828,7 @@ describe('useDataLayer session lifecycle', () => {
       const calls = svc.getExpenses.mock.calls.length;
       await act(async () => retry());
       expect(svc.getExpenses).toHaveBeenCalledTimes(calls + 1);
-      auth.session = null;
+      auth.userId = '';
       rerender();
       await act(async () => retry());
       expect(svc.getExpenses).toHaveBeenCalledTimes(calls + 1);
@@ -1027,13 +1016,13 @@ describe('useDataLayer foreground and snapshots', () => {
     act(() => vi.advanceTimersByTime(1));
     expect(cache.saveDataSnapshot).toHaveBeenCalledTimes(1);
     expect(cache.saveDataSnapshot).toHaveBeenLastCalledWith(
-      'u1:u1',
+      'u1',
       expect.objectContaining({ monthlyBudget: 2500, secondaryLoaded: true }),
     );
     act(() => result.current.actions.setMonthlyBudget(3000));
     setVisibility('hidden');
     expect(cache.saveDataSnapshot).toHaveBeenLastCalledWith(
-      'u1:u1',
+      'u1',
       expect.objectContaining({ monthlyBudget: 3000 }),
     );
   });
@@ -1043,7 +1032,7 @@ describe('useDataLayer foreground and snapshots', () => {
     const { result, rerender } = renderHook(() => useDataLayer());
     await act(async () => {});
     expect(result.current.config.isInitialized).toBe(true);
-    auth.session = null;
+    auth.userId = '';
     rerender();
     act(() => vi.advanceTimersByTime(2000));
     setVisibility('hidden');

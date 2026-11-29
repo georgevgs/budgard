@@ -27,7 +27,7 @@ export const refreshTransactions = (
       setRows = session.setters.setIncomes;
     }
     const writeMark = session.localWrites.mark();
-    const rows = await getRows(session.ownerId, undefined, sinceDate);
+    const rows = await getRows(session.userId, undefined, sinceDate);
     const pending = await readPendingWrites();
     if (!session.isActive) {
       return;

@@ -46,7 +46,6 @@ describe('usePullToRefresh', () => {
     vi.useFakeTimers();
     window.scrollY = 0;
     document.body.removeAttribute('data-scroll-locked');
-    document.body.removeAttribute('data-today-arranging');
   });
 
   afterEach(() => {

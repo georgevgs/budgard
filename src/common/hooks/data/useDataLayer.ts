@@ -1,6 +1,5 @@
 import { useState, useEffect, useMemo, useReducer, useRef } from 'react';
 import { useAuth } from '@/common/contexts/AuthContext';
-import { useFinancialSpace } from '@/common/contexts/FinancialSpaceContext';
 import {
   dataReducer,
   EMPTY_DATA,
@@ -17,40 +16,35 @@ import type { DataActions } from '@/common/contexts/DataContext.types';
 import { loadDataSnapshot } from '@/constants/dataCache';
 
 export const useDataLayer = () => {
-  const { session, isLoading: isAuthLoading } = useAuth();
-  const { activeOwnerId } = useFinancialSpace();
-  const spaceKey = buildSpaceCacheKey(session?.user.id ?? null, activeOwnerId);
+  const { userId, isLoading: isAuthLoading } = useAuth();
   const [data, dispatch] = useReducer(dataReducer, EMPTY_DATA);
-  const [bootedSpaceKey, setBootedSpaceKey] = useState<string | null>(null);
+  const [bootedUserId, setBootedUserId] = useState('');
   const setters = useMemo(() => createSetters(dispatch), []);
   const [writeLog] = useState(() => createLocalWriteLog());
   const expensesRef = useRef(data.expenses);
-  const incomesRef = useRef(data.incomes);
   const refreshers = useDataLifecycle(
-    activeOwnerId,
-    spaceKey,
+    userId,
     isAuthLoading,
     setters,
     dispatch,
     writeLog,
   );
-  useDataSnapshot(data, spaceKey);
+  useDataSnapshot(data, userId);
   const slices = useDataSlices(data);
 
   useEffect(() => {
     // Only committed values reach optimistic mutation callbacks.
     expensesRef.current = data.expenses;
-    incomesRef.current = data.incomes;
-  }, [data.expenses, data.incomes]);
+  }, [data.expenses]);
 
-  // Adjust during render so a new identity never paints the previous space's
+  // Adjust during render so a new identity never paints the previous user's
   // data. Fetches and cache deletion belong to the lifecycle effect.
-  if (!isAuthLoading && bootedSpaceKey !== spaceKey) {
-    setBootedSpaceKey(spaceKey);
+  if (false === isAuthLoading && userId !== bootedUserId) {
+    setBootedUserId(userId);
     dispatch({ type: 'reset' });
-    if (spaceKey) {
-      const snapshot = loadDataSnapshot(spaceKey);
-      if (snapshot) {
+    if ('' !== userId) {
+      const snapshot = loadDataSnapshot(userId);
+      if (null !== snapshot) {
         dispatch({ type: 'hydrate', snapshot });
       }
     }
@@ -63,7 +57,6 @@ export const useDataLayer = () => {
       setExpenses: (value) => setters.setExpenses(trackWrites(writeLog, value)),
       setIncomes: (value) => setters.setIncomes(trackWrites(writeLog, value)),
       expensesRef,
-      incomesRef,
     }),
     [refreshers, setters, writeLog],
   );
@@ -77,15 +70,4 @@ export const useDataLayer = () => {
     templates: data.templates,
     categoryBudgets: data.categoryBudgets,
   };
-};
-
-const buildSpaceCacheKey = (
-  userId: string | null,
-  ownerId: string,
-): string | null => {
-  if (!userId || !ownerId) {
-    return null;
-  }
-
-  return `${userId}:${ownerId}`;
 };

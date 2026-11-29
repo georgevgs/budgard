@@ -11,7 +11,7 @@ import type { Category } from '@/types/Category';
 import { useCurrentDate } from '@/common/hooks/useCurrentDate';
 import { formatCurrency } from '@/constants/utils';
 import {
-  buildWeeklyRecap,
+  buildWeeklyAnomalies,
   type WeeklyAnomaly,
 } from '@/constants/weeklyAnomalies';
 import type { TranslateFunction } from '@/constants/translate';
@@ -33,7 +33,7 @@ export type SpendingInsightsParams = {
   expenses: Expense[];
   monthlyBudget: number | null;
   safeToSpend: number | null;
-  monthComparison: { thisMonthAmount: number; lastMonthAmount: number };
+  monthComparison: { thisMonthAmount: number };
   upcomingThisMonth: number;
   categories: Category[];
   defaultCurrency: string;
@@ -59,8 +59,8 @@ export const useSpendingInsights = (
   return useMemo(() => {
     const dayOfMonth = now.getDate();
     const daysInMonth = getDaysInMonth(now);
-    const recap = buildWeeklyRecap({ now, expenses, categories });
-    const topAnomaly = recap?.anomalies[0] ?? null;
+    const anomalies = buildWeeklyAnomalies({ now, expenses, categories });
+    const topAnomaly = anomalies[0] ?? null;
     const pace = buildMonthPace(expenses, categories, now);
 
     const insights: (Insight | null)[] = [

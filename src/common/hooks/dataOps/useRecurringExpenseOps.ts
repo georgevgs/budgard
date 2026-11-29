@@ -12,11 +12,11 @@ import {
   replaceById,
 } from '@/common/hooks/dataOps/helpers';
 import { useMutationRunner } from '@/common/hooks/dataOps/useMutationRunner';
-import { useFinancialSpace } from '@/common/contexts/FinancialSpaceContext';
+import { useAuth } from '@/common/contexts/AuthContext';
 import { trackProductEvent } from '@/common/api/productEventService';
 
 export const useRecurringExpenseOps = () => {
-  const { activeOwnerId } = useFinancialSpace();
+  const { userId } = useAuth();
   const { isInitialized } = useDataConfig();
   const { setRecurringExpenses, refreshExpenses } = useDataActions();
   const { t } = useTranslation();
@@ -51,7 +51,7 @@ export const useRecurringExpenseOps = () => {
             return dataService.updateRecurringExpense(expenseData, expenseId);
           }
 
-          return dataService.createRecurringExpense(expenseData, activeOwnerId);
+          return dataService.createRecurringExpense(expenseData, userId);
         },
         commit: (saved) => {
           setRecurringExpenses((prev) => {
@@ -116,7 +116,7 @@ export const useRecurringExpenseOps = () => {
       handleRecurringExpenseToggle,
     };
   }, [
-    activeOwnerId,
+    userId,
     isInitialized,
     setRecurringExpenses,
     refreshExpenses,

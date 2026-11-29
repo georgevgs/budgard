@@ -4,7 +4,6 @@ import { row, rows } from '@/common/api/supabaseCrud';
 type Dismissal = {
   user_id: string;
   fingerprint: string;
-  dismissed_by: string;
   created_at: string;
 };
 

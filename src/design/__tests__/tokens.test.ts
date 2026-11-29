@@ -10,7 +10,7 @@ import {
   AA_TEXT,
   apcaContrast,
   contrastRatio,
-} from '@/design/contrast';
+} from '@/test/contrast';
 import { buildManifestColors, buildTokensCss, hslToHex } from '../generate';
 import { accent, dataColors, neutral, status, type Swatch } from '../palette';
 import {
@@ -131,8 +131,6 @@ describe('contrast', () => {
     ['--primary', '--primary-foreground'],
     ['--destructive', '--destructive-foreground'],
     ['--income', '--income-foreground'],
-    ['--warning', '--warning-foreground'],
-    ['--info', '--info-foreground'],
   ] as const;
 
   it.each(themes)('%s: filled controls carry legible labels', (theme) => {
@@ -201,7 +199,6 @@ describe('contrast', () => {
     '--destructive-ink',
     '--income-ink',
     '--warning-ink',
-    '--info-ink',
   ] as const;
 
   const INK_ON_CANVAS = 50;

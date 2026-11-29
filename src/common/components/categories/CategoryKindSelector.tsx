@@ -13,13 +13,8 @@ type KindOption = {
   activeClasses: string;
 };
 
-// These have to be the SAME three colours `FiftyThirtyTwentyRing` gives the
-// buckets, because this is the control that fills that chart: pick "Need"
-// here and the share it lands in over there has to be recognisably the same
-// thing. They were blue / gold / green — `--info` and `--warning` borrowed as
-// categorical hues — while the chart drew the same three buckets in
-// near-black / orange / green, so the picker and the chart disagreed about
-// what a need looks like.
+// Need is ink, Want the brand and Savings green. `--info` and `--warning` are
+// never borrowed as categorical hues.
 const KIND_OPTIONS: KindOption[] = [
   {
     value: 'need',
