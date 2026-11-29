@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
-  buildCategorySummaryCsv,
   buildCsv,
   buildTransactionsCsv,
   downloadCsv,
@@ -261,96 +260,5 @@ describe('buildTransactionsCsv', () => {
     const csv = buildTransactionsCsv(transactions, categories, tags, t);
 
     expect(csv).toContain('"Coffee, Lavazza"');
-  });
-});
-
-describe('buildCategorySummaryCsv', () => {
-  const transactions: Expense[] = [
-    {
-      id: 'i1',
-      amount: 1000,
-      description: 'Salary',
-      date: '2025-01-01',
-      category_id: 'cat-1',
-      user_id: 'u1',
-      created_at: '',
-      type: 'income',
-    },
-    {
-      id: 'i2',
-      amount: 500,
-      description: 'Side gig',
-      date: '2025-01-02',
-      category_id: 'cat-1',
-      user_id: 'u1',
-      created_at: '',
-      type: 'income',
-    },
-    {
-      id: 'e1',
-      amount: 30,
-      description: 'Lunch',
-      date: '2025-01-03',
-      category_id: 'cat-1',
-      user_id: 'u1',
-      created_at: '',
-      type: 'expense',
-    },
-    {
-      id: 'e2',
-      amount: 100,
-      description: 'Bus',
-      date: '2025-01-04',
-      category_id: 'cat-2',
-      user_id: 'u1',
-      created_at: '',
-      type: 'expense',
-    },
-    {
-      id: 'e3',
-      amount: 5,
-      description: 'Snack',
-      date: '2025-01-05',
-      category_id: null,
-      user_id: 'u1',
-      created_at: '',
-      type: 'expense',
-    },
-  ];
-
-  it('aggregates totals and counts by type + category', () => {
-    const csv = buildCategorySummaryCsv(transactions, categories, t);
-    const lines = csv.split('\r\n').slice(1);
-
-    const incomeRow = lines.find((l) =>
-      l.startsWith('annualExport.csv.income,Food'),
-    );
-    expect(incomeRow).toBe('annualExport.csv.income,Food,1500.00,2');
-  });
-
-  it('sorts income rows before expense rows, then by total descending', () => {
-    const csv = buildCategorySummaryCsv(transactions, categories, t);
-    const types = csv
-      .split('\r\n')
-      .slice(1)
-      .map((l) => l.split(',')[0]);
-
-    const firstExpenseIdx = types.indexOf('annualExport.csv.expense');
-    const lastIncomeIdx = types.lastIndexOf('annualExport.csv.income');
-    expect(lastIncomeIdx).toBeLessThan(firstExpenseIdx);
-
-    // Within expenses, Transport (100) should come before Food (30)
-    const expenseRows = csv
-      .split('\r\n')
-      .slice(1)
-      .filter((l) => l.startsWith('annualExport.csv.expense,'));
-    expect(expenseRows[0]).toContain('Transport');
-    expect(expenseRows[1]).toContain('Food');
-  });
-
-  it('uses the uncategorized label when category is missing', () => {
-    const csv = buildCategorySummaryCsv(transactions, categories, t);
-
-    expect(csv).toContain('annualExport.csv.uncategorized');
   });
 });

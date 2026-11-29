@@ -389,11 +389,8 @@
       "category": "Category",
       "description": "Description",
       "tag": "Tags",
-      "total": "Total",
-      "count": "Transactions",
       "income": "Income",
-      "expense": "Expense",
-      "uncategorized": "Uncategorized"
+      "expense": "Expense"
     }
   },
   "cashFlow": {

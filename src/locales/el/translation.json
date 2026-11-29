@@ -389,11 +389,8 @@
       "category": "Κατηγορία",
       "description": "Περιγραφή",
       "tag": "Ετικέτες",
-      "total": "Σύνολο",
-      "count": "Συναλλαγές",
       "income": "Έσοδο",
-      "expense": "Έξοδο",
-      "uncategorized": "Χωρίς κατηγορία"
+      "expense": "Έξοδο"
     }
   },
   "cashFlow": {

@@ -3,7 +3,6 @@ import { format } from 'date-fns';
 import {
   addMonthsAnchored,
   anchorDayOf,
-  currentMonthKey,
   parseIsoDate,
   startOfToday,
   toIsoDate,
@@ -53,15 +52,6 @@ describe('parseIsoDate', () => {
     for (const value of ['2026-01-01', '2026-02-28', '2026-12-31']) {
       expect(toIsoDate(parseIsoDate(value))).toBe(value);
     }
-  });
-});
-
-describe('currentMonthKey', () => {
-  it('uses the local month', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date(2026, 7, 1, 0, 30, 0));
-
-    expect(currentMonthKey()).toBe('2026-08');
   });
 });
 

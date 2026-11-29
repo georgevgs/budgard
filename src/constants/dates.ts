@@ -27,11 +27,6 @@ export const toIsoDate = (date: Date): string => {
   return format(date, 'yyyy-MM-dd');
 };
 
-/** The current month as `yyyy-MM`, in the user's timezone. */
-export const currentMonthKey = (now: Date = new Date()): string => {
-  return format(now, 'yyyy-MM');
-};
-
 /**
  * Parses `yyyy-MM-dd` as local midnight.
  *
