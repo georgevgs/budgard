@@ -1218,6 +1218,18 @@
     animation: amount-pop 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
+  /* The caret after the amount being typed. It ends each cycle visible, so
+     reduced motion, which plays one cycle, leaves it showing. */
+  @keyframes caret-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  .caret-blink {
+    animation: caret-blink 1s steps(1) infinite;
+  }
+
   /* The quiet ground a 3D object sits on. On the page it is a white panel,
      inside a panel it steps one grey off it to `--object-tile`, so it always
      reads as an app icon set into its ground. The object brings the colour,

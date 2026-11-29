@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import X from 'lucide-react/dist/esm/icons/x';
 import { Dialog, DialogContent, DialogTitle } from '@/common/ui/dialog';
 import { Button } from '@/common/ui/button';
 import { AmountKeypad } from '@/common/components/common/AmountKeypad';
@@ -64,25 +65,38 @@ export const QuickAddSheet = ({
             {t('expenses.addExpense')}
           </DialogTitle>
 
+          {/* A visible way out on every sheet, beside the receipt scan. */}
+          <div className="flex items-center justify-between gap-2 pt-1">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t('common.close')}
+              className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-secondary text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <X className="size-5" aria-hidden="true" />
+            </button>
+            <QuickReceiptScanAction scan={receiptScan} />
+          </div>
+
           {/* Only the amount drags the sheet. The strip and the keypad below
               are controls, and arming a dismissal on them is what made the
               category swipe feel like it was fighting back. */}
-          <div className="grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-x-2 pt-4 pb-7">
-            <span aria-hidden="true" />
-            <p
-              data-draggable-area
-              className={cn(
-                'min-w-0 text-center type-figure-xl text-[56px]',
-                amountTone(draft.pad.isEmpty),
-              )}
-              aria-live="polite"
-            >
-              <span key={draft.pad.cents} className="amount-pop">
-                {formatCurrency(draft.pad.amount, draft.currency)}
-              </span>
-            </p>
-            <QuickReceiptScanAction scan={receiptScan} />
-          </div>
+          <p
+            data-draggable-area
+            className={cn(
+              'flex min-w-0 items-center justify-center gap-1 pt-1 pb-5 type-slab text-[clamp(3rem,19vw,5rem)]',
+              amountTone(draft.pad.isEmpty),
+            )}
+            aria-live="polite"
+          >
+            <span key={draft.pad.cents} className="amount-pop">
+              {formatCurrency(draft.pad.amount, draft.currency)}
+            </span>
+            <span
+              aria-hidden="true"
+              className="caret-blink h-[0.8em] w-[3px] shrink-0 rounded-[2px] bg-primary"
+            />
+          </p>
 
           {renderTemplates(open, onUseTemplate, onClose)}
 
@@ -168,7 +182,7 @@ const QuickAddActions = ({
         </Button>
         <Button
           type="button"
-          className="h-[52px] flex-1 rounded-full px-[16px] text-[16px] disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
+          className="h-[58px] flex-1 rounded-full px-[16px] text-[18px] font-bold disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
           disabled={false === draft.canSave}
           onClick={() => draft.submit(receiptOptions)}
         >

@@ -47,11 +47,11 @@ export const QuickAddCategories = ({
           aria-checked={category.id === selectedId}
           onClick={() => select(category.id, selectedId, onSelect)}
           className={cn(
-            'flex min-h-11 shrink-0 snap-start items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'flex h-11 shrink-0 snap-start items-center gap-1.5 rounded-full pr-3.5 pl-2 text-base font-[650] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
             chipTone(category.id === selectedId),
           )}
         >
-          <CategoryIcon icon={category.icon} />
+          <CategoryIcon icon={category.icon} className="size-7" />
           {category.name}
         </button>
       ))}
@@ -76,10 +76,12 @@ const select = (
   onSelect(id);
 };
 
-// The chosen category is a solid ink chip, the rest sit on a quiet fill.
+// The chosen category is orange with a white label, the colour of selection,
+// and the rest sit on a quiet grey. The label is 16px / 650 so white on the
+// orange stays readable.
 const chipTone = (isSelected: boolean): string => {
   if (isSelected) {
-    return 'bg-foreground text-background';
+    return 'bg-primary text-primary-foreground';
   } else {
     return 'bg-muted text-foreground';
   }
