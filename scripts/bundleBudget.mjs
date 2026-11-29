@@ -20,8 +20,11 @@ const BUDGETS = {
   // the entry chunk plus every modulepreload the entry declares.
   criticalPathGzipKb: 190,
   // The signed-out first screen: the critical path plus the landing route and
-  // the fallback locale. What a visitor arriving from a link pays.
-  landingStartupGzipKb: 285,
+  // the fallback locale. What a visitor arriving from a link pays. Raised from
+  // 285 for the Glass redesign (2.14.0): the shared stylesheet, the entry's
+  // chunk map and the English strings grew about 1.5 kB, all of it loaded by
+  // every first screen, the landing page included.
+  landingStartupGzipKb: 288,
   // The signed-in first screen: the critical path plus the authenticated
   // shell, the Today route and the fallback locale. This is the number that
   // actually describes a cold start — the critical path above stops at
