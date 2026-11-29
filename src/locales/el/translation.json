@@ -1797,11 +1797,11 @@
       "previewDate": "Δευτέρα, 31 Αυγούστου",
       "previewArrange": "Διάταξη",
       "previewPerDay": "24,73 € / ημέρα",
-      "previewPace": "86 € μπροστά",
-      "previewPaceBody": "Λιγότερα έξοδα από το ίδιο σημείο του προηγούμενου μήνα",
       "previewUpcoming": "88,40 € προγραμματισμένα αυτή την εβδομάδα",
       "previewBillDay": "Παρ",
-      "previewBill": "Ίντερνετ"
+      "previewBill": "Ίντερνετ",
+      "previewLeftToday": "18,40 €",
+      "previewDaily": "24,73 €"
     },
     "features": {
       "eyebrow": "Τέσσερα μέρη. Μία οικονομική ζωή.",

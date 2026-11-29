@@ -48,8 +48,8 @@ test.describe('transaction detail', () => {
   }) => {
     await app.goto('/today');
     // 24.50 spent, 1500 budget -> 1475.50 left. Exact, because the budget
-    // figure also appears inside the Budget used tile's "x of y" caption —
-    // this assertion is about the slab, which is the whole answer.
+    // figure also appears in the slab's "x of y" progress line, and this
+    // assertion is about the slab's figure, which is the whole answer.
     await expect(app.getByText('1.475,50€', { exact: true })).toBeVisible();
 
     await app.goto('/t/exp-1');

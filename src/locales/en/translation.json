@@ -1797,11 +1797,11 @@
       "previewDate": "Monday, 31 August",
       "previewArrange": "Arrange",
       "previewPerDay": "€24.73 / day",
-      "previewPace": "€86 ahead",
-      "previewPaceBody": "Less spent than this point last month",
       "previewUpcoming": "€88.40 planned this week",
       "previewBillDay": "Fri",
-      "previewBill": "Internet"
+      "previewBill": "Internet",
+      "previewLeftToday": "€18.40",
+      "previewDaily": "€24.73"
     },
     "features": {
       "eyebrow": "Four places. One money life.",
