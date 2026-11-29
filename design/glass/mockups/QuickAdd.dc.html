@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Budgard Quick add</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@500..800&amp;family=Inter:wght@400..700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#141414}a:hover{color:#000}
+@keyframes caret{0%,49%{opacity:1}50%,100%{opacity:0}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #1E1E1D; font-family: 'Inter', -apple-system, system-ui, sans-serif; color: #141414; font-feature-settings: 'tnum' 1, 'cv11' 1">
+
+  <div aria-hidden="true" style="position: absolute; top: 50px; left: 14px; right: 14px; height: 60px; border-radius: 30px 30px 0 0; background: #8E8E8E"></div>
+
+  <section role="dialog" aria-modal="true" aria-labelledby="sheet-title" style="position: absolute; left: 0; right: 0; top: 62px; bottom: 0; border-radius: 38px 38px 0 0; background: #FFFFFF; padding: 8px 20px 34px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; box-shadow: 0 -10px 40px rgba(0,0,0,0.25)">
+    <span aria-hidden="true" style="align-self: center; width: 38px; height: 5px; border-radius: 999px; background: #D4D4D4"></span>
+
+    <header style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+      <a href="Main.dc.html" aria-label="Close" style="width: 44px; height: 44px; border-radius: 999px; background: #F0F0F0; color: #141414; display: flex; align-items: center; justify-content: center; text-decoration: none">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+      </a>
+      <h2 id="sheet-title" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">New transaction</h2>
+      <div role="tablist" aria-label="Transaction type" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; width: 210px; height: 40px; box-sizing: border-box; border-radius: 999px; background: #F0F0F0">
+        <button role="tab" aria-selected="{{ isSpent }}" onClick="{{ pickSpent }}" style="border: none; border-radius: 999px; background: {{ spentBg }}; font-family: inherit; font-size: 14px; font-weight: 650; color: #141414; box-shadow: {{ spentShadow }}; cursor: pointer">Spent</button>
+        <button role="tab" aria-selected="{{ isReceived }}" onClick="{{ pickReceived }}" style="border: none; border-radius: 999px; background: {{ receivedBg }}; font-family: inherit; font-size: 14px; font-weight: 650; color: #141414; box-shadow: {{ receivedShadow }}; cursor: pointer">Received</button>
+      </div>
+      <span aria-hidden="true" style="width: 44px"></span>
+    </header>
+
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 0 4px">
+      <div aria-live="polite" style="display: flex; align-items: center; gap: 2px; color: {{ amountColor }}">
+        <span style="font-family: 'Commissioner', ui-rounded, system-ui, sans-serif; font-size: 40px; font-weight: 750; letter-spacing: -0.03em; color: #999999; align-self: flex-start; margin-top: 10px">€</span>
+        <span style="font-family: 'Commissioner', ui-rounded, system-ui, sans-serif; font-size: 80px; line-height: 1; font-weight: 800; letter-spacing: -0.06em">{{ amount }}</span>
+        <span aria-hidden="true" style="width: 3px; height: 64px; border-radius: 2px; background: #FF8300; animation: caret 1s steps(1) infinite"></span>
+      </div>
+      <span style="height: 30px; padding: 0 12px; border-radius: 999px; background: #F0F0F0; font-size: 13px; font-weight: 600; color: #444444; display: flex; align-items: center">{{ impact }}</span>
+    </div>
+
+    <div role="radiogroup" aria-label="Category" style="display: flex; gap: 8px; margin: 0 -20px; padding: 0 20px; overflow: hidden">
+      <sc-for list="{{ cats }}" as="c" hint-placeholder-count="5">
+        <button role="radio" aria-checked="{{ c.isSelected }}" onClick="{{ c.pick }}" style="flex: none; height: 44px; padding: 0 14px 0 8px; border-radius: 999px; border: none; background: {{ c.bg }}; color: {{ c.fg }}; display: flex; align-items: center; gap: 6px; font-family: inherit; font-size: 14px; font-weight: 650; cursor: pointer">
+          <img src="{{ c.icon }}" alt="" aria-hidden="true" style="width: 28px; height: 28px">{{ c.name }}
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; gap: 8px">
+      <button style="height: 36px; padding: 0 12px; border-radius: 999px; border: none; background: #F0F0F0; display: flex; align-items: center; gap: 6px; font-family: inherit; font-size: 13px; font-weight: 600; color: #141414; cursor: pointer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path></svg>Today
+      </button>
+      <button style="height: 36px; padding: 0 12px; border-radius: 999px; border: none; background: #F0F0F0; display: flex; align-items: center; gap: 6px; font-family: inherit; font-size: 13px; font-weight: 600; color: #141414; cursor: pointer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"></path></svg>Note
+      </button>
+      <button style="height: 36px; padding: 0 12px; border-radius: 999px; border: none; background: #F0F0F0; display: flex; align-items: center; gap: 6px; font-family: inherit; font-size: 13px; font-weight: 600; color: #141414; cursor: pointer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><path d="M7 12h10"></path></svg>Receipt
+      </button>
+    </div>
+
+    <div style="flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 4px">
+      <sc-for list="{{ keys }}" as="k" hint-placeholder-count="12">
+        <button aria-label="{{ k.aria }}" onClick="{{ k.press }}" style="border: none; border-radius: 20px; background: transparent; font-family: 'Commissioner', ui-rounded, system-ui, sans-serif; font-size: 30px; font-weight: 650; color: #141414; display: flex; align-items: center; justify-content: center; cursor: pointer">
+          <sc-if value="{{ k.isBack }}" hint-placeholder-val="{{ false }}">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"></path><path d="m12 9 6 6"></path><path d="m18 9-6 6"></path></svg>
+          </sc-if>
+          <sc-if value="{{ k.isDigit }}" hint-placeholder-val="{{ true }}">{{ k.label }}</sc-if>
+        </button>
+      </sc-for>
+    </div>
+
+    <button disabled="{{ isEmpty }}" style="height: 58px; border-radius: 999px; border: none; background: {{ ctaBg }}; color: {{ ctaFg }}; font-family: inherit; font-size: 18px; font-weight: 700; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -2px 0 rgba(0,0,0,0.08), 0 10px 24px rgba(0,0,0,0.12)">{{ ctaLabel }}</button>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { amount: '12.40', cat: 'groceries', kind: 'spent' };
+  }
+
+  press(key) {
+    const current = this.state.amount;
+    if ('back' === key) {
+      const next = current.slice(0, -1);
+      this.setState({ amount: '' === next ? '0' : next });
+      return;
+    }
+    if ('.' === key && current.includes('.')) {
+      return;
+    }
+    const decimals = current.split('.')[1];
+    if (undefined !== decimals && 2 <= decimals.length) {
+      return;
+    }
+    if ('0' === current && '.' !== key) {
+      this.setState({ amount: key });
+      return;
+    }
+    if (7 <= current.length) {
+      return;
+    }
+    this.setState({ amount: `${current}${key}` });
+  }
+
+  renderVals() {
+    const { amount, cat, kind } = this.state;
+    const value = parseFloat(amount) || 0;
+    const isSpent = 'spent' === kind;
+    const isEmpty = 0 === value;
+    const left = 38.2 - value;
+    const selectedShadow = '0 1px 2px rgba(0,0,0,0.06), 0 4px 10px rgba(0,0,0,0.08)';
+    const catDefs = [
+      { id: 'groceries', name: 'Groceries', icon: '/_blob/cfc4bc0606458097abc1816e5aba611c' },
+      { id: 'coffee', name: 'Coffee', icon: '/_blob/8c84503029aeb3452799c3153fc42772' },
+      { id: 'eating', name: 'Eating out', icon: '/_blob/472ed6aecac30b985a6f79b78a1b65b2' },
+      { id: 'transport', name: 'Transport', icon: '/_blob/c783eab21ccb2e4532c99248e777c386' },
+      { id: 'shopping', name: 'Shopping', icon: '/_blob/de175f16e7a552003a7c86d691724897' },
+      { id: 'bills', name: 'Bills', icon: '/_blob/757b51a1223686d97e9159bf4c767e43' },
+    ];
+    const keyLabels = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'back'];
+    let impact = `Income lands in this month's plan`;
+    if (isSpent) {
+      if (0 <= left) {
+        impact = `€${left.toFixed(2)} left for today after this`;
+      } else {
+        impact = `€${Math.abs(left).toFixed(2)} over today's allowance`;
+      }
+    }
+    let ctaBg = '#FF8300';
+    let ctaFg = '#FFFFFF';
+    if (isEmpty) {
+      ctaBg = '#EDEDED';
+      ctaFg = '#999999';
+    }
+    return {
+      amount,
+      impact,
+      isEmpty,
+      ctaBg,
+      ctaFg,
+      ctaLabel: isSpent ? 'Add expense' : 'Add income',
+      amountColor: isSpent ? '#141414' : '#00A862',
+      isSpent,
+      isReceived: !isSpent,
+      spentBg: isSpent ? '#FFFFFF' : 'transparent',
+      receivedBg: isSpent ? 'transparent' : '#FFFFFF',
+      spentShadow: isSpent ? selectedShadow : 'none',
+      receivedShadow: isSpent ? 'none' : selectedShadow,
+      pickSpent: () => this.setState({ kind: 'spent' }),
+      pickReceived: () => this.setState({ kind: 'received' }),
+      cats: catDefs.map((c) => {
+        const isSelected = c.id === cat;
+        return {
+          ...c,
+          isSelected,
+          bg: isSelected ? '#FF8300' : '#F0F0F0',
+          fg: isSelected ? '#FFFFFF' : '#141414',
+          pick: () => this.setState({ cat: c.id }),
+        };
+      }),
+      keys: keyLabels.map((label) => ({
+        label,
+        isBack: 'back' === label,
+        isDigit: 'back' !== label,
+        aria: 'back' === label ? 'Delete last digit' : label,
+        press: () => this.press(label),
+      })),
+    };
+  }
+}
+</script>
+</body>
+</html>

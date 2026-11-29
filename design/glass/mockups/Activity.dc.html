@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Budgard Activity</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@500..800&amp;family=Inter:wght@400..700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#141414}a:hover{color:#000}
+input::placeholder{color:#666666}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F5F5F5; font-family: 'Inter', -apple-system, system-ui, sans-serif; color: #141414; font-feature-settings: 'tnum' 1, 'cv11' 1">
+
+  <main style="position: absolute; inset: 0; padding: 62px 20px 140px; display: flex; flex-direction: column; box-sizing: border-box">
+
+    <header style="display: flex; align-items: center; justify-content: space-between; min-height: 48px">
+      <h1 style="margin: 0; font-family: 'Commissioner', ui-rounded, system-ui, sans-serif; font-size: 32px; font-weight: 800; letter-spacing: -0.045em">Activity</h1>
+      <button aria-label="Filter activity" style="width: 44px; height: 44px; border-radius: 999px; border: none; background: rgba(255,255,255,0.72); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 0 0 0.5px rgba(0,0,0,0.08), 0 4px 14px rgba(0,0,0,0.05); color: #141414; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4h-7"></path><path d="M10 4H3"></path><path d="M21 12h-9"></path><path d="M8 12H3"></path><path d="M21 20h-5"></path><path d="M12 20H3"></path><path d="M14 2v4"></path><path d="M8 10v4"></path><path d="M16 18v4"></path></svg>
+      </button>
+    </header>
+
+    <div style="margin-top: 20px; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 16px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 4px 14px rgba(0,0,0,0.04)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <label for="activity-search" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search activity</label>
+      <input id="activity-search" type="search" placeholder="Search all activity" style="flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-family: inherit; font-size: 16px; color: #141414">
+    </div>
+
+    <section aria-label="November summary" style="margin-top: 28px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <span style="font-size: 15px; font-weight: 650">November 2026</span>
+        <div style="display: flex; gap: 4px">
+          <button aria-label="Previous month" style="width: 44px; height: 44px; border-radius: 999px; border: none; background: #EBEBEB; color: #141414; display: flex; align-items: center; justify-content: center; cursor: pointer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+          </button>
+          <button aria-label="Next month" disabled style="width: 44px; height: 44px; border-radius: 999px; border: none; background: #EBEBEB; color: #BDBDBD; display: flex; align-items: center; justify-content: center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+          </button>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 13px; font-weight: 500; color: #666666">Spent</span>
+          <span style="font-family: 'Commissioner', ui-rounded, system-ui, sans-serif; font-size: 28px; font-weight: 780; letter-spacing: -0.045em; line-height: 1.1">€1,284<span style="font-size: 17px; color: #999999">.30</span></span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 13px; font-weight: 500; color: #666666">Received</span>
+          <span style="font-family: 'Commissioner', ui-rounded, system-ui, sans-serif; font-size: 28px; font-weight: 780; letter-spacing: -0.045em; line-height: 1.1; color: #00A862">€2,450<span style="font-size: 17px">.00</span></span>
+        </div>
+      </div>
+    </section>
+
+    <div role="tablist" aria-label="Transaction type" style="margin-top: 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; height: 40px; box-sizing: border-box; border-radius: 999px; background: #EBEBEB">
+      <button role="tab" aria-selected="true" style="border: none; border-radius: 999px; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 650; color: #141414; box-shadow: 0 1px 2px rgba(0,0,0,0.06), 0 3px 8px rgba(0,0,0,0.05); cursor: pointer">All</button>
+      <button role="tab" aria-selected="false" style="border: none; border-radius: 999px; background: transparent; font-family: inherit; font-size: 14px; font-weight: 550; color: #555555; cursor: pointer">Spent</button>
+      <button role="tab" aria-selected="false" style="border: none; border-radius: 999px; background: transparent; font-family: inherit; font-size: 14px; font-weight: 550; color: #555555; cursor: pointer">Received</button>
+    </div>
+
+    <div style="margin-top: 24px; display: flex; flex-direction: column; gap: 24px">
+      <sc-for list="{{ days }}" as="day" hint-placeholder-count="2">
+        <section style="display: flex; flex-direction: column; gap: 4px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 4px">
+            <h2 style="margin: 0; font-size: 14px; font-weight: 650">{{ day.label }}</h2>
+            <span style="font-size: 13px; color: #666666">{{ day.total }}</span>
+          </div>
+          <sc-for list="{{ day.rows }}" as="tx" hint-placeholder-count="2">
+            <div style="position: relative; border-radius: 18px; overflow: hidden">
+              <sc-if value="{{ tx.isSwiped }}" hint-placeholder-val="{{ false }}">
+                <div style="position: absolute; top: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 8px; padding-right: 2px">
+                  <button aria-label="Split Fuel" style="width: 52px; height: 52px; border-radius: 999px; border: none; background: #141414; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"></path><path d="M8 3H3v5"></path><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"></path><path d="m15 9 6-6"></path></svg>
+                  </button>
+                  <button aria-label="Delete Fuel" style="width: 52px; height: 52px; border-radius: 999px; border: none; background: #D92D20; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                  </button>
+                </div>
+              </sc-if>
+              <a href="#" style="position: relative; display: flex; align-items: center; gap: 14px; padding: 10px 0; text-decoration: none; color: #141414; background: #F5F5F5; transform: {{ tx.shift }}">
+                <span style="width: 44px; height: 44px; flex: none; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
+                  <img src="{{ tx.icon }}" alt="" aria-hidden="true" style="width: 28px; height: 28px">
+                </span>
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+                  <span style="font-size: 15px; font-weight: 600">{{ tx.name }}</span>
+                  <span style="font-size: 13px; color: #666666">{{ tx.meta }}</span>
+                </span>
+                <span style="font-size: 15px; font-weight: 600; color: {{ tx.amountColor }}">{{ tx.amount }}</span>
+              </a>
+            </div>
+          </sc-for>
+        </section>
+      </sc-for>
+    </div>
+  </main>
+
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 150px; background: linear-gradient(to top, rgba(245,245,245,0.96) 35%, rgba(245,245,245,0)); pointer-events: none"></div>
+
+  <nav aria-label="Main navigation" style="position: absolute; left: 20px; right: 20px; bottom: 30px; display: flex; gap: 10px; align-items: center">
+    <div style="flex: 1; height: 64px; border-radius: 999px; padding: 4px; display: flex; background: rgba(255,255,255,0.68); backdrop-filter: blur(24px) saturate(190%); -webkit-backdrop-filter: blur(24px) saturate(190%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(0,0,0,0.04), 0 0 0 0.5px rgba(0,0,0,0.10), 0 10px 30px rgba(0,0,0,0.10)">
+      <a href="Main.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 999px; color: #5C5C5C; text-decoration: none">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+        <span style="font-size: 10px; font-weight: 600">Today</span>
+      </a>
+      <a href="Activity.dc.html" aria-current="page" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 999px; background: rgba(0,0,0,0.06); color: #141414; text-decoration: none">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h.01"></path><path d="M3 18h.01"></path><path d="M3 6h.01"></path><path d="M8 12h13"></path><path d="M8 18h13"></path><path d="M8 6h13"></path></svg>
+        <span style="font-size: 10px; font-weight: 700">Activity</span>
+      </a>
+      <a href="Plan.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 999px; color: #5C5C5C; text-decoration: none">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M16 2v4"></path><path d="M3 10h18"></path><path d="M8 2v4"></path><path d="M17 14h-6"></path><path d="M13 18H7"></path><path d="M7 14h.01"></path><path d="M17 18h.01"></path></svg>
+        <span style="font-size: 10px; font-weight: 600">Plan</span>
+      </a>
+      <a href="Trends.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 999px; color: #5C5C5C; text-decoration: none">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M7 16c.5-2 1.5-7 4-7 2 0 2 3 4 3 2.5 0 4.5-5 5-7"></path></svg>
+        <span style="font-size: 10px; font-weight: 600">Trends</span>
+      </a>
+    </div>
+    <a href="QuickAdd.dc.html" aria-label="Add transaction" style="width: 64px; height: 64px; flex: none; border-radius: 999px; background: #FF8300; color: #FFFFFF; display: flex; align-items: center; justify-content: center; text-decoration: none; box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -2px 0 rgba(0,0,0,0.10), 0 0 0 0.5px rgba(0,0,0,0.10), 0 10px 24px rgba(0,0,0,0.16)">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+    </a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ink = '#141414';
+    const income = '#00A862';
+    const still = 'none';
+    return {
+      days: [
+        {
+          label: 'Today',
+          total: '€68.00',
+          rows: [
+            { name: 'Weekly groceries', meta: 'Groceries · 10:42', amount: '€64.20', amountColor: ink, icon: '/_blob/cfc4bc0606458097abc1816e5aba611c', isSwiped: false, shift: still },
+            { name: 'Flat white', meta: 'Coffee · 08:15', amount: '€3.80', amountColor: ink, icon: '/_blob/8c84503029aeb3452799c3153fc42772', isSwiped: false, shift: still },
+          ],
+        },
+        {
+          label: 'Yesterday',
+          total: '+€2,373.50',
+          rows: [
+            { name: 'Salary', meta: 'Income · 09:00', amount: '+€2,450.00', amountColor: income, icon: '/_blob/ceca62a5a2aa9469444fce77b08f90bd', isSwiped: false, shift: still },
+            { name: 'Fuel', meta: 'Transport · 18:20', amount: '€52.00', amountColor: ink, icon: '/_blob/c783eab21ccb2e4532c99248e777c386', isSwiped: true, shift: 'translateX(-124px)' },
+            { name: 'Pizza night', meta: 'Eating out · 21:05', amount: '€24.50', amountColor: ink, icon: '/_blob/cbba52831c5c094f5b71fce6b8490a8a', isSwiped: false, shift: still },
+          ],
+        },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>
