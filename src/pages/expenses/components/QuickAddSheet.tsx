@@ -57,11 +57,11 @@ export const QuickAddSheet = ({
         onOpenChange={onClose}
         onFocusOutside={(event) => event.preventDefault()}
       >
-        <div className="flex justify-center pt-3 pb-1" data-drag-handle>
+        <div className="flex justify-center pt-2" data-drag-handle>
           <div className="h-1.5 w-12 rounded-full bg-muted-foreground/20" />
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-4">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-1">
           <DialogTitle className="sr-only">
             {t('expenses.addExpense')}
           </DialogTitle>
@@ -85,7 +85,7 @@ export const QuickAddSheet = ({
           <p
             data-draggable-area
             className={cn(
-              'flex min-w-0 items-center justify-center gap-1 pt-1 pb-5 type-slab text-[clamp(3rem,19vw,5rem)]',
+              'flex min-w-0 items-center justify-center gap-1 pb-3 type-slab text-[clamp(3rem,19vw,5rem)]',
               amountTone(draft.pad.isEmpty),
             )}
             aria-live="polite"
@@ -110,7 +110,7 @@ export const QuickAddSheet = ({
             onSelect={draft.applySuggestion}
           />
 
-          <div className="mt-3">
+          <div className="mt-2.5">
             <QuickAddCategories
               categories={draft.categories}
               selectedId={draft.categoryId}
@@ -118,7 +118,7 @@ export const QuickAddSheet = ({
             />
           </div>
 
-          <div className="mt-6">
+          <div className="mt-4">
             <AmountKeypad pad={draft.pad} />
           </div>
         </div>
@@ -171,7 +171,7 @@ const QuickAddActions = ({
   const { t } = useTranslation();
 
   return (
-    <div className="shrink-0 px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+    <div className="shrink-0 px-5 pt-2 pb-[calc(1rem+env(safe-area-inset-bottom))]">
       <QuickAddSaveHint isAmountEmpty={draft.pad.isEmpty} />
       <div className="flex flex-wrap items-center gap-3">
         <Button

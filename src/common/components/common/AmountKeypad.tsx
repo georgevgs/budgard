@@ -30,7 +30,7 @@ export const AmountKeypad = ({ pad }: AmountKeypadProps) => {
 
   return (
     <div
-      className="grid grid-cols-3 gap-2"
+      className="grid grid-cols-3 gap-1"
       role="group"
       aria-label={t('expenses.pad.label')}
     >
@@ -67,7 +67,7 @@ const KeypadButton = ({ label, onPress, hasIcon }: KeypadButtonProps) => {
       type="button"
       onClick={onPress}
       aria-label={label}
-      className="flex h-[60px] items-center justify-center rounded-full type-figure-sm text-[1.875rem] transition-colors active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex h-[50px] items-center justify-center rounded-full type-figure-sm text-[1.875rem] transition-colors active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {renderFace(label, hasIcon)}
     </button>

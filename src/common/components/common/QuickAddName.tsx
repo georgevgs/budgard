@@ -60,7 +60,7 @@ export const QuickAddName = ({
             maxLength={100}
             autoComplete="off"
             enterKeyHint="done"
-            className="h-12 rounded-full border-0 bg-tile text-center shadow-none focus-visible:ring-2"
+            className="h-11 rounded-full border-0 bg-tile text-center shadow-none focus-visible:ring-2"
           />
         </PopoverAnchor>
         <PopoverContent

@@ -28,7 +28,7 @@ export const QuickAddTemplates = ({
   };
 
   return (
-    <div className="mb-5">
+    <div className="mb-3">
       <TemplatesBar
         templates={templates}
         defaultCurrency={defaultCurrency}
