@@ -180,10 +180,10 @@ constrain new work:
 
 - **There is no persistent header.** Every screen draws its own via `PageHeader`,
   which decides the back button **from the route** — a screen cannot ship without
-  a way out by forgetting to pass one. The one frosted strip
-  under the status bar (`body::before` in `index.css`) keeps the clock legible
-  while content scrolls under it, and fades out rather than ending on a hard
-  edge.
+  a way out by forgetting to pass one. The one strip under
+  the status bar (`body::before` in `index.css`) is the page colour fading to
+  nothing, so content fades out under the clock. A frosted band there washed
+  the date out up to a hard line.
 - Today and Trends are bento grids: two columns, one full-span slab, half tiles
   below. Tones: `plain` / `slab` / `ink` / `ghost` / `bare`. At most
   one `slab` and one `ink` per screen — a second of either flattens the first.
