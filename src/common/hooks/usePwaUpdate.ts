@@ -87,7 +87,9 @@ export const usePwaUpdate = (): void => {
       id: 'pwa-update',
       title: t('pwa.updateAvailableTitle'),
       description: t('pwa.updateAvailableDescription'),
-      duration: 15000,
+      // Stays until tapped or swiped away. iOS resumes the PWA from memory for
+      // days, so a toast that timed out was the only chance to update.
+      duration: Infinity,
       action: {
         label: t('common.update'),
         onClick: applyUpdate,
@@ -134,13 +136,38 @@ export const usePwaUpdate = (): void => {
     });
   }, [needRefresh, showUpdateToast, showStuckToast, setNeedRefresh]);
 
-  // Check for SW updates when the app returns to foreground.
-  // iOS freezes the web view when backgrounded and doesn't automatically
-  // check for SW updates on resume. visibilitychange is the most reliable
-  // event that fires when a standalone PWA is foregrounded.
+  // An update found earlier is still waiting, offer it again on every return
+  // to the app, even after a swipe away. The needRefresh effect only fires on
+  // false to true, so without this a dismissed prompt never came back.
+  const reofferPendingUpdate = useCallback((): void => {
+    if (false === updateStuckRef.current) {
+      watchForRealUpdate({
+        setNeedRefresh,
+        showUpdateToast,
+        wasDismissed: () => false,
+      });
+    }
+  }, [setNeedRefresh, showUpdateToast]);
+
+  useForegroundChecks(needRefreshRef, lastUpdateCheckRef, reofferPendingUpdate);
+};
+
+// Check for SW updates when the app returns to foreground.
+// iOS freezes the web view when backgrounded and does not automatically
+// check for SW updates on resume. visibilitychange is the most reliable
+// event that fires when a standalone PWA is foregrounded.
+const useForegroundChecks = (
+  needRefreshRef: { current: boolean },
+  lastCheckedAt: { current: number },
+  onPendingUpdate: () => void,
+): void => {
   useEffect(() => {
     const handleVisibilityChange = (): void => {
-      checkOnForeground(needRefreshRef, lastUpdateCheckRef);
+      if ('visible' === document.visibilityState && needRefreshRef.current) {
+        onPendingUpdate();
+      } else {
+        checkOnForeground(needRefreshRef, lastCheckedAt);
+      }
     };
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
@@ -148,7 +175,7 @@ export const usePwaUpdate = (): void => {
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, []);
+  }, [needRefreshRef, lastCheckedAt, onPendingUpdate]);
 };
 
 // needRefresh can fire before registration.waiting is populated, so a missing

@@ -49,6 +49,16 @@ const offerUpdate = () => {
 
 const titles = () => mockToast.mock.calls.map((call) => call[0].title);
 
+const returnToApp = () => {
+  Object.defineProperty(document, 'visibilityState', {
+    value: 'visible',
+    configurable: true,
+  });
+  act(() => {
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+};
+
 describe('usePwaUpdate', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -112,6 +122,52 @@ describe('usePwaUpdate', () => {
     await waitFor(() => {
       expect(titles()).toContain('pwa.updateAvailableTitle');
     });
+  });
+
+  // iOS resumes the PWA from memory for days. A prompt that timed out was
+  // the only chance to update, so it now stays until acted on.
+  it('keeps the update toast until the user acts on it', async () => {
+    renderHook(() => usePwaUpdate());
+    offerUpdate();
+
+    await waitFor(() => {
+      expect(titles()).toContain('pwa.updateAvailableTitle');
+    });
+    expect(mockToast.mock.calls[0][0].duration).toBe(Infinity);
+  });
+
+  // The needRefresh effect only fires on false to true, so a prompt that was
+  // swiped away or missed never came back while the app stayed in memory.
+  it('offers a still-waiting update again when the app returns', async () => {
+    renderHook(() => usePwaUpdate());
+    offerUpdate();
+    await waitFor(() => {
+      expect(titles()).toContain('pwa.updateAvailableTitle');
+    });
+    mockToast.mockClear();
+
+    returnToApp();
+
+    await waitFor(() => {
+      expect(titles()).toContain('pwa.updateAvailableTitle');
+    });
+  });
+
+  it('does not offer the same build again when the app returns', async () => {
+    renderHook(() => usePwaUpdate());
+    offerUpdate();
+    await waitFor(() => {
+      expect(titles()).toContain('pwa.updateAvailableTitle');
+    });
+    mockToast.mockClear();
+    mockIsSameBuild.mockResolvedValue(true);
+
+    returnToApp();
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(titles()).not.toContain('pwa.updateAvailableTitle');
   });
 
   it('clears the flag when no waiting worker ever materialises', async () => {
