@@ -73,6 +73,8 @@ describe('SafeToSpendTile', () => {
       ).toBeInTheDocument();
       expect(screen.getByText('today.tile.daysLeft(12)')).toBeInTheDocument();
       expect(screen.getByTestId('pace-tick')).toHaveStyle({ left: '60%' });
+      // Near-black in dark too, where the foreground would be white on white.
+      expect(screen.getByTestId('pace-tick')).toHaveClass('dark:bg-background');
     });
   });
 

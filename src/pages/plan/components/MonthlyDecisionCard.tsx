@@ -94,6 +94,9 @@ const DecisionFigure = ({
   }
 };
 
+// One grey step off the white card, like an object tile. Barbie's object
+// tile is white, so the well takes the same rim the tiles do and the rim
+// draws it there. Transparent in light and dark.
 const StatWell = ({
   isVisible,
   decision,
@@ -109,7 +112,7 @@ const StatWell = ({
 
   if (isVisible) {
     return (
-      <div className="mt-6 grid grid-cols-3 gap-2 rounded-[1.25rem] bg-[hsl(var(--object-tile))] py-4">
+      <div className="mt-6 grid grid-cols-3 gap-2 rounded-[1.25rem] bg-[hsl(var(--object-tile))] py-4 shadow-[inset_0_0_0_1px_hsl(var(--tile-ring))]">
         <Stat label={t('plan.decision.spent')}>
           {formatCurrency(decision.spent, currency)}
         </Stat>

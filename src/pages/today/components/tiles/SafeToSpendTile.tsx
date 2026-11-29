@@ -166,7 +166,8 @@ const describeRecovery = (
 };
 
 // The plan as a white bar on a faint white track, with an ink tick where an
-// even pace would have it today. The words under it carry the same reading,
+// even pace would have it today. The tick stays near-black in every theme, it
+// sits on the white bar and would vanish if it followed the dark foreground. The words under it carry the same reading,
 // and the tile's accessible name carries the figure, so the bar is hidden
 // from assistive tech.
 const PlanProgress = ({
@@ -199,7 +200,7 @@ const PlanProgress = ({
           />
           <div
             data-testid="pace-tick"
-            className="absolute -top-1 h-4 w-[3px] -translate-x-1/2 rounded-[2px] bg-foreground"
+            className="absolute -top-1 h-4 w-[3px] -translate-x-1/2 rounded-[2px] bg-foreground dark:bg-background"
             style={{ left: `${toPercent(timeProgress / 100)}%` }}
           />
         </div>
