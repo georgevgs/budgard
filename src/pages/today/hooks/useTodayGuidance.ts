@@ -15,7 +15,6 @@ import type { Expense } from '@/types/Expense';
 import {
   buildSavingsCategoryIds,
   countsAsEverydaySpending,
-  countsAsSpending,
   sumSpending,
 } from '@/constants/spending';
 import { sumAmounts } from '@/constants/money';
@@ -80,11 +79,11 @@ export const useTodayGuidance = (
       sumEverydaySpending(monthExpenses, savingsCategoryIds, toIsoDate(now)),
       daysRemaining,
     );
-    // What an ordinary day actually costs this person, from their own recent
-    // history. Over plan there is no allowance left to quote, and a screen
-    // that only says "you are past your plan" delivers a verdict and no way
-    // forward — this is the way forward.
-    const typicalDay = computeTypicalDay(expenses, now);
+    const typicalDay = computeTypicalDayOrNull(
+      expenses,
+      savingsCategoryIds,
+      now,
+    );
     const timeProgress = (now.getDate() / getDaysInMonth(now)) * 100;
     // Pace is measured on everyday spending only. Recurring bills land as real
     // expenses on their due date, so rent hitting on the 1st used to read as
@@ -229,15 +228,29 @@ const computeDailyAllowance = (
 
 const TYPICAL_DAY_WINDOW = 60;
 
+// What an ordinary day actually costs this person, from their own recent
+// history. Over plan there is no allowance left to quote, and a screen that
+// only says "you are past your plan" delivers a verdict and no way forward,
+// this is the way forward.
+//
 // The median of the days money actually left the account. Days with no
 // spending are left out on purpose: including them would halve the figure and
 // describe an average day nobody has, rather than the shape of a normal one.
-const computeTypicalDay = (expenses: Expense[], now: Date): number | null => {
+// Everyday spending only, like the pace beside it: rent day and a savings
+// transfer are not an ordinary day.
+const computeTypicalDayOrNull = (
+  expenses: Expense[],
+  savingsCategoryIds: ReadonlySet<string>,
+  now: Date,
+): number | null => {
   const cutoff = format(subDays(now, TYPICAL_DAY_WINDOW), 'yyyy-MM-dd');
   const byDay = new Map<string, number>();
 
   for (const expense of expenses) {
-    if (expense.date < cutoff || !countsAsSpending(expense)) {
+    if (
+      expense.date < cutoff ||
+      false === countsAsEverydaySpending(expense, savingsCategoryIds)
+    ) {
       continue;
     }
     byDay.set(expense.date, (byDay.get(expense.date) ?? 0) + expense.amount);

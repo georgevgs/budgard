@@ -8,6 +8,7 @@ import type { LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Expense } from '@/types/Expense';
 import type { Category } from '@/types/Category';
+import { useCurrentDate } from '@/common/hooks/useCurrentDate';
 import { formatCurrency } from '@/constants/utils';
 import {
   buildWeeklyRecap,
@@ -55,9 +56,9 @@ export const useSpendingInsights = (
     defaultCurrency,
   } = params;
   const { t } = useTranslation();
+  const now = useCurrentDate();
 
   return useMemo(() => {
-    const now = new Date();
     const dayOfMonth = now.getDate();
     const daysInMonth = getDaysInMonth(now);
     const recap = buildWeeklyRecap({ now, expenses, categories });
@@ -75,6 +76,7 @@ export const useSpendingInsights = (
       }),
       spendingPaceInsight({
         monthlyBudget,
+        isOverPlan: null !== safeToSpend && safeToSpend < 0,
         everydaySpent: pace.everydaySpent,
         fixedCosts:
           pace.recurringSpent + upcomingThisMonth + loanCostsThisMonth,
@@ -103,6 +105,7 @@ export const useSpendingInsights = (
     upcomingThisMonth,
     loanCostsThisMonth,
     defaultCurrency,
+    now,
     t,
   ]);
 };
@@ -223,6 +226,8 @@ const dailyBudgetRemainingInsight = (args: DailyArgs): Insight | null => {
 
 type PaceArgs = {
   monthlyBudget: number | null;
+  /** Past the plan once bills and savings are counted. */
+  isOverPlan: boolean;
   everydaySpent: number;
   fixedCosts: number;
   dayOfMonth: number;
@@ -233,6 +238,8 @@ type PaceArgs = {
 // Measured against the everyday budget, what is left once this month's bills
 // are set aside. Measured against the whole budget, rent on the 1st read as
 // "60% used, 3% through the month" for a fortnight of spending nothing.
+// The everyday budget does not hold the savings target, so a month past its
+// plan can still pace slowly here. It gets no praise then.
 const spendingPaceInsight = (args: PaceArgs): Insight | null => {
   const { monthlyBudget, everydaySpent, fixedCosts, dayOfMonth, daysInMonth } =
     args;
@@ -251,6 +258,7 @@ const spendingPaceInsight = (args: PaceArgs): Insight | null => {
     return paceInsightOrNull(
       (everydaySpent / everydayBudget) * 100,
       timeProgress,
+      args.isOverPlan,
       args.t,
     );
   } else {
@@ -261,6 +269,7 @@ const spendingPaceInsight = (args: PaceArgs): Insight | null => {
 const paceInsightOrNull = (
   budgetProgress: number,
   timeProgress: number,
+  isOverPlan: boolean,
   t: TranslateFunction,
 ): Insight | null => {
   const difference = budgetProgress - timeProgress;
@@ -276,7 +285,7 @@ const paceInsightOrNull = (
       text: t('analytics.insights.spendingPaceAhead', percents),
       variant: 'warning',
     };
-  } else if (difference <= -5) {
+  } else if (difference <= -5 && false === isOverPlan) {
     return {
       id: 'spendingPace',
       icon: Gauge,

@@ -103,6 +103,27 @@ describe('useTodayGuidance pace', () => {
     expect(result.current.spentThisMonth).toBe(640);
   });
 
+  it('quotes a usual day from everyday spending, not rent day', () => {
+    atDay(20);
+    const { result } = renderHook(() =>
+      useTodayGuidance([
+        spend('rent-1', 900, '2026-07-01', 'r1'),
+        spend('gym-1', 900, '2026-07-10', 'r2'),
+        spend('car-1', 900, '2026-07-20', 'r3'),
+        spend('rent-2', 900, '2026-08-01', 'r1'),
+        spend('gym-2', 900, '2026-08-10', 'r2'),
+        spend('car-2', 900, '2026-08-15', 'r3'),
+        spend('coffee-1', 20, '2026-08-03'),
+        spend('coffee-2', 20, '2026-08-05'),
+        spend('coffee-3', 20, '2026-08-07'),
+        spend('coffee-4', 20, '2026-08-09'),
+        spend('coffee-5', 20, '2026-08-11'),
+      ]),
+    );
+
+    expect(result.current.typicalDay).toBe(20);
+  });
+
   it('goes tight when the plan is genuinely blown', () => {
     atDay(10);
     const { result } = renderHook(() =>

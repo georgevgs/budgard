@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { format } from 'date-fns';
 import type { Expense } from '@/types/Expense';
+import { useCurrentDate } from '@/common/hooks/useCurrentDate';
 import { countsAsSpending } from '@/constants/spending';
 import { sumAmounts } from '@/constants/money';
 
@@ -11,10 +12,12 @@ import { sumAmounts } from '@/constants/money';
 export const useCurrentMonthSpendingByCategory = (
   expenses: Expense[],
 ): Map<string, number> => {
-  // monthKey must be a memo dep — otherwise an app left open across midnight
-  // on the 1st keeps reporting the previous month's totals until expenses
-  // change. expense.date is YYYY-MM-DD, so a prefix match avoids parseISO.
-  const monthKey = format(new Date(), 'yyyy-MM');
+  // monthKey must be a memo dep, and the shared clock re-renders at midnight,
+  // otherwise an app left open across the 1st keeps reporting the previous
+  // month's totals until something else re-renders. expense.date is
+  // YYYY-MM-DD, so a prefix match avoids parseISO.
+  const now = useCurrentDate();
+  const monthKey = format(now, 'yyyy-MM');
 
   return useMemo(() => {
     const totals = new Map<string, number>();

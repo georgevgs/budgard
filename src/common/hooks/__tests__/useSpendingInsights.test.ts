@@ -146,6 +146,21 @@ describe('useSpendingInsights', () => {
     expect(insight!.variant).toBe('positive');
   });
 
+  // The savings target is not in the everyday budget, so a slow everyday pace
+  // can sit beside a month that is past its plan. No praise then.
+  it('does not reassure about pace when the month is past its plan', () => {
+    const { result } = render({
+      expenses: [makeExpense('2026-03-01', 50)],
+      monthlyBudget: 500,
+      safeToSpend: -20,
+      monthComparison: { thisMonthAmount: 50, lastMonthAmount: 0 },
+    });
+
+    expect(
+      result.current.find((insight) => 'spendingPace' === insight.id),
+    ).toBeUndefined();
+  });
+
   // Rent is 60% of the budget and lands on the 1st. Held against the whole
   // budget that read as "ahead of pace" all month with nothing else spent.
   it('does not read a recurring bill as running ahead of pace', () => {
