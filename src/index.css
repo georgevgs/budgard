@@ -329,10 +329,11 @@
     user-select: none;
   }
 
-  /* The one frosted strip under the status bar, on every screen. There is no
-     app bar, so content scrolls up under the clock. The strip runs a fifth
-     past the inset and fades out there, a hard edge cut a line of text in
-     half. Zero height in a browser tab, where the inset is zero. */
+  /* The one strip under the status bar, on every screen. There is no app
+     bar, so content scrolls up under the clock. It is the page colour fading
+     to nothing, the mirror of the scrim over the dock. A frosted band here
+     washed text out up to a visible line, which read as the date cut in half.
+     Zero height in a browser tab, where the inset is zero. */
   @supports (padding-top: env(safe-area-inset-top)) {
     body::before {
       content: '';
@@ -340,12 +341,12 @@
       top: 0;
       left: 0;
       right: 0;
-      height: calc(env(safe-area-inset-top) * 1.2);
-      background: hsl(var(--background) / 0.8);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent);
-      mask-image: linear-gradient(to bottom, #000 80%, transparent);
+      height: env(safe-area-inset-top);
+      background: linear-gradient(
+        to bottom,
+        hsl(var(--background)) 45%,
+        hsl(var(--background) / 0)
+      );
       z-index: 9999;
       pointer-events: none;
     }
