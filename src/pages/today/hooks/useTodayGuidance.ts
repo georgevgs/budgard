@@ -18,7 +18,6 @@ import {
   sumSpending,
 } from '@/constants/spending';
 import { sumAmounts } from '@/constants/money';
-import { toIsoDate } from '@/constants/dates';
 import { buildBaseline } from '@/constants/baseline';
 
 export type TodayStatus = 'comfortable' | 'watchful' | 'tight' | 'noBudget';
@@ -36,7 +35,7 @@ export const useTodayGuidance = (
   const { expenseCategories } = useCategoriesData();
   const { recurringExpenses } = useRecurringData();
   const { monthlyBudget, defaultCurrency } = useDataConfig();
-  const { position, loanCosts } = useMonthlyPosition(expenses, now);
+  const { position } = useMonthlyPosition(expenses, now);
   const dateLocale = useDateLocale();
   const monthKey = format(now, 'yyyy-MM');
   const previousMonthKey = format(
@@ -74,11 +73,6 @@ export const useTodayGuidance = (
     const daysRemaining = getDaysInMonth(now) - now.getDate() + 1;
     const dailyAllowance = computeDailyAllowance(safeToSpend, daysRemaining);
     const savingsCategoryIds = buildSavingsCategoryIds(expenseCategories);
-    const paceAllowance = computePaceAllowance(
-      safeToSpend,
-      sumEverydaySpending(monthExpenses, savingsCategoryIds, toIsoDate(now)),
-      daysRemaining,
-    );
     const typicalDay = computeTypicalDayOrNull(
       expenses,
       savingsCategoryIds,
@@ -102,7 +96,7 @@ export const useTodayGuidance = (
     );
     const everydayBudget = computeEverydayBudget(
       monthlyBudget,
-      recurringSpentThisMonth + upcomingThisMonth + loanCosts,
+      recurringSpentThisMonth + upcomingThisMonth,
     );
     const everydayProgress = computeBudgetProgress(
       everydaySpent,
@@ -129,7 +123,6 @@ export const useTodayGuidance = (
       upcomingThisMonth,
       safeToSpend,
       dailyAllowance,
-      paceAllowance,
       typicalDay,
       daysRemaining,
       timeProgress,
@@ -146,7 +139,6 @@ export const useTodayGuidance = (
     expenseCategories,
     expenses,
     incomes,
-    loanCosts,
     monthKey,
     monthlyBudget,
     now,
@@ -165,7 +157,6 @@ export const useTodayGuidance = (
       lastMonthAmount: model.spentLastMonth,
     },
     upcomingThisMonth: model.upcomingThisMonth,
-    loanCostsThisMonth: loanCosts,
     categories: expenseCategories,
     defaultCurrency,
   });
@@ -185,32 +176,14 @@ const sumTransactions = (transactions: Expense[]): number =>
 const sumEverydaySpending = (
   expenses: Expense[],
   savingsCategoryIds: ReadonlySet<string>,
-  onDay?: string,
 ): number =>
   sumAmounts(
     expenses
-      .filter((expense) => onDay === undefined || expense.date === onDay)
       .filter((expense) =>
         countsAsEverydaySpending(expense, savingsCategoryIds),
       )
       .map((expense) => expense.amount),
   );
-
-// The yardstick the seven-day chart holds each bar against: the allowance as
-// it stood when today began. `dailyAllowance` has today's spending taken out
-// already, so measuring today's bar against it flagged a day spent exactly on
-// plan as running hot.
-const computePaceAllowance = (
-  safeToSpend: number | null,
-  spentToday: number,
-  daysRemaining: number,
-): number | null => {
-  if (safeToSpend === null) {
-    return null;
-  }
-
-  return computeDailyAllowance(safeToSpend + spentToday, daysRemaining);
-};
 
 const computeDailyAllowance = (
   safeToSpend: number | null,

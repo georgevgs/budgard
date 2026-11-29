@@ -1,5 +1,4 @@
 import { EmbeddedCategory } from '@/types/Category.ts';
-import { Debt } from '@/types/Debt.ts';
 import { EmbeddedTag } from '@/types/Tag.ts';
 
 // Only Expense.type consumes this; nothing imports it.
@@ -52,5 +51,4 @@ export type Expense = {
   // arrive flattened from the expense_tags join table.
   tag?: EmbeddedTag;
   extra_tags?: EmbeddedTag[];
-  debt?: Debt;
 };

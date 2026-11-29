@@ -134,9 +134,6 @@ const renderTodayPreview = (t: Tx) => (
           {t('landing.hero.previewDate')}
         </p>
       </div>
-      <span className="rounded-full bg-muted px-3 py-2 text-xs font-semibold">
-        {t('landing.hero.previewArrange')}
-      </span>
     </div>
     <BentoGrid>
       {renderSafeToSpend(t)}

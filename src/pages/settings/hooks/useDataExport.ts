@@ -30,10 +30,6 @@ export const useDataExport = () => {
         recurringIncomes,
         templates,
         categoryBudgets,
-        goals,
-        accounts,
-        accountBalances,
-        debts,
       ] = await Promise.all([
         dataService.getCategories(activeOwnerId),
         dataService.getTags(activeOwnerId),
@@ -43,10 +39,6 @@ export const useDataExport = () => {
         dataService.getRecurringIncomes(activeOwnerId),
         dataService.getTemplates(activeOwnerId),
         dataService.getCategoryBudgets(activeOwnerId),
-        dataService.getGoals(activeOwnerId),
-        dataService.getAccounts(activeOwnerId),
-        dataService.getAllAccountBalances(activeOwnerId),
-        dataService.getDebts(activeOwnerId),
       ]);
 
       const payload = {
@@ -65,10 +57,6 @@ export const useDataExport = () => {
         recurring_incomes: recurringIncomes,
         templates,
         category_budgets: categoryBudgets,
-        goals,
-        accounts,
-        account_balances: accountBalances,
-        debts,
       };
 
       downloadJson(buildFileName(), payload);

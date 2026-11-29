@@ -4,7 +4,7 @@
      Regenerate with `npm run docs:schema`. -->
 
 An index from each database object to the migrations that touch it, built by
-scanning `supabase/migrations`. Covers 104 migrations: 56 functions, 30 triggers, 28 tables, 88 policies, 59 indexes.
+scanning `supabase/migrations`. Covers 105 migrations: 56 functions, 30 triggers, 28 tables, 88 policies, 59 indexes.
 
 This is a **map, not a schema definition**. Migrations are append-only history
 and the live schema is what you get by replaying them, so nothing here states
@@ -16,23 +16,25 @@ applied); for how the tables relate, see `docs/architecture.md`.
 
 Every table is RLS-protected and owner-scoped (see `docs/architecture.md`).
 
-### `account_balances`
+### `account_balances` — dropped
 
-First defined in `20250104165613_remote_schema.sql`.
-
-- creates — `20250104165613_remote_schema.sql`
-- alters — `20250104165613_remote_schema.sql`
-- creates — `20260502000000_add_accounts.sql`
-- alters — `20260502000000_add_accounts.sql`
-
-### `accounts`
-
-First defined in `20250104165613_remote_schema.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - creates — `20250104165613_remote_schema.sql`
 - alters — `20250104165613_remote_schema.sql`
 - creates — `20260502000000_add_accounts.sql`
 - alters — `20260502000000_add_accounts.sql`
+- drops — `20261129100000_drop_removed_features.sql`
+
+### `accounts` — dropped
+
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
+
+- creates — `20250104165613_remote_schema.sql`
+- alters — `20250104165613_remote_schema.sql`
+- creates — `20260502000000_add_accounts.sql`
+- alters — `20260502000000_add_accounts.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
 ### `budgets` — dropped
 
@@ -66,14 +68,15 @@ First defined in `20260720090000_add_checkout_rate_limit.sql`.
 - creates — `20260720090000_add_checkout_rate_limit.sql`
 - alters — `20260720090000_add_checkout_rate_limit.sql`
 
-### `debts`
+### `debts` — dropped
 
-First defined in `20250104165613_remote_schema.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - creates — `20250104165613_remote_schema.sql`
 - alters — `20250104165613_remote_schema.sql`
 - creates — `20260503000000_add_debts.sql`
 - alters — `20260503000000_add_debts.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
 ### `expense_tags`
 
@@ -118,36 +121,40 @@ First defined in `20260826160000_add_ui_preferences_and_feedback.sql`.
 - creates — `20260826160000_add_ui_preferences_and_feedback.sql`
 - alters — `20260826160000_add_ui_preferences_and_feedback.sql`
 
-### `financial_connection_accounts`
+### `financial_connection_accounts` — dropped
 
-First defined in `20260831171142_add_financial_connection_boundary.sql`.
-
-- creates — `20260831171142_add_financial_connection_boundary.sql`
-- alters — `20260831171142_add_financial_connection_boundary.sql`
-
-### `financial_connections`
-
-First defined in `20260831171142_add_financial_connection_boundary.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - creates — `20260831171142_add_financial_connection_boundary.sql`
 - alters — `20260831171142_add_financial_connection_boundary.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
-### `goals`
+### `financial_connections` — dropped
 
-First defined in `20250104165613_remote_schema.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
+
+- creates — `20260831171142_add_financial_connection_boundary.sql`
+- alters — `20260831171142_add_financial_connection_boundary.sql`
+- drops — `20261129100000_drop_removed_features.sql`
+
+### `goals` — dropped
+
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - creates — `20250104165613_remote_schema.sql`
 - alters — `20250104165613_remote_schema.sql`
 - creates — `20260501200000_add_goals.sql`
 - alters — `20260501200000_add_goals.sql`
 - alters — `20260831163506_add_account_funded_goals_and_investable_surplus.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
-### `household_shares`
+### `household_shares` — dropped
 
-First defined in `20260831151127_add_secure_household_spaces.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - creates — `20260831151127_add_secure_household_spaces.sql`
 - alters — `20260831151127_add_secure_household_spaces.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
 ### `monthly_budgets` — dropped
 
@@ -155,12 +162,13 @@ Removed by `20260504200000_drop_legacy_budget_tables.sql`; listed so the name is
 
 - drops — `20260504200000_drop_legacy_budget_tables.sql`
 
-### `no_spend_days`
+### `no_spend_days` — dropped
 
-First defined in `20260807120000_add_no_spend_days.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - creates — `20260807120000_add_no_spend_days.sql`
 - alters — `20260807120000_add_no_spend_days.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
 ### `open_checkout_sessions`
 
@@ -246,21 +254,22 @@ First defined in `20260831151127_add_secure_household_spaces.sql`.
 - creates — `20260831151127_add_secure_household_spaces.sql`
 - alters — `20260831151127_add_secure_household_spaces.sql`
 
-### `user_ui_preferences`
+### `user_ui_preferences` — dropped
 
-First defined in `20260826160000_add_ui_preferences_and_feedback.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - creates — `20260826160000_add_ui_preferences_and_feedback.sql`
 - alters — `20260826160000_add_ui_preferences_and_feedback.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
 
 ## Functions
 
 Includes the recurring-expense generator and the balance recompute triggers.
 
-### `accept_household_invite`
+### `accept_household_invite` — dropped
 
-First defined in `20260831151127_add_secure_household_spaces.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20260831151127_add_secure_household_spaces.sql`
 - grants on — `20260831151127_add_secure_household_spaces.sql`
@@ -268,6 +277,7 @@ First defined in `20260831151127_add_secure_household_spaces.sql`.
 - defines — `20260925100000_reject_password_sessions.sql`
 - grants on — `20260925100000_reject_password_sessions.sql`
 - revokes on — `20260925100000_reject_password_sessions.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
 ### `apply_subscription_event`
 
@@ -336,9 +346,9 @@ Removed by `20260821010000_redrop_default_categories_function.sql`; listed so th
 - defines — `20260821000000_fix_default_categories_search_path.sql`
 - drops — `20260821010000_redrop_default_categories_function.sql`
 
-### `create_household_invite`
+### `create_household_invite` — dropped
 
-First defined in `20260831151127_add_secure_household_spaces.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20260831151127_add_secure_household_spaces.sql`
 - grants on — `20260831151127_add_secure_household_spaces.sql`
@@ -346,14 +356,16 @@ First defined in `20260831151127_add_secure_household_spaces.sql`.
 - defines — `20260925100000_reject_password_sessions.sql`
 - grants on — `20260925100000_reject_password_sessions.sql`
 - revokes on — `20260925100000_reject_password_sessions.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
-### `enforce_free_account_cap`
+### `enforce_free_account_cap` — dropped
 
-First defined in `20260727000001_enforce_free_account_cap.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20260727000001_enforce_free_account_cap.sql`
 - revokes on — `20260727000001_enforce_free_account_cap.sql`
 - revokes on — `20260825084054_restrict_trigger_function_execution.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
 ### `enforce_free_category_cap`
 
@@ -393,9 +405,9 @@ Removed by `20260612152230_cap_recurring_trigger_tighten_grants.sql`; listed so 
 - defines — `20260505100000_fix_recurring_processors_propagate_type.sql`
 - drops — `20260612152230_cap_recurring_trigger_tighten_grants.sql`
 
-### `get_debt_payments_due_on`
+### `get_debt_payments_due_on` — dropped
 
-First defined in `20260516164859_add_budget_80pct_and_debt_due_helpers.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20260516164859_add_budget_80pct_and_debt_due_helpers.sql`
 - grants on — `20260516164859_add_budget_80pct_and_debt_due_helpers.sql`
@@ -403,6 +415,7 @@ First defined in `20260516164859_add_budget_80pct_and_debt_due_helpers.sql`.
 - defines — `20260822000000_fix_recurring_anchor_and_exclusions.sql`
 - grants on — `20260822000000_fix_recurring_anchor_and_exclusions.sql`
 - revokes on — `20260822000000_fix_recurring_anchor_and_exclusions.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
 ### `get_inactive_push_users` — dropped
 
@@ -454,6 +467,9 @@ First defined in `20260516164859_add_budget_80pct_and_debt_due_helpers.sql`.
 - defines — `20261112130000_count_loan_payments_in_budget_alerts.sql`
 - grants on — `20261112130000_count_loan_payments_in_budget_alerts.sql`
 - revokes on — `20261112130000_count_loan_payments_in_budget_alerts.sql`
+- defines — `20261129100000_drop_removed_features.sql`
+- grants on — `20261129100000_drop_removed_features.sql`
+- revokes on — `20261129100000_drop_removed_features.sql`
 
 ### `get_users_approaching_category_budget`
 
@@ -479,6 +495,9 @@ First defined in `20260517000001_add_budget_alert_helpers.sql`.
 - defines — `20261112130000_count_loan_payments_in_budget_alerts.sql`
 - grants on — `20261112130000_count_loan_payments_in_budget_alerts.sql`
 - revokes on — `20261112130000_count_loan_payments_in_budget_alerts.sql`
+- defines — `20261129100000_drop_removed_features.sql`
+- grants on — `20261129100000_drop_removed_features.sql`
+- revokes on — `20261129100000_drop_removed_features.sql`
 
 ### `get_users_crossed_category_budget`
 
@@ -503,25 +522,27 @@ First defined in `20260517000000_add_weekly_recap_helper.sql`.
 - grants on — `20260822000000_fix_recurring_anchor_and_exclusions.sql`
 - revokes on — `20260822000000_fix_recurring_anchor_and_exclusions.sql`
 
-### `ingest_connected_transactions`
+### `ingest_connected_transactions` — dropped
 
-First defined in `20260831171142_add_financial_connection_boundary.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20260831171142_add_financial_connection_boundary.sql`
 - grants on — `20260831171142_add_financial_connection_boundary.sql`
 - revokes on — `20260831171142_add_financial_connection_boundary.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
-### `invest_goal_surplus`
+### `invest_goal_surplus` — dropped
 
-First defined in `20260831163506_add_account_funded_goals_and_investable_surplus.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20260831163506_add_account_funded_goals_and_investable_surplus.sql`
 - grants on — `20260831163506_add_account_funded_goals_and_investable_surplus.sql`
 - revokes on — `20260831163506_add_account_funded_goals_and_investable_surplus.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
-### `leave_household_share`
+### `leave_household_share` — dropped
 
-First defined in `20260831151127_add_secure_household_spaces.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20260831151127_add_secure_household_spaces.sql`
 - grants on — `20260831151127_add_secure_household_spaces.sql`
@@ -529,6 +550,7 @@ First defined in `20260831151127_add_secure_household_spaces.sql`.
 - defines — `20260925100000_reject_password_sessions.sql`
 - grants on — `20260925100000_reject_password_sessions.sql`
 - revokes on — `20260925100000_reject_password_sessions.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
 ### `merge_category`
 
@@ -546,6 +568,9 @@ First defined in `20261112110000_hoist_financial_space_policy_check.sql`.
 - defines — `20261112110000_hoist_financial_space_policy_check.sql`
 - grants on — `20261112110000_hoist_financial_space_policy_check.sql`
 - revokes on — `20261112110000_hoist_financial_space_policy_check.sql`
+- defines — `20261129100000_drop_removed_features.sql`
+- grants on — `20261129100000_drop_removed_features.sql`
+- revokes on — `20261129100000_drop_removed_features.sql`
 
 ### `private.apply_transaction_rules`
 
@@ -604,12 +629,13 @@ First defined in `20260831151127_add_secure_household_spaces.sql`.
 - defines — `20260831151127_add_secure_household_spaces.sql`
 - revokes on — `20260831151127_add_secure_household_spaces.sql`
 
-### `private.protect_expense_connection_origin`
+### `private.protect_expense_connection_origin` — dropped
 
-First defined in `20260831171142_add_financial_connection_boundary.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20260831171142_add_financial_connection_boundary.sql`
 - revokes on — `20260831171142_add_financial_connection_boundary.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
 ### `private.prune_product_events`
 
@@ -627,19 +653,21 @@ First defined in `20260925110000_bound_client_writes.sql`.
 - grants on — `20260925110000_bound_client_writes.sql`
 - revokes on — `20260925110000_bound_client_writes.sql`
 
-### `private.validate_connection_account_space`
+### `private.validate_connection_account_space` — dropped
 
-First defined in `20260831171142_add_financial_connection_boundary.sql`.
-
-- defines — `20260831171142_add_financial_connection_boundary.sql`
-- revokes on — `20260831171142_add_financial_connection_boundary.sql`
-
-### `private.validate_expense_connection_space`
-
-First defined in `20260831171142_add_financial_connection_boundary.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20260831171142_add_financial_connection_boundary.sql`
 - revokes on — `20260831171142_add_financial_connection_boundary.sql`
+- drops — `20261129100000_drop_removed_features.sql`
+
+### `private.validate_expense_connection_space` — dropped
+
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
+
+- defines — `20260831171142_add_financial_connection_boundary.sql`
+- revokes on — `20260831171142_add_financial_connection_boundary.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
 ### `private.validate_expense_rule_owner`
 
@@ -648,19 +676,21 @@ First defined in `20260831161403_add_transaction_review_and_rules.sql`.
 - defines — `20260831161403_add_transaction_review_and_rules.sql`
 - revokes on — `20260831161403_add_transaction_review_and_rules.sql`
 
-### `private.validate_goal_account_space`
+### `private.validate_goal_account_space` — dropped
 
-First defined in `20260831163506_add_account_funded_goals_and_investable_surplus.sql`.
-
-- defines — `20260831163506_add_account_funded_goals_and_investable_surplus.sql`
-- revokes on — `20260831163506_add_account_funded_goals_and_investable_surplus.sql`
-
-### `private.validate_goal_space_reference`
-
-First defined in `20260831163506_add_account_funded_goals_and_investable_surplus.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20260831163506_add_account_funded_goals_and_investable_surplus.sql`
 - revokes on — `20260831163506_add_account_funded_goals_and_investable_surplus.sql`
+- drops — `20261129100000_drop_removed_features.sql`
+
+### `private.validate_goal_space_reference` — dropped
+
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
+
+- defines — `20260831163506_add_account_funded_goals_and_investable_surplus.sql`
+- revokes on — `20260831163506_add_account_funded_goals_and_investable_surplus.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
 ### `process_all_recurring_expenses`
 
@@ -708,9 +738,9 @@ First defined in `20260925150000_verify_push_cron_secret_in_vault.sql`.
 - grants on — `20260925150000_verify_push_cron_secret_in_vault.sql`
 - revokes on — `20260925150000_verify_push_cron_secret_in_vault.sql`
 
-### `recompute_debt_balance`
+### `recompute_debt_balance` — dropped
 
-First defined in `20250104165613_remote_schema.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20250104165613_remote_schema.sql`
 - revokes on — `20250104165613_remote_schema.sql`
@@ -719,6 +749,7 @@ First defined in `20250104165613_remote_schema.sql`.
 - revokes on — `20260503000001_revoke_debt_sync_functions.sql`
 - defines — `20260822000001_debt_balance_freshness.sql`
 - revokes on — `20260822000001_debt_balance_freshness.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
 ### `reconcile_recurring_imports`
 
@@ -728,9 +759,9 @@ First defined in `20260831162712_add_recurring_reconciliation.sql`.
 - grants on — `20260831162712_add_recurring_reconciliation.sql`
 - revokes on — `20260831162712_add_recurring_reconciliation.sql`
 
-### `refresh_debt_balances`
+### `refresh_debt_balances` — dropped
 
-First defined in `20260822000001_debt_balance_freshness.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20260822000001_debt_balance_freshness.sql`
 - grants on — `20260822000001_debt_balance_freshness.sql`
@@ -738,10 +769,11 @@ First defined in `20260822000001_debt_balance_freshness.sql`.
 - defines — `20260831151127_add_secure_household_spaces.sql`
 - grants on — `20260831151127_add_secure_household_spaces.sql`
 - revokes on — `20260831151127_add_secure_household_spaces.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
-### `revoke_household_share`
+### `revoke_household_share` — dropped
 
-First defined in `20260831151127_add_secure_household_spaces.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20260831151127_add_secure_household_spaces.sql`
 - grants on — `20260831151127_add_secure_household_spaces.sql`
@@ -749,43 +781,48 @@ First defined in `20260831151127_add_secure_household_spaces.sql`.
 - defines — `20260925100000_reject_password_sessions.sql`
 - grants on — `20260925100000_reject_password_sessions.sql`
 - revokes on — `20260925100000_reject_password_sessions.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
-### `sync_account_from_balances`
+### `sync_account_from_balances` — dropped
 
-First defined in `20250104165613_remote_schema.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20250104165613_remote_schema.sql`
 - revokes on — `20250104165613_remote_schema.sql`
 - defines — `20260502000000_add_accounts.sql`
 - revokes on — `20260502000000_add_accounts.sql`
 - revokes on — `20260502000001_revoke_sync_account_from_balances.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
-### `sync_debt_from_expenses`
+### `sync_debt_from_expenses` — dropped
 
-First defined in `20250104165613_remote_schema.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20250104165613_remote_schema.sql`
 - revokes on — `20250104165613_remote_schema.sql`
 - defines — `20260503000000_add_debts.sql`
 - revokes on — `20260503000000_add_debts.sql`
 - revokes on — `20260503000001_revoke_debt_sync_functions.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
-### `sync_debt_from_terms`
+### `sync_debt_from_terms` — dropped
 
-First defined in `20260822000001_debt_balance_freshness.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20260822000001_debt_balance_freshness.sql`
 - revokes on — `20260822000001_debt_balance_freshness.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
-### `sync_linked_investment_contribution`
+### `sync_linked_investment_contribution` — dropped
 
-First defined in `20250104165613_remote_schema.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20250104165613_remote_schema.sql`
 - revokes on — `20250104165613_remote_schema.sql`
 - defines — `20260505000000_link_recurring_to_investment_accounts.sql`
 - revokes on — `20260505000000_link_recurring_to_investment_accounts.sql`
 - revokes on — `20260505000001_revoke_sync_linked_investment_contribution.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
 ### `tags`
 
@@ -801,9 +838,9 @@ First defined in `20250104165613_remote_schema.sql`.
 - revokes on — `20250104165613_remote_schema.sql`
 - revokes on — `20260501110000_revoke_remaining_helper_functions.sql`
 
-### `upsert_account_balance`
+### `upsert_account_balance` — dropped
 
-First defined in `20250104165613_remote_schema.sql`.
+Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
 
 - defines — `20250104165613_remote_schema.sql`
 - defines — `20260505190659_upsert_account_balance_atomic.sql`
@@ -813,6 +850,7 @@ First defined in `20250104165613_remote_schema.sql`.
 - grants on — `20260507202243_sum_same_day_contribution_deltas.sql`
 - revokes on — `20260612152230_cap_recurring_trigger_tighten_grants.sql`
 - defines — `20260831151127_add_secure_household_spaces.sql`
+- drops — `20261129100000_drop_removed_features.sql`
 
 
 ## Triggers

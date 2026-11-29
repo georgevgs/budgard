@@ -1,14 +1,9 @@
-import { Suspense, useState } from 'react';
+import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDataConfig } from '@/common/contexts/DataContext';
 import { useAnimatedNumber } from '@/common/hooks/useAnimatedNumber';
 import { useCashFlowData } from '@/pages/analytics/hooks/useCashFlowData';
 import type { TranslateFunction } from '@/constants/translate';
-import {
-  useMoneyFlowData,
-  type MoneyFlowData,
-} from '@/pages/analytics/hooks/useMoneyFlowData';
-import { useCurrentDate } from '@/common/hooks/useCurrentDate';
 import { formatCurrency, cn } from '@/constants/utils';
 import { getCurrencySymbol } from '@/constants/currencies';
 import { lazyWithRetry } from '@/constants/lazyWithRetry';
@@ -25,11 +20,6 @@ const MonthlyTrendChart = lazyWithRetry(async () => {
 
   return { default: module.MonthlyTrendChart };
 });
-const MoneyFlowPanel = lazyWithRetry(async () => {
-  const module = await import('@/pages/analytics/components/MoneyFlowPanel');
-
-  return { default: module.MoneyFlowPanel };
-});
 
 type MonthlyDatum = {
   month: string;
@@ -38,7 +28,6 @@ type MonthlyDatum = {
   amount: number;
 };
 type YearTotals = ReturnType<typeof useCashFlowData>['yearTotals'];
-type View = 'trend' | 'flow';
 
 type CashFlowSectionProps = {
   selectedYear: number;
@@ -51,11 +40,8 @@ type CashFlowSectionProps = {
   onMonthClick: (index: number) => void;
 };
 
-// One card, one question — "how has my money moved" — answered at whichever
-// depth the plan pays for. Free sees a year of spending against budget, the
-// exact chart it always has. Pro sees the same chart carrying income and net
-// too, plus a second tab for one month's flow by category, rather than a
-// separate "Year overview" and a separate "Cash flow" repeating each other.
+// One card, one question: how has my money moved. Free sees a year of
+// spending against budget. Pro sees the same chart carrying income and net.
 export const CashFlowSection = ({
   selectedYear,
   isPro,
@@ -69,11 +55,8 @@ export const CashFlowSection = ({
   const { t } = useTranslation();
   const { monthlyBudget, defaultCurrency } = useDataConfig();
   const currencySymbol = getCurrencySymbol(defaultCurrency);
-  const now = useCurrentDate();
-  const [view, setView] = useState<View>('trend');
   const { monthlyData: cashFlowMonthly, yearTotals } =
     useCashFlowData(selectedYear);
-  const flow = useMoneyFlowData(now);
   const animatedTotal = useAnimatedNumber(totalSpent);
   const chartData = buildChartData(monthlyData, cashFlowMonthly, isPro);
 
@@ -84,22 +67,17 @@ export const CashFlowSection = ({
       <div className="surface-card">
         <div className="p-5 space-y-4">
           {renderStats(
-            view,
             isPro,
             animatedTotal,
             monthlyAverage,
             monthsElapsed,
             yearTotals,
-            flow,
             selectedYear,
             defaultCurrency,
             t,
           )}
 
-          {renderTabs(isPro, view, setView, t)}
-
           {renderTrend(
-            view,
             chartData,
             monthlyBudget,
             currencySymbol,
@@ -108,7 +86,6 @@ export const CashFlowSection = ({
             onMonthClick,
             resolveYAxisMax(isPro, yAxisMax),
           )}
-          {renderFlow(view, flow, defaultCurrency)}
         </div>
       </div>
     </div>
@@ -192,13 +169,11 @@ const renderStatCell = (
 );
 
 const renderStats = (
-  view: View,
   isPro: boolean,
   totalSpent: number,
   monthlyAverage: number,
   monthsElapsed: number,
   yearTotals: YearTotals,
-  flow: MoneyFlowData,
   selectedYear: number,
   currency: string,
   t: TranslateFunction,
@@ -211,9 +186,6 @@ const renderStats = (
       currency,
       t,
     );
-  }
-  if (view === 'flow') {
-    return renderFlowStats(flow, currency, t);
   }
 
   return renderYearStats(yearTotals, selectedYear, currency, t);
@@ -303,86 +275,7 @@ const renderAvgNet = (
   );
 };
 
-const renderFlowStats = (
-  flow: MoneyFlowData,
-  currency: string,
-  t: TranslateFunction,
-) => (
-  <div className="space-y-3">
-    <div>
-      <p className="text-sm text-muted-foreground">
-        {t('cashFlow.monthNet', { month: flow.monthLabel })}
-      </p>
-      <p
-        className={cn(
-          'text-3xl font-bold tabular-nums tracking-tight',
-          getNetClass(flow.savings),
-        )}
-      >
-        {renderNetSign(flow.savings)}
-        {formatCurrency(flow.savings, currency)}
-      </p>
-    </div>
-    <div className="grid grid-cols-2 gap-4 border-t border-border/40 pt-2">
-      {renderStatCell(
-        t('income.title'),
-        flow.income,
-        currency,
-        'text-income-ink',
-      )}
-      {renderStatCell(
-        t('expenses.title'),
-        flow.totalExpenses,
-        currency,
-        'text-foreground',
-      )}
-    </div>
-  </div>
-);
-
-// Free sees one chart and no tabs to choose from — there is nothing to
-// switch between yet, and a control with one destination is not a control.
-const renderTabs = (
-  isPro: boolean,
-  view: View,
-  setView: (view: View) => void,
-  t: TranslateFunction,
-) => {
-  if (!isPro) {
-    return null;
-  }
-
-  return (
-    <div role="tablist" className="segmented self-start">
-      <button
-        type="button"
-        role="tab"
-        aria-selected={view === 'trend'}
-        data-active={view === 'trend'}
-        onClick={() => setView('trend')}
-        className={SEGMENT}
-      >
-        {t('cashFlow.viewTrend')}
-      </button>
-      <button
-        type="button"
-        role="tab"
-        aria-selected={view === 'flow'}
-        data-active={view === 'flow'}
-        onClick={() => setView('flow')}
-        className={SEGMENT}
-      >
-        {t('cashFlow.viewFlow')}
-      </button>
-    </div>
-  );
-};
-
-const SEGMENT =
-  'segmented-item cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
-
 const renderTrend = (
-  view: View,
   data: ReturnType<typeof buildChartData>,
   monthlyBudget: number | null,
   currencySymbol: string,
@@ -391,10 +284,6 @@ const renderTrend = (
   onMonthClick: (index: number) => void,
   yAxisMax: number | undefined,
 ) => {
-  if (view === 'flow') {
-    return null;
-  }
-
   return (
     <div className="border-t border-border/40 pt-4">
       <div className="overflow-hidden">
@@ -456,20 +345,6 @@ const MonthDetailSelect = ({
           ))}
         </SelectContent>
       </Select>
-    </div>
-  );
-};
-
-const renderFlow = (view: View, flow: MoneyFlowData, currency: string) => {
-  if (view !== 'flow') {
-    return null;
-  }
-
-  return (
-    <div className="border-t border-border/40 pt-4">
-      <Suspense fallback={<div className="h-[260px]" aria-hidden />}>
-        <MoneyFlowPanel flow={flow} currency={currency} />
-      </Suspense>
     </div>
   );
 };

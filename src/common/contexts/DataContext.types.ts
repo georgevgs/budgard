@@ -5,11 +5,6 @@ import type { Expense } from '@/types/Expense';
 import type { RecurringExpense } from '@/types/RecurringExpense';
 import type { Tag } from '@/types/Tag';
 import type { ExpenseTemplate } from '@/types/ExpenseTemplate';
-import type { Goal } from '@/types/Goal';
-import type { Account } from '@/types/Account';
-import type { AccountBalance } from '@/types/AccountBalance';
-import type { Debt } from '@/types/Debt';
-import type { NoSpendDay } from '@/types/NoSpendDay';
 import type { CategoryBudget } from '@/types/CategoryBudget';
 import type { NotificationPreferences } from '@/types/Budget';
 
@@ -29,8 +24,6 @@ export type DataActions = {
   loadHistory: () => Promise<void>;
   refreshExpenses: () => Promise<void>;
   refreshIncomes: () => Promise<void>;
-  refreshAccounts: () => Promise<void>;
-  refreshDebts: () => Promise<void>;
   // Refs to latest data — read inside callbacks without triggering re-renders.
   expensesRef: { readonly current: Expense[] };
   incomesRef: { readonly current: Expense[] };
@@ -41,11 +34,6 @@ export type DataActions = {
   setRecurringIncomes: Dispatch<SetStateAction<RecurringExpense[]>>;
   setTags: Dispatch<SetStateAction<Tag[]>>;
   setTemplates: Dispatch<SetStateAction<ExpenseTemplate[]>>;
-  setGoals: Dispatch<SetStateAction<Goal[]>>;
-  setAccounts: Dispatch<SetStateAction<Account[]>>;
-  setAccountBalances: Dispatch<SetStateAction<AccountBalance[]>>;
-  setDebts: Dispatch<SetStateAction<Debt[]>>;
-  setNoSpendDays: Dispatch<SetStateAction<NoSpendDay[]>>;
   setCategoryBudgets: Dispatch<SetStateAction<CategoryBudget[]>>;
   setMonthlyBudget: Dispatch<SetStateAction<number | null>>;
   setDefaultCurrency: Dispatch<SetStateAction<string>>;
@@ -58,8 +46,7 @@ export type DataActions = {
 // Carved out so consumers don't re-render on every expense/income mutation.
 export type DataConfig = {
   isInitialized: boolean;
-  // Flips true after accounts, goals and debts finish loading. Views that depend on those (PlanView, GoalsList, NetWorthView,
-  // DebtsView) wait on this before rendering content.
+  // Flips true after recurring incomes finish loading. Plan waits on this.
   isSecondaryLoaded: boolean;
   // True when the pre-cutoff request has settled. Inspect the error flag
   // before claiming that an empty result covers the full history.
@@ -81,9 +68,4 @@ export type CategoriesSlice = {
 export type RecurringSlice = {
   recurringExpenses: RecurringExpense[];
   recurringIncomes: RecurringExpense[];
-};
-
-export type AccountsSlice = {
-  accounts: Account[];
-  accountBalances: AccountBalance[];
 };

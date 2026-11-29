@@ -20,21 +20,24 @@ import {
 
 test('archive validation accepts the shared transaction table and requires every application table', () => {
   const contents =
-    '1; 0 1 TABLE DATA auth users auth_admin\n2; 0 2 TABLE DATA public expenses postgres\n3; 0 3 TABLE DATA public goals postgres\n';
+    '1; 0 1 TABLE DATA auth users auth_admin\n2; 0 2 TABLE DATA public expenses postgres\n3; 0 3 TABLE DATA public categories postgres\n';
   const inventory = {
     app_tables: [
       { schema: 'public', name: 'expenses' },
-      { schema: 'public', name: 'goals' },
+      { schema: 'public', name: 'categories' },
     ],
   };
   assert.doesNotThrow(() => validateArchiveContents(contents, inventory));
   assert.throws(
     () =>
       validateArchiveContents(
-        contents.replace('TABLE DATA public goals', 'OMITTED public goals'),
+        contents.replace(
+          'TABLE DATA public categories',
+          'OMITTED public categories',
+        ),
         inventory,
       ),
-    /public.goals/,
+    /public.categories/,
   );
   assert.throws(() => validateArchiveContents(contents, {}), /table inventory/);
 });

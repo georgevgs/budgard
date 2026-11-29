@@ -68,7 +68,6 @@ const RecurringExpensesList = () => {
           <RecurringExpenseForm
             expense={list.selectedExpense}
             categories={list.categories}
-            investmentAccounts={list.investmentAccounts}
             type={list.mode}
             onSubmit={list.handleSubmit}
             onClose={list.closeForm}

@@ -35,7 +35,6 @@ export const recurringExpenseSchema = z
       })
       .min(new Date('2000-01-01'), 'validation.startDateTooEarly'),
     end_date: z.date().optional(),
-    linked_account_id: z.string().nullable().optional(),
   })
   .refine((data) => !data.end_date || data.end_date >= data.start_date, {
     message: 'validation.endDateBeforeStart',

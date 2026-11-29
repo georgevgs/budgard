@@ -6,8 +6,8 @@ import { haptics } from '@/constants/haptics';
 
 // The row of actions under the headline figure, each a 3D object in a white
 // circle lifted off the page over its label. It owns the 32px under it, so
-// whatever module the user put next starts at the same distance. Logging is one tap from here, and
-// so are the two places a month gets planned around.
+// the next module starts at the same distance. Logging is one tap from here,
+// and so are the recurring bills a month gets planned around.
 const TodayActions = () => {
   const { t } = useTranslation();
   const { openExpenseEntry, openIncomeEntry } = useQuickAdd();
@@ -16,7 +16,7 @@ const TodayActions = () => {
     <div
       role="group"
       aria-label={t('today.actions.ariaLabel')}
-      className="bento-wide grid grid-cols-4 gap-2 pt-3 pb-5 [&+*]:mt-0"
+      className="bento-wide grid grid-cols-3 gap-2 pt-3 pb-5 [&+*]:mt-0"
     >
       <ActionButton
         emoji="🧾"
@@ -33,7 +33,6 @@ const TodayActions = () => {
         label={t('navigation.recurring')}
         to="/recurring"
       />
-      <ActionLink emoji="🎯" label={t('navigation.goals')} to="/goals" />
     </div>
   );
 };

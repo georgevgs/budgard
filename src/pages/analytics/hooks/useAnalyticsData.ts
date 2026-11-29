@@ -10,7 +10,6 @@ import { useDateLocale } from '@/common/hooks/useDateLocale';
 import { onlySpending } from '@/constants/spending';
 import { sumAmounts } from '@/constants/money';
 import { swatch } from '@/design/palette';
-import { UNCATEGORIZED_ID } from '@/pages/analytics/hooks/useMoneyFlowData';
 import { useSubscription } from '@/common/contexts/SubscriptionContext';
 import { useOnDemandHistory } from '@/common/hooks/data/useOnDemandHistory';
 import { getFreeAnalyticsCutoff } from '@/constants/proLimits';
@@ -21,6 +20,8 @@ import {
   countObservedMonths,
   getObservedMonthRange,
 } from '@/constants/observedMonths';
+
+export const UNCATEGORIZED_ID = '__uncategorized__';
 
 export type CategoryRow = {
   id: string;

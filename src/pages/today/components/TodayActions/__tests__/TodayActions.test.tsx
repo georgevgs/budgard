@@ -34,14 +34,11 @@ describe('TodayActions', () => {
     expect(quickAdd.openIncomeEntry).toHaveBeenCalledTimes(1);
   });
 
-  it('links to recurring bills and goals', () => {
+  it('links to recurring bills', () => {
     renderActions();
 
     expect(
       screen.getByRole('link', { name: 'navigation.recurring' }),
     ).toHaveAttribute('href', '/recurring');
-    expect(
-      screen.getByRole('link', { name: 'navigation.goals' }),
-    ).toHaveAttribute('href', '/goals');
   });
 });

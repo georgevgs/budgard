@@ -57,10 +57,6 @@ export const useRecurringActions = ({
         user_id: session.user.id,
       };
 
-      if (mode === 'expense') {
-        data.linked_account_id = values.linked_account_id ?? null;
-      }
-
       if (mode === 'income') {
         await submitRecurringIncome(data, selectedExpense?.id);
       } else {

@@ -26,7 +26,6 @@ export type DataSession = {
   controller: AbortController | null;
   isFetching: boolean;
   fetchPromise: Promise<void> | null;
-  lastDebtAccrualDay: string | null;
   optionalRequests: Map<OnDemandDomain, OnDemandRequest>;
   lastFetchAt: number;
   wasAborted: boolean;
@@ -55,7 +54,6 @@ export const createDataSession = (
   controller: null,
   isFetching: false,
   fetchPromise: null,
-  lastDebtAccrualDay: null,
   optionalRequests: new Map(),
   lastFetchAt: 0,
   wasAborted: false,

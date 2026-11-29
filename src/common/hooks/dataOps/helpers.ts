@@ -60,33 +60,6 @@ export const prependOptimistic = <T extends { id: string }>(
   return () => setItems((prev) => prev.filter((i) => i.id !== item.id));
 };
 
-// Optimistic update: patch in place; if the write fails, put back the fields
-// the patch touched and leave the rest of the row, and the list, as they are.
-export const patchOptimistic = <T extends { id: string }>(
-  setItems: SetItems<T>,
-  id: string,
-  patch: Partial<T>,
-): (() => void) => {
-  let original: Partial<T> | null = null;
-  setItems((prev) => {
-    const current = prev.find((item) => item.id === id);
-    if (current) {
-      original = pickFields(current, patch);
-    }
-
-    return patchById(prev, id, patch);
-  });
-
-  return () =>
-    setItems((prev) => {
-      if (!original) {
-        return prev;
-      }
-
-      return patchById(prev, id, original);
-    });
-};
-
 // Optimistic delete: remove now; if the write fails, put that one row back
 // where it was.
 export const removeOptimistic = <T extends { id: string }>(

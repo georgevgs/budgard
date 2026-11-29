@@ -71,14 +71,6 @@ const PublicApp = () => {
             <Route path="/privacy" element={renderLegalPage(<PrivacyPage />)} />
             <Route path="/terms" element={renderLegalPage(<TermsPage />)} />
             <Route path="/contact" element={renderLegalPage(<ContactPage />)} />
-            <Route
-              path="/join"
-              element={
-                <Suspense fallback={<LandingLoading />}>
-                  <LandingPage />
-                </Suspense>
-              }
-            />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </ErrorBoundary>
@@ -150,9 +142,6 @@ const loadInitialTab = (pathname: string): Promise<unknown> => {
   }
   if (pathname === '/trends' || pathname === '/analytics') {
     return import('@/pages/analytics/AnalyticsView');
-  }
-  if (pathname === '/trends/explore') {
-    return import('@/pages/analytics/TrendsDeepDiveView');
   }
 
   return Promise.resolve();

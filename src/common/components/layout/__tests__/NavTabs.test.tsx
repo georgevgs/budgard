@@ -76,16 +76,7 @@ describe('NavTabs', () => {
   });
 
   it('keeps the indicator on Plan for the screens Plan links out to', () => {
-    expect(indicatorAt('/networth')).toHaveStyle({
-      transform: 'translateX(200%)',
-    });
     expect(indicatorAt('/recurring')).toHaveStyle({
-      transform: 'translateX(200%)',
-    });
-    expect(indicatorAt('/goals')).toHaveStyle({
-      transform: 'translateX(200%)',
-    });
-    expect(indicatorAt('/debts')).toHaveStyle({
       transform: 'translateX(200%)',
     });
   });
@@ -95,7 +86,7 @@ describe('NavTabs', () => {
   });
 
   it.each([
-    ['/networth', 'navigation.plan'],
+    ['/recurring', 'navigation.plan'],
     ['/t/expense-1', 'navigation.activity'],
     ['/review', 'navigation.activity'],
   ])(

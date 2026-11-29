@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import type { UseFormReturn } from 'react-hook-form';
 import { DatePickerField } from '@/common/ui/date-picker-field';
 import { Label } from '@/common/ui/label';
-import type { TranslateFunction } from '@/constants/translate';
 import {
   FormControl,
   FormField,
@@ -17,7 +16,6 @@ import {
   SelectValue,
 } from '@/common/ui/select';
 import type { RecurringExpenseFormData } from '@/pages/recurring/validations';
-import type { Account } from '@/types/Account';
 
 const frequencyValues = [
   'weekly',
@@ -30,15 +28,11 @@ const frequencyValues = [
 type RecurringScheduleFieldsProps = {
   form: UseFormReturn<RecurringExpenseFormData>;
   isEditing: boolean;
-  shouldShowLinkedAccount: boolean;
-  investmentAccounts: Account[];
 };
 
 export const RecurringScheduleFields = ({
   form,
   isEditing,
-  shouldShowLinkedAccount,
-  investmentAccounts,
 }: RecurringScheduleFieldsProps) => {
   const { t } = useTranslation();
 
@@ -86,13 +80,6 @@ export const RecurringScheduleFields = ({
         )}
       />
 
-      {renderLinkedAccountField(
-        form,
-        shouldShowLinkedAccount,
-        investmentAccounts,
-        t,
-      )}
-
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <FormField
           control={form.control}
@@ -129,63 +116,5 @@ export const RecurringScheduleFields = ({
         />
       </div>
     </>
-  );
-};
-
-const NO_LINKED_ACCOUNT = 'none';
-
-const renderLinkedAccountField = (
-  form: UseFormReturn<RecurringExpenseFormData>,
-  shouldShow: boolean,
-  accounts: Account[],
-  t: TranslateFunction,
-) => {
-  if (!shouldShow) {
-    return null;
-  }
-
-  return (
-    <FormField
-      control={form.control}
-      name="linked_account_id"
-      render={({ field }) => (
-        <FormItem>
-          <Label>{t('recurring.linkedAccountLabel')}</Label>
-          <Select
-            onValueChange={(value) => {
-              if (value === NO_LINKED_ACCOUNT) {
-                field.onChange(null);
-
-                return;
-              }
-              field.onChange(value);
-            }}
-            defaultValue={field.value ?? NO_LINKED_ACCOUNT}
-          >
-            <FormControl>
-              <SelectTrigger>
-                <SelectValue
-                  placeholder={t('recurring.linkedAccountPlaceholder')}
-                />
-              </SelectTrigger>
-            </FormControl>
-            <SelectContent>
-              <SelectItem value={NO_LINKED_ACCOUNT}>
-                {t('recurring.noLinkedAccount')}
-              </SelectItem>
-              {accounts.map((account) => (
-                <SelectItem key={account.id} value={account.id}>
-                  {account.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <p className="text-xs text-muted-foreground">
-            {t('recurring.linkedAccountHint')}
-          </p>
-          <FormMessage />
-        </FormItem>
-      )}
-    />
   );
 };

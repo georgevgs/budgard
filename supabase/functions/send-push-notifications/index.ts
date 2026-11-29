@@ -36,14 +36,6 @@ type CategoryBudgetCrossedUser = {
   default_currency: string;
 };
 
-type DebtDue = {
-  user_id: string;
-  debt_id: string;
-  debt_name: string;
-  minimum_payment: number;
-  currency: string;
-};
-
 type PushSubscription = {
   endpoint: string;
   p256dh: string;
@@ -62,7 +54,7 @@ type NotificationPayload = {
 
 // Mirrors the client-side type in src/types/Budget.ts.
 type NotificationPreferenceKey =
-  'bill_reminders' | 'budget_warning' | 'budget_exceeded' | 'debt_payment';
+  'bill_reminders' | 'budget_warning' | 'budget_exceeded';
 
 type PreferencesByUser = Map<string, Record<string, boolean>>;
 
@@ -322,35 +314,6 @@ Deno.serve(async (req) => {
             },
           });
         }
-      }
-    }
-
-    // ── Debt payment due tomorrow ────────────────────────────────────────
-
-    const { data: debtsDue, error: debtsDueError } = await readAllPages(
-      'get_debt_payments_due_on',
-      (from, to) =>
-        adminClient
-          .rpc('get_debt_payments_due_on', { p_target_date: tomorrowStr })
-          .order('user_id')
-          .order('debt_id')
-          .range(from, to),
-    );
-
-    if (!debtsDueError && debtsDue) {
-      for (const debt of debtsDue as DebtDue[]) {
-        if (!matchesPreferredHour(debt.user_id)) continue;
-        if (!isEnabled(prefsByUser, debt.user_id, 'debt_payment')) continue;
-        const formatted = formatAmount(debt.minimum_payment, debt.currency);
-        notifications.push({
-          user_id: debt.user_id,
-          payload: {
-            title: `${debt.debt_name} payment tomorrow`,
-            body: `Minimum ${formatted} due — log it to keep the payoff plan on track.`,
-            tag: `debt-${debt.debt_id}`,
-            data: { url: '/debts' },
-          },
-        });
       }
     }
 

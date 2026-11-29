@@ -4,7 +4,6 @@ import type {
   DataConfig,
   CategoriesSlice,
   RecurringSlice,
-  AccountsSlice,
 } from '@/common/contexts/DataContext.types';
 
 export const useDataSlices = (data: DataState) => {
@@ -12,8 +11,6 @@ export const useDataSlices = (data: DataState) => {
     categories,
     recurringExpenses,
     recurringIncomes,
-    accounts,
-    accountBalances,
     isInitialized,
     isSecondaryLoaded,
     isHistoryLoaded,
@@ -65,10 +62,6 @@ export const useDataSlices = (data: DataState) => {
     () => ({ recurringExpenses, recurringIncomes }),
     [recurringExpenses, recurringIncomes],
   );
-  const accountsSlice = useMemo<AccountsSlice>(
-    () => ({ accounts, accountBalances }),
-    [accounts, accountBalances],
-  );
 
-  return { config, categoriesSlice, recurringSlice, accountsSlice };
+  return { config, categoriesSlice, recurringSlice };
 };

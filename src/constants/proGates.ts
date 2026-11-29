@@ -1,5 +1,4 @@
 import {
-  FREE_ACCOUNT_LIMIT,
   FREE_CATEGORY_LIMIT,
   FREE_RECURRING_EXPENSE_LIMIT,
 } from '@/constants/proLimits';
@@ -26,10 +25,6 @@ export const PRO_GATES = {
     limit: FREE_RECURRING_EXPENSE_LIMIT,
     messageKey: 'pro.gate.recurringLimit',
   },
-  accounts: {
-    limit: FREE_ACCOUNT_LIMIT,
-    messageKey: 'pro.gate.accountLimit',
-  },
   // One tag per expense on the free plan.
   tagsPerExpense: { limit: 1, messageKey: 'pro.gate.tagLimit' },
 
@@ -41,10 +36,6 @@ export const PRO_GATES = {
   categoryBudgets: {
     proOnly: true,
     messageKey: 'pro.gate.categoryBudgets',
-  },
-  household: {
-    proOnly: true,
-    messageKey: 'pro.gate.household',
   },
 } as const satisfies Record<string, CapGate | ProOnlyGate>;
 

@@ -1,18 +1,13 @@
 import ChevronDown from 'lucide-react/dist/esm/icons/chevron-down';
 import { useTranslation } from 'react-i18next';
 import { BudgetProgress } from '@/pages/plan/components/BudgetProgress';
-import { FiftyThirtyTwentyRing } from '@/pages/plan/components/FiftyThirtyTwentyRing';
-import { SavingsRhythm } from '@/pages/plan/components/SavingsRhythm';
-import type { useSavingsRhythm } from '@/common/hooks/useSavingsRhythm';
 
 type PlanDetailsProps = {
   isOpen: boolean;
-  monthKey: string;
   monthlyBudget: number | null;
   monthlySpent: number;
   monthlyLeft: number | null;
   currency: string;
-  rhythm: ReturnType<typeof useSavingsRhythm>;
   onOpenChange: (isOpen: boolean) => void;
   onBudgetUpdate: (amount: number) => Promise<void>;
 };
@@ -58,8 +53,6 @@ export const PlanDetails = (props: PlanDetailsProps) => {
             currencyCode={props.currency}
           />
         </section>
-        <FiftyThirtyTwentyRing selectedMonth={props.monthKey} />
-        <SavingsRhythm rhythm={props.rhythm} currency={props.currency} />
       </div>
     </details>
   );

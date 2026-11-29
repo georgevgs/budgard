@@ -3,7 +3,7 @@ import type { DataSession } from '@/common/hooks/data/dataSession';
 import { loadDataSnapshot } from '@/constants/dataCache';
 import { isOfflineError } from '@/constants/offlineError';
 
-export type OnDemandDomain = 'templates' | 'notifications' | 'accountBalances';
+export type OnDemandDomain = 'templates' | 'notifications';
 
 export type OnDemandRequest = {
   controller: AbortController | null;
@@ -111,16 +111,6 @@ const fetchOptionalDomain = async (
     const templates = await dataService.getTemplates(session.ownerId, signal);
     signal.throwIfAborted();
     session.setters.setTemplates(templates);
-
-    return;
-  }
-  if (domain === 'accountBalances') {
-    const balances = await dataService.getAllAccountBalances(
-      session.ownerId,
-      signal,
-    );
-    signal.throwIfAborted();
-    session.setters.setAccountBalances(balances);
 
     return;
   }

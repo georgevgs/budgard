@@ -10,9 +10,6 @@ export const isMainTabPath = (path: string): path is MainTabPath =>
 
 const TAB_OWNED_ROUTES: Record<string, MainTabPath> = {
   '/recurring': '/plan',
-  '/goals': '/plan',
-  '/debts': '/plan',
-  '/networth': '/plan',
   '/review': '/activity',
 };
 
@@ -50,13 +47,8 @@ export const isTransactionEntryPath = (path: string): boolean =>
 // (see NavTabs); this answers the different question of how you leave.
 const SECONDARY_PATHS: readonly string[] = [
   '/recurring',
-  '/goals',
-  '/networth',
-  '/debts',
   '/settings',
-  '/join',
   '/review',
-  '/trends/explore',
 ];
 
 export const isSecondaryPath = (path: string): boolean => {

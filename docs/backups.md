@@ -221,7 +221,7 @@ script alone does not activate a cloud scheduler or provision backup storage.
    the manifest's bucket/name mapping and metadata. Database rows alone do not
    recreate stored file bytes. Verify each uploaded object's checksum.
 5. Verify user counts, representative financial records across multiple
-   users, household access, RLS isolation, login and receipt downloads before
+   users, RLS isolation, login and receipt downloads before
    considering recovery successful. Record the restore date and outcome.
 
 Run a restore drill after initial setup and at least quarterly thereafter.

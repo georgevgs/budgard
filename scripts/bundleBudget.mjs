@@ -155,7 +155,7 @@ const walkStaticImports = (roots) => {
 
 // The generated service worker holds the precache manifest as a list of
 // url/revision pairs. Reading it is more honest than re-deriving the glob,
-// because globIgnores exclusions (pdfmake, sentry, the OCR runtime) are
+// because globIgnores exclusions (sentry, the OCR runtime) are
 // already applied by the time it is written.
 const measurePrecache = () => {
   const sw = readFileSync(join(DIST, 'sw.js'), 'utf8');

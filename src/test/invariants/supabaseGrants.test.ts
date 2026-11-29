@@ -14,15 +14,10 @@ const FULL_CRUD = [
   'expense_templates',
   'user_budgets',
   'category_budgets',
-  'accounts',
-  'account_balances',
-  'debts',
-  'goals',
   'push_subscriptions',
 ] as const;
 
 const LIMITED = {
-  no_spend_days: 'SELECT, INSERT, DELETE',
   expense_tags: 'SELECT, INSERT, DELETE',
   subscriptions: 'SELECT',
 } as const;

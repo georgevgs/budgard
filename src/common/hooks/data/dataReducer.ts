@@ -3,11 +3,6 @@ import type { Expense } from '@/types/Expense';
 import type { RecurringExpense } from '@/types/RecurringExpense';
 import type { Tag } from '@/types/Tag';
 import type { ExpenseTemplate } from '@/types/ExpenseTemplate';
-import type { Goal } from '@/types/Goal';
-import type { Account } from '@/types/Account';
-import type { AccountBalance } from '@/types/AccountBalance';
-import type { Debt } from '@/types/Debt';
-import type { NoSpendDay } from '@/types/NoSpendDay';
 import type { CategoryBudget } from '@/types/CategoryBudget';
 import type { NotificationPreferences } from '@/types/Budget';
 import type { DataSnapshot } from '@/constants/dataCache';
@@ -31,12 +26,7 @@ export type DataState = {
   recurringExpenses: RecurringExpense[];
   recurringIncomes: RecurringExpense[];
   tags: Tag[];
-  noSpendDays: NoSpendDay[];
   templates: ExpenseTemplate[];
-  goals: Goal[];
-  accounts: Account[];
-  accountBalances: AccountBalance[];
-  debts: Debt[];
   categoryBudgets: CategoryBudget[];
   monthlyBudget: number | null;
   defaultCurrency: string;
@@ -45,9 +35,8 @@ export type DataState = {
   notificationPreferences: NotificationPreferences;
   loadedOptionalDomains: string[];
   isInitialized: boolean;
-  // Sticky once true — flips false only on the sign-out reset, never on a
-  // background refetch, so /goals, /networth and /debts don't blank on a
-  // foreground visibility refresh.
+  // Sticky once true, flips false only on the sign-out reset, never on a
+  // background refetch, so Plan does not blank on a foreground refresh.
   isSecondaryLoaded: boolean;
   // Settles after the pre-cutoff request succeeds or fails. The separate
   // error flag keeps a failed request from masquerading as an empty history.
@@ -65,12 +54,7 @@ export const EMPTY_DATA: DataState = {
   recurringExpenses: [],
   recurringIncomes: [],
   tags: [],
-  noSpendDays: [],
   templates: [],
-  goals: [],
-  accounts: [],
-  accountBalances: [],
-  debts: [],
   categoryBudgets: [],
   monthlyBudget: null,
   defaultCurrency: 'EUR',
@@ -175,11 +159,6 @@ const pickSnapshotFields = (snapshot: DataSnapshot): Partial<DataState> => ({
   tags: snapshot.tags,
   templates: snapshot.templates,
   categoryBudgets: snapshot.categoryBudgets,
-  accounts: snapshot.accounts,
-  goals: snapshot.goals,
-  accountBalances: snapshot.accountBalances,
-  debts: snapshot.debts,
-  noSpendDays: snapshot.noSpendDays,
   monthlyBudget: snapshot.monthlyBudget,
   defaultCurrency: snapshot.defaultCurrency,
   defaultSavingsPct: snapshot.defaultSavingsPct,
@@ -191,10 +170,10 @@ const pickSnapshotFields = (snapshot: DataSnapshot): Partial<DataState> => ({
 
 const legacyOptionalDomains = (snapshot: DataSnapshot): string[] => {
   if (snapshot.secondaryLoaded) {
-    return ['templates', 'notifications', 'accountBalances'];
+    return ['templates', 'notifications'];
+  } else {
+    return [];
   }
-
-  return [];
 };
 
 // The locally cached snapshot is every data field plus a flag describing how
@@ -237,14 +216,7 @@ export const createSetters = (
   setRecurringIncomes: (value) =>
     dispatch({ type: 'set', key: 'recurringIncomes', value }),
   setTags: (value) => dispatch({ type: 'set', key: 'tags', value }),
-  setNoSpendDays: (value) =>
-    dispatch({ type: 'set', key: 'noSpendDays', value }),
   setTemplates: (value) => dispatch({ type: 'set', key: 'templates', value }),
-  setGoals: (value) => dispatch({ type: 'set', key: 'goals', value }),
-  setAccounts: (value) => dispatch({ type: 'set', key: 'accounts', value }),
-  setAccountBalances: (value) =>
-    dispatch({ type: 'set', key: 'accountBalances', value }),
-  setDebts: (value) => dispatch({ type: 'set', key: 'debts', value }),
   setCategoryBudgets: (value) =>
     dispatch({ type: 'set', key: 'categoryBudgets', value }),
   setMonthlyBudget: (value) =>

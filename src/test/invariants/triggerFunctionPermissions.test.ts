@@ -6,7 +6,6 @@ const ROOT = path.resolve(__dirname, '../../..');
 const MIGRATION =
   'supabase/migrations/20260825084054_restrict_trigger_function_execution.sql';
 const TRIGGER_FUNCTIONS = [
-  'enforce_free_account_cap',
   'enforce_free_category_cap',
   'enforce_free_recurring_expense_cap',
   'enforce_pro_only_insert',

@@ -16,7 +16,7 @@ const MAX_RETRIES = 5;
 
 export const useOfflineSync = (): void => {
   const { t } = useTranslation();
-  const { refreshExpenses, refreshIncomes, refreshDebts } = useDataActions();
+  const { refreshExpenses, refreshIncomes } = useDataActions();
   const isSyncing = useRef(false);
 
   const reportSync = useCallback(
@@ -37,11 +37,6 @@ export const useOfflineSync = (): void => {
             tags: { operation: 'refreshIncomes', context: 'afterOfflineSync' },
           });
         });
-        refreshDebts().catch((error) => {
-          captureException(error, {
-            tags: { operation: 'refreshDebts', context: 'afterOfflineSync' },
-          });
-        });
       }
 
       if (failCount > 0) {
@@ -51,7 +46,7 @@ export const useOfflineSync = (): void => {
         });
       }
     },
-    [refreshExpenses, refreshIncomes, refreshDebts, t],
+    [refreshExpenses, refreshIncomes, t],
   );
 
   const syncQueue = useCallback(async () => {

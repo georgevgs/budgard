@@ -8,28 +8,9 @@ const ROOT = path.resolve(__dirname, '../../..');
 const MAX_TITLE_LENGTH = 20;
 const MAX_WORD_LENGTH = 10;
 
-const OVERVIEW_TITLES = [
-  en.plan.recurring.title,
-  en.plan.goals.title,
-  en.plan.debts.title,
-  en.plan.networth.title,
-  el.plan.recurring.title,
-  el.plan.goals.title,
-  el.plan.debts.title,
-  el.plan.networth.title,
-];
+const OVERVIEW_TITLES = [en.plan.recurring.title, el.plan.recurring.title];
 
 describe('Plan translation layout', () => {
-  it('keeps planning destinations in one compact list', () => {
-    const source = readFileSync(
-      path.join(ROOT, 'src/pages/plan/PlanView.tsx'),
-      'utf8',
-    );
-
-    expect(source).toContain('surface-card-flush divide-y divide-border/40');
-    expect(source).toContain("t('plan.tools.title')");
-  });
-
   it('caps overview copy before a word can overflow a half tile', () => {
     OVERVIEW_TITLES.forEach((title) => {
       const longestWord = Math.max(

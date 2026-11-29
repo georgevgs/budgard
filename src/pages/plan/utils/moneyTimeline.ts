@@ -8,7 +8,6 @@ import {
   restOfMonthWindow,
   type OccurrenceWindow,
 } from '@/constants/recurring';
-import type { LoanMinimumDue } from '@/constants/debtOutflow';
 import type { Expense } from '@/types/Expense';
 import type { RecurringExpense } from '@/types/RecurringExpense';
 
@@ -55,9 +54,6 @@ type Options = {
   /** The transactions already loaded. In the `month` range a charge that
    *  already has its row is spent, not still to move. */
   rows: ReadonlyArray<Pick<Expense, 'recurring_expense_id' | 'date'>>;
-  /** Loan minimums not yet paid this month. Safe-to-spend holds them back, so
-   *  the `month` range lists them. Ignored when the range is `days`. */
-  loanMinimums: ReadonlyArray<LoanMinimumDue>;
   /** Length of the rolling window. Ignored when the range is `month`. */
   withinDays: number;
   limit: number;
@@ -71,10 +67,12 @@ export const buildMoneyTimeline = (
 ): MoneyTimeline => {
   const window = resolveWindow(options, now);
   const pending = resolvePending(options);
-  const expenses = [
-    ...expandSchedules(recurringExpenses, 'expense', window, pending),
-    ...loanEntries(options),
-  ];
+  const expenses = expandSchedules(
+    recurringExpenses,
+    'expense',
+    window,
+    pending,
+  );
   const incomes = expandSchedules(recurringIncomes, 'income', window, pending);
   const entries = [...expenses, ...incomes].sort(compareEntries);
   const limit = Math.max(0, options.limit);
@@ -92,19 +90,6 @@ export const buildMoneyTimeline = (
     net: sumAmounts([incomeTotal, -expenseTotal]),
     endsOn: window.to,
   };
-};
-
-const loanEntries = (options: Options): MoneyTimelineEntry[] => {
-  if ('month' === options.range) {
-    return options.loanMinimums.map((due) => ({
-      id: `loan:${due.id}`,
-      item: { description: due.description, amount: due.amount },
-      date: due.date,
-      kind: 'expense',
-    }));
-  } else {
-    return [];
-  }
 };
 
 const resolveWindow = (options: Options, now: Date): OccurrenceWindow => {

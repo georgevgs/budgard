@@ -3,11 +3,6 @@ import type { Expense } from '@/types/Expense';
 import type { RecurringExpense } from '@/types/RecurringExpense';
 import type { Tag } from '@/types/Tag';
 import type { ExpenseTemplate } from '@/types/ExpenseTemplate';
-import type { Goal } from '@/types/Goal';
-import type { Account } from '@/types/Account';
-import type { AccountBalance } from '@/types/AccountBalance';
-import type { Debt } from '@/types/Debt';
-import type { NoSpendDay } from '@/types/NoSpendDay';
 import type { CategoryBudget } from '@/types/CategoryBudget';
 import type { NotificationPreferences } from '@/types/Budget';
 import { toIsoDate } from '@/constants/dates';
@@ -24,11 +19,6 @@ export type DataSnapshot = {
   tags: Tag[];
   templates: ExpenseTemplate[];
   categoryBudgets: CategoryBudget[];
-  accounts: Account[];
-  goals: Goal[];
-  accountBalances: AccountBalance[];
-  debts: Debt[];
-  noSpendDays: NoSpendDay[];
   monthlyBudget: number | null;
   defaultCurrency: string;
   defaultSavingsPct: number | null;
@@ -37,10 +27,9 @@ export type DataSnapshot = {
   // Older snapshots fetched every optional domain during boot. New snapshots
   // record which ones actually loaded so an unvisited screen isn't "empty" offline.
   loadedOptionalDomains?: string[];
-  // Whether the deferred financial summaries (accounts, goals and debts)
-  // had completed when this snapshot was taken. Hydrating an incomplete
-  // snapshot must not flip isSecondaryLoaded, or those views would flash an
-  // empty state instead of their loading skeleton.
+  // Whether the deferred recurring incomes had loaded when this snapshot was
+  // taken. Hydrating an incomplete snapshot must not flip isSecondaryLoaded,
+  // or Plan would flash an empty state instead of its loading skeleton.
   secondaryLoaded: boolean;
 };
 
@@ -181,11 +170,6 @@ const ARRAY_FIELDS = [
   'tags',
   'templates',
   'categoryBudgets',
-  'accounts',
-  'goals',
-  'accountBalances',
-  'debts',
-  'noSpendDays',
 ] as const;
 
 // Releases before this cache stopped following package.json wrote versions as

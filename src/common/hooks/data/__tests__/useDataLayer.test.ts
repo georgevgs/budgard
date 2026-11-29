@@ -59,7 +59,7 @@ const svc = vi.hoisted(() => {
       ) => [{ id: 'i-recent', date: '2026-08-01' }],
     ),
     getRecurringExpenses: fn([]),
-    getRecurringIncomes: fn([]),
+    getRecurringIncomes: fn([{ id: 'ri1' }]),
     getBudget: fn({
       monthly_amount: 1000,
       default_currency: 'EUR',
@@ -72,12 +72,6 @@ const svc = vi.hoisted(() => {
     getTags: fn([]),
     getTemplates: fn([]),
     getCategoryBudgets: fn([]),
-    getAccounts: fn([]),
-    getNoSpendDays: fn([]),
-    getGoals: fn([{ id: 'g1' }]),
-    getAllAccountBalances: fn([{ id: 'b1' }]),
-    getDebts: fn([{ id: 'd1' }]),
-    refreshDebtBalances: vi.fn(async () => undefined),
   };
 });
 vi.mock('@/common/api/dataService', () => ({ dataService: svc }));
@@ -215,7 +209,6 @@ beforeEach(() => {
   cache.getRecentCutoff.mockReturnValue('2026-01-01');
   svc.getExpenses = twoStageExpenses() as typeof svc.getExpenses;
   svc.getIncomes = twoStageIncomes() as typeof svc.getIncomes;
-  svc.refreshDebtBalances.mockResolvedValue(undefined);
   // Rebuilt per test rather than adjusted with mockImplementationOnce: the
   // deferred-stage cases below need every call to a domain to be slow or to
   // fail, so that a regression folding one back into the essential batch is
@@ -233,7 +226,7 @@ afterEach(() => {
 });
 
 describe('useDataLayer boot fetch', () => {
-  it('leaves form, notification and account history reads until requested', async () => {
+  it('leaves form and notification reads until requested', async () => {
     const { result } = renderHook(() => useDataLayer());
     await waitFor(() =>
       expect(result.current.config.isSecondaryLoaded).toBe(true),
@@ -241,12 +234,9 @@ describe('useDataLayer boot fetch', () => {
 
     expect(svc.getTemplates).not.toHaveBeenCalled();
     expect(svc.getNotificationSettings).not.toHaveBeenCalled();
-    expect(svc.getAllAccountBalances).not.toHaveBeenCalled();
-    expect(result.current.accountsSlice.accounts).toEqual([]);
-    expect(result.current.debts).toHaveLength(1);
   });
 
-  it('keeps finance fresh on resume without repeating successful daily accrual', async () => {
+  it('refreshes every stage on resume', async () => {
     const clock = vi
       .spyOn(Date, 'now')
       .mockReturnValue(Date.parse('2026-09-10T10:00:00Z'));
@@ -257,11 +247,12 @@ describe('useDataLayer boot fetch', () => {
     setVisibility('hidden');
     clock.mockReturnValue(Date.parse('2026-09-10T10:01:00Z'));
     setVisibility('visible');
-    await waitFor(() => expect(svc.getDebts).toHaveBeenCalledTimes(2));
+    await waitFor(() =>
+      expect(svc.getRecurringIncomes).toHaveBeenCalledTimes(2),
+    );
 
     expect(svc.getExpenses).toHaveBeenCalledTimes(2);
     expect(svc.getBudget).toHaveBeenCalledTimes(2);
-    expect(svc.refreshDebtBalances).toHaveBeenCalledTimes(1);
   });
 
   it('stage 1 initialises the app with the recent window', async () => {
@@ -284,11 +275,7 @@ describe('useDataLayer boot fetch', () => {
       expect(result.current.config.isSecondaryLoaded).toBe(true),
     );
 
-    expect(result.current.goals).toHaveLength(1);
-    expect(result.current.debts).toHaveLength(1);
-    expect(result.current.accountsSlice.accountBalances).toHaveLength(0);
-    // Interest is accrued before the balances are read.
-    expect(svc.refreshDebtBalances).toHaveBeenCalled();
+    expect(result.current.recurringSlice.recurringIncomes).toHaveLength(1);
   });
 
   it('starts the deferred domains without waiting for the essential batch', async () => {
@@ -299,8 +286,7 @@ describe('useDataLayer boot fetch', () => {
 
     // Still blocked on the essential batch, yet already asking for the rest:
     // deferring these must not cost them a round trip.
-    await waitFor(() => expect(svc.getAccounts).toHaveBeenCalled());
-    expect(svc.getGoals).toHaveBeenCalled();
+    await waitFor(() => expect(svc.getRecurringIncomes).toHaveBeenCalled());
     expect(svc.getTemplates).not.toHaveBeenCalled();
     expect(svc.getNotificationSettings).not.toHaveBeenCalled();
 
@@ -336,7 +322,7 @@ describe('useDataLayer boot fetch', () => {
   });
 
   it('initialises the dashboard even when a deferred read fails', async () => {
-    svc.getGoals.mockRejectedValueOnce(new Error('goals down'));
+    svc.getRecurringIncomes.mockRejectedValueOnce(new Error('schedules down'));
 
     const { result } = renderHook(() => useDataLayer());
 
@@ -347,17 +333,6 @@ describe('useDataLayer boot fetch', () => {
     expect(result.current.config.isSecondaryLoaded).toBe(false);
     expect(mockToast).toHaveBeenCalled();
     await waitFor(() => expect(mockSentry.captureException).toHaveBeenCalled());
-  });
-
-  it('still loads debts when the interest refresh fails', async () => {
-    svc.refreshDebtBalances.mockRejectedValue(new Error('accrual down'));
-
-    const { result } = renderHook(() => useDataLayer());
-
-    await waitFor(() =>
-      expect(result.current.config.isSecondaryLoaded).toBe(true),
-    );
-    expect(result.current.debts).toHaveLength(1);
   });
 
   it('loads the pre-cutoff tail only when requested', async () => {
@@ -647,8 +622,9 @@ describe('on-demand data freshness', () => {
   });
 
   it('recovers an interrupted deferred boot even when primary data already landed', async () => {
-    const pending = deferred<Awaited<ReturnType<typeof svc.getGoals>>>();
-    svc.getGoals.mockImplementationOnce(() => pending.promise);
+    const pending =
+      deferred<Awaited<ReturnType<typeof svc.getRecurringIncomes>>>();
+    svc.getRecurringIncomes.mockImplementationOnce(() => pending.promise);
     const { result } = renderHook(() => useDataLayer());
     await waitFor(() => expect(result.current.config.isInitialized).toBe(true));
     expect(result.current.config.isSecondaryLoaded).toBe(false);
@@ -657,25 +633,10 @@ describe('on-demand data freshness', () => {
     await waitFor(() =>
       expect(result.current.config.isSecondaryLoaded).toBe(true),
     );
-    await act(async () => pending.resolve([{ id: 'old-goal' }]));
-    expect(result.current.goals.map((goal) => goal.id)).toEqual(['g1']);
-  });
-
-  it('accrues again at UTC midnight and on explicit refresh', async () => {
-    const clock = vi
-      .spyOn(Date, 'now')
-      .mockReturnValue(Date.parse('2026-09-10T23:59:00Z'));
-    const { result } = renderHook(() => useDataLayer());
-    await waitFor(() =>
-      expect(result.current.config.isSecondaryLoaded).toBe(true),
-    );
-    setVisibility('hidden');
-    clock.mockReturnValue(Date.parse('2026-09-11T00:01:00Z'));
-    setVisibility('visible');
-    await waitFor(() => expect(svc.getDebts).toHaveBeenCalledTimes(2));
-    expect(svc.refreshDebtBalances).toHaveBeenCalledTimes(2);
-    await act(async () => result.current.actions.refreshData());
-    expect(svc.refreshDebtBalances).toHaveBeenCalledTimes(3);
+    await act(async () => pending.resolve([{ id: 'old-schedule' }] as never));
+    expect(
+      result.current.recurringSlice.recurringIncomes.map((item) => item.id),
+    ).toEqual(['ri1']);
   });
 });
 
@@ -716,7 +677,6 @@ describe('useDataLayer session lifecycle', () => {
     expect(result.current.config).toBe(before.config);
     expect(result.current.categoriesSlice).toBe(before.categoriesSlice);
     expect(result.current.recurringSlice).toBe(before.recurringSlice);
-    expect(result.current.accountsSlice).toBe(before.accountsSlice);
     expect(before.actions.expensesRef.current[0].id).toBe('optimistic');
     expect(before.actions.incomesRef.current[0].id).toBe('income-optimistic');
   });
@@ -767,7 +727,7 @@ describe('useDataLayer session lifecycle', () => {
       // The deferred stage goes out with the essential batch rather than
       // after it, so what keeps its results out of state is the aborted
       // signal, not a start it never got to.
-      expect(result.current.goals).toEqual([]);
+      expect(result.current.recurringSlice.recurringIncomes).toEqual([]);
       expect(result.current.config.isSecondaryLoaded).toBe(false);
       expect(mockToast).not.toHaveBeenCalled();
       expect(mockSentry.captureException).not.toHaveBeenCalled();
@@ -812,8 +772,9 @@ describe('useDataLayer session lifecycle', () => {
   });
 
   it('ignores secondary results and history failures after sign-out', async () => {
-    const secondary = deferred<Awaited<ReturnType<typeof svc.getGoals>>>();
-    svc.getGoals.mockImplementationOnce(() => secondary.promise);
+    const secondary =
+      deferred<Awaited<ReturnType<typeof svc.getRecurringIncomes>>>();
+    svc.getRecurringIncomes.mockImplementationOnce(() => secondary.promise);
     const { result, rerender } = renderHook(() => useDataLayer());
     await waitFor(() => expect(result.current.config.isInitialized).toBe(true));
     const history = deferred<Awaited<ReturnType<typeof svc.getExpenses>>>();
@@ -825,11 +786,11 @@ describe('useDataLayer session lifecycle', () => {
     auth.session = null;
     rerender();
     await act(async () => {
-      secondary.resolve([{ id: 'late-goal' }]);
+      secondary.resolve([{ id: 'late-schedule' }] as never);
       history.reject(new Error('late history failure'));
       await loading;
     });
-    expect(result.current.goals).toEqual([]);
+    expect(result.current.recurringSlice.recurringIncomes).toEqual([]);
     expect(result.current.config.isSecondaryLoaded).toBe(false);
     expect(result.current.config.isHistoryLoaded).toBe(false);
     expect(mockSentry.captureException).not.toHaveBeenCalled();
@@ -838,8 +799,6 @@ describe('useDataLayer session lifecycle', () => {
   it.each([
     ['refreshExpenses', 'getExpenses'],
     ['refreshIncomes', 'getIncomes'],
-    ['refreshAccounts', 'getAccounts'],
-    ['refreshDebts', 'getDebts'],
   ] as const)(
     'discards %s results when its session ends',
     async (action, method) => {
@@ -861,11 +820,6 @@ describe('useDataLayer session lifecycle', () => {
       });
       expect(result.current.expenses).toEqual([]);
       expect(result.current.incomes).toEqual([]);
-      expect(result.current.accountsSlice).toEqual({
-        accounts: [],
-        accountBalances: [],
-      });
-      expect(result.current.debts).toEqual([]);
     },
   );
 

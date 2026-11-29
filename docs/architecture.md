@@ -60,22 +60,18 @@ scroll positions while each route is visible and restores them on navigation.
 `getOwningTab` in `src/constants/routes.ts` supplies both the dock's active section
 and the Back button's fallback when a secondary screen is opened directly.
 
-| Route                            | Component             | Access                                |
-| -------------------------------- | --------------------- | ------------------------------------- |
-| `/`                              | LandingPage           | Public                                |
-| `/privacy`, `/terms`, `/contact` | legal pages           | Public                                |
-| `/today`                         | TodayView             | Protected (tab)                       |
-| `/activity`                      | ActivityView          | Protected (tab)                       |
-| `/plan`                          | PlanView              | Protected (tab)                       |
-| `/trends`                        | AnalyticsView         | Protected (tab)                       |
-| `/t/:id`                         | TransactionDetailView | Protected                             |
-| `/review`                        | ReviewQueueView       | Protected                             |
-| `/recurring`                     | RecurringExpensesList | Protected                             |
-| `/goals`                         | GoalsList             | Protected                             |
-| `/networth`                      | NetWorthView          | Protected                             |
-| `/debts`                         | DebtsView             | Protected (Pro)                       |
-| `/settings`                      | SettingsView          | Protected                             |
-| `/join?token=…`                  | JoinHouseholdView     | Public link, authenticated acceptance |
+| Route                            | Component             | Access          |
+| -------------------------------- | --------------------- | --------------- |
+| `/`                              | LandingPage           | Public          |
+| `/privacy`, `/terms`, `/contact` | legal pages           | Public          |
+| `/today`                         | TodayView             | Protected (tab) |
+| `/activity`                      | ActivityView          | Protected (tab) |
+| `/plan`                          | PlanView              | Protected (tab) |
+| `/trends`                        | AnalyticsView         | Protected (tab) |
+| `/t/:id`                         | TransactionDetailView | Protected       |
+| `/review`                        | ReviewQueueView       | Protected       |
+| `/recurring`                     | RecurringExpensesList | Protected       |
+| `/settings`                      | SettingsView          | Protected       |
 
 `/expenses`, `/income` and `/analytics` are the pre-redesign paths. They stay
 as permanent `LegacyRedirect`s to `/today`, `/activity` and `/trends` — old
@@ -135,19 +131,18 @@ action identities stay stable while data changes.
 
 ### FinancialSpaceProvider (`contexts/FinancialSpaceProvider.tsx`)
 
-Exposes the signed-in user's own space plus any accepted household space. The
-switcher changes the active data owner, not the authenticated identity:
-notification preferences, security and billing remain personal while finance
-tables read and write the selected owner's rows. PostgreSQL RLS independently
-checks the same relationship; the owner id supplied by the client is never an
-authorization decision.
+Exposes `activeOwnerId`, which is always the signed-in user's id. Household
+sharing was removed from the app and the database: every finance table is
+still scoped through `private.can_access_financial_space()`, which now
+resolves to the caller's own id, and the owner id the client supplies is never
+an authorization decision.
 
 #### Fetch Strategy
 
 The provider boots categories, planning data, and the **last 12 months** of
 transactions. Older transaction history is explicit and on demand: Activity
-requests it for all-time search or an older month, while Pro Trends and annual
-export request it when those views mount. Concurrent requests share one
+requests it for all-time search or an older month, while Pro Trends requests
+it when it mounts. Concurrent requests share one
 keyset-paginated fetch and `isHistoryLoaded` tells consumers whether the tail
 is present. Routine foreground refreshes stay bounded unless the tail was
 already loaded.
@@ -156,19 +151,14 @@ Financial summaries retain a 30-second foreground freshness window. Overlapping
 automatic refreshes share a request; manual refresh supersedes it and refreshes
 all previously requested data. Once transaction history has loaded, refreshes
 include it too so edits and deletions on another device do not leave a stale tail.
-Debt accrual runs once per UTC day per financial-space session, retries after
-failure, and can always be forced by manual refresh. Debt/payment writes still
-recompute balances on the server.
 
-Templates, notification settings and account-balance history are requested by
+Templates and notification settings are requested by
 `OnDemandData` only when their form or screen opens. Each domain shares in-flight
 reads and revalidates after 30 seconds on opening/resume or on reconnect. Their
 loading/error boundaries prevent editable defaults and false empty histories;
 known cached domains remain available offline. Snapshots record which optional
 domains actually loaded, while accepting older snapshots that fetched all of
-them during boot. Today's net-worth tile computes only its headline and current
-exchange rates; historical conversion and chart work belong to the net-worth
-screen.
+them during boot.
 
 #### Consumer hooks
 
@@ -194,11 +184,9 @@ common/hooks/dataOps/
 ```
 
 One hook per domain — `useExpenseOps`, `useIncomeOps`, `useCategoryOps`,
-`useTagOps`, `useBudgetOps`, `useGoalOps`, `useDebtOps`, `useAccountOps`,
-`useRecurringExpenseOps`, `useRecurringIncomeOps`, `useTemplateOps`,
-`useNoSpendOps`, `useSettingsOps`, `useHouseholdOps`,
-`useTransactionReviewOps`, `useSurplusInvestmentOps`, `useTodayOps`,
-`useFeedbackOps`. Call the domain hook you
+`useTagOps`, `useBudgetOps`, `useRecurringExpenseOps`,
+`useRecurringIncomeOps`, `useTemplateOps`, `useSettingsOps`,
+`useTransactionReviewOps`, `useTransactionRuleOps`, `useFeedbackOps`. Call the domain hook you
 need directly; there is no composed `useDataOperations`.
 
 ### Responsibilities
@@ -221,13 +209,13 @@ differs. A mutation is declared, not spelled out:
 
 ```ts
 runMutation({
-  operation: 'createGoal', // Sentry tag
+  operation: 'createTag', // Sentry tag
   shouldSkip: !isInitialized, // the initialization guard
   errorMessage: t('...'), // shown with a "Try again" action
   successMessage: t('...'), // omit for writes that shouldn't announce
-  optimistic: () => prependOptimistic(setGoals, optimisticGoal), // returns its undo
-  perform: () => dataService.createGoal(goalData),
-  commit: (saved) => setGoals((prev) => replaceById(prev, temp.id, saved)),
+  optimistic: () => prependOptimistic(setTags, optimisticTag), // returns its undo
+  perform: () => dataService.createTag(tagData, ownerId),
+  commit: (saved) => setTags((prev) => replaceById(prev, temp.id, saved)),
 });
 ```
 
@@ -246,8 +234,8 @@ Options that exist because real call sites need them:
   so the runner resolves quietly instead of rolling back
 - `commit` may be async when reconciling needs a follow-up read
 
-The three optimistic shapes — `prependOptimistic`, `patchOptimistic`,
-`removeOptimistic` — plus `setScalarOptimistic` live in `dataOps/helpers.ts`.
+The optimistic shapes, `prependOptimistic` and `removeOptimistic`, plus
+`setScalarOptimistic` live in `dataOps/helpers.ts`.
 They capture the previous list **inside** the updater. Reducer updaters are
 lazy, so rollback reads that captured value when its own updater runs.
 
@@ -255,11 +243,6 @@ Bulk imports use the runner with `isRetryable: false`. The import flow tracks
 which expense/income half landed and owns the retry, so it cannot duplicate
 rows from a successful half. Reconciliation failures are reported separately
 and do not turn a completed insert into a failed import.
-
-Today layout saves also use the runner. Their durable local copy stays pending
-after a connectivity failure; they are not part of the financial offline queue.
-A toast retry reads the latest arrangement. Only a response for the current
-arrangement may change its persistence status.
 
 `useFeedbackOps` deliberately sits outside the runner: it reports with a plain
 destructive toast, offers no retry, and carries an extra Sentry tag.
@@ -303,10 +286,8 @@ Sitewide, in `src/common/api/`:
 - `feedbackService.ts` — append-only feedback/problem reports
 - `subscriptionService.ts` — Stripe checkout/portal via edge functions
 - `exchangeRateService.ts` — Frankfurter FX rates
-- `householdService.ts` — secure invite/accept/revoke RPCs
 - `transactionRuleService.ts` — merchant rules and review state
 - `recurringSuggestionService.ts` — dismissals and import reconciliation
-- `goalFundingService.ts` — atomic surplus-to-investment transfers
 - `supabaseCrud.ts` — `rows` / `row` / `maybeRow` / `done`
 - `keysetPagination.ts` — cursor paging for the transaction reads
 - `categoriesApi.ts`, `tagsApi.ts`, `proApi.ts` — shared-module queries
@@ -314,11 +295,10 @@ Sitewide, in `src/common/api/`:
 At a feature root, one file per feature so an audit of what it reads and
 writes is one file:
 
-- `pages/<feature>/<feature>Api.ts` — debts, expenses, goals, income, networth,
-  plan, recurring, settings, today
+- `pages/<feature>/<feature>Api.ts` — expenses, income, recurring, review,
+  settings
 - `pages/plan/budgetApi.ts` — overall and per-category budgets
 - `pages/settings/settingsApi.ts` also owns push-subscription persistence
-- `pages/today/todayApi.ts` — owner-scoped Today layout sync
 - `pages/expenses/utils/ocr.ts` — Tesseract receipt scanning (Pro)
 
 ### Rules
@@ -367,16 +347,8 @@ the invoker-only private function. `bun run usage:report` (linked project)
 returns rolling 30-day aggregates from `docs/product-usage-query.sql`; from an
 unlinked checkout run the same query with `npx supabase db query --remote=<ref>`.
 Missing events and zero surviving rows are not proof a feature was unused:
-offline writes can be dropped, automatic recurring writes count as transactions,
-and custom-layout counts omit accounts that kept the defaults.
-
-## Goals and investable surplus
-
-An `account` goal reads progress from the current balance of its linked
-investment account. Today's surplus action calls `invest_goal_surplus`, which
-atomically adds a contribution snapshot and writes an excluded activity row.
-Unspent daily allowance is therefore an explicit investment decision, not a
-category rollover or an imaginary balance.
+offline writes can be dropped and automatic recurring writes count as
+transactions.
 
 ---
 
@@ -518,7 +490,7 @@ for `openUpgrade()`.
 Two kinds of gate:
 
 - a **cap** — allowed up to `limit`, then a toast naming it (`categories`,
-  `recurringExpenses`, `accounts`, `tagsPerExpense`)
+  `recurringExpenses`, `tagsPerExpense`)
 - **pro-only** — not on the free plan at all (`receiptScan`, `csvExport`,
   `categoryBudgets`)
 
@@ -527,7 +499,7 @@ Ask through `useProGate`, never by reading `isPro` and hand-rolling the upsell:
 ```ts
 const { allow } = useProGate();
 
-if (!allow('accounts', accounts.length)) {
+if (!allow('categories', categories.length)) {
   return;
 }
 ```
@@ -541,8 +513,7 @@ dialog itself is generic ("Upgrade to Pro") and never mentions the feature the
 user just tried, so a gate that stayed silent left them to infer it — the
 `useProGate` test suite fails if any gate is added without a `messageKey`.
 
-`ProRoute` guards whole routes; read-only branching gets `isPro` from
-`useSubscription` (showing an upsell card rather than blocking an action).
+Read-only branching gets `isPro` from `useSubscription`.
 
 ---
 
@@ -552,11 +523,15 @@ Supabase PostgreSQL. Every table is RLS-protected and owner-scoped.
 
 - Transactions: `expenses` (income and expenses share the table, discriminated
   by `type`), `expense_tags`, `tags`, `categories`, `expense_templates`
-- Planning: `user_budgets`, `category_budgets`, `recurring_expenses`, `goals`,
-  `no_spend_days`
-- Net worth: `accounts`, `account_balances`, `debts`
+- Planning: `user_budgets`, `category_budgets`, `recurring_expenses`
 - Platform: `subscriptions`, `checkout_attempts`, `push_subscriptions`,
-  `user_ui_preferences`, `feedback_reports`, `product_events`
+  `feedback_reports`, `product_events`
+- Dropped on 2026-11-29 by `20261129100000_drop_removed_features.sql`:
+  `goals`, `no_spend_days`, `accounts`, `account_balances`, `debts`,
+  `user_ui_preferences`, `household_shares`, `financial_connections*`. The
+  plain columns `expenses.debt_id`, `goal_id`, `financial_connection_id`,
+  `external_transaction_id` and `recurring_expenses.linked_account_id` stay so
+  old bundles keep writing, only their foreign keys went
 
 Migrations are in `supabase/migrations/` and are append-only history — never
 edit an applied one. Run `supabase migration list --remote` to see what is

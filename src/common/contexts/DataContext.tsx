@@ -2,16 +2,12 @@ import { createContext, useContext } from 'react';
 import type { Expense } from '@/types/Expense';
 import type { Tag } from '@/types/Tag';
 import type { ExpenseTemplate } from '@/types/ExpenseTemplate';
-import type { Goal } from '@/types/Goal';
-import type { Debt } from '@/types/Debt';
 import type { CategoryBudget } from '@/types/CategoryBudget';
-import type { NoSpendDay } from '@/types/NoSpendDay';
 import type {
   DataActions,
   DataConfig,
   CategoriesSlice,
   RecurringSlice,
-  AccountsSlice,
 } from '@/common/contexts/DataContext.types';
 
 // Context objects live here, apart from the provider (DataProvider.tsx), so
@@ -33,13 +29,9 @@ export const TemplatesDataContext = createContext<ExpenseTemplate[] | null>(
   null,
 );
 export const RecurringDataContext = createContext<RecurringSlice | null>(null);
-export const GoalsDataContext = createContext<Goal[] | null>(null);
-export const AccountsDataContext = createContext<AccountsSlice | null>(null);
-export const DebtsDataContext = createContext<Debt[] | null>(null);
 export const CategoryBudgetsDataContext = createContext<
   CategoryBudget[] | null
 >(null);
-export const NoSpendDaysDataContext = createContext<NoSpendDay[] | null>(null);
 
 // Use this when a component only needs setters/refresh callbacks. Skips
 // re-renders triggered by data mutations.
@@ -124,48 +116,12 @@ export const useRecurringData = () => {
   return ctx;
 };
 
-export const useGoalsData = () => {
-  const ctx = useContext(GoalsDataContext);
-  if (ctx === null) {
-    throw new Error('useGoalsData must be used within a DataProvider');
-  }
-
-  return ctx;
-};
-
-export const useAccountsData = () => {
-  const ctx = useContext(AccountsDataContext);
-  if (!ctx) {
-    throw new Error('useAccountsData must be used within a DataProvider');
-  }
-
-  return ctx;
-};
-
-export const useDebtsData = () => {
-  const ctx = useContext(DebtsDataContext);
-  if (ctx === null) {
-    throw new Error('useDebtsData must be used within a DataProvider');
-  }
-
-  return ctx;
-};
-
 export const useCategoryBudgetsData = () => {
   const ctx = useContext(CategoryBudgetsDataContext);
   if (ctx === null) {
     throw new Error(
       'useCategoryBudgetsData must be used within a DataProvider',
     );
-  }
-
-  return ctx;
-};
-
-export const useNoSpendDaysData = () => {
-  const ctx = useContext(NoSpendDaysDataContext);
-  if (ctx === null) {
-    throw new Error('useNoSpendDaysData must be used within a DataProvider');
   }
 
   return ctx;

@@ -33,8 +33,6 @@ describe('BackButton direct-entry fallback', () => {
   it.each([
     ['/t/expense-1', '/activity'],
     ['/review', '/activity'],
-    ['/trends/explore', '/trends'],
-    ['/networth', '/plan'],
     ['/recurring', '/plan'],
     ['/settings/appearance', '/settings'],
     ['/settings', '/today'],

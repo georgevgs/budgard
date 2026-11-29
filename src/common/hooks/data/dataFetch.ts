@@ -46,15 +46,13 @@ const performFetch = async (
   const isFullRead = isForced && session.isHistoryLoaded;
   const sinceDate = readWindowStart(isFullRead, recentCutoff);
 
-  const deferred = fetchDeferredData(
-    session,
-    controller.signal,
-    isForced,
-  ).catch((error) => {
-    if (!controller.signal.aborted) {
-      handleFetchError(error, session);
-    }
-  });
+  const deferred = fetchDeferredData(session, controller.signal).catch(
+    (error) => {
+      if (false === controller.signal.aborted) {
+        handleFetchError(error, session);
+      }
+    },
+  );
   const supporting = fetchSupportingData(session, controller.signal).catch(
     (error) => {
       if (!controller.signal.aborted) {

@@ -16,7 +16,6 @@ import {
   createSetters,
   type DataState,
 } from '@/common/hooks/data/dataReducer';
-import type { Goal } from '@/types/Goal';
 import type { Tag } from '@/types/Tag';
 
 vi.mock('@/common/hooks/useToast', () => ({
@@ -33,7 +32,6 @@ vi.mock('@/config/sentry', () => ({ captureException: vi.fn() }));
 const svc = vi.hoisted(() => ({
   updateTag: vi.fn(),
   deleteTag: vi.fn(),
-  deleteGoal: vi.fn(),
   mergeCategory: vi.fn(),
 }));
 vi.mock('@/common/api/dataService', () => ({ dataService: svc }));
@@ -64,7 +62,6 @@ vi.mock('@/common/contexts/DataContext', async () => {
 });
 
 import { useTagOps } from '@/common/hooks/dataOps/useTagOps';
-import { useGoalOps } from '@/common/hooks/dataOps/useGoalOps';
 import { useCategoryOps } from '@/common/hooks/dataOps/useCategoryOps';
 import { useDataActions } from '@/common/contexts/DataContext';
 import type { Category } from '@/types/Category';
@@ -74,8 +71,6 @@ const TAGS: Tag[] = [
   { id: 't1', user_id: 'u1', name: 'Alpha', color: '#000', created_at: '' },
   { id: 't2', user_id: 'u1', name: 'Beta', color: '#000', created_at: '' },
 ];
-
-const GOALS = [{ id: 'g1' }, { id: 'g2' }] as Goal[];
 
 const FOOD = { id: 'food', name: 'Food' } as Category;
 const GROCERIES = { id: 'groceries', name: 'Groceries' } as Category;
@@ -88,7 +83,6 @@ const LUNCH = {
 const INITIAL: DataState = {
   ...EMPTY_DATA,
   tags: TAGS,
-  goals: GOALS,
   categories: [FOOD, GROCERIES],
   expenses: [LUNCH],
 };
@@ -112,7 +106,6 @@ const renderOps = () =>
   renderHook(
     () => ({
       ...useTagOps(),
-      ...useGoalOps(),
       ...useCategoryOps(),
       actions: useDataActions(),
     }),
@@ -163,21 +156,12 @@ describe('rollback against the real reducer', () => {
     expect(currentState().tags).toEqual(TAGS);
   });
 
-  it('puts the goal back after a failed delete', async () => {
-    svc.deleteGoal.mockImplementation(failSoon);
-    const { result } = renderOps();
-
-    await runAndFail(() => result.current.handleGoalDelete('g1'));
-
-    expect(currentState().goals).toEqual(GOALS);
-  });
-
   // Undo used to restore a snapshot of the whole list, which also undid every
-  // write that overlapped: delete two goals, have the first fail, and the
-  // second — deleted on the server — came back.
+  // write that overlapped: delete two tags, have the first fail, and the
+  // second, deleted on the server, came back.
   it('undoes only its own delete when two overlap', async () => {
-    svc.deleteGoal.mockImplementation((id: string) => {
-      if (id === 'g1') {
+    svc.deleteTag.mockImplementation((id: string) => {
+      if ('t1' === id) {
         return failSoon();
       }
 
@@ -188,15 +172,15 @@ describe('rollback against the real reducer', () => {
     let pending: Promise<unknown>[] = [];
     act(() => {
       pending = [
-        result.current.handleGoalDelete('g1').catch(() => undefined),
-        result.current.handleGoalDelete('g2').catch(() => undefined),
+        result.current.handleTagDelete('t1').catch(() => undefined),
+        result.current.handleTagDelete('t2').catch(() => undefined),
       ];
     });
     await act(async () => {
       await Promise.all(pending);
     });
 
-    expect(currentState().goals).toEqual([GOALS[0]]);
+    expect(currentState().tags).toEqual([TAGS[0]]);
   });
 
   // A failed merge used to restore snapshots of every slice it touched, so an

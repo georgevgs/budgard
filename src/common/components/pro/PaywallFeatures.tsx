@@ -8,12 +8,10 @@ type Feature = {
 
 // Array order is display order; keys are stable i18n ids (pro.features.*).
 const FEATURES: Feature[] = [
-  { key: 'f1', emoji: '📊' },
-  { key: 'f2', emoji: '🎯' },
   { key: 'f3', emoji: '🗓️' },
   { key: 'f4', emoji: '📈' },
-  { key: 'f7', emoji: '💰' },
-  { key: 'f8', emoji: '📉' },
+  { key: 'f9', emoji: '🧾' },
+  { key: 'f10', emoji: '📊' },
   { key: 'f5', emoji: '📄' },
   { key: 'f6', emoji: '✨' },
 ];

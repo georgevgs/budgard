@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-  useAccountsData,
   useCategoriesData,
   useDataConfig,
   useRecurringData,
@@ -43,7 +42,6 @@ export const useRecurringList = () => {
 
   const { recurringExpenses, recurringIncomes } = useRecurringData();
   const { expenseCategories, incomeCategories } = useCategoriesData();
-  const { accounts } = useAccountsData();
   const { defaultCurrency, isInitialized, isSecondaryLoaded } = useDataConfig();
   const { allow } = useProGate();
   const isReady = isRecurringDataReady(isInitialized, isSecondaryLoaded);
@@ -87,9 +85,6 @@ export const useRecurringList = () => {
     monthlyTotal: activeItems.reduce(
       (sum, item) => sum + getMonthlyAmount(item),
       0,
-    ),
-    investmentAccounts: accounts.filter(
-      (account) => account.kind === 'investment' && !account.is_archived,
     ),
     defaultCurrency,
     isReady,

@@ -108,8 +108,7 @@ test('returning after editing a transaction preserves loaded rows and the readin
 
 for (const [route, parent] of [
   ['/t/exp-1', '/activity'],
-  ['/networth', '/plan'],
-  ['/trends/explore', '/trends'],
+  ['/recurring', '/plan'],
 ]) {
   test(`a direct entry to ${route} goes back to ${parent}`, async ({ app }) => {
     await app.goto(route);

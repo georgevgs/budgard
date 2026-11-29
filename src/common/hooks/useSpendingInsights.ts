@@ -35,7 +35,6 @@ export type SpendingInsightsParams = {
   safeToSpend: number | null;
   monthComparison: { thisMonthAmount: number; lastMonthAmount: number };
   upcomingThisMonth: number;
-  loanCostsThisMonth: number;
   categories: Category[];
   defaultCurrency: string;
 };
@@ -51,7 +50,6 @@ export const useSpendingInsights = (
     safeToSpend,
     monthComparison,
     upcomingThisMonth,
-    loanCostsThisMonth,
     categories,
     defaultCurrency,
   } = params;
@@ -78,8 +76,7 @@ export const useSpendingInsights = (
         monthlyBudget,
         isOverPlan: null !== safeToSpend && safeToSpend < 0,
         everydaySpent: pace.everydaySpent,
-        fixedCosts:
-          pace.recurringSpent + upcomingThisMonth + loanCostsThisMonth,
+        fixedCosts: pace.recurringSpent + upcomingThisMonth,
         dayOfMonth,
         daysInMonth,
         t,
@@ -103,7 +100,6 @@ export const useSpendingInsights = (
     safeToSpend,
     monthComparison,
     upcomingThisMonth,
-    loanCostsThisMonth,
     defaultCurrency,
     now,
     t,

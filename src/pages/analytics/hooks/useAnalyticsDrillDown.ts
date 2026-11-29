@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { CategoryRow } from '@/pages/analytics/hooks/useAnalyticsData';
-import { UNCATEGORIZED_ID } from '@/pages/analytics/hooks/useMoneyFlowData';
+import { UNCATEGORIZED_ID } from '@/pages/analytics/hooks/useAnalyticsData';
 import type { Expense } from '@/types/Expense';
 import type { Category } from '@/types/Category';
 

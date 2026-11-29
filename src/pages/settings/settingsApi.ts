@@ -115,4 +115,45 @@ export const settingsApi = {
       ),
     );
   },
+
+  async deleteAccount(): Promise<void> {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+
+    if (null === session || '' === session.access_token) {
+      throw new Error('Not authenticated');
+    }
+
+    const response = await fetch(
+      `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/delete-account`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+          'Content-Type': 'application/json',
+        },
+      },
+    );
+
+    if (false === response.ok) {
+      const body: unknown = await response.json().catch(() => null);
+      throw new Error(readErrorMessage(body));
+    }
+  },
 };
+
+const readErrorMessage = (body: unknown): string => {
+  if (isErrorBody(body)) {
+    return body.error;
+  } else {
+    return 'Failed to delete account';
+  }
+};
+
+const isErrorBody = (body: unknown): body is { error: string } =>
+  'object' === typeof body &&
+  null !== body &&
+  'error' in body &&
+  'string' === typeof body.error &&
+  '' !== body.error;

@@ -17,7 +17,6 @@
     "update": "Update",
     "clear": "Clear",
     "amountZero": "0,00",
-    "percentZero": "0.00",
     "offline": "No internet connection",
     "backOnline": "Back online",
     "close": "Close",
@@ -79,32 +78,6 @@
       "title": "Recent activity",
       "viewAll": "View all"
     },
-    "rhythm": {
-      "tone": {
-        "thriving": "Saving well",
-        "building": "Finding your rhythm",
-        "starting": "Small wins add up"
-      },
-      "daysSummary": "{{good}} of the last {{total}} days came in under your daily allowance",
-      "claim": "I spent nothing today",
-      "claimed": "Nothing spent today",
-      "undo": "Undo",
-      "celebrate": "{{amount}} invested this month",
-      "setAside": {
-        "surplus": "You came in {{amount}} under yesterday.",
-        "action": "Invest for {{goal}}",
-        "description": "Invested surplus",
-        "done": "Invested today",
-        "total": "Invested this month",
-        "milestone": "{{amount}} to {{target}}",
-        "invested": "Surplus invested",
-        "investFailed": "Couldn't invest that surplus"
-      },
-      "toasts": {
-        "claimFailed": "Couldn't save your no-spend day",
-        "undoFailed": "Couldn't undo your no-spend day"
-      }
-    },
     "spentSoFar": "spent so far this month",
     "recovery_one": "Your usual day is about {{amount}}, and there is {{count}} day left.",
     "recovery_other": "Your usual day is about {{amount}}, and there are {{count}} days left.",
@@ -112,54 +85,17 @@
       "safeToSpend": "Safe to spend",
       "overBudget": "Over budget",
       "budgetUsed": "Left for today",
-      "monthPace": "Under allowance",
-      "upcoming": "Next 7 days",
-      "topCategory": "Top category",
-      "insight": "Worth noticing",
-      "recentActivity": "Recent activity",
-      "weeklyRecap": "Weekly recap",
-      "netWorth": "Net worth",
-      "debts": "Debts",
-      "overToday": "Over for today"
+      "monthPace": "Under allowance"
     },
     "tile": {
       "spentOfBudget": "{{spent}} of {{budget}}",
-      "noBudgetYet": "No budget set yet",
       "slabAria": "{{label}}: {{amount}}",
       "noBudgetSlabAria": "{{amount}} spent so far this month. Set a monthly budget",
-      "debtCount_one": "{{count}} debt",
-      "debtCount_other": "{{count}} debts",
       "slabCaption": "Left this month after planned bills",
       "daysLeft_one": "{{count}} day left",
       "daysLeft_other": "{{count}} days left",
       "ofDaily": "of {{amount}} a day",
-      "overDaily": "over today's {{amount}}",
-      "spentToday": "spent today",
-      "nothingLeft": "nothing left this month",
-      "dailyAllowanceAria": "of a {{amount}} daily allowance",
-      "underAllowanceDays": "{{count}} of {{total}} days",
-      "underAllowanceAria": "Under allowance on {{count}} of the last {{total}} days"
-    },
-    "arrange": {
-      "open": "Arrange your grid",
-      "title": "Arrange",
-      "hint": "Drag the grip to reorder, or use the arrow buttons. Hide modules you don't use. Changes sync with your account.",
-      "sessionHint": "This change couldn't sync. It is still saved on this device.",
-      "done": "Done",
-      "hidden": "Hidden tiles",
-      "hide": "Hide {{name}}",
-      "show": "Show {{name}}",
-      "moveUp": "Move {{name}} earlier",
-      "moveDown": "Move {{name}} later",
-      "movedAnnouncement": "{{name}} moved to position {{position}} of {{count}}.",
-      "droppedAnnouncement": "{{name}} placed at position {{position}} of {{count}}.",
-      "hiddenAnnouncement": "{{name}} hidden.",
-      "shownAnnouncement": "{{name}} shown at the end of the grid.",
-      "reset": "Reset to default",
-      "resetAnnouncement": "Default layout restored.",
-      "allShown": "Every module is already on your grid.",
-      "emptyTitle": "Your grid is empty",
-      "emptyBody": "You've hidden every module. Bring the ones you want back from Arrange."
+      "underAllowanceDays": "{{count}} of {{total}} days"
     },
     "actions": {
       "ariaLabel": "Quick actions",
@@ -272,7 +208,6 @@
       "description": "Open your budget, balance, and saving details."
     },
     "tools": {
-      "title": "Planning tools",
       "setUp": "Set up"
     },
     "monthlyPlan": "This month's boundary",
@@ -304,24 +239,6 @@
     "recurring": {
       "title": "Recurring expenses",
       "description": "{{count}} active recurring items"
-    },
-    "goals": {
-      "title": "Goals",
-      "value": "{{count}} in progress",
-      "description": "Keep the future visible",
-      "seeAll": "See all",
-      "progress": "{{current}} of {{target}}",
-      "progressAria": "{{percent}} percent saved toward {{name}}"
-    },
-    "networth": {
-      "title": "Net worth",
-      "value": "{{count}} tracked",
-      "description": "See what you own and owe"
-    },
-    "debts": {
-      "title": "Debt plan",
-      "value": "{{count}} active",
-      "description": "Turn balances into a route forward"
     },
     "commitments": {
       "title": "Coming up this month",
@@ -464,44 +381,7 @@
       "savingsRateUpdateFailed": "Failed to update savings rate"
     }
   },
-  "insights": {
-    "fiftyThirtyTwenty": "Spending split",
-    "targetSplit": "50 / 30 / 20 target",
-    "onTarget": "On target",
-    "overTarget": "Over target",
-    "unclassified": "{{amount}} from {{count}} unclassified categories — tag them as Need, Want, or Savings to include them."
-  },
   "annualExport": {
-    "loadingHistory": "Loading your transaction history…",
-    "historyLoadFailed": "Couldn't load all transactions for your annual export.",
-    "title": "Export {{year}}",
-    "description": "Download a CSV with every {{year}} transaction — handy for tax season or keeping personal records.",
-    "transactionCount_one": "{{count}} transaction logged in {{year}}",
-    "transactionCount_other": "{{count}} transactions logged in {{year}}",
-    "exportTransactions": "All transactions",
-    "exportSummary": "Category summary",
-    "exportedTitle": "Export ready",
-    "exportedDescription_one": "Downloaded {{count}} transaction from {{year}}.",
-    "exportedDescription_other": "Downloaded {{count}} transactions from {{year}}.",
-    "exportedSummaryDescription": "Downloaded the {{year}} category summary.",
-    "exportPdf": "PDF report",
-    "generatingPdf": "Preparing PDF…",
-    "exportedPdfDescription": "Downloaded the {{year}} PDF report.",
-    "pdfFailedTitle": "PDF export failed",
-    "pdfFailedDescription": "Something went wrong while building the PDF. Please try again.",
-    "pdf": {
-      "generatedOn": "Generated on {{date}}",
-      "summary": "Summary",
-      "totalSpent": "Total spent",
-      "totalIncome": "Total income",
-      "monthlyAverage": "Monthly average",
-      "monthlyTotals": "Monthly totals",
-      "month": "Month",
-      "amount": "Amount",
-      "categories": "Categories",
-      "category": "Category",
-      "percent": "Share"
-    },
     "csv": {
       "date": "Date",
       "type": "Type",
@@ -519,24 +399,9 @@
   "cashFlow": {
     "title": "Cash flow",
     "yearNet": "{{year}} net",
-    "monthNet": "{{month}} net",
     "totalIncome": "Total income",
     "totalExpense": "Total expenses",
-    "avgPerMonth": "{{amount}} average net per month",
-    "viewTrend": "Trend",
-    "viewFlow": "This month"
-  },
-  "moneyFlow": {
-    "signedBreakdown": "Category net amounts, including refunds and spending beyond this month's income:",
-    "zeroNet": "This month's transactions offset each other, leaving no category net amount.",
-    "income": "Income",
-    "savings": "Savings",
-    "uncategorized": "Uncategorized",
-    "loanPayments": "Loan payments",
-    "other": "Other",
-    "emptyTitle": "Nothing to show yet",
-    "emptyDescription": "Log an income or an expense this month to see how it flows.",
-    "chartSummary": "Income {{income}} flowing into: {{categories}}"
+    "avgPerMonth": "{{amount}} average net per month"
   },
   "categories": {
     "title": "Categories",
@@ -631,10 +496,6 @@
   "recurring": {
     "addRecurring": "Add recurring",
     "frequency": "Frequency",
-    "linkedAccountLabel": "Track as contribution to",
-    "linkedAccountPlaceholder": "Select an investment account",
-    "linkedAccountHint": "Each generated expense will also log a contribution on this account.",
-    "noLinkedAccount": "Don't link to an account",
     "frequencies": {
       "weekly": "Weekly",
       "biweekly": "Every 2 weeks",
@@ -707,18 +568,6 @@
       "incomeToggleFailed": "Failed to update recurring income status"
     }
   },
-  "weeklyRecap": {
-    "title": "Last week",
-    "dismissAria": "Dismiss weekly recap",
-    "acrossN_one": "across {{count}} expense",
-    "acrossN_other": "across {{count}} expenses",
-    "aboutNormal": "About the same as your usual week.",
-    "aboveAvg": "{{percent}}% above your 3-month average week.",
-    "belowAvg": "{{percent}}% below your 3-month average week.",
-    "upMultiple": "{{multiple}}× normal",
-    "downMultiple": "{{multiple}}× normal",
-    "usualWeekly": "usually {{amount}}/wk"
-  },
   "settings": {
     "title": "Settings",
     "subtitle": "Choose what you want to change.",
@@ -726,10 +575,6 @@
       "account": {
         "title": "Account & subscription",
         "description": "Email, sign out and your current plan"
-      },
-      "household": {
-        "title": "Household",
-        "description": "Share your finances with your partner"
       },
       "imports": {
         "title": "Imports and rules",
@@ -741,7 +586,7 @@
       },
       "notifications": {
         "title": "Notifications & security",
-        "description": "Reminders, app lock and signed-in devices"
+        "description": "Reminders and signed-in devices"
       },
       "data": {
         "title": "Data & privacy",
@@ -754,36 +599,6 @@
       "signOut": "Sign out",
       "signOutConfirmTitle": "Sign out",
       "signOutConfirmDescription": "Are you sure you want to sign out?"
-    },
-    "household": {
-      "title": "Household sharing",
-      "loadFailed": "Couldn't load household sharing.",
-      "openPersonal": "Open personal ledger",
-      "shareTogether": "One plan, two people",
-      "description": "Invite one partner to view and manage the same transactions, accounts, goals and recurring items. Your login, notifications and security settings stay personal.",
-      "email": "Partner's email",
-      "emailPlaceholder": "partner@example.com",
-      "invite": "Invite partner",
-      "inviting": "Creating invitation…",
-      "inviteCreated": "Invitation ready",
-      "inviteFailed": "Couldn't create the household invitation",
-      "copyLink": "Copy invitation link",
-      "linkCopied": "Invitation link copied",
-      "copyFailed": "Couldn't copy the invitation link",
-      "waiting": "Waiting for them to accept",
-      "memberActive": "Household member",
-      "joined": "You joined this household",
-      "remove": "Remove",
-      "leave": "Leave",
-      "removeTitle": "Remove household access?",
-      "removeDescription": "{{email}} will immediately lose access to your finances. Your records stay intact.",
-      "leaveTitle": "Leave this household?",
-      "leaveDescription": "You will immediately lose access to {{email}}'s finances. Your own records stay intact.",
-      "confirmRemove": "Remove access",
-      "accepted": "Household joined",
-      "acceptFailed": "Couldn't accept the household invitation",
-      "removeFailed": "Couldn't update household access",
-      "removed": "Household access removed"
     },
     "appearance": {
       "title": "Appearance",
@@ -825,8 +640,6 @@
       "prefBudgetWarningDescription": "Heads-up when you reach 80% of a cap",
       "prefBudgetExceededLabel": "Budget exceeded",
       "prefBudgetExceededDescription": "Alert the day you cross a budget cap",
-      "prefDebtPaymentLabel": "Debt payments",
-      "prefDebtPaymentDescription": "Reminder the day before a minimum payment is due",
       "preferencesUpdateFailed": "Failed to update notification preferences",
       "swUnavailable": "Service worker not available. Try reloading the app.",
       "enableFailed": "Failed to enable notifications. Please try again.",
@@ -854,7 +667,7 @@
       "title": "Subscription",
       "planLabel": "Plan",
       "freePlan": "Free",
-      "freeBody": "Pro unlocks household sharing, account-funded investment goals, unlimited recurring expenses, full history and CSV exports.",
+      "freeBody": "Pro unlocks unlimited recurring expenses and categories, per-category budgets, receipt scanning, full history and CSV exports.",
       "upgrade": "Upgrade to Pro",
       "pro": "Pro",
       "proMonthly": "Pro — Monthly",
@@ -927,18 +740,12 @@
     "activity": "Activity",
     "plan": "Plan",
     "trends": "Trends",
-    "goals": "Goals",
-    "networth": "Net worth",
-    "debts": "Debts",
     "recurring": "Recurring",
     "analytics": "Analytics",
     "settings": "Settings",
     "upgrade": "Upgrade to Pro",
     "openProfileMenu": "Open profile menu",
     "signedInAs": "Signed in as",
-    "financialSpace": "Finances",
-    "myFinances": "My finances",
-    "sharedFinances": "Shared with {{email}}",
     "ariaLabel": "Main navigation",
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
@@ -969,291 +776,6 @@
       "electric": "Voltage"
     }
   },
-  "goals": {
-    "title": "Goals",
-    "addGoal": "Add goal",
-    "subtitle": "{{count}} active",
-    "createTitle": "Create goal",
-    "editTitle": "Edit goal",
-    "create": "Create",
-    "deleteTitle": "Delete goal",
-    "deleteConfirmation": "Delete \"{{name}}\"? This won't affect your transactions.",
-    "formDescription": "Set a target and how progress is tracked.",
-    "nameLabel": "Goal name",
-    "namePlaceholder": "e.g. Vacation, Emergency fund",
-    "targetLabel": "Target amount",
-    "deadlineFieldLabel": "Deadline (optional)",
-    "noDeadline": "No deadline",
-    "colorLabel": "Color",
-    "sourceTypeLabel": "Track via",
-    "categoryLabel": "Category",
-    "selectCategory": "Pick a category",
-    "tagLabel": "Tag",
-    "selectTag": "Pick a tag",
-    "accountLabel": "Investment account",
-    "selectAccount": "Pick an investment account",
-    "accountHint": "The account's current value becomes the goal's real progress.",
-    "deadlineLabel": "By {{date}}",
-    "daysLeft": "{{days}}d left",
-    "overdue": "Overdue",
-    "onTrack": "On track",
-    "behind": "Behind",
-    "reached": "Reached",
-    "celebrate": "🎉 Goal reached — {{name}}!",
-    "percentComplete": "{{percent}}% done",
-    "overachieved": "{{percent}}% — over target",
-    "sources": {
-      "account": {
-        "label": "Investment account",
-        "description": "Track money that has actually reached an investment account"
-      },
-      "category": {
-        "label": "Spending in a category",
-        "description": "Track money flowing into one category (e.g. Savings)"
-      },
-      "tag": {
-        "label": "Spending with a tag",
-        "description": "Track entries you've tagged"
-      },
-      "net_delta": {
-        "label": "Net surplus",
-        "description": "Income minus expenses since the goal started"
-      }
-    },
-    "sourceLabel": {
-      "account": "Funded in · {{name}}",
-      "category": "Tracked by category · {{name}}",
-      "tag": "Tracked by tag · {{name}}",
-      "netDelta": "Tracked by net surplus"
-    },
-    "empty": {
-      "title": "No goals yet",
-      "description": "Pick a target — vacation, emergency fund, new espresso machine — and watch the progress build.",
-      "cta": "Create your first goal"
-    },
-    "toasts": {
-      "created": "Goal created",
-      "createFailed": "Failed to create goal",
-      "updateFailed": "Failed to update goal",
-      "deleteFailed": "Failed to delete goal"
-    }
-  },
-  "networth": {
-    "addAccount": "Add account",
-    "totalLabel": "Net worth",
-    "assetsLabel": "Assets",
-    "liabilitiesLabel": "Liabilities",
-    "investmentLabel": "Investments",
-    "lastUpdated": "Updated {{date}}",
-    "notUpdated": "Not updated yet",
-    "staleRatesWarning": "Combined net worth is unavailable until exchange rates for {{currencies}} load. Account balances remain in their own currencies.",
-    "archive": "Archive",
-    "archiveTitle": "Archive account",
-    "archiveConfirmation": "Archive \"{{name}}\"? It will be hidden from net worth and won't affect past totals.",
-    "formDescription": "An account holds a balance — cash, a card, a brokerage. You'll log new balances as they change.",
-    "kind": {
-      "cash": "Cash",
-      "bank": "Bank",
-      "credit_card": "Credit card",
-      "loan": "Loan",
-      "investment": "Investment",
-      "other": "Other"
-    },
-    "groups": {
-      "assets": "Assets",
-      "liabilities": "Liabilities",
-      "investments": "Investments"
-    },
-    "empty": {
-      "title": "No accounts yet",
-      "description": "Add checking, savings, cards, and investments to see the full picture.",
-      "cta": "Add your first account"
-    },
-    "form": {
-      "addTitle": "Add account",
-      "editTitle": "Edit account",
-      "save": "Save",
-      "nameLabel": "Account name",
-      "namePlaceholder": "e.g. Checking, Vanguard, Mortgage",
-      "kindLabel": "Account type",
-      "currencyLabel": "Currency",
-      "initialBalanceLabel": "Starting balance",
-      "initialValueLabel": "Current value"
-    },
-    "snapshot": {
-      "title": "Update {{name}}",
-      "contributionTitle": "Add money to {{name}}",
-      "withdrawalTitle": "Withdraw from {{name}}",
-      "description": "Log the current balance — we'll keep history so you can see growth over time.",
-      "descriptionInvestment": "Log the current value, plus any deposits or withdrawals since your last update.",
-      "descriptionContribution": "Record a deposit — we'll add it to your current value.",
-      "descriptionWithdrawal": "Record an amount you took out — we'll subtract it from your current value.",
-      "balanceLabel": "Current balance",
-      "balancePlaceholder": "Current balance",
-      "valueLabel": "Current value",
-      "valuePlaceholder": "Current value",
-      "contributionLabel": "Net contribution since last update",
-      "contributionPlaceholder": "Deposits − withdrawals (signed)",
-      "contributionHint": "Use a minus sign for withdrawals. Leave blank if none.",
-      "contributionOnlyPlaceholder": "Amount",
-      "contributionOnlyHint": "We'll add this to your current value.",
-      "withdrawalOnlyPlaceholder": "Amount",
-      "withdrawalOnlyHint": "We'll subtract this from your current value.",
-      "contributionRequired": "Enter a non-zero amount.",
-      "noteLabel": "Note",
-      "notePlaceholder": "Optional note",
-      "pickDate": "Pick a date",
-      "save": "Save"
-    },
-    "detail": {
-      "currentBalance": "Current balance",
-      "history": "Activity",
-      "addSnapshot": "Update value",
-      "noHistory": "No activity yet — add a deposit or value update to start tracking.",
-      "historyLoadFailed": "Couldn't load activity. Check your connection.",
-      "deleteSnapshotTitle": "Delete entry",
-      "deleteSnapshotDescription": "Remove this entry? Earlier activity is unaffected.",
-      "costBasis": "Invested",
-      "gain": "All-time return",
-      "ytd": "YTD",
-      "annualized": "Per year",
-      "updateValue": "Update value",
-      "logContribution": "Add money",
-      "withdraw": "Withdraw",
-      "activityDeposit": "Deposit",
-      "activityWithdrawal": "Withdrawal",
-      "activityValueUpdate": "Value update",
-      "activityAuto": "auto from \"{{description}}\"",
-      "sinceLast": "since last update",
-      "investmentEmptyTitle": "Let's set up {{name}}",
-      "investmentEmptyHint": "Tell us what just happened — we'll start tracking from there.",
-      "investmentEmptyDeposit": "I just deposited money",
-      "investmentEmptyValue": "Log today's value",
-      "noBasisHint": "Log a deposit to track returns over time."
-    },
-    "chart": {
-      "title": "Over time",
-      "balance": "Balance",
-      "value": "Value",
-      "range1m": "1M",
-      "range3m": "3M",
-      "range1y": "1Y",
-      "rangeAll": "All",
-      "historyRatesUnavailable": "Net worth history is unavailable until exchange rates for {{currencies}} load.",
-      "debtConstantNote": "Debt history isn't tracked per day, so today's debt is subtracted from every point — the trend here is your assets."
-    },
-    "allocation": {
-      "title": "Investment allocation",
-      "summary": "Allocation across {{count}} accounts, largest {{top}} at {{pct}}%."
-    },
-    "toasts": {
-      "accountUpdated": "Account updated",
-      "accountAdded": "Account added",
-      "accountUpdateFailed": "Failed to update account",
-      "accountAddFailed": "Failed to add account",
-      "archiveFailed": "Failed to archive account",
-      "balanceUpdated": "Balance updated",
-      "balanceUpdateFailed": "Failed to update balance",
-      "snapshotDeleteFailed": "Failed to delete snapshot"
-    },
-    "chartSummary": "Net worth from {{first}} to {{last}}, moving from {{from}} to {{to}}."
-  },
-  "debts": {
-    "mixedCurrencies": "Multiple currencies",
-    "mixedCurrencyNote": "Balances and minimums are shown by currency. A combined payoff projection needs debts in one currency.",
-    "addDebt": "Add debt",
-    "totalLabel": "Total balance",
-    "monthlyMinimumsLabel": "Monthly minimums",
-    "avgAprLabel": "Avg APR",
-    "aprSuffix": "{{apr}}% APR",
-    "debtFreeIn": "Debt-free in",
-    "monthsCount_one": "{{count}} month",
-    "monthsCount_other": "{{count}} months",
-    "percentPaid": "{{percent}}% paid",
-    "cleared": "Paid off",
-    "celebrate": "🎉 Debt paid off — {{name}}! You did it!",
-    "planner": {
-      "title": "Payoff planner",
-      "snowball": "Snowball",
-      "avalanche": "Avalanche",
-      "monthlyExtraLabel": "Monthly extra payment",
-      "debtFreeIn": "Debt-free in",
-      "monthsCount_one": "{{count}} month",
-      "monthsCount_other": "{{count}} months",
-      "totalInterest": "Total interest paid",
-      "comparison": "{{winner}} saves {{amount}} in interest vs {{loser}}",
-      "unpayable": "Minimum payments don't cover the interest — this plan never pays off. Add a monthly extra."
-    },
-    "balanceOverOriginal": "{{amount}} above original",
-    "archive": "Archive",
-    "archiveTitle": "Archive debt",
-    "archiveConfirmation": "Archive \"{{name}}\"? Its payment history stays in your expenses.",
-    "unpayableShort": "Minimum doesn't cover interest",
-    "formDescription": "Track what you owe with APR and minimum payment so we can project a payoff date.",
-    "kind": {
-      "credit_card": "Credit card",
-      "student_loan": "Student loan",
-      "mortgage": "Mortgage",
-      "auto_loan": "Auto loan",
-      "personal_loan": "Personal loan",
-      "medical": "Medical",
-      "other": "Other"
-    },
-    "empty": {
-      "title": "No debts tracked",
-      "description": "Add anything you owe — cards, loans, a mortgage — and we'll project a payoff date.",
-      "cta": "Add your first debt"
-    },
-    "form": {
-      "addTitle": "Add debt",
-      "editTitle": "Edit debt",
-      "save": "Save",
-      "nameLabel": "Debt name",
-      "namePlaceholder": "e.g. Visa Gold, Auto Loan",
-      "kindLabel": "Debt type",
-      "currencyLabel": "Currency",
-      "currentBalanceLabel": "Current balance",
-      "currentBalancePlaceholder": "What you owe today",
-      "currentBalanceHint": "Enter what you currently owe — we'll track payments from here.",
-      "aprLabel": "APR (%)",
-      "minPaymentLabel": "Min payment"
-    },
-    "payment": {
-      "title": "Log payment · {{name}}",
-      "description": "Logs as a regular expense linked to this debt — your balance updates automatically.",
-      "amountLabel": "Payment amount",
-      "amountPlaceholder": "Amount",
-      "descriptionLabel": "Description",
-      "descriptionPlaceholder": "Optional note (defaults to debt name)",
-      "pickDate": "Pick a date",
-      "save": "Log payment"
-    },
-    "detail": {
-      "currentBalance": "Current balance",
-      "minPayment": "Min payment",
-      "payoffIn": "Payoff in",
-      "totalInterest": "Future interest",
-      "history": "Payment history",
-      "logPayment": "Log payment",
-      "noHistory": "No payments yet — log one to start tracking progress.",
-      "historyLoadFailed": "Couldn't load payment history. Check your connection.",
-      "deletePaymentTitle": "Delete payment",
-      "deletePaymentDescription": "Remove this payment? Your debt balance will recompute."
-    },
-    "unpayable": {
-      "title": "Minimum doesn't cover interest",
-      "description": "At this APR, your minimum payment is less than the monthly interest — the balance grows each month. Increase the payment to start making progress."
-    },
-    "toasts": {
-      "updated": "Debt updated",
-      "added": "Debt added",
-      "updateFailed": "Failed to update debt",
-      "addFailed": "Failed to add debt",
-      "archiveFailed": "Failed to archive debt",
-      "paymentLogged": "Payment logged",
-      "paymentUpdated": "Payment updated"
-    }
-  },
   "templates": {
     "title": "Templates",
     "saveAsTemplate": "Save as template",
@@ -1271,51 +793,12 @@
     "close": "Close actions menu"
   },
   "analytics": {
-    "explore": {
-      "title": "More trends",
-      "description": "Explore insights, yearly rhythm, categories, and forecast."
-    },
     "selectYear": "Select year",
     "viewMonthDetails": "View month details",
     "chooseMonth": "Choose a month",
-    "noCategorizedExpenses": "No categorized expenses for {{year}}",
-    "sameAsLastMonth": "Same as last month",
     "budgetLabel": "Budget: {{amount}}",
     "avgPerMonth": "avg {{amount}}/mo",
-    "categoryTrends": "Where your money went",
-    "review": {
-      "title": "This month in brief",
-      "noSpending": "Nothing has been logged this month yet.",
-      "refundOffset": "Refunds have offset this month's spending so far.",
-      "noBaseline": "Last month's refunds exceeded spending, so there is no positive spending baseline to compare.",
-      "firstMonth": "{{amount}} logged so far — this is your first month to compare.",
-      "moreThanLast": "You have spent {{amount}} more than at this point last month.",
-      "lessThanLast": "You have spent {{amount}} less than at this point last month.",
-      "sameAsLast": "Spending is level with this point last month.",
-      "topCategory": "{{name}} leads this month at {{amount}}.",
-      "budgetLeft": "{{amount}} remains in your monthly plan.",
-      "budgetOver": "Your monthly plan is over by {{amount}}.",
-      "transactionCount_one": "{{count}} expense logged this month.",
-      "transactionCount_other": "{{count}} expenses logged this month.",
-      "openActivity": "Review this month's activity"
-    },
-    "forecast": {
-      "title": "Forecast",
-      "safeToSpend": "Safe to spend this month",
-      "overBudget": "Over budget this month",
-      "safeToSpendHint": "Your budget minus what you have spent and the recurring bills still due this month.",
-      "chartTitle": "Next 12 months",
-      "projectedIncome": "Projected income",
-      "projectedSpending": "Projected spending",
-      "projectedNet": "Projected net",
-      "methodNote": "Based on your active recurring items plus your average non-recurring activity over the last six months.",
-      "projectedBalance": "Projected balance",
-      "empty": "Empty",
-      "shortfall": "On this pace your balance dips below zero around {{month}}, by about {{amount}}. Months away, and based on your average — but worth knowing now.",
-      "noBalance": "Add a cash or bank account under Net worth and this will project your balance forward, not just your monthly totals."
-    },
     "insights": {
-      "sectionTitle": "Spending insights",
       "dailyBudgetRemaining": "{{amount}}/day left for the next {{days}} days",
       "budgetExceeded": "Over budget by {{amount}} — review remaining expenses",
       "spendingPaceAhead": "Used {{budgetPercent}}% of your everyday budget but only {{timePercent}}% through the month",
@@ -1337,25 +820,8 @@
     "emptyDescription": "Add your first expenses and this screen fills with insights about your spending.",
     "trendSummary": "Spending over {{count}} months, {{first}} to {{last}}, ranging from {{low}} to {{high}}.",
     "monthlyTrend": "Monthly spending trend",
-    "forecastSummary": "Projection for the next {{count}} months, ending {{last}} with a net of {{net}}.",
-    "rhythm": {
-      "title": "Your year in rhythm",
-      "subtitle": "Your usual month is about {{amount}}. The line is where you normally sit — not a target.",
-      "usual": "Usual",
-      "level": "About your usual month",
-      "heavier": "{{amount}} heavier than usual",
-      "lighter": "{{amount}} lighter than usual",
-      "summary": "Spending by month against a usual month of {{amount}}: {{heavier}} months heavier, {{lighter}} lighter."
-    },
     "viewCategory": "View {{category}}",
     "tile": {
-      "averagePerMonth": "Avg / month",
-      "biggestMonth": "Biggest month",
-      "acrossMonths_one": "Across {{count}} full month",
-      "acrossMonths_other": "Across {{count}} full months",
-      "comparedWithLastMonth": "vs this point last month",
-      "moreSpendingThanLastMonth": "{{percent}}% more spending than at this point last month",
-      "lessSpendingThanLastMonth": "{{percent}}% less spending than at this point last month",
       "whereItWent": "Where it went"
     },
     "headline": {
@@ -1530,7 +996,6 @@
     }
   },
   "pro": {
-    "upgradeTitle": "Upgrade to Pro",
     "heroTitle": "Budgard Pro",
     "dialogSubtitle": "Unlock the full picture for less than a coffee a month.",
     "monthly": "Monthly",
@@ -1549,50 +1014,25 @@
     "redirecting": "Taking you to checkout…",
     "checkoutError": "Couldn't start checkout. Please try again.",
     "features": {
-      "f1": "Household sharing",
-      "f2": "Savings goals",
       "f3": "Unlimited recurring expenses and multiple tags",
-      "f4": "Full history, cash flow and 12-month forecast",
+      "f4": "Full history and cash flow",
       "f5": "CSV exports",
       "f6": "Early access to new features",
-      "f7": "Unlimited accounts and investment analytics",
-      "f8": "Debt payoff planner"
+      "f9": "Receipt scanning that fills the form for you",
+      "f10": "Unlimited categories and per-category budgets"
     },
     "gate": {
-      "goalsTitle": "Savings goals are a Pro feature",
-      "goalsBody": "Set targets, watch them fill up, and celebrate when you hit them. Upgrade to start saving with intent.",
-      "forecastTitle": "Forecast is a Pro feature",
-      "forecastBody": "Project your income and spending forward, and see when your balance runs low. Upgrade to plan ahead.",
-      "annualExportTitle": "Annual export is a Pro feature",
-      "annualExportBody": "Download a full year of transactions, a category summary, or a PDF report. Upgrade to take your records anywhere.",
       "recurringLimit": "The free plan includes up to {{limit}} recurring expenses. Upgrade for unlimited.",
-      "accountLimit": "The free plan tracks up to {{limit}} accounts. Upgrade for unlimited.",
       "categoryLimit": "The free plan includes up to {{limit}} categories. Upgrade for unlimited.",
-      "investTitle": "Investment analytics is a Pro feature",
-      "investBody": "See your allocation, returns, YTD and annualized performance across your investments.",
       "tagLimit": "The free plan includes one tag per expense. Upgrade for multiple tags.",
-      "debtPlanTitle": "The payoff planner is a Pro feature",
-      "debtPlanBody": "Compare snowball vs avalanche, add a monthly extra, and see your debt-free date. Upgrade to plan your payoff.",
       "receiptScan": "Scanning receipts is a Pro feature. Upgrade to fill in an expense from a photo.",
       "csvExport": "CSV export is a Pro feature. Upgrade to take your transactions anywhere.",
-      "categoryBudgets": "Per-category budgets are a Pro feature. Upgrade to cap each category.",
-      "household": "Household sharing is a Pro feature. Upgrade to plan and track money together."
+      "categoryBudgets": "Per-category budgets are a Pro feature. Upgrade to cap each category."
     },
     "successTitle": "Welcome to Pro!",
     "successBody": "Your subscription is active. Enjoy the full picture.",
     "cancelledTitle": "Checkout cancelled",
     "cancelledBody": "No charge was made. You can upgrade any time."
-  },
-  "householdJoin": {
-    "title": "Join a household",
-    "subtitle": "Review the invitation before sharing your finances.",
-    "invitedBy": "{{email}} invited you",
-    "accessDescription": "You will be able to view and manage their financial records. Your login, notifications and security settings remain yours.",
-    "accept": "Join household",
-    "joining": "Joining…",
-    "unavailable": "Invitation unavailable",
-    "unavailableDescription": "This link may have expired, already been used, or belong to another email address.",
-    "back": "Back to Budgard"
   },
   "legal": {
     "backHome": "Back to Budgard",
@@ -1798,7 +1238,6 @@
       "trust": "Built in the EU · No ads · No cross-site tracking · Yours to keep",
       "previewSafeAmount": "€742.00",
       "previewDate": "Monday, 31 August",
-      "previewArrange": "Arrange",
       "previewPerDay": "€24.73 / day",
       "previewUpcoming": "€88.40 planned this week",
       "previewBillDay": "Fri",
@@ -1824,12 +1263,12 @@
       },
       "plan": {
         "title": "Decide before the month does",
-        "body": "Budgets, recurring bills, goals, accounts and debts stay together because every plan affects the next one.",
+        "body": "Your budget and recurring bills stay together, so the month ahead has a number before it starts.",
         "progress": "Monthly plan"
       },
       "trends": {
         "title": "See the pattern, not the noise",
-        "body": "Monthly rhythm, category movement, cash flow and a 12-month forecast turn history into a useful next step.",
+        "body": "Category movement and cash flow turn history into a useful next step.",
         "caption": "Your year, with the unusual month made obvious"
       },
       "capability1": {
@@ -1843,15 +1282,15 @@
         "eyebrow": "Plan",
         "title": "Give tomorrow a number.",
         "item1": "One monthly guardrail with quiet alerts",
-        "item2": "Account-funded goals, upcoming bills and recurring commitments",
-        "item3": "Net worth, investments and snowball or avalanche debt plans"
+        "item2": "Upcoming bills and recurring commitments",
+        "item3": "What is safe to spend today, after every bill still to come"
       },
       "capability3": {
         "eyebrow": "Understand",
         "title": "Keep the whole picture.",
         "item1": "Spending, income and category trends across your history",
-        "item2": "Cash-flow analysis and a 12-month forward view",
-        "item3": "Annual CSV and PDF reports, plus a full-account JSON backup"
+        "item2": "Cash-flow analysis across the year",
+        "item3": "CSV exports, plus a full-account JSON backup"
       }
     },
     "install": {
@@ -1912,7 +1351,7 @@
         "feature2": "Monthly total budget",
         "feature3": "Up to 3 recurring expenses",
         "feature4": "Last 3 months of analytics",
-        "feature5": "Net worth & debt tracking (up to 3 accounts)",
+        "feature5": "Up to 10 categories",
         "feature6": "PWA on iOS, Android, and desktop",
         "feature7": "EU-hosted, encrypted, ad-free"
       },
@@ -1922,15 +1361,12 @@
         "cta": "Get Pro",
         "trialNote": "7-day free trial for first-time subscribers",
         "feature1": "Everything in Free",
-        "feature2": "Household sharing with one partner",
-        "feature3": "Account-funded investment goals",
-        "feature4": "Unlimited recurring expenses and multiple tags",
-        "feature5": "Full analytics history, cash flow and 12-month forecast",
-        "feature6": "Unlimited accounts and investment analytics",
-        "feature7": "Debt payoff planner",
-        "feature8": "CSV exports and annual PDF reports",
-        "feature9": "Receipt scanning that fills the form for you",
-        "feature10": "Early access to new features"
+        "feature2": "Unlimited recurring expenses and multiple tags",
+        "feature3": "Unlimited categories and per-category budgets",
+        "feature4": "Full analytics history and cash flow",
+        "feature5": "Receipt scanning that fills the form for you",
+        "feature6": "CSV exports",
+        "feature7": "Early access to new features"
       }
     },
     "faq": {
@@ -1942,7 +1378,7 @@
       },
       "q2": {
         "question": "What's actually different on Pro?",
-        "answer": "Household sharing, account-funded investment goals, unlimited recurring expenses, multiple tags per expense, unlimited accounts with investment analytics, a debt payoff planner, full all-time analytics with cash-flow trends and a 12-month forecast, plus CSV and annual PDF reports. The full list is in the pricing card above."
+        "answer": "Unlimited recurring expenses and categories, multiple tags per expense, per-category budgets, receipt scanning, full all-time analytics with cash-flow trends, and CSV exports. The full list is in the pricing card above."
       },
       "q3": {
         "question": "Can I cancel anytime?",
@@ -1997,10 +1433,8 @@
     "amountInvalid": "Invalid amount format",
     "amountMax1M": "Amount must be between 0 and 1.000.000",
     "amountMax10M": "Amount must be between 0 and 10.000.000",
-    "amountMax100M": "Amount must be between 0 and 100.000.000",
     "descriptionRequired": "Description is required",
     "descriptionTooLong100": "Description must be less than 100 characters",
-    "descriptionTooLong200": "Description must be less than 200 characters",
     "descriptionInvalid": "Description contains invalid characters",
     "descriptionEmpty": "Description cannot be empty",
     "dateRequired": "Date is required",
@@ -2013,24 +1447,6 @@
     "startDateRequired": "Start date is required",
     "startDateTooEarly": "Start date cannot be before 2000",
     "endDateBeforeStart": "End date must be after start date",
-    "nameRequired": "Name is required",
-    "nameTooLong60": "Name must be less than 60 characters",
-    "nameTooLong80": "Name must be less than 80 characters",
-    "nameInvalid": "Name contains invalid characters",
-    "nameEmpty": "Name cannot be empty",
-    "targetRequired": "Target is required",
-    "targetMax10M": "Target must be between 0 and 10.000.000",
-    "goalCategoryRequired": "Pick a category to track",
-    "goalTagRequired": "Pick a tag to track",
-    "goalAccountRequired": "Pick an investment account to fund",
-    "currencyRequired": "Pick a currency",
-    "startingBalanceRequired": "Starting balance is required",
-    "balanceRequired": "Balance is required",
-    "noteTooLong": "Note must be less than 200 characters",
-    "noteInvalid": "Note contains invalid characters",
-    "aprRequired": "APR is required",
-    "aprRange": "APR must be between 0 and 100",
-    "minPaymentRequired": "Minimum payment is required",
     "dateInFuture": "That date is in the future",
     "feedbackTooShort": "Add at least 10 characters",
     "feedbackTooLong": "Keep the message under 2,000 characters",
@@ -2085,42 +1501,11 @@
   },
   "security": {
     "title": "Security",
-    "changePin": "Change PIN",
-    "disclosure": "The lock covers this app on this device. It does not encrypt your data — anyone who can unlock the phone itself can still reach it. Use your device passcode for that.",
-    "lockToggle": {
-      "label": "Lock Budgard with a PIN",
-      "description": "Ask for a four-digit PIN when you come back to the app.",
-      "saved": "App lock is on"
-    },
-    "device": {
-      "label": "Unlock with Face ID or your passcode",
-      "description": "Use the device you are holding instead of typing the PIN. The PIN still works if it fails.",
-      "notEnrolled": "Not set up — your PIN still works"
-    },
     "sessions": {
       "label": "Signed-in devices",
       "description": "Budgard cannot list your devices individually, but it can sign out of all of them at once. Do this if you have lost a device.",
       "signOutEverywhere": "Sign out everywhere",
       "signOutConfirm": "You will be signed out on every device, including this one. Your data is untouched."
-    },
-    "lock": {
-      "title": "Budgard is locked",
-      "prompt": "Enter your PIN",
-      "padLabel": "PIN keypad",
-      "backspace": "Delete",
-      "useDevice": "Use Face ID or passcode",
-      "deviceFailed": "That did not work — enter your PIN",
-      "signOut": "Sign out instead",
-      "wrong_one": "Wrong PIN — {{count}} try left",
-      "wrong_other": "Wrong PIN — {{count}} tries left",
-      "cooldown_one": "Too many tries. Try again in {{minutes}} minute.",
-      "cooldown_other": "Too many tries. Try again in {{minutes}} minutes."
-    },
-    "setPin": {
-      "chooseTitle": "Choose a PIN",
-      "confirmTitle": "Enter it again",
-      "description": "Four digits. You will need it whenever you come back to the app.",
-      "mismatch": "Those did not match — start again"
     }
   }
 }

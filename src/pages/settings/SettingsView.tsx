@@ -10,25 +10,18 @@ import { AboutSection } from '@/pages/settings/components/AboutSection';
 import { AppearanceSection } from '@/pages/settings/components/AppearanceSection';
 import { BillingSection } from '@/pages/settings/components/BillingSection';
 import { CurrencySection } from '@/pages/settings/components/CurrencySection';
-import { AnnualExportSection } from '@/pages/settings/components/AnnualExportSection';
 import { DataManagementSection } from '@/pages/settings/components/DataManagementSection';
 import { LanguageSection } from '@/pages/settings/components/LanguageSection';
 import { NotificationsSection } from '@/pages/settings/components/NotificationsSection';
 import { OnDemandData } from '@/common/components/onDemandData/OnDemandData';
 import { ProfileSection } from '@/pages/settings/components/ProfileSection';
 import { SecuritySection } from '@/pages/settings/components/SecuritySection';
-import { HouseholdSection } from '@/pages/settings/components/HouseholdSection';
 import { ImportsSection } from '@/pages/settings/components/ImportsSection';
 import type { TranslateFunction } from '@/constants/translate';
 import ObjectTile from '@/common/components/common/ObjectTile/ObjectTile';
 
 type SettingsSection =
-  | 'account'
-  | 'household'
-  | 'imports'
-  | 'preferences'
-  | 'notifications'
-  | 'data';
+  'account' | 'imports' | 'preferences' | 'notifications' | 'data';
 
 // Settings starts with an index. Controls live on named routes, with each
 // group owning its own history entry, page title and reliable way back.
@@ -77,7 +70,6 @@ type Group = {
 
 const GROUPS: Group[] = [
   { section: 'account', emoji: '🪪' },
-  { section: 'household', emoji: '🏠' },
   { section: 'imports', emoji: '📤' },
   { section: 'preferences', emoji: '🎨' },
   { section: 'notifications', emoji: '🔔' },
@@ -125,9 +117,6 @@ const renderContent = (section: SettingsSection | null, data: SettingsData) => {
   }
   if (section === 'notifications') {
     return renderNotifications(data);
-  }
-  if (section === 'household') {
-    return <HouseholdSection />;
   }
   if (section === 'imports') {
     return <ImportsSection />;
@@ -227,6 +216,5 @@ const renderData = (data: SettingsData) => (
       isDeleting={data.handlers.isDeleting}
       t={data.t}
     />
-    <AnnualExportSection />
   </div>
 );

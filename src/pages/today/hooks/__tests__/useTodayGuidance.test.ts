@@ -12,10 +12,6 @@ vi.mock('@/common/contexts/DataContext', () => ({
       { id: 'savings-cat', name: 'Savings', kind: 'savings' },
     ],
   }),
-  useGoalsData: () => [],
-  useAccountsData: () => ({ accounts: [] }),
-  useNoSpendDaysData: () => [],
-  useDebtsData: () => [],
   useRecurringData: () => ({ recurringExpenses: [] }),
   useDataConfig: () => ({
     monthlyBudget,
@@ -194,20 +190,5 @@ describe('useTodayGuidance pace', () => {
 
     expect(result.current.everydayProgress).toBe(0);
     expect(result.current.status).toBe('comfortable');
-  });
-
-  // The chart's yardstick is the allowance as the day began. The caption's
-  // allowance has today's spending taken out, so holding today's bar against
-  // it flagged a day spent exactly on plan.
-  it('holds today against the allowance it started with', () => {
-    // 1000 over the 31 days of August, nothing spent before the 1st.
-    atDay(1);
-    const onPlan = 1000 / 31;
-    const { result } = renderHook(() =>
-      useTodayGuidance([spend('lunch', onPlan, '2026-08-01')]),
-    );
-
-    expect(result.current.paceAllowance).toBeCloseTo(onPlan);
-    expect(result.current.dailyAllowance).toBeLessThan(onPlan);
   });
 });

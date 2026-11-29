@@ -8,7 +8,6 @@ import {
 import { withLocalWrites } from '@/common/hooks/data/localWrites';
 import { readPendingWrites } from '@/constants/offlineQueue';
 import { getRecentCutoff } from '@/constants/dataCache';
-import { loadOptionalData } from '@/common/hooks/data/dataOptional';
 
 export const refreshTransactions = (
   session: DataSession,
@@ -55,28 +54,6 @@ export const refreshTransactions = (
         withLocalWrites(pending, session.localWrites.idsSince(writeMark), prev),
       ),
     );
-  });
-};
-
-export const refreshAccounts = (session: DataSession): Promise<void> => {
-  return runRefresh(session, 'refresh accounts', async () => {
-    const accounts = await dataService.getAccounts(session.ownerId);
-    if (!session.isActive) {
-      return;
-    }
-    session.setters.setAccounts(accounts);
-    if (session.optionalRequests.has('accountBalances')) {
-      await loadOptionalData(session, 'accountBalances', true);
-    }
-  });
-};
-
-export const refreshDebts = (session: DataSession): Promise<void> => {
-  return runRefresh(session, 'refresh debts', async () => {
-    const debts = await dataService.getDebts(session.ownerId);
-    if (session.isActive) {
-      session.setters.setDebts(debts);
-    }
   });
 };
 

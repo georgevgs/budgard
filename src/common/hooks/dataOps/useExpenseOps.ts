@@ -43,8 +43,7 @@ type BulkExpenseRow = {
 export const useExpenseOps = () => {
   const { activeOwnerId } = useFinancialSpace();
   const { isInitialized, defaultCurrency } = useDataConfig();
-  const { setExpenses, refreshDebts, refreshExpenses, expensesRef } =
-    useDataActions();
+  const { setExpenses, refreshExpenses, expensesRef } = useDataActions();
   const { toast } = useToast();
   const { t } = useTranslation();
   const runMutation = useMutationRunner();
@@ -57,7 +56,6 @@ export const useExpenseOps = () => {
       setExpenses,
       activeOwnerId,
       defaultCurrency,
-      refreshDebts,
     };
 
     // Server-first: an expense row carries server-derived columns and a
@@ -67,7 +65,6 @@ export const useExpenseOps = () => {
       expenseId?: string,
       receiptOptions?: ReceiptOptions,
     ): Promise<void> => {
-      const previousDebtId = getPreviousDebtId(expenseId, expensesRef.current);
       // Chosen once per submit, so every attempt names the same row.
       const writeData = withClientId(expenseData, expenseId);
 
@@ -89,30 +86,15 @@ export const useExpenseOps = () => {
             activeOwnerId,
           ),
         commit: (saved) =>
-          commitExpenseSave(
-            deps,
-            saved,
-            expenseId,
-            previousDebtId,
-            handleExpenseDelete,
-          ),
+          commitExpenseSave(deps, saved, expenseId, handleExpenseDelete),
       });
     };
 
     // The row is removed once the delete lands, not before — a failed delete
     // that already emptied the row would read as data loss.
-    //
-    // `knownDebtId` covers a row the local list never held in the first place
-    // — a debt payment, deliberately excluded from `expenses` — so undoing one
-    // can still refresh the debt it belonged to instead of leaving its balance
-    // stale until an unrelated refresh happens to catch it up.
-    const handleExpenseDelete = (
-      expenseId: string,
-      knownDebtId?: string | null,
-    ) => {
+    const handleExpenseDelete = (expenseId: string) => {
       const existing = expensesRef.current.find((e) => e.id === expenseId);
       const receiptPath = existing?.receipt_path ?? null;
-      const deletedDebtId = existing?.debt_id ?? knownDebtId ?? null;
 
       return runMutation({
         operation: 'deleteExpense',
@@ -130,8 +112,7 @@ export const useExpenseOps = () => {
           return true;
         },
         perform: () => dataService.deleteExpense(expenseId),
-        commit: () =>
-          commitExpenseDelete(deps, expenseId, deletedDebtId, receiptPath),
+        commit: () => commitExpenseDelete(deps, expenseId, receiptPath),
       });
     };
 
@@ -181,7 +162,6 @@ export const useExpenseOps = () => {
     defaultCurrency,
     expensesRef,
     setExpenses,
-    refreshDebts,
     refreshExpenses,
     runMutation,
     toast,
@@ -198,21 +178,11 @@ type ExpenseOpDeps = {
   setExpenses: Dispatch<SetStateAction<Expense[]>>;
   activeOwnerId: string;
   defaultCurrency: string;
-  refreshDebts: () => Promise<void>;
 };
 
 type SavedExpense = {
   finalExpense: Expense;
   hasReceiptFailed: boolean;
-};
-
-const refreshDebtsQuietly = (
-  refreshDebts: () => Promise<void>,
-  context: string,
-): void => {
-  refreshDebts().catch((error) => {
-    captureException(error, { tags: { context } });
-  });
 };
 
 // Queues the write when the failure was connectivity. Returns true to tell
@@ -293,18 +263,11 @@ const commitExpenseSave = (
   deps: ExpenseOpDeps,
   { finalExpense, hasReceiptFailed }: SavedExpense,
   expenseId: string | undefined,
-  previousDebtId: string | null,
-  onUndoDelete: (expenseId: string, knownDebtId?: string | null) => void,
+  onUndoDelete: (expenseId: string) => void,
 ): void => {
-  const isDebtPayment = finalExpense.type === 'debt_payment';
-
-  deps.setExpenses((prev) =>
-    applySavedExpense(prev, finalExpense, expenseId, isDebtPayment),
+  deps.setExpenses((previous) =>
+    applySavedExpense(previous, finalExpense, expenseId),
   );
-
-  if (finalExpense.debt_id || previousDebtId) {
-    refreshDebtsQuietly(deps.refreshDebts, 'afterExpenseSubmitDebt');
-  }
 
   // Not `successMessage`: the expense saved either way, but a failed receipt
   // has to say so rather than claim a clean save.
@@ -319,33 +282,26 @@ const commitExpenseSave = (
 
   deps.toast({
     variant: 'success',
-    title: resolveSuccessTitle(expenseId, isDebtPayment, deps.t),
+    title: pickByEdit(
+      expenseId,
+      deps.t('expenses.toasts.updated'),
+      deps.t('expenses.toasts.added'),
+    ),
     description: describeSavedExpense(finalExpense, deps.defaultCurrency),
     action: buildUndoAction(expenseId, finalExpense, onUndoDelete, deps.t),
   });
 };
 
-// A debt payment lives on the debt, and is deliberately absent from
-// `expenses` — so saving one removes the row rather than adding it.
 const applySavedExpense = (
   prev: Expense[],
   finalExpense: Expense,
   expenseId: string | undefined,
-  isDebtPayment: boolean,
 ): Expense[] => {
-  if (expenseId) {
-    if (isDebtPayment) {
-      return prev.filter((e) => e.id !== expenseId);
-    }
-
+  if (undefined !== expenseId) {
     return replaceById(prev, expenseId, finalExpense);
+  } else {
+    return [finalExpense, ...prev];
   }
-
-  if (isDebtPayment) {
-    return prev;
-  }
-
-  return [finalExpense, ...prev];
 };
 
 // The insert returns the created rows with their embeds, so merging them into
@@ -383,14 +339,9 @@ const deleteExpenseOffline = async (
 const commitExpenseDelete = (
   deps: ExpenseOpDeps,
   expenseId: string,
-  deletedDebtId: string | null,
   receiptPath: string | null,
 ): void => {
   deps.setExpenses((prev) => prev.filter((e) => e.id !== expenseId));
-
-  if (deletedDebtId) {
-    refreshDebtsQuietly(deps.refreshDebts, 'afterExpenseDeleteDebt');
-  }
 
   if (receiptPath) {
     deleteReceiptQuietly(receiptPath, 'afterExpenseDelete');
@@ -457,40 +408,16 @@ const describeSavedExpense = (expense: Expense, currency: string): string => {
   return `${amount.text} · ${expense.description}`;
 };
 
-// A debt payment is stored as an expense row, but it isn't one to the person
-// who just logged it — "Expense added" doesn't match what they did.
-const resolveSuccessTitle = (
-  expenseId: string | undefined,
-  isDebtPayment: boolean,
-  t: TranslateFunction,
-): string => {
-  if (isDebtPayment) {
-    return pickByEdit(
-      expenseId,
-      t('debts.toasts.paymentUpdated'),
-      t('debts.toasts.paymentLogged'),
-    );
-  }
-
-  return pickByEdit(
-    expenseId,
-    t('expenses.toasts.updated'),
-    t('expenses.toasts.added'),
-  );
-};
-
 type ToastAction = { label: string; onClick: () => void };
 
 // Undo only offers itself on a fresh add. An edit has no snapshot of what the
 // row looked like a moment ago to restore, where a brand new row does: taking
 // it back out is the whole undo, so `handleExpenseDelete` is enough — no
-// separate rollback machinery to build or keep in sync. The debt id travels
-// along explicitly because a debt payment's row was never in local state for
-// `handleExpenseDelete` to read it back off of.
+// separate rollback machinery to build or keep in sync.
 const buildUndoAction = (
   expenseId: string | undefined,
   finalExpense: Expense,
-  onUndo: (id: string, knownDebtId?: string | null) => void,
+  onUndo: (id: string) => void,
   t: TranslateFunction,
 ): ToastAction | undefined => {
   if (expenseId) {
@@ -499,19 +426,8 @@ const buildUndoAction = (
 
   return {
     label: t('common.undo'),
-    onClick: () => onUndo(finalExpense.id, finalExpense.debt_id ?? null),
+    onClick: () => onUndo(finalExpense.id),
   };
-};
-
-const getPreviousDebtId = (
-  expenseId: string | undefined,
-  expenses: Expense[],
-): string | null => {
-  if (!expenseId) {
-    return null;
-  }
-
-  return expenses.find((e) => e.id === expenseId)?.debt_id ?? null;
 };
 
 const processReceipt = async (
@@ -634,19 +550,10 @@ const queueExpenseOffline = async (
   // optimistic row must not carry the write-only field.
   const { extra_tag_ids: _extras, ...expenseRow } = expenseData;
   const offlineRow = { ...expenseRow, user_id: ownerId };
-  const isDebtPayment = expenseData.type === 'debt_payment';
 
   setExpenses((prev) => {
     if (expenseId) {
-      if (isDebtPayment) {
-        return prev.filter((e) => e.id !== expenseId);
-      }
-
       return patchById(prev, expenseId, offlineRow);
-    }
-
-    if (isDebtPayment) {
-      return prev;
     }
 
     const optimistic = {

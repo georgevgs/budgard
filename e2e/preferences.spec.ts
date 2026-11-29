@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures/test';
+import { E2E_USER_ID, test, expect } from './fixtures/test';
 
 // Theme and language are read by the inline pre-paint script in index.html
 // before React boots. A regression here shows up as a flash of the wrong
@@ -50,15 +50,22 @@ test.describe('preferences', () => {
 // Pro gating decides what a paying user gets. A gate that silently opens is a
 // revenue bug; a gate that never opens is a support ticket.
 test.describe('pro gating', () => {
-  test('a free user meets the gate on a Pro route', async ({ app }) => {
-    await app.goto('/goals');
+  const exportCsv = async (app: import('@playwright/test').Page) => {
+    await app.goto('/activity');
+    await app.getByRole('button', { name: 'More actions' }).click();
+    await app.getByRole('menuitem', { name: 'Export CSV' }).click();
+  };
 
-    await expect(
-      app.getByText(/savings goals are a pro feature/i),
-    ).toBeVisible();
+  test('a free user meets the gate on a Pro action', async ({ app, data }) => {
+    data.expenses.push(GATE_EXPENSE);
+
+    await exportCsv(app);
+
+    await expect(app.getByText(/csv export is a pro feature/i)).toBeVisible();
   });
 
   test('a subscriber walks straight through', async ({ app, data }) => {
+    data.expenses.push(GATE_EXPENSE);
     data.subscriptions.push({
       id: 'sub-1',
       status: 'active',
@@ -66,10 +73,19 @@ test.describe('pro gating', () => {
       cancel_at_period_end: false,
     });
 
-    await app.goto('/goals');
+    await exportCsv(app);
 
-    await expect(
-      app.getByText(/savings goals are a pro feature/i),
-    ).toBeHidden();
+    await expect(app.getByText(/csv export is a pro feature/i)).toBeHidden();
   });
 });
+
+const GATE_EXPENSE = {
+  id: 'gate-1',
+  user_id: E2E_USER_ID,
+  amount: 12,
+  description: 'Lunch',
+  date: new Date().toISOString().slice(0, 10),
+  category_id: 'cat-groceries',
+  type: 'expense',
+  created_at: new Date().toISOString(),
+};

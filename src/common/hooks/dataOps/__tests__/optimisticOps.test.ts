@@ -4,7 +4,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import type { Tag } from '@/types/Tag';
-import type { Debt } from '@/types/Debt';
 
 const mockToast = vi.fn();
 vi.mock('@/common/hooks/useToast', () => ({
@@ -32,13 +31,8 @@ const mockSentry = vi.hoisted(() => ({ captureException: vi.fn() }));
 vi.mock('@/config/sentry', () => mockSentry);
 
 const svc = vi.hoisted(() => ({
-  createDebt: vi.fn(),
-  updateDebt: vi.fn(),
-  archiveDebt: vi.fn(),
   createTemplate: vi.fn(),
   deleteTemplate: vi.fn(),
-  createNoSpendDay: vi.fn(),
-  deleteNoSpendDay: vi.fn(),
   createTag: vi.fn(),
   updateTag: vi.fn(),
   deleteTag: vi.fn(),
@@ -48,9 +42,7 @@ vi.mock('@/common/api/dataService', () => ({ dataService: svc }));
 // Stateful setters. Rollback captures the previous list *inside* an updater,
 // so a setter that never invokes updaters would fake every rollback.
 const store = vi.hoisted(() => ({
-  debts: [] as unknown[],
   templates: [] as unknown[],
-  noSpendDays: [] as unknown[],
   tags: [] as unknown[],
   expenses: [] as unknown[],
 }));
@@ -69,91 +61,21 @@ const setterFor = (key: keyof typeof store) => (arg: unknown) => {
 vi.mock('@/common/contexts/DataContext', () => ({
   useDataConfig: () => ({ isInitialized: true }),
   useDataActions: () => ({
-    setDebts: setterFor('debts'),
     setTemplates: setterFor('templates'),
-    setNoSpendDays: setterFor('noSpendDays'),
     setTags: setterFor('tags'),
     setExpenses: setterFor('expenses'),
     refreshExpenses: mockRefreshExpenses,
   }),
 }));
 
-import { useDebtOps } from '@/common/hooks/dataOps/useDebtOps';
 import { useTemplateOps } from '@/common/hooks/dataOps/useTemplateOps';
-import { useNoSpendOps } from '@/common/hooks/dataOps/useNoSpendOps';
 import { useTagOps } from '@/common/hooks/dataOps/useTagOps';
 
 beforeEach(() => {
   vi.clearAllMocks();
-  store.debts = [];
   store.templates = [];
-  store.noSpendDays = [];
   store.tags = [];
   store.expenses = [];
-});
-
-// --- Debts ---
-
-describe('useDebtOps', () => {
-  it('appends a created debt rather than prepending it', async () => {
-    // The debts list reads oldest-first, unlike every other slice.
-    store.debts = [{ id: 'existing' }];
-    svc.createDebt.mockResolvedValue({ id: 'new' } as Debt);
-
-    const ops = renderHook(() => useDebtOps()).result;
-    await act(async () => {
-      await ops.current.handleDebtSubmit({ name: 'Card' });
-    });
-
-    expect((store.debts as Debt[]).map((d) => d.id)).toEqual([
-      'existing',
-      'new',
-    ]);
-  });
-
-  it('replaces in place on edit and returns the saved debt', async () => {
-    store.debts = [{ id: 'd1', name: 'Old' }];
-    svc.updateDebt.mockResolvedValue({ id: 'd1', name: 'New' } as Debt);
-
-    const ops = renderHook(() => useDebtOps()).result;
-    let returned: Debt | null = null;
-    await act(async () => {
-      returned = await ops.current.handleDebtSubmit({ name: 'New' }, 'd1');
-    });
-
-    expect((store.debts as Debt[])[0].name).toBe('New');
-    expect(returned).toEqual({ id: 'd1', name: 'New' });
-  });
-
-  it('tags the Sentry operation by create vs update', async () => {
-    svc.createDebt.mockRejectedValue(new Error('down'));
-
-    const ops = renderHook(() => useDebtOps()).result;
-    await act(async () => {
-      await expect(ops.current.handleDebtSubmit({})).rejects.toThrow();
-    });
-
-    expect(mockSentry.captureException).toHaveBeenCalledWith(
-      expect.any(Error),
-      {
-        tags: { operation: 'createDebt' },
-      },
-    );
-  });
-
-  it('restores the debt when archiving fails', async () => {
-    const before = [{ id: 'd1' }, { id: 'd2' }];
-    store.debts = [...before];
-    svc.archiveDebt.mockRejectedValue(new Error('down'));
-
-    const ops = renderHook(() => useDebtOps()).result;
-    await act(async () => {
-      await expect(ops.current.handleDebtArchive('d1')).rejects.toThrow();
-    });
-
-    expect(store.debts).toEqual(before);
-    expect(mockHaptics.warning).toHaveBeenCalled();
-  });
 });
 
 // --- Templates ---
@@ -197,73 +119,6 @@ describe('useTemplateOps', () => {
     });
 
     expect(store.templates).toEqual(before);
-  });
-});
-
-// --- No-spend days ---
-
-describe('useNoSpendOps', () => {
-  it('claims a day optimistically and reconciles with the server row', async () => {
-    svc.createNoSpendDay.mockResolvedValue({
-      day: '2026-08-01',
-      user_id: 'u1',
-    });
-
-    const ops = renderHook(() => useNoSpendOps()).result;
-    await act(async () => {
-      await ops.current.handleNoSpendClaim('2026-08-01');
-    });
-
-    expect(store.noSpendDays).toEqual([{ day: '2026-08-01', user_id: 'u1' }]);
-  });
-
-  it('keeps the optimistic row when the upsert reports a duplicate', async () => {
-    // A day already claimed comes back null; the optimistic row is correct.
-    svc.createNoSpendDay.mockResolvedValue(null);
-
-    const ops = renderHook(() => useNoSpendOps()).result;
-    await act(async () => {
-      await ops.current.handleNoSpendClaim('2026-08-01');
-    });
-
-    expect(store.noSpendDays).toHaveLength(1);
-    expect((store.noSpendDays as { day: string }[])[0].day).toBe('2026-08-01');
-  });
-
-  it('does not double-add a day already in the list', async () => {
-    store.noSpendDays = [{ day: '2026-08-01', user_id: 'u1' }];
-    svc.createNoSpendDay.mockResolvedValue(null);
-
-    const ops = renderHook(() => useNoSpendOps()).result;
-    await act(async () => {
-      await ops.current.handleNoSpendClaim('2026-08-01');
-    });
-
-    expect(store.noSpendDays).toHaveLength(1);
-  });
-
-  it('un-claims with the selection haptic and restores on failure', async () => {
-    const before = [{ day: '2026-08-01' }];
-    store.noSpendDays = [...before];
-    svc.deleteNoSpendDay.mockResolvedValue(undefined);
-
-    const ops = renderHook(() => useNoSpendOps()).result;
-    await act(async () => {
-      await ops.current.handleNoSpendUndo('2026-08-01');
-    });
-
-    expect(store.noSpendDays).toEqual([]);
-    expect(mockHaptics.selection).toHaveBeenCalled();
-    expect(mockHaptics.success).not.toHaveBeenCalled();
-
-    store.noSpendDays = [...before];
-    svc.deleteNoSpendDay.mockRejectedValue(new Error('down'));
-    await act(async () => {
-      await expect(
-        ops.current.handleNoSpendUndo('2026-08-01'),
-      ).rejects.toThrow();
-    });
-    expect(store.noSpendDays).toEqual(before);
   });
 });
 

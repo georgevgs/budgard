@@ -11,11 +11,7 @@ import {
 import type { LocalWriteLog } from '@/common/hooks/data/localWrites';
 import { fetchData } from '@/common/hooks/data/dataFetch';
 import { loadHistory } from '@/common/hooks/data/dataHistory';
-import {
-  refreshTransactions,
-  refreshAccounts,
-  refreshDebts,
-} from '@/common/hooks/data/dataRefresh';
+import { refreshTransactions } from '@/common/hooks/data/dataRefresh';
 import {
   loadOptionalData,
   DATA_FRESH_MS,
@@ -99,8 +95,6 @@ export const useDataLifecycle = (
         runForSpace(sessionRef, spaceKey, (session) =>
           refreshTransactions(session, 'incomes'),
         ),
-      refreshAccounts: () => runForSpace(sessionRef, spaceKey, refreshAccounts),
-      refreshDebts: () => runForSpace(sessionRef, spaceKey, refreshDebts),
     }),
     [spaceKey],
   );

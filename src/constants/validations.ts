@@ -176,7 +176,3 @@ export const expenseDescriptionSchema = z
   .regex(SAFE_STRING, 'validation.descriptionInvalid')
   .transform((str) => str.trim())
   .refine((str) => str.length > 0, 'validation.descriptionEmpty');
-
-export const householdInviteSchema = z.object({
-  email: emailSchema,
-});

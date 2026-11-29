@@ -15,16 +15,10 @@ const SCROLLABLE_DIALOGS = [
   'src/pages/plan/components/BudgetForm.tsx',
   'src/pages/landing/components/IosInstallModal.tsx',
   'src/common/components/onboarding/OnboardingFlow.tsx',
-  'src/pages/settings/components/SetPinDialog.tsx',
 ] as const;
 
 const ZERO_PADDING_ACTION_SHEETS = [
   'src/common/components/categories/CategoryManager.tsx',
-  'src/pages/debts/components/DebtForm.tsx',
-  'src/pages/debts/components/DebtPaymentForm.tsx',
-  'src/pages/goals/components/GoalForm.tsx',
-  'src/pages/networth/components/AccountForm.tsx',
-  'src/pages/networth/components/BalanceSnapshotForm.tsx',
 ] as const;
 
 describe('modal viewport safety', () => {
@@ -106,17 +100,11 @@ describe('modal viewport safety', () => {
   );
 
   it('keeps secondary tasks inside their parent sheet', () => {
-    const accountSheet = read(
-      'src/pages/networth/components/AccountDetailSheet.tsx',
-    );
-    const debtSheet = read('src/pages/debts/components/DebtDetailSheet.tsx');
     const incomeForm = read('src/pages/income/components/IncomeForm.tsx');
     const expenseCategory = read(
       'src/pages/expenses/components/ExpenseCategoryField.tsx',
     );
 
-    expect(countDialogRoots(accountSheet)).toBe(1);
-    expect(countDialogRoots(debtSheet)).toBe(1);
     expect(countDialogRoots(incomeForm)).toBe(0);
     expect(countDialogRoots(expenseCategory)).toBe(0);
   });

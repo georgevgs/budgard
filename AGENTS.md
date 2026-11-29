@@ -27,8 +27,8 @@ is **bun**.
   which own optimistic updates and rollback. A new write declares itself through
   `useMutationRunner` — it owns the guard, haptics, rollback, Sentry tag and
   retryable error toast that every mutation shares. Never hand-roll that shell
-  again; the optimistic shapes (`prependOptimistic` / `patchOptimistic` /
-  `removeOptimistic` / `setScalarOptimistic`) live in `dataOps/helpers.ts`.
+  again; the optimistic shapes (`prependOptimistic` / `removeOptimistic` /
+  `setScalarOptimistic`) live in `dataOps/helpers.ts`.
   Some of these hooks have a single feature calling them, and the style guide
   would push each into that feature's `hooks/`; they stay here on purpose,
   because the shared runner and rollback contract are what make this one layer
@@ -47,8 +47,8 @@ is **bun**.
 - **Password sessions are refused in two places, in lock-step.** The app only
   signs in by email code or link, yet Supabase accepts `auth.signUp({ email,
   password })` from the anon key. `private.is_passwordless_session()` (ANDed
-  into `can_access_financial_space`, the household RPCs and the push,
-  notification and subscription policies) and
+  into `can_access_financial_space`, `accessible_financial_space_ids` and the
+  push, notification and subscription policies) and
   `supabase/functions/_shared/sessionAssurance.ts` (delete-account, Stripe
   checkout and portal) refuse any session whose `amr` names `password` or
   `anonymous`. It is a denylist on purpose: an allowlist that missed one of
@@ -166,12 +166,12 @@ constrain new work:
 - **Never borrow a status token as a categorical colour.** `--info`, `--warning`,
   `--income` and `--destructive` mean information, caution, money in and danger.
   A composition chart takes `--foreground` for the bulk and `--primary` for the
-  part the user can act on. See `FiftyThirtyTwentyRing`.
+  part the user can act on.
 - **Greys stay achromatic.** Every value in the `neutral` and `ink` ramps is
   `0 0%`.
 
-- **3D for things, line for actions.** Categories, goals, debts, accounts,
-  planning tools and empty states draw a Fluent 3D object (`CategoryIcon`,
+- **3D for things, line for actions.** Categories, planning tools and empty
+  states draw a Fluent 3D object (`CategoryIcon`,
   `Emoji3D`, `ObjectTile`, map in `src/constants/emoji3d.ts`) on a quiet
   `.object-tile`, never a coloured one. Controls and the tab bar stay lucide
   line icons. See `docs/ui-rules.md`.
@@ -187,10 +187,10 @@ constrain new work:
 - Today and Trends are bento grids: two columns, one full-span slab, half tiles
   below. Tones: `plain` / `slab` / `ink` / `ghost` / `bare`. At most
   one `slab` and one `ink` per screen — a second of either flattens the first.
-- **Today's order and visible set belong to the user** (`useTodayLayout`,
-  localStorage plus the owner-scoped `user_ui_preferences` row). A tile with
-  nothing to say returns `null` and gives its cell back rather than leaving a
-  hole in the grid.
+- **Today is a fixed grid**: the slab with its actions, upcoming bills, one
+  insight, recent activity. There is no user arrangement. A tile with nothing
+  to say returns `null` and gives its cell back rather than leaving a hole in
+  the grid.
 
 ### Type
 
@@ -250,8 +250,9 @@ constrain new work:
   edge functions. Read before touching data flow.
 - `docs/ui-rules.md` — the long form of the UI rules, including colour.
 - `docs/ux-principles.md` — conceptual reference (Gestalt, heuristics).
-- `docs/household-sharing-design.md` — household sharing (Pro): one owner, one
-  partner, `private.can_access_financial_space()` as the shared RLS predicate.
-  Read before touching RLS on a finance table.
+- `docs/household-sharing-design.md` — household sharing was removed on
+  2026-11-29. `private.can_access_financial_space()` is still the RLS predicate
+  on every finance table and now resolves to the caller only. Read before
+  touching RLS.
 - `design/brand/README.md` — the authority for icons, launch screens and the
   brand mark.

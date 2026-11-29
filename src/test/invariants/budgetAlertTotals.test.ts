@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 const sql = readFileSync(
   path.resolve(
     __dirname,
-    '../../../supabase/migrations/20261112130000_count_loan_payments_in_budget_alerts.sql',
+    '../../../supabase/migrations/20261129100000_drop_removed_features.sql',
   ),
   'utf8',
 );
@@ -30,12 +30,20 @@ describe('budget alert totals', () => {
     const body = functionBody(name);
 
     expect(body).toContain("(e.type = 'expense' AND e.is_excluded = false)");
-    expect(body).toContain('e.goal_id IS NOT NULL');
     expect(body).toContain("c.kind = 'savings'");
-    expect(body).toContain("d.kind <> 'credit_card'");
-    expect(body).toContain('d.is_archived = false');
-    expect(body).toContain('d.user_id = e.user_id');
+    expect(body).toContain("SET search_path = ''");
   });
+
+  it.each(FUNCTION_NAMES)(
+    '%s no longer reads debts or counts a goal row',
+    (name) => {
+      const body = functionBody(name);
+
+      expect(body).not.toContain('debts');
+      expect(body).not.toContain('debt_payment');
+      expect(body).not.toContain('goal_id');
+    },
+  );
 
   it.each(FUNCTION_NAMES)('%s is callable by the service role only', (name) => {
     expect(sql).toContain(

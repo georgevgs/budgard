@@ -63,7 +63,6 @@ vi.mock('@/constants/offlineError', () => ({
 }));
 
 const mockSetExpenses = vi.fn();
-const mockRefreshDebts = vi.fn();
 const mockRefreshExpenses = vi.fn();
 const expensesRef = { current: [] as Expense[] };
 
@@ -73,7 +72,6 @@ vi.mock('@/common/contexts/DataContext', () => ({
     setExpenses: mockSetExpenses,
     setIncomes: mockSetExpenses,
     refreshIncomes: mockRefreshExpenses,
-    refreshDebts: mockRefreshDebts,
     refreshExpenses: mockRefreshExpenses,
     expensesRef,
   }),
@@ -114,7 +112,6 @@ beforeEach(() => {
   vi.clearAllMocks();
   offline = false;
   expensesRef.current = [];
-  mockRefreshDebts.mockResolvedValue(undefined);
 });
 
 // --- handleExpenseSubmit: create / update ---
@@ -199,106 +196,6 @@ describe('handleExpenseSubmit', () => {
 
     expect(mockDataService.createExpense).not.toHaveBeenCalled();
     expect(applyLastSetExpenses([makeExpense({ id: 'e1' })])).toEqual([saved]);
-  });
-
-  it('removes a converted debt payment from the expense list on edit', async () => {
-    // A debt payment is not an expense row — editing one into a debt payment
-    // has to drop it from the list rather than leave a ghost.
-    mockDataService.updateExpense.mockResolvedValue(
-      makeExpense({ id: 'e1', type: 'debt_payment', debt_id: 'd1' }),
-    );
-
-    const ops = renderOps();
-    await act(async () => {
-      await ops.current.handleExpenseSubmit({} as never, 'e1');
-    });
-
-    expect(applyLastSetExpenses([makeExpense({ id: 'e1' })])).toEqual([]);
-    expect(mockRefreshDebts).toHaveBeenCalled();
-  });
-
-  it('does not add a newly created debt payment to the expense list', async () => {
-    mockDataService.createExpense.mockResolvedValue(
-      makeExpense({ id: 'n1', type: 'debt_payment', debt_id: 'd1' }),
-    );
-
-    const ops = renderOps();
-    await act(async () => {
-      await ops.current.handleExpenseSubmit({} as never);
-    });
-
-    const existing = [makeExpense({ id: 'old' })];
-    expect(applyLastSetExpenses(existing)).toEqual(existing);
-  });
-
-  it('shows payment-specific copy for a new debt payment, not "expense added"', async () => {
-    mockDataService.createExpense.mockResolvedValue(
-      makeExpense({ id: 'n1', type: 'debt_payment', debt_id: 'd1' }),
-    );
-
-    const ops = renderOps();
-    await act(async () => {
-      await ops.current.handleExpenseSubmit({} as never);
-    });
-
-    expect(mockToast).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'debts.toasts.paymentLogged' }),
-    );
-  });
-
-  it('shows payment-specific copy when a debt payment is edited', async () => {
-    mockDataService.updateExpense.mockResolvedValue(
-      makeExpense({ id: 'e1', type: 'debt_payment', debt_id: 'd1' }),
-    );
-
-    const ops = renderOps();
-    await act(async () => {
-      await ops.current.handleExpenseSubmit({} as never, 'e1');
-    });
-
-    expect(mockToast).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'debts.toasts.paymentUpdated' }),
-    );
-  });
-
-  it('refreshes the debt when undoing a newly logged payment', async () => {
-    // The payment row is never in local state (see the test above), so
-    // undo has to carry the debt id along rather than read it back off a
-    // row that was never there.
-    mockDataService.createExpense.mockResolvedValue(
-      makeExpense({ id: 'n1', type: 'debt_payment', debt_id: 'd1' }),
-    );
-    mockDataService.deleteExpense.mockResolvedValue(undefined);
-
-    const ops = renderOps();
-    await act(async () => {
-      await ops.current.handleExpenseSubmit({} as never);
-    });
-
-    const [{ action }] = mockToast.mock.calls[0] as [
-      { action: { onClick: () => void } },
-    ];
-    mockRefreshDebts.mockClear();
-    await act(async () => {
-      action.onClick();
-    });
-
-    expect(mockDataService.deleteExpense).toHaveBeenCalledWith('n1');
-    expect(mockRefreshDebts).toHaveBeenCalled();
-  });
-
-  it('refreshes debts when an expense leaves a debt it used to belong to', async () => {
-    expensesRef.current = [makeExpense({ id: 'e1', debt_id: 'd-old' })];
-    mockDataService.updateExpense.mockResolvedValue(
-      makeExpense({ id: 'e1', debt_id: null }),
-    );
-
-    const ops = renderOps();
-    await act(async () => {
-      await ops.current.handleExpenseSubmit({} as never, 'e1');
-    });
-
-    expect(mockRefreshDebts).toHaveBeenCalled();
   });
 });
 
@@ -554,10 +451,8 @@ describe('handleExpenseSubmit offline', () => {
 // --- handleExpenseDelete ---
 
 describe('handleExpenseDelete', () => {
-  it('removes the row and cleans up its receipt and debt', async () => {
-    expensesRef.current = [
-      makeExpense({ id: 'e1', receipt_path: 'r/p.jpg', debt_id: 'd1' }),
-    ];
+  it('removes the row and cleans up its receipt', async () => {
+    expensesRef.current = [makeExpense({ id: 'e1', receipt_path: 'r/p.jpg' })];
     mockDataService.deleteExpense.mockResolvedValue(undefined);
     mockDeleteReceipt.mockResolvedValue(undefined);
 
@@ -568,19 +463,6 @@ describe('handleExpenseDelete', () => {
 
     expect(applyLastSetExpenses([makeExpense({ id: 'e1' })])).toEqual([]);
     expect(mockDeleteReceipt).toHaveBeenCalledWith('r/p.jpg');
-    expect(mockRefreshDebts).toHaveBeenCalled();
-  });
-
-  it('falls back to the passed-in debt id when the row is not in local state', async () => {
-    expensesRef.current = [];
-    mockDataService.deleteExpense.mockResolvedValue(undefined);
-
-    const ops = renderOps();
-    await act(async () => {
-      await ops.current.handleExpenseDelete('n1', 'd1');
-    });
-
-    expect(mockRefreshDebts).toHaveBeenCalled();
   });
 
   it('queues the delete offline and still removes the row', async () => {

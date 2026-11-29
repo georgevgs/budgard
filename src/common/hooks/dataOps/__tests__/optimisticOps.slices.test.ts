@@ -1,6 +1,5 @@
 // Second shared-mock suite, covering the slices that fan out beyond their own
-// list: accounts (balances), categories (embedded in expenses and incomes),
-// budgets, settings scalars, and the two recurring rules.
+// list: categories (embedded in expenses and incomes), budgets, settings scalars, and the two recurring rules.
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import type { Category } from '@/types/Category';
@@ -34,12 +33,6 @@ const mockSignOut = vi.hoisted(() => vi.fn());
 vi.mock('@/common/api/authApi', () => ({ authApi: { signOut: mockSignOut } }));
 
 const svc = vi.hoisted(() => ({
-  createAccount: vi.fn(),
-  updateAccount: vi.fn(),
-  archiveAccount: vi.fn(),
-  getAccountById: vi.fn(),
-  upsertAccountBalance: vi.fn(),
-  deleteAccountBalance: vi.fn(),
   createCategory: vi.fn(),
   updateCategory: vi.fn(),
   deleteCategory: vi.fn(),
@@ -63,8 +56,6 @@ const svc = vi.hoisted(() => ({
 vi.mock('@/common/api/dataService', () => ({ dataService: svc }));
 
 const store = vi.hoisted(() => ({
-  accounts: [] as unknown[],
-  accountBalances: [] as unknown[],
   categories: [] as unknown[],
   expenses: [] as unknown[],
   incomes: [] as unknown[],
@@ -75,7 +66,6 @@ const store = vi.hoisted(() => ({
 }));
 
 const mockRefreshExpenses = vi.hoisted(() => vi.fn());
-const mockRefreshAccounts = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 const mockRefreshIncomes = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 
 const listSetter = (key: keyof typeof store) => (arg: unknown) => {
@@ -103,8 +93,6 @@ vi.mock('@/common/contexts/DataContext', () => ({
     notificationPreferences: { billDue: true },
   }),
   useDataActions: () => ({
-    setAccounts: listSetter('accounts'),
-    setAccountBalances: listSetter('accountBalances'),
     setCategories: listSetter('categories'),
     setExpenses: listSetter('expenses'),
     setIncomes: listSetter('incomes'),
@@ -117,12 +105,10 @@ vi.mock('@/common/contexts/DataContext', () => ({
     setDailyReminderHour: scalarSetter('dailyReminderHour'),
     setNotificationPreferences: scalarSetter('notificationPreferences'),
     refreshExpenses: mockRefreshExpenses,
-    refreshAccounts: mockRefreshAccounts,
     refreshIncomes: mockRefreshIncomes,
   }),
 }));
 
-import { useAccountOps } from '@/common/hooks/dataOps/useAccountOps';
 import { useCategoryOps } from '@/common/hooks/dataOps/useCategoryOps';
 import { useBudgetOps } from '@/common/hooks/dataOps/useBudgetOps';
 import { useSettingsOps } from '@/common/hooks/dataOps/useSettingsOps';
@@ -131,8 +117,6 @@ import { useRecurringIncomeOps } from '@/common/hooks/dataOps/useRecurringIncome
 
 beforeEach(() => {
   vi.clearAllMocks();
-  store.accounts = [];
-  store.accountBalances = [];
   store.categories = [];
   store.expenses = [];
   store.incomes = [];
@@ -140,118 +124,7 @@ beforeEach(() => {
   store.recurringExpenses = [];
   store.recurringIncomes = [];
   store.scalars = {};
-  mockRefreshAccounts.mockResolvedValue(undefined);
   mockRefreshIncomes.mockResolvedValue(undefined);
-});
-
-// --- Accounts ---
-
-describe('useAccountOps', () => {
-  it('appends a new account and refetches to pick up its opening balance', async () => {
-    store.accounts = [{ id: 'a1' }];
-    svc.createAccount.mockResolvedValue({ id: 'a2' });
-
-    const ops = renderHook(() => useAccountOps()).result;
-    await act(async () => {
-      await ops.current.handleAccountSubmit({ name: 'Savings' });
-    });
-
-    expect((store.accounts as { id: string }[]).map((a) => a.id)).toEqual([
-      'a1',
-      'a2',
-    ]);
-    expect(mockRefreshAccounts).toHaveBeenCalled();
-  });
-
-  it('does not refetch accounts on a plain edit', async () => {
-    store.accounts = [{ id: 'a1', name: 'Old' }];
-    svc.updateAccount.mockResolvedValue({ id: 'a1', name: 'New' });
-
-    const ops = renderHook(() => useAccountOps()).result;
-    await act(async () => {
-      await ops.current.handleAccountSubmit({ name: 'New' }, 'a1');
-    });
-
-    expect((store.accounts as { name: string }[])[0].name).toBe('New');
-    expect(mockRefreshAccounts).not.toHaveBeenCalled();
-  });
-
-  it('restores the account when archiving fails', async () => {
-    const before = [{ id: 'a1' }, { id: 'a2' }];
-    store.accounts = [...before];
-    svc.archiveAccount.mockRejectedValue(new Error('down'));
-
-    const ops = renderHook(() => useAccountOps()).result;
-    await act(async () => {
-      await expect(ops.current.handleAccountArchive('a1')).rejects.toThrow();
-    });
-
-    expect(store.accounts).toEqual(before);
-  });
-
-  it('buzzes on the snapshot landing, before the account refetch resolves', async () => {
-    // The user should feel the save immediately, not a round-trip later.
-    const order: string[] = [];
-    store.accounts = [{ id: 'a1', balance: 0 }];
-    mockHaptics.success.mockImplementation(() => order.push('haptic'));
-    svc.upsertAccountBalance.mockResolvedValue({
-      id: 'b1',
-      account_id: 'a1',
-      recorded_at: '2026-08-01',
-    });
-    svc.getAccountById.mockImplementation(async () => {
-      order.push('refetch');
-
-      return { id: 'a1', balance: 500 };
-    });
-
-    const ops = renderHook(() => useAccountOps()).result;
-    await act(async () => {
-      await ops.current.handleSnapshotCreate({ account_id: 'a1' });
-    });
-
-    expect(order).toEqual(['haptic', 'refetch']);
-    expect((store.accounts as { balance: number }[])[0]?.balance).toBe(500);
-  });
-
-  it('keeps snapshots sorted by date and replaces a same-day entry', async () => {
-    store.accountBalances = [
-      { id: 'old', account_id: 'a1', recorded_at: '2026-08-01' },
-      { id: 'later', account_id: 'a1', recorded_at: '2026-09-01' },
-    ];
-    svc.upsertAccountBalance.mockResolvedValue({
-      id: 'new',
-      account_id: 'a1',
-      recorded_at: '2026-08-01',
-    });
-    svc.getAccountById.mockResolvedValue({ id: 'a1' });
-
-    const ops = renderHook(() => useAccountOps()).result;
-    await act(async () => {
-      await ops.current.handleSnapshotCreate({ account_id: 'a1' });
-    });
-
-    expect(
-      (store.accountBalances as { id: string; recorded_at: string }[]).map(
-        (b) => b.id,
-      ),
-    ).toEqual(['new', 'later']);
-  });
-
-  it('restores the snapshot when its delete fails', async () => {
-    const before = [{ id: 'b1', account_id: 'a1', recorded_at: '2026-08-01' }];
-    store.accountBalances = [...before];
-    svc.deleteAccountBalance.mockRejectedValue(new Error('down'));
-
-    const ops = renderHook(() => useAccountOps()).result;
-    await act(async () => {
-      await expect(
-        ops.current.handleSnapshotDelete('b1', 'a1'),
-      ).rejects.toThrow();
-    });
-
-    expect(store.accountBalances).toEqual(before);
-  });
 });
 
 // --- Categories ---

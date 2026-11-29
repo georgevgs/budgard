@@ -51,10 +51,9 @@ Two rules hold it together:
 ## Icons
 
 - **3D for things, line for actions.** A thing the user browses, owns or
-  logs (a category, a goal, a debt, an account, a planning tool, an empty
-  state's subject) is a 3D object: `CategoryIcon` for a category's stored
-  emoji, `Emoji3D` for any other, `ObjectTile` to set one on a quiet tile in a
-  list. A control that does something (back, menu, add, search, filter,
+  logs (a category, a planning tool, an empty state's subject) is a 3D object:
+  `CategoryIcon` for a category's stored emoji, `Emoji3D` for any other,
+  `ObjectTile` to set one on a quiet tile in a list. A control that does something (back, menu, add, search, filter,
   edit, delete, close, chevrons, the tab bar, the keypad) stays a lucide line
   icon. Airbnb's 2025 app splits its icons the same way.
 - The objects are Microsoft's Fluent 3D emoji (MIT), as 128px WebP in

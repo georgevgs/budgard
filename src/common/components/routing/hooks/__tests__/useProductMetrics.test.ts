@@ -26,16 +26,16 @@ describe('useProductMetrics', () => {
   it('records ready feature visits once per navigation without route parameters', () => {
     const { rerender } = renderHook(
       ({ path, ready }) => useProductMetrics(path, ready),
-      { initialProps: { path: '/goals', ready: false } },
+      { initialProps: { path: '/plan', ready: false } },
     );
-    expect(track).not.toHaveBeenCalledWith({ name: 'goals_opened' });
-    rerender({ path: '/goals', ready: true });
-    rerender({ path: '/goals', ready: true });
-    rerender({ path: '/goals/private-id', ready: true });
-    rerender({ path: '/goals', ready: true });
+    expect(track).not.toHaveBeenCalledWith({ name: 'plan_opened' });
+    rerender({ path: '/plan', ready: true });
+    rerender({ path: '/plan', ready: true });
+    rerender({ path: '/plan/private-id', ready: true });
+    rerender({ path: '/plan', ready: true });
 
     expect(
-      track.mock.calls.filter(([event]) => event.name === 'goals_opened'),
+      track.mock.calls.filter(([event]) => 'plan_opened' === event.name),
     ).toHaveLength(2);
     expect(
       track.mock.calls.every(([event]) =>

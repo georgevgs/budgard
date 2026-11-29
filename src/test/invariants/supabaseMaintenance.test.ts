@@ -42,12 +42,6 @@ describe('Supabase maintenance configuration', () => {
     expect(CONFIG).not.toContain('[inbucket]');
   });
 
-  it('keeps household JWT lookup in an RLS initplan', () => {
-    expect(MIGRATION).toContain(
-      "COALESCE((SELECT auth.jwt()) ->> 'email', '')",
-    );
-  });
-
   it('serializes checkout limits with an explicitly typed window', () => {
     expect(MIGRATION).toContain(
       "v_window CONSTANT INTERVAL := INTERVAL '10 minutes'",

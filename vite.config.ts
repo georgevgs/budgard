@@ -25,7 +25,7 @@ const BROWSER_GLOBAL_TEST_FILES = [
 // actual implementation, ~170 KB min) leaked into the app entry chunk and got
 // cache-busted on every deploy. Matching on the package directory captures
 // every module of the package. Anything unmatched returns undefined so
-// dynamic-import-only packages (pdfmake, browser-image-compression, ...)
+// dynamic-import-only packages (browser-image-compression, ...)
 // keep their natural lazy chunks.
 //
 // Only group a package here when it is EITHER genuinely needed at boot
@@ -318,8 +318,6 @@ export default defineConfig({
           // users never see, and the one moment it is needed — deciding to
           // install — is by definition an online one, so the network serves it.
           "**/screenshots/**",
-          "**/assets/pdfmake-*.js",
-          "**/assets/vfs_fonts-*.js",
           "**/assets/sentry-*.js",
           "**/assets/sentryHeavy-*.js",
           "**/assets/sentryClient-*.js",
@@ -402,26 +400,6 @@ export default defineConfig({
               cacheName: "ocr-assets",
               expiration: {
                 maxEntries: 12,
-                maxAgeSeconds: 60 * 60 * 24 * 365
-              },
-              cacheableResponse: {
-                statuses: [0, 200]
-              }
-            }
-          },
-          // Annual PDF dependencies are immutable hashed chunks. Cache them
-          // after the first export so later exports work offline without
-          // charging every service-worker install for the initial download.
-          {
-            urlPattern: ({ sameOrigin, url }) =>
-              sameOrigin &&
-              (url.pathname.startsWith("/assets/pdfmake-") ||
-                url.pathname.startsWith("/assets/vfs_fonts-")),
-            handler: "CacheFirst",
-            options: {
-              cacheName: "pdf-export-assets",
-              expiration: {
-                maxEntries: 4,
                 maxAgeSeconds: 60 * 60 * 24 * 365
               },
               cacheableResponse: {

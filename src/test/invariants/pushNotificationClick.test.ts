@@ -49,7 +49,7 @@ describe('push notification taps', () => {
   it.each([
     ['/recurring', '/recurring'],
     ['/expenses?action=add', '/expenses?action=add'],
-    [`${ORIGIN}/debts`, '/debts'],
+    [`${ORIGIN}/plan`, '/plan'],
   ])('opens the in-app destination %s', async (url, expected) => {
     await expect(tapNotification(url)).resolves.toBe(expected);
   });

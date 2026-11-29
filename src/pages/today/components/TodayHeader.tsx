@@ -1,15 +1,9 @@
-import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import LayoutGrid from 'lucide-react/dist/esm/icons/layout-grid';
 import { ProfileMenu } from '@/pages/today/components/ProfileMenu';
-import GlassIconButton from '@/common/components/common/GlassIconButton/GlassIconButton';
 
 type TodayHeaderProps = {
   greeting: 'morning' | 'afternoon' | 'evening';
   dateLabel: string;
-  isArranging: boolean;
-  onArrange: () => void;
-  onDone: () => void;
 };
 
 // Today's own header. There is no app bar behind it any more, so this is also
@@ -17,35 +11,6 @@ type TodayHeaderProps = {
 // people land on.
 export const TodayHeader = (props: TodayHeaderProps) => {
   const { t } = useTranslation();
-  const arrangeHeadingRef = useRef<HTMLHeadingElement>(null);
-
-  useEffect(() => {
-    if (!props.isArranging) {
-      return;
-    }
-    arrangeHeadingRef.current?.focus();
-  }, [props.isArranging]);
-
-  if (props.isArranging) {
-    return (
-      <div className="sticky top-[env(safe-area-inset-top)] z-30 -mx-2 -mt-2 flex items-center justify-between gap-3 bg-background/95 px-2 py-2 backdrop-blur-xl">
-        <h1
-          ref={arrangeHeadingRef}
-          tabIndex={-1}
-          className="min-w-0 flex-1 type-title leading-tight focus:outline-none"
-        >
-          {t('today.arrange.title')}
-        </h1>
-        <button
-          type="button"
-          onClick={() => finishArranging(props.onDone)}
-          className="flex min-h-11 shrink-0 cursor-pointer items-center rounded-full bg-foreground px-4 text-xs font-semibold text-background transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-        >
-          {t('today.arrange.done')}
-        </button>
-      </div>
-    );
-  }
 
   return (
     <div className="flex min-h-12 items-center justify-between gap-3">
@@ -58,24 +23,8 @@ export const TodayHeader = (props: TodayHeaderProps) => {
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-2">
-        <GlassIconButton
-          label={t('today.arrange.open')}
-          onClick={props.onArrange}
-          data-today-arrange-trigger
-        >
-          <LayoutGrid />
-        </GlassIconButton>
         <ProfileMenu />
       </div>
     </div>
   );
-};
-
-const finishArranging = (onDone: () => void): void => {
-  onDone();
-  window.requestAnimationFrame(() => {
-    document
-      .querySelector<HTMLButtonElement>('[data-today-arrange-trigger]')
-      ?.focus();
-  });
 };

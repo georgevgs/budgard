@@ -141,11 +141,12 @@ describe('UpgradeDialog', () => {
   it('lists the full Pro feature set including early access', () => {
     renderDialog();
 
-    expect(screen.getByText('pro.features.f1')).toBeInTheDocument();
+    expect(screen.getByText('pro.features.f3')).toBeInTheDocument();
+    expect(screen.getByText('pro.features.f4')).toBeInTheDocument();
     expect(screen.getByText('pro.features.f5')).toBeInTheDocument();
     expect(screen.getByText('pro.features.f6')).toBeInTheDocument();
-    expect(screen.getByText('pro.features.f7')).toBeInTheDocument();
-    expect(screen.getByText('pro.features.f8')).toBeInTheDocument();
+    expect(screen.getByText('pro.features.f9')).toBeInTheDocument();
+    expect(screen.getByText('pro.features.f10')).toBeInTheDocument();
   });
 
   it('shows the trial CTA only for first-time subscribers', () => {

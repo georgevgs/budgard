@@ -15,39 +15,45 @@ const householdSql = readFileSync(
   'utf8',
 );
 
-const functionBody = (signature: string): string => {
-  const start = sql.indexOf(signature);
+const dropSql = readFileSync(
+  path.join(MIGRATIONS, '20261129100000_drop_removed_features.sql'),
+  'utf8',
+);
 
-  return sql.slice(start, sql.indexOf('$$;', start));
+const functionBody = (source: string, signature: string): string => {
+  const start = source.indexOf(signature);
+
+  return source.slice(start, source.indexOf('$$;', start));
 };
 
 describe('hoisted financial-space read check', () => {
   it('returns no space at all to a password or anonymous session', () => {
     const body = functionBody(
-      'CREATE FUNCTION private.accessible_financial_space_ids()',
+      dropSql,
+      'CREATE OR REPLACE FUNCTION private.accessible_financial_space_ids()',
     );
-    const branches = body.split('UNION ALL');
 
-    expect(branches).toHaveLength(2);
-    for (const branch of branches) {
-      expect(branch).toContain('(SELECT private.is_passwordless_session())');
-    }
+    expect(body).not.toContain('UNION');
+    expect(body).toContain('(SELECT private.is_passwordless_session())');
+    expect(body).toContain('(SELECT auth.uid()) IS NOT NULL');
   });
 
-  it('shares a household only while accepted and while the owner is Pro', () => {
+  it('no longer shares a household, the set is the caller only', () => {
     const body = functionBody(
-      'CREATE FUNCTION private.accessible_financial_space_ids()',
+      dropSql,
+      'CREATE OR REPLACE FUNCTION private.accessible_financial_space_ids()',
     );
 
-    expect(body).toContain('share.member_id = (SELECT auth.uid())');
-    expect(body).toContain("share.status = 'accepted'");
-    expect(body).toContain(
-      "subscription.status IN ('trialing', 'active', 'past_due')",
-    );
+    expect(body).toContain('SELECT (SELECT auth.uid())');
+    expect(body).not.toContain('household_shares');
+    expect(body).not.toContain('subscription');
+    expect(body).toContain("SET search_path = ''");
+    expect(dropSql).toContain('DROP TABLE IF EXISTS public.household_shares;');
   });
 
   it('answers the per-row predicate from the same set, so the two cannot drift', () => {
     const body = functionBody(
+      sql,
       'CREATE OR REPLACE FUNCTION private.can_access_financial_space',
     );
 
@@ -55,6 +61,9 @@ describe('hoisted financial-space read check', () => {
       'p_owner_id IN (SELECT private.accessible_financial_space_ids())',
     );
     expect(body).not.toContain('household_shares');
+    expect(dropSql).not.toContain(
+      'CREATE OR REPLACE FUNCTION private.can_access_financial_space',
+    );
   });
 
   it('rewrites every finance read policy the household migration created', () => {

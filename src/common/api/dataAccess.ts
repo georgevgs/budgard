@@ -1,5 +1,4 @@
 import { buildKeysetFilter } from '@/common/api/keysetPagination';
-import type { AccountBalance } from '@/types/AccountBalance';
 import type { Expense } from '@/types/Expense';
 import type { EmbeddedTag } from '@/types/Tag';
 
@@ -35,7 +34,7 @@ export type ExpenseWritePayload = Partial<Expense> & {
 };
 
 // PostgREST silently caps every request at 1000 rows, so any fetch that can
-// grow past that (transaction history, balance snapshots, debt payments) must
+// grow past that (transaction history) must
 // page until a short page arrives — otherwise older rows just vanish.
 export const SUPABASE_PAGE_SIZE = 1000;
 
@@ -48,21 +47,6 @@ export const transactionCursorFilter = (cursor: Expense): string => {
     ],
     'descending',
   );
-};
-
-export const accountBalanceCursorFilter = (
-  cursor: AccountBalance,
-  direction: 'ascending' | 'descending',
-): string => {
-  const columns = [
-    { name: 'recorded_at', value: cursor.recorded_at },
-    { name: 'id', value: cursor.id },
-  ];
-  if (direction === 'descending') {
-    columns.splice(1, 0, { name: 'created_at', value: cursor.created_at });
-  }
-
-  return buildKeysetFilter(columns, direction);
 };
 
 // PostgREST returns the expense_tags embed as [{ tag: {...} }]; the app wants

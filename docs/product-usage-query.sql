@@ -23,12 +23,9 @@ SELECT jsonb_build_object(
   'new_surviving_transactions', (SELECT to_jsonb(activity) FROM activity),
   'current_rows', jsonb_build_object(
     'recurring_expenses', (SELECT count(*) FROM public.recurring_expenses),
-    'goals', (SELECT count(*) FROM public.goals),
     'category_budgets', (SELECT count(*) FROM public.category_budgets),
     'rules', (SELECT count(*) FROM public.transaction_rules),
-    'push_subscriptions', (SELECT count(*) FROM public.push_subscriptions),
-    'custom_layouts', (SELECT count(*) FROM public.user_ui_preferences)
-  ),
-  'layouts_changed', (SELECT count(*) FROM public.user_ui_preferences, usage_window WHERE updated_at >= since)
+    'push_subscriptions', (SELECT count(*) FROM public.push_subscriptions)
+  )
 ) AS report;
 COMMIT;

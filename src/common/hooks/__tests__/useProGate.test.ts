@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import {
-  FREE_ACCOUNT_LIMIT,
   FREE_CATEGORY_LIMIT,
   FREE_RECURRING_EXPENSE_LIMIT,
 } from '@/constants/proLimits';
@@ -33,7 +32,6 @@ describe('useProGate on the free plan', () => {
   it.each([
     ['categories', FREE_CATEGORY_LIMIT],
     ['recurringExpenses', FREE_RECURRING_EXPENSE_LIMIT],
-    ['accounts', FREE_ACCOUNT_LIMIT],
     ['tagsPerExpense', 1],
   ] as const)('allows %s below the cap and blocks at it', (gate, limit) => {
     const { allow } = renderGate().current;
@@ -57,7 +55,7 @@ describe('useProGate on the free plan', () => {
   it('passes the limit into the message so the copy can name it', () => {
     const { allow } = renderGate().current;
 
-    allow('accounts', FREE_ACCOUNT_LIMIT);
+    allow('recurringExpenses', FREE_RECURRING_EXPENSE_LIMIT);
     // The global i18n test mock interpolates {{limit}} into the key.
     expect(mockToast).toHaveBeenCalledWith({
       title: expect.any(String),
@@ -125,7 +123,6 @@ describe('useProGate on Pro', () => {
 
     expect(isPro).toBe(true);
     expect(allow('categories', 9999)).toBe(true);
-    expect(allow('accounts', 9999)).toBe(true);
     expect(allow('tagsPerExpense', 9999)).toBe(true);
     expect(allow('receiptScan')).toBe(true);
     expect(allow('csvExport')).toBe(true);

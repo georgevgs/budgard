@@ -21,7 +21,7 @@ export const useProGate = () => {
 
   // True when the action may proceed. When it may not, this explains the limit
   // (where the gate has a message) and opens the upgrade flow, so callers read
-  // as `if (!allow('accounts', accounts.length)) return;`.
+  // as `if (!allow('categories', categories.length)) return;`.
   const allow = useCallback(
     (
       name: ProGateName,

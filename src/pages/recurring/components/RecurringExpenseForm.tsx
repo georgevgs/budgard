@@ -22,13 +22,11 @@ import {
 } from '@/pages/recurring/validations';
 import type { RecurringExpense } from '@/types/RecurringExpense';
 import type { Category } from '@/types/Category';
-import type { Account } from '@/types/Account';
 import { useTranslation } from 'react-i18next';
 
 type RecurringExpenseFormProps = {
   expense?: RecurringExpense;
   categories: Category[];
-  investmentAccounts?: Account[];
   type?: 'expense' | 'income';
   onSubmit: (values: RecurringExpenseFormData) => Promise<void>;
   onClose: () => void;
@@ -37,7 +35,6 @@ type RecurringExpenseFormProps = {
 export const RecurringExpenseForm = ({
   expense,
   categories,
-  investmentAccounts = [],
   type = 'expense',
   onSubmit,
   onClose,
@@ -55,14 +52,10 @@ export const RecurringExpenseForm = ({
       frequency: expense?.frequency ?? 'monthly',
       start_date: resolveStartDate(expense),
       end_date: resolveEndDate(expense),
-      linked_account_id: expense?.linked_account_id ?? null,
     },
   });
 
   useDialogDirty(form.formState.isDirty);
-
-  const isExpense = type === 'expense';
-  const shouldShowLinkedAccount = isExpense && investmentAccounts.length > 0;
 
   const handleSubmit = async (values: RecurringExpenseFormData) => {
     if (!session?.user?.id) {
@@ -103,8 +96,6 @@ export const RecurringExpenseForm = ({
               <RecurringScheduleFields
                 form={form}
                 isEditing={Boolean(expense)}
-                shouldShowLinkedAccount={shouldShowLinkedAccount}
-                investmentAccounts={investmentAccounts}
               />
             </div>
           </div>

@@ -207,75 +207,8 @@ BEGIN
 END;
 $$;
 
--- Household sharing: the invited address claims the invitation, the partner
--- reaches the owner's space only while the owner is Pro, and a revoke ends it.
-RESET ROLE;
-CREATE TEMP TABLE security_test_household AS
-  SELECT gen_random_uuid() AS stranger_id, NULL::UUID AS invite_token;
-GRANT SELECT, UPDATE ON security_test_household TO authenticated;
-
-INSERT INTO auth.users (id, email)
-  SELECT stranger_id, stranger_id::text || '@example.invalid'
-  FROM security_test_household;
-
-INSERT INTO public.subscriptions (
-  user_id, stripe_subscription_id, stripe_customer_id, stripe_price_id, status
-)
-  SELECT owner_id, 'sub_security_fixture', 'cus_security_fixture',
-         'price_security_fixture', 'active'
-  FROM security_test_users;
-
-SELECT pg_temp.sign_in(owner_id, 'otp') FROM security_test_users;
-SET LOCAL ROLE authenticated;
-
-UPDATE security_test_household
-SET invite_token = (
-  SELECT share.invite_token
-  FROM public.create_household_invite(
-    (SELECT other_id::text || '@example.invalid' FROM security_test_users)
-  ) AS share
-);
-
-RESET ROLE;
-SELECT pg_temp.sign_in(other_id, 'password') FROM security_test_users;
-SET LOCAL ROLE authenticated;
-
-DO $$
-BEGIN
-  IF EXISTS (SELECT 1 FROM public.household_shares) THEN
-    RAISE EXCEPTION 'Password session saw a household invitation';
-  END IF;
-
-  BEGIN
-    PERFORM public.accept_household_invite(
-      (SELECT invite_token FROM security_test_household)
-    );
-    RAISE EXCEPTION 'Password session accepted a household invitation';
-  EXCEPTION WHEN insufficient_privilege THEN NULL;
-  END;
-END;
-$$;
-
-RESET ROLE;
-SELECT pg_temp.sign_in(stranger_id, 'otp') FROM security_test_household;
-SET LOCAL ROLE authenticated;
-
-DO $$
-BEGIN
-  IF EXISTS (SELECT 1 FROM public.household_shares) THEN
-    RAISE EXCEPTION 'A stranger saw another address''s invitation';
-  END IF;
-
-  BEGIN
-    PERFORM public.accept_household_invite(
-      (SELECT invite_token FROM security_test_household)
-    );
-    RAISE EXCEPTION 'A stranger accepted another address''s invitation';
-  EXCEPTION WHEN insufficient_privilege THEN NULL;
-  END;
-END;
-$$;
-
+-- Household sharing is gone. A signed-in person reaches their own financial
+-- space and nothing else, so a second account cannot read or write the first.
 RESET ROLE;
 SELECT pg_temp.sign_in(other_id, 'otp') FROM security_test_users;
 SET LOCAL ROLE authenticated;
@@ -287,97 +220,45 @@ DECLARE
 BEGIN
   SELECT owner_id, other_id INTO owner_uuid, other_uuid FROM security_test_users;
 
-  IF NOT EXISTS (SELECT 1 FROM public.household_shares WHERE status = 'pending') THEN
-    RAISE EXCEPTION 'The invited address could not see its invitation';
+  IF EXISTS (SELECT 1 FROM public.categories WHERE user_id = owner_uuid) THEN
+    RAISE EXCEPTION 'A second account read another account''s finance rows';
   END IF;
 
-  PERFORM public.accept_household_invite(
-    (SELECT invite_token FROM security_test_household)
-  );
-
-  IF NOT EXISTS (SELECT 1 FROM public.categories WHERE user_id = owner_uuid) THEN
-    RAISE EXCEPTION 'An accepted partner could not read the shared space';
+  IF NOT EXISTS (SELECT 1 FROM public.categories WHERE user_id = other_uuid) THEN
+    RAISE EXCEPTION 'An account could not read its own finance rows';
   END IF;
+
+  IF (SELECT array_agg(space_id) FROM private.accessible_financial_space_ids() AS space_id)
+     IS DISTINCT FROM ARRAY[other_uuid] THEN
+    RAISE EXCEPTION 'The financial space reached more than the caller''s own';
+  END IF;
+
+  IF private.can_access_financial_space(owner_uuid) THEN
+    RAISE EXCEPTION 'A second account was granted another account''s space';
+  END IF;
+
+  BEGIN
+    INSERT INTO public.expenses (user_id, amount, description, date)
+    VALUES (owner_uuid, 1, 'Cross-account fixture', CURRENT_DATE);
+    RAISE EXCEPTION 'A second account wrote into another account''s space';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
 
   INSERT INTO public.expenses (user_id, amount, description, date)
-  VALUES (owner_uuid, 1, 'Partner fixture', CURRENT_DATE);
+  VALUES (other_uuid, 1, 'Own space fixture', CURRENT_DATE);
 
   BEGIN
     INSERT INTO public.expenses (user_id, amount, description, date, created_by)
-    VALUES (owner_uuid, 1, 'Forged creator fixture', CURRENT_DATE, owner_uuid);
-    RAISE EXCEPTION 'A partner recorded an expense as the owner';
+    VALUES (other_uuid, 1, 'Forged creator fixture', CURRENT_DATE, owner_uuid);
+    RAISE EXCEPTION 'An expense was recorded under another creator';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
 
-  BEGIN
-    UPDATE public.expenses SET created_by = owner_uuid
-    WHERE user_id = owner_uuid AND created_by = other_uuid;
-    RAISE EXCEPTION 'A partner rewrote an expense creator';
-  EXCEPTION WHEN check_violation THEN NULL;
-  END;
-END;
-$$;
-
-RESET ROLE;
-SELECT pg_temp.sign_in(other_id, 'password') FROM security_test_users;
-SET LOCAL ROLE authenticated;
-
-DO $$
-BEGIN
-  IF EXISTS (
-    SELECT 1 FROM public.categories
-    WHERE user_id = (SELECT owner_id FROM security_test_users)
-  ) THEN
-    RAISE EXCEPTION 'A partner password session read the shared space';
+  IF to_regclass('public.household_shares') IS NOT NULL
+     OR to_regprocedure('public.accept_household_invite(uuid)') IS NOT NULL
+     OR to_regprocedure('public.create_household_invite(text)') IS NOT NULL THEN
+    RAISE EXCEPTION 'Household sharing was not removed';
   END IF;
-END;
-$$;
-
-RESET ROLE;
-UPDATE public.subscriptions SET status = 'canceled'
-WHERE user_id = (SELECT owner_id FROM security_test_users);
-SELECT pg_temp.sign_in(other_id, 'otp') FROM security_test_users;
-SET LOCAL ROLE authenticated;
-
-DO $$
-BEGIN
-  IF EXISTS (
-    SELECT 1 FROM public.categories
-    WHERE user_id = (SELECT owner_id FROM security_test_users)
-  ) THEN
-    RAISE EXCEPTION 'A partner kept access after the owner lost Pro';
-  END IF;
-END;
-$$;
-
-RESET ROLE;
-UPDATE public.subscriptions SET status = 'active'
-WHERE user_id = (SELECT owner_id FROM security_test_users);
-SELECT pg_temp.sign_in(owner_id, 'otp') FROM security_test_users;
-SET LOCAL ROLE authenticated;
-
-SELECT public.revoke_household_share();
-
-RESET ROLE;
-SELECT pg_temp.sign_in(other_id, 'otp') FROM security_test_users;
-SET LOCAL ROLE authenticated;
-
-DO $$
-BEGIN
-  IF EXISTS (
-    SELECT 1 FROM public.categories
-    WHERE user_id = (SELECT owner_id FROM security_test_users)
-  ) THEN
-    RAISE EXCEPTION 'A partner kept access after a revoke';
-  END IF;
-
-  BEGIN
-    PERFORM public.accept_household_invite(
-      (SELECT invite_token FROM security_test_household)
-    );
-    RAISE EXCEPTION 'A revoked invitation token was accepted again';
-  EXCEPTION WHEN insufficient_privilege THEN NULL;
-  END;
 END;
 $$;
 
