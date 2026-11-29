@@ -28,7 +28,6 @@ const renderTile = (overrides: Overrides = {}) => {
         status="comfortable"
         safeToSpend={420}
         spentThisMonth={580}
-        budgetSpent={580}
         monthlyBudget={1000}
         timeProgress={60}
         typicalDay={24}
@@ -98,8 +97,16 @@ describe('SafeToSpendTile', () => {
       );
     });
 
+    it('fills the plan bar with what bills and savings took, not spending alone', () => {
+      renderTile({ ...over, spentThisMonth: 900, monthlyBudget: 1000 });
+
+      expect(
+        screen.getByText(/today.tile.spentOfBudget\(1.?200.*1.?000/),
+      ).toBeInTheDocument();
+    });
+
     it('offers a recovery instead of the on-track caption', () => {
-      renderTile({ ...over, budgetSpent: 1200 });
+      renderTile(over);
 
       expect(screen.getByText(/today.recovery/)).toBeInTheDocument();
       expect(

@@ -35,6 +35,16 @@ describe('QuickAddImpact', () => {
     expect(chip.parentElement).not.toHaveClass('bg-destructive');
   });
 
+  it('says nothing is left once the month is past its budget', () => {
+    today.value = { allowance: -3.95, spentToday: 0 };
+    render(<QuickAddImpact amount={0} currency="EUR" />);
+
+    expect(screen.getByText('expenses.quickAdd.impactNoneLeft')).toBeVisible();
+    expect(
+      screen.queryByText(/expenses\.quickAdd\.impactOver/),
+    ).not.toBeInTheDocument();
+  });
+
   it('shows nothing without a budget', () => {
     today.value = null;
     const { container } = render(<QuickAddImpact amount={5} currency="EUR" />);

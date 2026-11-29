@@ -12,8 +12,6 @@ type SafeToSpendTileProps = {
   status: TodayStatus;
   safeToSpend: number | null;
   spentThisMonth: number;
-  /** What the plan has used so far, never below zero. */
-  budgetSpent: number;
   monthlyBudget: number | null;
   /** How far through the month today is, 0 to 100. */
   timeProgress: number;
@@ -61,7 +59,7 @@ export const SafeToSpendTile = (props: SafeToSpendTileProps) => {
       <SlabCaption {...props} />
       <PlanProgress
         isVisible={hasBudget(props.monthlyBudget)}
-        spent={props.budgetSpent}
+        left={props.safeToSpend}
         budget={props.monthlyBudget}
         timeProgress={props.timeProgress}
         daysRemaining={props.daysRemaining}
@@ -166,20 +164,23 @@ const describeRecovery = (
 };
 
 // The plan as a white bar on a faint white track, with an ink tick where an
-// even pace would have it today. The tick stays near-black in every theme, it
+// even pace would have it today. The bar is what the plan has used, spending
+// plus the bills still due and the savings still to set aside, the same share
+// Plan's gauge draws. Spending alone left the bar short of full under an
+// "Over budget" badge whenever bills tipped the month over. The tick stays near-black in every theme, it
 // sits on the white bar and would vanish if it followed the dark foreground. The words under it carry the same reading,
 // and the tile's accessible name carries the figure, so the bar is hidden
 // from assistive tech.
 const PlanProgress = ({
   isVisible,
-  spent,
+  left,
   budget,
   timeProgress,
   daysRemaining,
   currency,
 }: {
   isVisible: boolean;
-  spent: number;
+  left: number | null;
   budget: number | null;
   timeProgress: number;
   daysRemaining: number;
@@ -187,7 +188,9 @@ const PlanProgress = ({
 }) => {
   const { t } = useTranslation();
 
-  if (isVisible && null !== budget) {
+  if (isVisible && null !== budget && null !== left) {
+    const used = budget - left;
+
     return (
       <div className="mt-6 flex flex-col gap-2.5">
         <div
@@ -196,7 +199,7 @@ const PlanProgress = ({
         >
           <div
             className="absolute inset-y-0 left-0 rounded-full bg-primary-foreground"
-            style={{ width: `${toPercent(spent / budget)}%` }}
+            style={{ width: `${toPercent(used / budget)}%` }}
           />
           <div
             data-testid="pace-tick"
@@ -207,7 +210,7 @@ const PlanProgress = ({
         <div className="flex flex-wrap justify-between gap-x-3 text-base leading-tight font-[650]">
           <span>
             {t('today.tile.spentOfBudget', {
-              spent: formatCurrency(spent, currency),
+              spent: formatCurrency(used, currency),
               budget: formatCurrency(budget, currency),
             })}
           </span>

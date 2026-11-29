@@ -135,6 +135,7 @@
       "ofDaily": "of {{amount}} a day",
       "overDaily": "over today's {{amount}}",
       "spentToday": "spent today",
+      "nothingLeft": "nothing left this month",
       "dailyAllowanceAria": "of a {{amount}} daily allowance",
       "underAllowanceDays": "{{count}} of {{total}} days",
       "underAllowanceAria": "Under allowance on {{count}} of the last {{total}} days"
@@ -413,7 +414,8 @@
       "nameLabel": "Description (optional)",
       "saveHint": "Add an amount to save",
       "impactLeft": "{{amount}} left for today after this",
-      "impactOver": "{{amount}} over today's allowance"
+      "impactOver": "{{amount}} over today's allowance",
+      "impactNoneLeft": "Nothing left to spend this month"
     },
     "pad": {
       "backspace": "Delete",
@@ -1300,6 +1302,7 @@
     "forecast": {
       "title": "Forecast",
       "safeToSpend": "Safe to spend this month",
+      "overBudget": "Over budget this month",
       "safeToSpendHint": "Your budget minus what you have spent and the recurring bills still due this month.",
       "chartTitle": "Next 12 months",
       "projectedIncome": "Projected income",

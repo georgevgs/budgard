@@ -1,7 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { useQuickAdd } from '@/common/contexts/QuickAddContext';
 import { useCurrentDate } from '@/common/hooks/useCurrentDate';
-import { useTodayAllowanceOrNull } from '@/common/hooks/useTodayAllowance';
+import {
+  useTodayAllowanceOrNull,
+  type TodayAllowance,
+} from '@/common/hooks/useTodayAllowance';
 import { formatCurrency } from '@/constants/utils';
 import type { TranslateFunction } from '@/constants/translate';
 
@@ -28,11 +31,7 @@ const QuickAddImpact = ({ amount, currency }: QuickAddImpactProps) => {
   return (
     <p className="mx-auto -mt-1 mb-3 flex h-[30px] w-fit max-w-full items-center rounded-full bg-secondary px-3 text-[0.8125rem] font-semibold text-secondary-foreground">
       <span className="truncate">
-        {describeImpact(
-          today.allowance - today.spentToday - amount,
-          currency,
-          t,
-        )}
+        {describeImpact(today, amount, currency, t)}
       </span>
     </p>
   );
@@ -40,12 +39,19 @@ const QuickAddImpact = ({ amount, currency }: QuickAddImpactProps) => {
 
 export default QuickAddImpact;
 
+// A month already past its budget has no allowance for today to be over, a
+// figure split from the month's overspend would read as today's fault.
 const describeImpact = (
-  left: number,
+  today: TodayAllowance,
+  amount: number,
   currency: string,
   t: TranslateFunction,
 ): string => {
-  if (0 <= left) {
+  const left = today.allowance - today.spentToday - amount;
+
+  if (today.allowance <= 0) {
+    return t('expenses.quickAdd.impactNoneLeft');
+  } else if (0 <= left) {
     return t('expenses.quickAdd.impactLeft', {
       amount: formatCurrency(left, currency),
     });

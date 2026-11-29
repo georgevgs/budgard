@@ -37,7 +37,16 @@ describe('BudgetUsedTile, left for today', () => {
     expect(screen.queryByText(/-14/)).not.toBeInTheDocument();
   });
 
-  it('states what today cost when there is no allowance', () => {
+  it('says nothing is left, not that there is no budget, once the month is over', () => {
+    renderTile({ allowance: -3.95, spentToday: 0 });
+
+    expect(screen.getByText('today.tiles.budgetUsed')).toBeInTheDocument();
+    expect(screen.getByText(/0[.,]00/)).toBeInTheDocument();
+    expect(screen.getByText('today.tile.nothingLeft')).toBeInTheDocument();
+    expect(screen.queryByText('today.tile.spentToday')).not.toBeInTheDocument();
+  });
+
+  it('states what today cost when there is no budget', () => {
     renderTile({ allowance: null, spentToday: 12 });
 
     expect(screen.getByText(/12[.,]00/)).toBeInTheDocument();

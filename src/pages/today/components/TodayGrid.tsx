@@ -108,7 +108,6 @@ const renderTileOrNull = (
           status={guidance.status}
           safeToSpend={guidance.safeToSpend}
           spentThisMonth={guidance.spentThisMonth}
-          budgetSpent={guidance.budgetSpent}
           monthlyBudget={props.monthlyBudget}
           timeProgress={guidance.timeProgress}
           typicalDay={guidance.typicalDay}
@@ -133,7 +132,7 @@ const renderTileOrNull = (
       <MonthPaceTile
         key={id}
         pace={props.pace}
-        hasAllowance={hasAllowance(guidance.paceAllowance)}
+        hasBudget={null !== guidance.paceAllowance}
         isWide={isWide}
       />
     );
@@ -178,9 +177,6 @@ const renderTileOrNull = (
 // The pace window ends on today, so its last bar is today's everyday spending.
 const getSpentToday = (pace: DailyPace): number =>
   pace.days[pace.days.length - 1].amount;
-
-const hasAllowance = (allowance: number | null): boolean =>
-  null !== allowance && 0 < allowance;
 
 // `id` is narrowed to `never` by the branches above, so adding a tile to
 // TODAY_TILES without a branch here stops compiling — rather than quietly

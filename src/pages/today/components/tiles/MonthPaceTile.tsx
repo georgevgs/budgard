@@ -7,7 +7,7 @@ import type { TranslateFunction } from '@/constants/translate';
 type MonthPaceTileProps = {
   pace: DailyPace;
   /** False without a budget, when no day can be over or under anything. */
-  hasAllowance: boolean;
+  hasBudget: boolean;
   isWide: boolean;
 };
 
@@ -17,24 +17,24 @@ type MonthPaceTileProps = {
 // failures, and no day is ever painted in a warning colour.
 export const MonthPaceTile = ({
   pace,
-  hasAllowance,
+  hasBudget,
   isWide,
 }: MonthPaceTileProps) => {
   const { t } = useTranslation();
-  const underCount = countUnder(pace.days, hasAllowance);
+  const underCount = countUnder(pace.days, hasBudget);
 
   return (
     <BentoTile
       isWide={isWide}
       to="/trends"
-      ariaLabel={describeAria(underCount, pace.days.length, hasAllowance, t)}
+      ariaLabel={describeAria(underCount, pace.days.length, hasBudget, t)}
       className="flex flex-col p-4.5"
     >
       <TileLabel>{t('today.tiles.monthPace')}</TileLabel>
       <PaceFigure
         underCount={underCount}
         total={pace.days.length}
-        hasAllowance={hasAllowance}
+        hasBudget={hasBudget}
       />
       <div aria-hidden="true" className="mt-2.5 flex h-3.5 items-end gap-1">
         {pace.days.map((day) => (
@@ -42,7 +42,7 @@ export const MonthPaceTile = ({
             key={day.date}
             className={cn(
               'flex-1 rounded-[4px]',
-              getBarClassName(isUnder(day, hasAllowance)),
+              getBarClassName(isUnder(day, hasBudget)),
             )}
           />
         ))}
@@ -54,15 +54,15 @@ export const MonthPaceTile = ({
 const PaceFigure = ({
   underCount,
   total,
-  hasAllowance,
+  hasBudget,
 }: {
   underCount: number;
   total: number;
-  hasAllowance: boolean;
+  hasBudget: boolean;
 }) => {
   const { t } = useTranslation();
 
-  if (hasAllowance) {
+  if (hasBudget) {
     return (
       <p className="mt-3.5 type-figure">
         {t('today.tile.underAllowanceDays', { count: underCount, total })}
@@ -77,11 +77,11 @@ const PaceFigure = ({
   }
 };
 
-const isUnder = (day: PaceDay, hasAllowance: boolean): boolean =>
-  hasAllowance && false === day.isOverPace;
+const isUnder = (day: PaceDay, hasBudget: boolean): boolean =>
+  hasBudget && false === day.isOverPace;
 
-const countUnder = (days: PaceDay[], hasAllowance: boolean): number =>
-  days.filter((day) => isUnder(day, hasAllowance)).length;
+const countUnder = (days: PaceDay[], hasBudget: boolean): number =>
+  days.filter((day) => isUnder(day, hasBudget)).length;
 
 const getBarClassName = (isUnderAllowance: boolean): string => {
   if (isUnderAllowance) {
@@ -94,10 +94,10 @@ const getBarClassName = (isUnderAllowance: boolean): string => {
 const describeAria = (
   underCount: number,
   total: number,
-  hasAllowance: boolean,
+  hasBudget: boolean,
   t: TranslateFunction,
 ): string => {
-  if (hasAllowance) {
+  if (hasBudget) {
     return t('today.tile.underAllowanceAria', { count: underCount, total });
   } else {
     return `${t('today.tiles.monthPace')}: ${t('today.tile.noBudgetYet')}`;

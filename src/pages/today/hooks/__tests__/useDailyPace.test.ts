@@ -42,6 +42,15 @@ describe('useDailyPace', () => {
     expect(dayOf(result, '2026-08-08')?.isOverPace).toBe(true);
   });
 
+  it('marks any spending as over once the month has passed its budget', () => {
+    const { result } = renderHook(() =>
+      useDailyPace([row('2026-08-08', 5)], -4, NOW),
+    );
+
+    expect(dayOf(result, '2026-08-08')).toMatchObject({ isOverPace: true });
+    expect(dayOf(result, '2026-08-09')).toMatchObject({ isOverPace: false });
+  });
+
   // The status beside this chart already paces on everyday spend. A bill that
   // was always coming, or money moved into savings, is not a day that ran hot.
   it('leaves recurring bills and savings transfers out of the bars', () => {

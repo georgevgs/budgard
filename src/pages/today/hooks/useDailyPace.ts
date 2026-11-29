@@ -79,13 +79,14 @@ const buildWindow = (now: Date): string[] => {
   return dates;
 };
 
-// No allowance means no pace to be over, so nothing gets marked. Marking every
+// No budget means no pace to be over, so nothing gets marked. Marking every
 // bar that had any spending on it would make the accent mean "you bought
-// something", which is not a signal.
+// something", which is not a signal. With the month past its budget the
+// allowance is gone, so any spending is over it and only a no-spend day is not.
 const isOver = (amount: number, allowance: number | null): boolean => {
-  if (allowance === null || allowance <= 0) {
+  if (null === allowance) {
     return false;
   }
 
-  return amount > allowance;
+  return amount > Math.max(allowance, 0);
 };

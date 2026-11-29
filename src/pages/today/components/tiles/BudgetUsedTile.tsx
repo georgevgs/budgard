@@ -84,20 +84,29 @@ const AllowanceRing = ({ share }: { share: number }) => {
   );
 };
 
-// Without an allowance there is nothing to be under, so the tile states what
-// today has cost. Past the allowance it states the size of the overspend, in
-// words, the same way the slab does.
+// Without a budget there is nothing to be under, so the tile states what
+// today has cost. With the month already past its budget the allowance is
+// gone, and the tile says so rather than reading as no budget at all. Past
+// the allowance it states the size of the overspend, in words, the same way
+// the slab does.
 const readToday = (
   allowance: number | null,
   spentToday: number,
   currency: string,
   t: TranslateFunction,
 ): TodayReading => {
-  if (null === allowance || allowance <= 0) {
+  if (null === allowance) {
     return {
       labelKey: 'today.tiles.budgetUsed',
       figure: spentToday,
       caption: t('today.tile.spentToday'),
+      share: 0,
+    };
+  } else if (allowance <= 0) {
+    return {
+      labelKey: 'today.tiles.budgetUsed',
+      figure: 0,
+      caption: t('today.tile.nothingLeft'),
       share: 0,
     };
   } else if (spentToday <= allowance) {
