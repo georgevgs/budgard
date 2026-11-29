@@ -2,6 +2,20 @@
 
 Audited `main` at `a041746` on 2026-11-24. Start with the loan calculation and CSV re-import fixes. They change figures and transaction types users already rely on. Five plans were selected for impact, confidence and a clear regression test. All are independent. The evidence links describe the audited baseline.
 
+## Whole-codebase simplification
+
+The [simplification roadmap](simplification-roadmap.md) records the 2026-11-24 scan against `fd2592e`. It covers the application, test fixtures, backend, build and release tooling, and the Swift brand renderer. The first five implementation packets are ready for separate review.
+
+| Plan | Change | Priority | Effort / risk | Status |
+| --- | --- | --- | --- | --- |
+| [006](006-align-style-checks.md) | Align style guidance and CI checks | P1 | Small / low | Planned |
+| [007](007-make-history-readiness-explicit.md) | Give transaction history one readiness status | P1 | Medium / medium | Planned |
+| [008](008-keep-detail-sheets-current.md) | Keep account and debt detail sheets current | P1 | Medium / medium | Planned |
+| [009](009-own-the-receipt-preview-lifetime.md) | Give each receipt preview one URL lifetime | P1 | Small / low | Planned |
+| [010](010-read-push-settings-once.md) | Reuse the push batch's notification settings | P2 | Small / medium | Planned |
+
+Run 006 first so later packets use consistent checks. The other four packets can be scheduled independently. Finish 007 before extending the Activity export gate or consolidating transaction reconciliation.
+
 ## Recommended order
 
 | Plan | Change | User impact | Effort | Fix risk | Evidence | Status |
@@ -36,7 +50,7 @@ The implementation passed 2,020 unit tests and seven Chromium tests covering off
 
 ## Product opportunities
 
-- **Make import flow directly into Review.** Offer a visible link after a successful import and use the existing transaction editor for one-off corrections from Review. Keep “Teach a rule” for changes intended to affect future or matching past transactions. This builds on 005. [Import completion](../src/common/components/csvImport/hooks/useCsvImportFlow.ts#L127), [review actions](../src/pages/review/ReviewQueueView.tsx#L165).
+- **Make import flow directly into Review.** Offer a visible link after a successful import and use the existing transaction editor for one-off corrections from Review. Keep “Teach a rule” for changes intended to affect future or matching past transactions. This builds on 005. [Import completion](../src/common/components/csvImport/hooks/useCsvImportFlow.ts#L127), [review actions](../src/pages/review/components/ReviewTransactionRow/ReviewTransactionRow.tsx#L66).
 - **Help users detect overlapping statements.** Capture the existing OFX/QFX transaction identifier when an account can be reliably identified. Show possible matches for CSV and QIF for confirmation so identical legitimate purchases remain valid. This protects re-imports across separate sessions. [OFX fixture](../src/common/components/csvImport/utils/__tests__/statementImport.test.ts#L14), [parser](../src/common/components/csvImport/utils/statementImport.ts#L65).
 - **Add a self-contained recovery view for pending offline changes.** Surface items needing attention and explain which changes will sync. Today the UI exposes an aggregate count and replay can ultimately drop a failed entry. Design this after replay and relaunch handling are reliable. [Pending banner](../src/common/components/common/OfflineBanner.tsx#L7), [retry cap](../src/common/hooks/useOfflineSync.ts#L129).
 
