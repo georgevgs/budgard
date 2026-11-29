@@ -296,7 +296,7 @@
         "setBudget": "Set the boundary",
         "review": "Review spending",
         "save": "Set money aside",
-        "steady": "No change needed"
+        "adjust": "Adjust budget"
       },
       "committedAction": "{{amount}} still due — see what it is"
     },
@@ -307,7 +307,10 @@
     "goals": {
       "title": "Goals",
       "value": "{{count}} in progress",
-      "description": "Keep the future visible"
+      "description": "Keep the future visible",
+      "seeAll": "See all",
+      "progress": "{{current}} of {{target}}",
+      "progressAria": "{{percent}} percent saved toward {{name}}"
     },
     "networth": {
       "title": "Net worth",
@@ -322,6 +325,13 @@
     "commitments": {
       "title": "Coming up this month",
       "summary": "{{amount}} across {{count}} planned payments in the next 30 days"
+    },
+    "gauge": {
+      "title": "This month's budget",
+      "leftOf": "left of {{total}}",
+      "overOf": "over {{total}}",
+      "leftAria": "{{amount}} left of the {{total}} monthly budget",
+      "overAria": "{{amount}} over the {{total}} monthly budget"
     }
   },
   "expenses": {
@@ -597,7 +607,10 @@
       "allocated": "{{count}} of {{total}} budgeted",
       "overGlobal": "Allocated more than your monthly budget.",
       "progressAria": "{{category}} is at {{percent}}% of its cap",
-      "invalidAmountFor": "Invalid amount for: {{names}}"
+      "invalidAmountFor": "Invalid amount for: {{names}}",
+      "spentOfCap": "{{spent}} of {{cap}}",
+      "overBy": "{{amount}} over",
+      "leftOver": "{{amount}} left"
     },
     "categoryAlerts": {
       "warning": "{{category}} budget warning",

@@ -34,7 +34,7 @@ export const PlanTimeline = ({
       // native jump rather than a scripted scroll: it moves focus as well as
       // the viewport, so a keyboard reader lands on the list, not just near it.
       id="plan-timeline"
-      className="mt-6 scroll-mt-20"
+      className="mt-8 scroll-mt-20"
       aria-labelledby="plan-timeline-title"
     >
       <div className="flex items-center justify-between gap-4">
@@ -152,7 +152,7 @@ const renderBody = (
   }
 
   return (
-    <div className="surface-card-flush mt-3">
+    <div className="surface-card-flush mt-3.5 py-2">
       <ol>
         {timeline.items.map((entry) =>
           renderEntry(entry, currency, dateLocale, t),
@@ -278,52 +278,47 @@ const renderEntry = (
   dateLocale: DateLocale,
   t: TranslateFunction,
 ) => {
-  const isIncome = entry.kind === 'income';
-  let dotClass = 'bg-foreground';
-  let amountClass = 'text-foreground';
-  let sign = '−';
-  if (isIncome) {
-    dotClass = 'bg-income';
-    amountClass = 'text-income-ink';
-    sign = '+';
-  }
+  const tone = describeTone(entry.kind);
 
   return (
-    <li
-      key={entry.id}
-      className="flex min-h-19 border-b border-border/30 last:border-b-0"
-    >
-      <div className="relative flex w-17 shrink-0 flex-col items-center justify-center border-r border-border/50 px-2">
-        <span className="type-figure-sm">{format(entry.date, 'd')}</span>
-        <span className="tile-label mt-1 text-muted-foreground">
-          {format(entry.date, 'LLL', { locale: dateLocale })}
+    <li key={entry.id} className="flex items-center gap-3.5 px-4.5 py-3">
+      <span className="object-tile flex size-11 shrink-0 flex-col items-center justify-center gap-px rounded-[0.875rem]">
+        <span className="text-[0.6875rem] leading-none font-semibold text-muted-foreground">
+          {format(entry.date, 'EEE', { locale: dateLocale })}
         </span>
-        <span
-          aria-hidden="true"
-          className={cn(
-            'absolute -right-1 h-2 w-2 rounded-full ring-4 ring-tile',
-            dotClass,
-          )}
-        />
-      </div>
-      <div className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3">
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold">
-            {entry.item.description}
-          </p>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {t(`plan.timeline.kind.${entry.kind}`)}
-          </p>
-        </div>
-        <p
-          className={cn('shrink-0 text-sm font-bold tabular-nums', amountClass)}
-        >
-          {sign}
-          {formatCurrency(entry.item.amount, currency)}
-        </p>
-      </div>
+        <span className="type-figure-sm text-[1.125rem] leading-none">
+          {format(entry.date, 'd')}
+        </span>
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[0.9375rem] font-semibold leading-tight">
+          {entry.item.description}
+        </span>
+        <span className="mt-1 block text-[0.8125rem] leading-tight text-muted-foreground">
+          {t(`plan.timeline.kind.${entry.kind}`)}
+        </span>
+      </span>
+      <span
+        className={cn(
+          'shrink-0 text-[0.9375rem] font-semibold tabular-nums',
+          tone.amountClass,
+        )}
+      >
+        {tone.sign}
+        {formatCurrency(entry.item.amount, currency)}
+      </span>
     </li>
   );
+};
+
+const describeTone = (
+  kind: MoneyTimelineEntry['kind'],
+): { amountClass: string; sign: string } => {
+  if ('income' === kind) {
+    return { amountClass: 'text-income-ink', sign: '+' };
+  } else {
+    return { amountClass: 'text-foreground', sign: '−' };
+  }
 };
 
 const renderRemaining = (timeline: MoneyTimeline, t: TranslateFunction) => {
@@ -335,7 +330,7 @@ const renderRemaining = (timeline: MoneyTimeline, t: TranslateFunction) => {
     <Link
       to={buildManageLink(timeline)}
       viewTransition
-      className="flex min-h-11 items-center justify-center border-t border-border/30 px-4 text-xs font-semibold text-primary-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+      className="flex min-h-11 items-center justify-center px-4 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
     >
       {t('plan.timeline.more', { count: timeline.remainingCount })}
     </Link>

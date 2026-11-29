@@ -67,7 +67,9 @@ describe('BudgetCategorySection', () => {
     expect(screen.getByText('Transport')).toBeInTheDocument();
   });
 
-  it('uses the destructive bar when a row is over budget', () => {
+  // Budget status is ink and words, never orange or red: design/glass
+  // README, Plan.
+  it('states an overspend as an ink chip and an ink bar, never red', () => {
     const { container } = render(
       <BudgetCategorySection
         totalCategoryCount={1}
@@ -77,10 +79,17 @@ describe('BudgetCategorySection', () => {
       />,
     );
 
-    expect(container.querySelector('.bg-destructive')).not.toBeNull();
+    expect(screen.getByText(/budget\.categoryBudgets\.overBy/)).toHaveClass(
+      'bg-foreground',
+    );
+    expect(
+      container.querySelector('[role="progressbar"] .bg-foreground'),
+    ).not.toBeNull();
+    expect(container.querySelector('.bg-destructive')).toBeNull();
+    expect(container.querySelector('.bg-primary')).toBeNull();
   });
 
-  it('uses the warning bar when a row is in warning range', () => {
+  it('says what is left near the limit, in a grey chip, never gold', () => {
     const { container } = render(
       <BudgetCategorySection
         totalCategoryCount={1}
@@ -90,7 +99,26 @@ describe('BudgetCategorySection', () => {
       />,
     );
 
-    expect(container.querySelector('.bg-warning')).not.toBeNull();
+    expect(screen.getByText(/budget\.categoryBudgets\.leftOver/)).toHaveClass(
+      'bg-muted',
+    );
+    expect(container.querySelector('.bg-warning')).toBeNull();
+  });
+
+  it('draws a quiet grey bar and no chip inside the limit', () => {
+    const { container } = render(
+      <BudgetCategorySection
+        totalCategoryCount={1}
+        rows={[row({ percent: 40 })]}
+        currency="EUR"
+        onManage={vi.fn()}
+      />,
+    );
+
+    expect(
+      container.querySelector('[role="progressbar"] .bg-foreground\\/30'),
+    ).not.toBeNull();
+    expect(screen.queryByText(/budget\.categoryBudgets\.overBy/)).toBeNull();
   });
 
   it('opens manager via the header button', () => {

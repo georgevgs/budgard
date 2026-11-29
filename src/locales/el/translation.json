@@ -296,7 +296,7 @@
         "setBudget": "Όρισε το όριο",
         "review": "Έλεγξε τα έξοδα",
         "save": "Βάλε χρήματα στην άκρη",
-        "steady": "Δεν χρειάζεται αλλαγή"
+        "adjust": "Προσαρμογή προϋπολογισμού"
       },
       "committedAction": "{{amount}} μένουν — δες τι είναι"
     },
@@ -307,7 +307,10 @@
     "goals": {
       "title": "Στόχοι",
       "value": "{{count}} σε εξέλιξη",
-      "description": "Κράτησε το μέλλον ορατό"
+      "description": "Κράτησε το μέλλον ορατό",
+      "seeAll": "Όλοι οι στόχοι",
+      "progress": "{{current}} από {{target}}",
+      "progressAria": "{{percent}} τοις εκατό αποταμιευμένα για {{name}}"
     },
     "networth": {
       "title": "Καθαρή θέση",
@@ -322,6 +325,13 @@
     "commitments": {
       "title": "Έρχονται αυτόν τον μήνα",
       "summary": "{{amount}} σε {{count}} προγραμματισμένες πληρωμές τις επόμενες 30 ημέρες"
+    },
+    "gauge": {
+      "title": "Ο προϋπολογισμός του μήνα",
+      "leftOf": "απομένουν από {{total}}",
+      "overOf": "πάνω από {{total}}",
+      "leftAria": "Απομένουν {{amount}} από τον μηνιαίο προϋπολογισμό {{total}}",
+      "overAria": "{{amount}} πάνω από τον μηνιαίο προϋπολογισμό {{total}}"
     }
   },
   "expenses": {
@@ -597,7 +607,10 @@
       "allocated": "{{count}} από {{total}} με προϋπολογισμό",
       "overGlobal": "Έχετε κατανείμει περισσότερα από τον μηνιαίο προϋπολογισμό.",
       "progressAria": "{{category}} είναι στο {{percent}}% του ορίου",
-      "invalidAmountFor": "Μη έγκυρο ποσό για: {{names}}"
+      "invalidAmountFor": "Μη έγκυρο ποσό για: {{names}}",
+      "spentOfCap": "{{spent}} από {{cap}}",
+      "overBy": "{{amount}} πάνω",
+      "leftOver": "απομένουν {{amount}}"
     },
     "categoryAlerts": {
       "warning": "Προειδοποίηση {{category}}",

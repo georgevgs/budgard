@@ -70,17 +70,6 @@ const pickManageLabel = (rowCount: number, t: TranslateFunction) => {
   return t('budget.categoryBudgets.manage');
 };
 
-const pickBarColor = (isOver: boolean, isWarning: boolean) => {
-  if (isOver) {
-    return 'bg-destructive';
-  }
-  if (isWarning) {
-    return 'bg-warning';
-  }
-
-  return 'bg-primary';
-};
-
 const renderRowsOrEmpty = (
   rows: BudgetCategoryRow[],
   currency: string,
@@ -100,78 +89,125 @@ const renderRowsOrEmpty = (
   }
 
   return (
-    <div className="space-y-2">
-      {rows.map((row) => renderRow(row, currency, t))}
+    <div className="space-y-1">
+      {rows.map((row) => (
+        <CategoryBudgetRow key={row.id} row={row} currency={currency} />
+      ))}
     </div>
   );
 };
 
-const renderRow = (
-  row: BudgetCategoryRow,
-  currency: string,
-  t: TranslateFunction,
-) => {
-  const barWidth = Math.min(row.percent, 100);
-  const barColor = pickBarColor(row.isOver, row.isWarning);
+// Two lines: the name with a status chip and the amounts, then the bar.
+// Status is ink and words, never orange or red: a category near or past its
+// limit takes an ink bar and says how far, the rest take a quiet grey bar.
+const CategoryBudgetRow = ({
+  row,
+  currency,
+}: {
+  row: BudgetCategoryRow;
+  currency: string;
+}) => {
+  const { t } = useTranslation();
 
   return (
-    <div key={row.id} className="space-y-1">
-      <div className="flex items-center gap-2 text-xs">
-        {renderIndicator(row)}
-        <span className="flex-1 font-medium truncate min-w-0">{row.name}</span>
-        <span
-          className={cn(
-            'tabular-nums shrink-0',
-            row.isOver && 'text-destructive-ink font-medium',
-            row.isWarning && 'text-warning-ink font-medium',
-          )}
-        >
-          {formatCurrency(row.spent, currency)}
-          <span className="text-muted-foreground">
-            {' '}
-            / {formatCurrency(row.cap, currency)}
+    <div className="flex items-center gap-3.5 py-2">
+      <CategoryMark row={row} />
+      <span className="flex min-w-0 flex-1 flex-col gap-2.5">
+        <span className="flex items-center justify-between gap-2">
+          <span className="flex min-w-0 items-center gap-2">
+            <span className="truncate text-[0.9375rem] font-semibold">
+              {row.name}
+            </span>
+            <StatusBadge row={row} currency={currency} />
+          </span>
+          <span className="shrink-0 text-[0.8125rem] tabular-nums text-muted-foreground">
+            {t('budget.categoryBudgets.spentOfCap', {
+              spent: formatCurrency(row.spent, currency),
+              cap: formatCurrency(row.cap, currency),
+            })}
           </span>
         </span>
-      </div>
-      <div
-        className="h-1.5 bg-muted rounded-full overflow-hidden"
-        role="progressbar"
-        aria-valuenow={Math.round(row.percent)}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-label={t('budget.categoryBudgets.progressAria', {
-          category: row.name,
-          percent: Math.round(row.percent),
-        })}
-      >
-        <div
-          className={`h-full rounded-full transition-[width] duration-500 ${barColor}`}
-          style={{ width: `${barWidth}%` }}
-        />
-      </div>
+        <span
+          className="h-1.5 overflow-hidden rounded-full bg-muted"
+          role="progressbar"
+          aria-valuenow={Math.round(row.percent)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={t('budget.categoryBudgets.progressAria', {
+            category: row.name,
+            percent: Math.round(row.percent),
+          })}
+        >
+          <span
+            className={cn(
+              'block h-full rounded-full transition-[width] duration-500',
+              getBarClassName(row),
+            )}
+            style={{ width: `${Math.min(row.percent, 100)}%` }}
+          />
+        </span>
+      </span>
     </div>
   );
 };
 
-const renderIndicator = (row: BudgetCategoryRow) => {
-  if (row.icon) {
+const getBarClassName = (row: BudgetCategoryRow): string => {
+  if (row.isOver || row.isWarning) {
+    return 'bg-foreground';
+  } else {
+    return 'bg-foreground/30';
+  }
+};
+
+const StatusBadge = ({
+  row,
+  currency,
+}: {
+  row: BudgetCategoryRow;
+  currency: string;
+}) => {
+  const { t } = useTranslation();
+
+  if (row.isOver) {
     return (
-      <span
-        className="flex h-5 w-5 shrink-0 items-center justify-center object-tile rounded-[32%]"
-        aria-hidden="true"
-      >
-        <CategoryIcon icon={row.icon} className="h-[68%] w-[68%]" />
+      <span className="inline-flex h-5 shrink-0 items-center rounded-full bg-foreground px-2 text-[0.6875rem] font-[650] whitespace-nowrap text-background">
+        {t('budget.categoryBudgets.overBy', {
+          amount: formatCurrency(row.spent - row.cap, currency),
+        })}
       </span>
     );
+  } else if (row.isWarning) {
+    return (
+      <span className="inline-flex h-5 shrink-0 items-center rounded-full bg-muted px-2 text-[0.6875rem] font-[650] whitespace-nowrap text-foreground">
+        {t('budget.categoryBudgets.leftOver', {
+          amount: formatCurrency(row.remaining, currency),
+        })}
+      </span>
+    );
+  } else {
+    return null;
   }
+};
 
-  return (
-    <span
-      className="w-2 h-2 rounded-full shrink-0"
-      style={{ backgroundColor: getColorFill(row.color) }}
-      aria-hidden="true"
-    />
-  );
+const CategoryMark = ({ row }: { row: BudgetCategoryRow }) => {
+  if (null !== row.icon && '' !== row.icon) {
+    return (
+      <span
+        className="object-tile flex size-11 shrink-0 items-center justify-center rounded-[0.875rem]"
+        aria-hidden="true"
+      >
+        <CategoryIcon icon={row.icon} className="size-7" />
+      </span>
+    );
+  } else {
+    return (
+      <span
+        className="size-2 shrink-0 rounded-full"
+        style={{ backgroundColor: getColorFill(row.color) }}
+        aria-hidden="true"
+      />
+    );
+  }
 };
 
 export { WARNING_THRESHOLD, EXCEEDED_THRESHOLD };

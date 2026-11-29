@@ -6,6 +6,7 @@ import { PlanOverviewCard } from '@/pages/plan/components/PlanOverviewCard';
 import { MonthlyDecisionCard } from '@/pages/plan/components/MonthlyDecisionCard';
 import { PlanDetails } from '@/pages/plan/components/PlanDetails';
 import { PlanTimeline } from '@/pages/plan/components/PlanTimeline';
+import PlanGoals from '@/pages/plan/components/PlanGoals/PlanGoals';
 import type { TranslateFunction } from '@/constants/translate';
 import {
   useAccountsData,
@@ -75,6 +76,7 @@ const PlanView = () => {
       <PageHeader title={t('plan.title')} />
       <MonthlyDecisionCard
         decision={monthly.position}
+        monthlyBudget={config.monthlyBudget}
         currency={config.defaultCurrency}
         onOpenDetails={() => setDetailsOpen(true)}
         onShowCommitted={() => setTimelineRange('month')}
@@ -95,6 +97,7 @@ const PlanView = () => {
         onOpenChange={setDetailsOpen}
         onBudgetUpdate={handleBudgetUpdate}
       />
+      <PlanGoals />
       {renderPlanningTools(model, config.defaultCurrency, counts, t)}
     </div>
   );
