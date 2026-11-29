@@ -32,6 +32,14 @@ export type ReferenceMarker = {
   color?: TokenName;
 };
 
+// One column picked out of a bar chart: drawn in its own colour, with its
+// value in an ink bubble above it. The selected month on Trends.
+export type ChartHighlight = {
+  index: number;
+  color: TokenName;
+  label: string;
+};
+
 export type CartesianChartProps = {
   data: ChartPoint[];
   // Key into each ChartPoint holding its x-axis label.
@@ -45,6 +53,7 @@ export type CartesianChartProps = {
   formatY?: (value: number) => string;
   formatX?: (value: string, index: number) => string;
   reference?: ReferenceMarker;
+  highlight?: ChartHighlight;
   renderTooltip?: (point: ChartPoint, index: number) => ReactNode;
   onPointClick?: (index: number) => void;
   shouldShowLegend?: boolean;

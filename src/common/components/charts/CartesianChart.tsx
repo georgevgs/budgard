@@ -104,6 +104,7 @@ const renderChart = (
     activeIndex: interaction.activeIndex,
     hasBars,
     barCount,
+    highlight: props.highlight,
   };
 
   return (
@@ -137,6 +138,7 @@ const renderChart = (
           }) ?? index,
       )}
       {renderReference(props, layout)}
+      <HighlightBubble props={props} layout={layout} />
       <rect
         x={layout.plot.left}
         y={layout.plot.top}
@@ -225,6 +227,59 @@ const renderCursor = (
       aria-hidden="true"
     />
   );
+};
+
+const BUBBLE_HEIGHT = 24;
+// Roughly the advance of one 12px semibold figure, plus the pill's padding.
+const BUBBLE_CHAR_WIDTH = 7;
+const BUBBLE_PADDING = 18;
+
+// The highlighted column's value, in an ink pill sitting 8px above the bar.
+// Hidden from assistive tech: the chart's own label carries the same figure.
+const HighlightBubble = ({
+  props,
+  layout,
+}: {
+  props: CartesianChartProps;
+  layout: Layout;
+}) => {
+  const bar = props.series.find((series) => 'bar' === series.kind);
+
+  if (undefined !== props.highlight && undefined !== bar) {
+    const value = Number(props.data[props.highlight.index][bar.key]);
+    const width =
+      props.highlight.label.length * BUBBLE_CHAR_WIDTH + BUBBLE_PADDING;
+    const x = bandScale(props.data.length, layout.plot).at(
+      props.highlight.index,
+    );
+    const top = layout.y.to(value) - BUBBLE_HEIGHT - 8;
+
+    return (
+      <g aria-hidden="true">
+        <rect
+          x={x - width / 2}
+          y={top}
+          width={width}
+          height={BUBBLE_HEIGHT}
+          rx={BUBBLE_HEIGHT / 2}
+          fill="hsl(var(--foreground))"
+        />
+        <text
+          x={x}
+          y={top + BUBBLE_HEIGHT / 2}
+          textAnchor="middle"
+          dominantBaseline="central"
+          fill="hsl(var(--background))"
+          fontSize={12}
+          fontWeight={650}
+        >
+          {props.highlight.label}
+        </text>
+      </g>
+    );
+  } else {
+    return null;
+  }
 };
 
 const renderReference = (props: CartesianChartProps, layout: Layout) => {

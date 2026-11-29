@@ -1352,6 +1352,19 @@
       "moreSpendingThanLastMonth": "{{percent}}% περισσότερα έξοδα από την ίδια μέρα του προηγούμενου μήνα",
       "lessSpendingThanLastMonth": "{{percent}}% λιγότερα έξοδα από την ίδια μέρα του προηγούμενου μήνα",
       "whereItWent": "Πού πήγαν"
+    },
+    "headline": {
+      "spentIn": "Έξοδα {{month}}",
+      "less": "{{amount}} λιγότερα από το ίδιο σημείο τον {{month}}",
+      "more": "{{amount}} περισσότερα από το ίδιο σημείο τον {{month}}"
+    },
+    "sixMonths": {
+      "title": "Τελευταίοι 6 μήνες",
+      "average": "Μ.Ο. {{amount}}",
+      "aria": "Έξοδα των τελευταίων έξι μηνών. {{month}} μέχρι τώρα: {{amount}}. Μέσος όρος εξαμήνου: {{average}}"
+    },
+    "whereItWent": {
+      "all": "Όλες οι κατηγορίες"
     }
   },
   "review": {

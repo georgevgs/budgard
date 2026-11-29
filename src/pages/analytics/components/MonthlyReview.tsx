@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right';
-import { SurfaceCard } from '@/common/components/common/SurfaceCard';
+import Emoji3D from '@/common/components/common/Emoji3D/Emoji3D';
 import type { MonthlyReviewItem } from '@/pages/analytics/hooks/useMonthlyReview';
 
 type MonthlyReviewProps = {
@@ -9,35 +8,38 @@ type MonthlyReviewProps = {
   items: MonthlyReviewItem[];
 };
 
+// The month in a few plain sentences, in one white panel, with the way into
+// the transactions behind them as an underlined ink link.
 export const MonthlyReview = ({ label, items }: MonthlyReviewProps) => {
   const { t } = useTranslation();
 
   return (
-    <section className="space-y-3">
-      <div>
-        <h2 className="type-heading">{t('analytics.review.title')}</h2>
-        <p className="mt-1 text-xs text-muted-foreground">{label}</p>
-      </div>
-      <SurfaceCard className="overflow-hidden">
-        <div className="divide-y divide-border/40">
-          {items.map((item) => (
-            <p key={item.id} className="px-4 py-3.5 text-sm leading-relaxed">
-              {item.text}
-            </p>
-          ))}
-          <Link
-            to="/activity"
-            viewTransition
-            className="flex min-h-11 items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+    <section
+      aria-labelledby="monthly-review-title"
+      className="surface-card mt-8 flex items-start gap-4 p-5"
+    >
+      <Emoji3D emoji="✨" className="size-10" />
+      <div className="flex min-w-0 flex-col gap-2">
+        <h2 id="monthly-review-title" className="text-base font-[650]">
+          {t('analytics.review.title')}
+          <span className="sr-only">, {label}</span>
+        </h2>
+        {items.map((item) => (
+          <p
+            key={item.id}
+            className="text-sm leading-relaxed text-secondary-foreground"
           >
-            {t('analytics.review.openActivity')}
-            <ChevronRight
-              className="h-4 w-4 text-muted-foreground/70"
-              aria-hidden="true"
-            />
-          </Link>
-        </div>
-      </SurfaceCard>
+            {item.text}
+          </p>
+        ))}
+        <Link
+          to="/activity"
+          viewTransition
+          className="mt-0.5 self-start rounded-sm text-sm font-semibold text-foreground underline underline-offset-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {t('analytics.review.openActivity')}
+        </Link>
+      </div>
     </section>
   );
 };

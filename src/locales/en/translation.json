@@ -1352,6 +1352,19 @@
       "moreSpendingThanLastMonth": "{{percent}}% more spending than at this point last month",
       "lessSpendingThanLastMonth": "{{percent}}% less spending than at this point last month",
       "whereItWent": "Where it went"
+    },
+    "headline": {
+      "spentIn": "Spent in {{month}}",
+      "less": "{{amount}} less than this point in {{month}}",
+      "more": "{{amount}} more than this point in {{month}}"
+    },
+    "sixMonths": {
+      "title": "Last 6 months",
+      "average": "Avg {{amount}}",
+      "aria": "Spending over the last six months. {{month}} so far: {{amount}}. Six-month average: {{average}}"
+    },
+    "whereItWent": {
+      "all": "All categories"
     }
   },
   "review": {

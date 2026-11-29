@@ -8,6 +8,9 @@ import type { useAnalyticsData } from '@/pages/analytics/hooks/useAnalyticsData'
 import type { useMonthlyReview } from '@/pages/analytics/hooks/useMonthlyReview';
 import { BentoGrid } from '@/common/components/bento';
 import ObjectTile from '@/common/components/common/ObjectTile/ObjectTile';
+import { useDataConfig } from '@/common/contexts/DataContext';
+import TrendsHeadline from '@/pages/analytics/components/TrendsHeadline/TrendsHeadline';
+import SixMonthsCard from '@/pages/analytics/components/SixMonthsCard/SixMonthsCard';
 
 type TrendsOverviewProps = {
   analytics: ReturnType<typeof useAnalyticsData>;
@@ -21,35 +24,50 @@ type TrendsOverviewProps = {
   ) => void;
 };
 
-// Trends opens with a conclusion, one movement chart and one composition
-// answer. Everything analytical beyond those three jobs lives one level down.
+// Trends opens with its answer on the page, the last six months as one chart,
+// where the money went, and the month in a few sentences. The year chart and
+// its Pro depth follow, and everything analytical beyond lives one level down.
 export const TrendsOverview = (props: TrendsOverviewProps) => {
   const { t } = useTranslation();
+  const { defaultCurrency } = useDataConfig();
   const stats = props.analytics.yearlyStats;
 
   return (
-    <div className="mt-4 space-y-7">
-      <MonthlyReview label={props.review.label} items={props.review.items} />
-      <CashFlowSection
-        selectedYear={props.analytics.selectedYear}
-        isPro={props.isPro}
-        monthlyData={props.analytics.monthlyData}
-        yAxisMax={props.analytics.yAxisMax}
-        totalSpent={stats.totalSpent}
-        monthlyAverage={stats.monthlyAverage}
-        monthsElapsed={stats.monthsElapsed}
-        onMonthClick={props.onMonthClick}
+    <div>
+      <TrendsHeadline
+        comparison={props.analytics.monthComparison}
+        currency={defaultCurrency}
       />
-      <BentoGrid>
+      <SixMonthsCard
+        months={props.analytics.rhythmMonths}
+        currency={defaultCurrency}
+      />
+      <BentoGrid className="mt-8">
         <WhereItWentTile
           breakdown={stats.categoryBreakdown}
+          currentMonthIndex={currentMonthIndexOrNull(
+            props.analytics.selectedYear,
+          )}
           onCategoryClick={props.onCategoryClick}
         />
       </BentoGrid>
+      <MonthlyReview label={props.review.label} items={props.review.items} />
+      <div className="mt-8">
+        <CashFlowSection
+          selectedYear={props.analytics.selectedYear}
+          isPro={props.isPro}
+          monthlyData={props.analytics.monthlyData}
+          yAxisMax={props.analytics.yAxisMax}
+          totalSpent={stats.totalSpent}
+          monthlyAverage={stats.monthlyAverage}
+          monthsElapsed={stats.monthsElapsed}
+          onMonthClick={props.onMonthClick}
+        />
+      </div>
       <Link
         to="/trends/explore"
         viewTransition
-        className="surface-card group flex min-h-20 items-center gap-3.5 p-4 transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="surface-card group mt-8 flex min-h-20 items-center gap-3.5 p-4 transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <ObjectTile emoji="📊" />
         <span className="min-w-0 flex-1">
@@ -67,4 +85,14 @@ export const TrendsOverview = (props: TrendsOverviewProps) => {
       </Link>
     </div>
   );
+};
+
+const currentMonthIndexOrNull = (selectedYear: number): number | null => {
+  const now = new Date();
+
+  if (now.getFullYear() === selectedYear) {
+    return now.getMonth();
+  } else {
+    return null;
+  }
 };

@@ -70,7 +70,9 @@ const buildSeries = (
       kind: 'bar',
       key: 'amount',
       label: t('expenses.title'),
-      color: '--primary',
+      // Grey, not the brand: on Trends orange is selection, and the six-month
+      // card above already spends it on this month.
+      color: '--muted-foreground',
     },
   ];
   if (!shouldShowCashFlow) {
@@ -150,7 +152,7 @@ const buildBudgetReference = (
 
   return {
     value: monthlyBudget,
-    color: '--warning',
+    color: '--foreground',
     label: t('analytics.budgetLabel', {
       amount: formatCurrency(monthlyBudget, currency),
     }),

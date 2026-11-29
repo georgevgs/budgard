@@ -6,7 +6,11 @@ import {
   linePath,
   scaleFor,
 } from '@/common/components/charts/chartScales';
-import type { ChartPoint, Series } from '@/common/components/charts/chartTypes';
+import type {
+  ChartHighlight,
+  ChartPoint,
+  Series,
+} from '@/common/components/charts/chartTypes';
 
 type Context = {
   data: ChartPoint[];
@@ -17,6 +21,7 @@ type Context = {
   // How many bar series share each column, so a bar knows how wide its own
   // slot is. A series cannot work this out from itself.
   barCount: number;
+  highlight: ChartHighlight | undefined;
 };
 
 // One series → the SVG that draws it. Split out of CartesianChart so the chart
@@ -209,14 +214,26 @@ const renderBars = (series: Series, seriesIndex: number, context: Context) => {
             y={Math.min(top, zero)}
             width={Math.max(slot - 1, 1)}
             height={Math.max(Math.abs(zero - top), 1)}
-            rx={Math.min(6, slot / 3)}
-            fill={color}
+            rx={Math.min(10, slot / 3)}
+            fill={barFill(context.highlight, index, color)}
             opacity={barOpacity(activeIndex, index)}
           />
         );
       })}
     </g>
   );
+};
+
+const barFill = (
+  highlight: ChartHighlight | undefined,
+  index: number,
+  color: string,
+): string => {
+  if (undefined !== highlight && highlight.index === index) {
+    return stroke(highlight.color);
+  } else {
+    return color;
+  }
 };
 
 // A month with a sparse year around it stays a slim column instead of
