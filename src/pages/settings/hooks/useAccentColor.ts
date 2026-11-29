@@ -59,17 +59,7 @@ const applyAccentToDocument = (key: AccentColorKey): void => {
   }
 
   const isDark = root.classList.contains('dark');
-  let hasIncreasedContrast = false;
-  if (window.matchMedia) {
-    hasIncreasedContrast = window.matchMedia(
-      '(prefers-contrast: more)',
-    ).matches;
-  }
-  const values = accentValues(
-    findAccent(key).swatch,
-    isDark,
-    hasIncreasedContrast,
-  );
+  const values = accentValues(findAccent(key).swatch, isDark);
 
   ACCENT_PROPERTIES.forEach((property, index) => {
     root.style.setProperty(property, values[index]);
@@ -100,18 +90,6 @@ export const useAccentColor = (): UseAccentColorReturn => {
     });
 
     return () => observer.disconnect();
-  }, [accent]);
-
-  useEffect(() => {
-    if (!window.matchMedia) {
-      return;
-    }
-
-    const contrast = window.matchMedia('(prefers-contrast: more)');
-    const reapplyAccent = () => applyAccentToDocument(accent);
-    contrast.addEventListener('change', reapplyAccent);
-
-    return () => contrast.removeEventListener('change', reapplyAccent);
   }, [accent]);
 
   const setAccent = (key: AccentColorKey): void => {

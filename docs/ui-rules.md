@@ -53,9 +53,10 @@ Two rules hold it together:
   `src/assets/emoji3d/`, mapped in `src/constants/emoji3d.ts`. A new object is
   a new file there plus one line in the map.
 - A 3D object carries its own colour, so its tile carries none: `.object-tile`
-  takes the panel fill on the page and steps up to `--object-tile` inside a
-  panel, like an app icon set into the row. A neon tile under a cartoon object reads as a toy, not a
-  finance app. The category's own colour lives in charts, dots and chips.
+  is white on the grey page and one grey step off the white inside a panel
+  (`--object-tile`), like an app icon set into the row. A neon tile under a
+  cartoon object reads as a toy, not a finance app. The category's own colour
+  lives in charts, dots and chips.
 
 ---
 
@@ -132,18 +133,21 @@ Every user action must provide feedback:
 
 - Every colour comes from `src/design/tokens.ts`. Use `bg-primary` /
   `text-income`; never a raw hue.
-- A panel sits 3.5% off the page with no hairline: use `.surface-card` for
-  a single panel, `.tile` for a module of the bento grid. Both resolve to the
-  same `--tile` fill. `--tile-ring` is transparent outside the high-contrast
-  themes. Never a bare `bg-card`, it is invisible.
+- The page is a 96% grey and a panel is white with a soft grey shadow and no
+  hairline, the iOS grouped style: use `.surface-card` for a single panel,
+  `.tile` for a module of the bento grid. Both resolve to the same white
+  `--tile`. `--tile-ring` is transparent outside the high-contrast themes.
 - A feed sits on the page: rows under a day heading, not a card per day.
 - Links such as "View all" and "Manage" are muted text with no trailing
-  arrow. Orange stays on the slab, the primary action and selection.
+  arrow.
+- Orange means three things only: the screen's answer (the slab, Plan's
+  gauge), the primary action (the + and a sheet's CTA) and selection (a
+  picked chip, the selected chart bar, the part of a composition the user can
+  act on). Never a warning, never a progress ring, never text on the page.
 - No ambient colour: no washes, no coloured glow, no tinted section bands.
   Depth is `.lift` (grey shadow). The source design put an orange bloom under
   the Today slab and the FAB; that is the one thing from it we did not take.
-- Accent goes on small things — a fill, a ring, an ink, a chip — and on exactly
-  one slab per screen (`.tile-slab`). Greys stay achromatic.
+- One large orange fill per screen. Greys stay achromatic.
 - The slab is the brand fill in every state. Over budget is carried by the
   label and the figure, not by a second hue: the eyebrow is promoted to
   `.tile-badge` (inverted out of the fill — `--foreground` carrying
@@ -160,28 +164,32 @@ Every user action must provide feedback:
   token means what it says), and the status labels below separate by weight
   instead of by a fourth and fifth hue.
 - A fill's label is whatever `text-x-foreground` resolves to, never a
-  hand-picked colour. Seven hues resolve it to white. The yellow-green band —
-  gold, lime, mint, income, warning — resolves it to the app's near-black, and
-  that is measured rather than chosen:
+  hand-picked colour. One hue per colour, white on every fill: green and red
+  are a single value each for fill and text, with no darker twin chosen only
+  to pass WCAG 2. The yellow-green band (gold, lime, mint, warning) resolves
+  to the app's near-black, and that is measured rather than chosen:
 
-  | fill                        | white  | near-black  |
-  | --------------------------- | ------ | ----------- |
-  | `--income` light `#00c27b`  | 2.34:1 | **7.67:1**  |
-  | `--income` dark `#00eb95`   | 1.58:1 | **11.33:1** |
-  | `--warning` light `#dba100` | 2.31:1 | **7.78:1**  |
-  | lime dark `#beff0a`         | 1.20:1 | **14.94:1** |
+  | fill                         | white  | near-black  |
+  | ---------------------------- | ------ | ----------- |
+  | `--income` light `#00a862`   | 3.09:1 | 5.81:1      |
+  | `--destructive` `#d92d20`    | 4.82:1 | 3.72:1      |
+  | `--income` dark `#00eb95`    | 1.58:1 | **11.33:1** |
+  | `--warning` light `#dba100`  | 2.31:1 | **7.78:1**  |
+  | lime dark `#beff0a`          | 1.20:1 | **14.94:1** |
 
-  White on those is not a bolder choice, it is an unreadable one.
-  `tokens.test.ts` holds every pairing at 2.3:1 minimum.
+  Light green and red take white. Dark green, warning and lime take
+  near-black, where white is not a bolder choice but an unreadable one.
+  `tokens.test.ts` holds every pairing at 2.3:1 minimum, and every ink token
+  at APCA Lc 50 on the page: the light green is 2.8:1 as text under WCAG 2
+  and Lc 51 under APCA.
 
 - Everything riding an accent fill is `text-primary-foreground`, at every
-  size — a button label, a chip, and the slab's whole contents alike. On the
-  brand orange that is white at 2.46:1, the deliberate drinks-can trade the
-  palette is built on; the slab earns the read back through weight and size
-  rather than a darker ink. There was briefly a fourth role, `--x-deep`, that
-  darkened the hue for the slab alone; on orange it produced a near-black
-  caption stamped on a coloured box, and it is gone. See the role rule in
-  `src/design/tokens.ts`.
+  size and in every mode, Increase Contrast included. On the brand orange that
+  is white: APCA rates it Lc 53 against near-black's Lc 55, perceptually equal
+  whatever WCAG 2's 2.47:1 says, and the owner reads the white better. White
+  text on the orange is 16px / 650 or larger, a figure 24px or larger. Orange
+  is never set as text on the page, captions and links are grey or ink. See
+  the role rule in `src/design/tokens.ts`.
 
 See `src/design/palette.ts` for the written reasoning behind each value.
 

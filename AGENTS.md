@@ -129,11 +129,11 @@ src/design/              tokens and palette
 one. Read `src/design/palette.ts` before changing anything visual. The rules that
 constrain new work:
 
-- **A panel is a surface, not a rule.** It sits 3.5% off the page (`--tile`)
-  with no hairline: a fill with a rim on top read as a form field.
-  `--tile-ring` is transparent except in the high-contrast themes, which bring
-  the rim back. `.surface-card` for the single panel around a form or list,
-  `.tile` for a module of a bento grid. A bare `bg-card` is invisible.
+- **A panel is a white object on a grey page.** The page is a 96% grey and a
+  panel (`--tile`) is white with a soft grey shadow and no hairline, the iOS
+  grouped style. `--tile-ring` is transparent except in the high-contrast
+  themes, which bring the rim back. `.surface-card` for the single panel
+  around a form or list, `.tile` for a module of a bento grid.
 - **Lists sit on the page.** A feed (Activity) is rows under a day heading,
   not a card per day. A card holds a module, never a single row.
 - **Links are ink, not accent.** "View all", "Manage", "Set up" are muted
@@ -142,19 +142,23 @@ constrain new work:
 - **No ambient colour.** No washes behind a screen, no coloured glow, no tinted
   section bands. Depth is `.lift` (grey shadow). If you want to add coloured
   light somewhere, the answer is no.
-- **One slab per screen.** A large accent FILL is allowed only as `.tile-slab` —
-  the single figure the screen exists to answer. Everything else takes accent on
-  *small* things: a fill, a ring, an ink, a chip. A hue MIXED into a white
-  surface is still banned.
+- **Orange means three things only:** the screen's answer (the `.tile-slab`,
+  Plan's gauge), the primary action (the + and a sheet's CTA) and selection
+  (a picked chip, the selected chart bar, the part of a composition the user
+  can act on). Never a warning, never a progress ring, never text on the page.
+  One large orange fill per screen. A hue MIXED into a white surface is
+  still banned.
 - **A fill carries the label the token gives it**, never a hand-picked one.
-  `bg-x` and `text-x-foreground` travel together. Seven hues resolve that to
-  white; the yellow-green band (gold, lime, mint, income, warning) resolves to
-  near-black, because white on those measures 1.2–2.3:1 against near-black's
-  7.7–14.9:1. `tokens.test.ts` pins every pairing at 2.3:1 minimum.
-- **White on the orange.** Everything riding an accent fill is
-  `text-primary-foreground`. It measures 2.46:1 on the brand orange and that is
-  the deliberate drinks-can trade; the slab pays it back with weight and size,
-  not a darker ink.
+  `bg-x` and `text-x-foreground` travel together. Green and red are one value
+  each for fill and text, with white on the fill (`#00a862`, `#d92d20`). The
+  yellow-green band (gold, lime, mint, warning) resolves to near-black,
+  because white on those measures 1.2 to 2.3:1. `tokens.test.ts` pins every
+  pairing at 2.3:1 minimum and every ink at APCA Lc 50 on the page.
+- **White on the orange, in every mode.** Everything riding an accent fill is
+  `text-primary-foreground`. APCA rates white on the brand orange Lc 53 and
+  near-black Lc 55, perceptually equal, whatever WCAG 2's 2.47:1 says. White
+  text on the orange is 16px / 650 or larger, a figure 24px or larger.
+  Increase Contrast does not deepen it.
 - **Over budget is stated, not coloured.** The slab is the brand fill in every
   state. When safe-to-spend goes negative the eyebrow is promoted to
   `.tile-badge` and the figure shows the SIZE of the overspend. Contrast and

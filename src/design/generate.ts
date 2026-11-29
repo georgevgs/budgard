@@ -72,10 +72,8 @@ export const buildThemeInitScript = (): string => {
   const accents = ACCENTS.map((item) => {
     const light = accentValues(item.swatch, false);
     const dark = accentValues(item.swatch, true);
-    const highContrastLight = accentValues(item.swatch, false, true);
-    const highContrastDark = accentValues(item.swatch, true, true);
 
-    return `    ${item.key}: [${quote(light)}, ${quote(dark)}, ${quote(highContrastLight)}, ${quote(highContrastDark)}]`;
+    return `    ${item.key}: [${quote(light)}, ${quote(dark)}]`;
   }).join(',\n');
 
   const properties = ACCENT_PROPERTIES.map((name) => `'${name}'`).join(', ');
@@ -125,9 +123,6 @@ ${accents}
   var valueIndex = 0;
   if (resolvedTheme === 'dark') {
     valueIndex = 1;
-  }
-  if (window.matchMedia && window.matchMedia('(prefers-contrast: more)').matches) {
-    valueIndex += 2;
   }
   var values = accent[valueIndex];
 

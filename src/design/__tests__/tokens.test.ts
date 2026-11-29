@@ -5,7 +5,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { buildInlineHeadScript } from '../../boot/inlineHeadScript';
-import { AA_LARGE, AA_TEXT, contrastRatio } from '../contrast';
+import { AA_LARGE, AA_TEXT, apcaContrast, contrastRatio } from '@/design/contrast';
 import { buildManifestColors, buildTokensCss, hslToHex } from '../generate';
 import { accent, dataColors, neutral, status, type Swatch } from '../palette';
 import {
@@ -111,11 +111,12 @@ describe('contrast', () => {
 
   // Every filled control in the app puts its foreground token on its colour
   // token. `--primary` is Fanta's own orange and carries Fanta's own white
-  // wordmark, which measures 2.46:1 — so the bar is the drinks can, not
-  // AA_TEXT. See the long note in palette.ts on why, and what it costs.
-  // Labels on these controls are bold and short, which is what keeps it
-  // defensible; the yellow-green hues, where white would land near 1.2:1,
-  // carry a near-black label instead and clear this by a mile.
+  // wordmark, 2.47:1 under WCAG 2, so the bar is the drinks can, not AA_TEXT.
+  // APCA rates that white Lc 53 and near-black on it Lc 55, the reason the
+  // owner kept white (Decision 1 in design/glass/README.md). See the note in
+  // palette.ts. White text on the orange is 16px / 650 or larger. The
+  // yellow-green hues, where white would land near 1.2:1, carry a near-black
+  // label instead.
   //
   // Lowering LABEL_ON_FILL further is not a colour tweak, it is reopening a
   // product decision.
@@ -143,10 +144,16 @@ describe('contrast', () => {
     }
   });
 
+  // Increase Contrast may only strengthen a pairing, never weaken one, and it
+  // keeps white on every fill that carries white.
   it.each(themes)(
-    '%s: Increase Contrast strengthens fill labels without replacing white',
+    '%s: Increase Contrast never weakens a fill label or replaces white',
     (theme) => {
       for (const [surface, foreground] of filled) {
+        const standard = contrastRatio(
+          resolve(theme, foreground),
+          resolve(theme, surface),
+        );
         const ratio = contrastRatio(
           resolveHighContrast(theme, foreground),
           resolveHighContrast(theme, surface),
@@ -155,7 +162,7 @@ describe('contrast', () => {
         expect(
           ratio,
           `${foreground} on ${surface} in high-contrast ${theme} is ${ratio.toFixed(2)}:1`,
-        ).toBeGreaterThanOrEqual(AA_TEXT);
+        ).toBeGreaterThanOrEqual(standard);
       }
 
       expect(resolveHighContrast(theme, '--primary-foreground')).toBe(
@@ -164,11 +171,26 @@ describe('contrast', () => {
     },
   );
 
+  // Decision 2 in design/glass/README.md: Increase Contrast no longer deepens
+  // the orange. The greys, rules and glass still strengthen.
+  it.each(['light', 'dark'] as const)(
+    '%s: Increase Contrast leaves the brand fill alone',
+    (theme) => {
+      expect(resolveHighContrast(theme, '--primary')).toBe(
+        resolve(theme, '--primary'),
+      );
+      expect(resolveHighContrast(theme, '--border')).not.toBe(
+        resolve(theme, '--border'),
+      );
+    },
+  );
+
   // The other half of the three-role rule. Every `-ink` token is drawn AS text
-  // straight onto the canvas — links, eyebrow labels, the amount on an income
-  // row — so it answers to the body-text bar, not the large-text one. This is
-  // the test that lets the fills be neon: the fill no longer has to be
-  // readable, because the ink is.
+  // straight onto the canvas: links, eyebrow labels, the amount on an income
+  // row. Measured with APCA rather than WCAG 2 since Decision 3 in
+  // design/glass/README.md: green and red are one value for fill and text,
+  // and that green is 2.8:1 under WCAG 2 but Lc 51 under APCA, readable at
+  // the sizes and weights amounts are set in. Lc 50 is the floor.
   const inks = [
     '--primary-ink',
     '--destructive-ink',
@@ -177,17 +199,18 @@ describe('contrast', () => {
     '--info-ink',
   ] as const;
 
+  const INK_ON_CANVAS = 50;
+
   it.each(themes)('%s: ink tokens can be read on the canvas', (theme) => {
     for (const token of inks) {
-      const ratio = contrastRatio(
-        resolve(theme, token),
-        resolve(theme, '--background'),
+      const lightness = Math.abs(
+        apcaContrast(resolve(theme, token), resolve(theme, '--background')),
       );
 
       expect(
-        ratio,
-        `${token} on the ${theme} canvas is ${ratio.toFixed(2)}:1`,
-      ).toBeGreaterThanOrEqual(AA_TEXT);
+        lightness,
+        `${token} on the ${theme} canvas is Lc ${lightness.toFixed(1)}`,
+      ).toBeGreaterThanOrEqual(INK_ON_CANVAS);
     }
   });
 
@@ -258,8 +281,13 @@ describe('contrast', () => {
   it.each(swatches)(
     '%s carries its own label on its own fill',
     (key, swatch) => {
-      for (const fill of [swatch.solid, swatch.solidDark]) {
-        const ratio = contrastRatio(swatch.on, fill);
+      const pairs = [
+        [swatch.on, swatch.solid],
+        [swatch.onDark, swatch.solidDark],
+      ] as const;
+
+      for (const [label, fill] of pairs) {
+        const ratio = contrastRatio(label, fill);
 
         expect(
           ratio,
@@ -270,20 +298,21 @@ describe('contrast', () => {
   );
 
   it.each(swatches)('%s reads as text on both canvases', (key, swatch) => {
-    const onLight = contrastRatio(swatch.ink, resolve('light', '--background'));
-    const onDark = contrastRatio(
-      swatch.inkDark,
-      resolve('dark', '--background'),
+    const onLight = Math.abs(
+      apcaContrast(swatch.ink, resolve('light', '--background')),
+    );
+    const onDark = Math.abs(
+      apcaContrast(swatch.inkDark, resolve('dark', '--background')),
     );
 
     expect(
       onLight,
-      `${key} ink on light is ${onLight.toFixed(2)}:1`,
-    ).toBeGreaterThanOrEqual(AA_TEXT);
+      `${key} ink on light is Lc ${onLight.toFixed(1)}`,
+    ).toBeGreaterThanOrEqual(INK_ON_CANVAS);
     expect(
       onDark,
-      `${key} ink on dark is ${onDark.toFixed(2)}:1`,
-    ).toBeGreaterThanOrEqual(AA_TEXT);
+      `${key} ink on dark is Lc ${onDark.toFixed(1)}`,
+    ).toBeGreaterThanOrEqual(INK_ON_CANVAS);
   });
 
   it.each(swatches)('%s reads as a shape on both canvases', (key, swatch) => {
@@ -415,21 +444,7 @@ describe('accents', () => {
     }
   });
 
-  it('keeps white accent labels and deepens their fill for Increase Contrast', () => {
-    for (const item of ACCENTS) {
-      for (const isDark of [false, true]) {
-        const values = accentValues(item.swatch, isDark, true);
-        const ratio = contrastRatio(values[1], values[0]);
-
-        expect(
-          ratio,
-          `${item.key} high-contrast label is ${ratio.toFixed(2)}:1`,
-        ).toBeGreaterThanOrEqual(AA_TEXT);
-
-        if (item.swatch.on === neutral[0]) {
-          expect(values[1]).toBe(neutral[0]);
-        }
-      }
-    }
+  it('does not branch the pre-paint accent on Increase Contrast', () => {
+    expect(buildInlineHeadScript()).not.toContain('prefers-contrast');
   });
 });

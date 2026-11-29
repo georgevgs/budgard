@@ -22,6 +22,7 @@ export type Hsl = string;
  *   solidDark  the same fill on the dark canvas, where it can run hotter.
  *   ink        the same hue at a depth that can be READ as text on the canvas.
  *   on         the label that rides on top of the fill, at any size.
+ *   onDark     the same label on `solidDark`, which is usually `on` again.
  */
 export type Swatch = {
   /** Filled surfaces, light theme. Capped by the white canvas. */
@@ -55,56 +56,60 @@ export type Swatch = {
    * `.tile-slab` and `.type-slab` in index.css.
    */
   on: Hsl;
+  /**
+   * Label riding on `solidDark`. The same as `on` for every hue but income:
+   * light mode takes income down to a green white can sit on, dark mode keeps
+   * the brighter neon fill, and white on that measures 1.6:1.
+   */
+  onDark: Hsl;
 };
 
 /**
- * Greys, with the hue and the saturation taken out — the light theme's
+ * Greys, with the hue and the saturation taken out. The light theme's
  * canvas, surfaces and rules.
  *
  * Dead neutral on purpose. These used to be warm greys sitting under a cream
  * canvas, which made the whole app read as tinted before a single piece of
- * content had loaded. The canvas is now plain white and a card is separated
- * from it by `200` alone, so any hue left in this ramp would show up as a
- * cast across every screen rather than as warmth. Colour in this app is a
- * signal; the ground it sits on is not allowed to be one.
+ * content had loaded. Any hue left in this ramp would show up as a cast across
+ * every screen rather than as warmth. Colour in this app is a signal, the
+ * ground it sits on is not allowed to be one.
  *
- *   0    the canvas, and every card that separates by its rule alone
- *   25   the bento tile — see the note under `25` below
- *   50   filled-but-quiet: secondary buttons, skeleton blocks
+ *   0    every panel: tiles, cards, sheets, the dock's glass
+ *   25   the object tile inside a white panel, one step off it
+ *   30   the page. See the note under `30` below
+ *   50   the quiet pill inside a white panel
+ *   75   filled-but-quiet on the page: secondary buttons, tracks, skeletons
  *   100  the hover step above that
- *   200  the hairline. The only thing drawing a panel, so it has to be seen.
- *   500  muted text — held to 4.5:1 on white by `tokens.test.ts`
+ *   200  the hairline
+ *   500  muted text, held to 4.5:1 on the page by `tokens.test.ts`
  *   900  body text
  *
  * `200` is set darker than a hairline strictly needs, and that is on purpose:
  * roughly a hundred call sites draw an INNER rule as `border-border/40` or
- * `/50` to sit a step below the panel's own outline. Those alphas were chosen
- * against a card that separated by its fill; now that the rule is the only
- * separation there is, a faded rule has to still land somewhere visible. At
- * 83% the whole ladder does — `/40` resolves to #ededed, `/50` to #e9e9e9,
- * full strength to #d4d4d4 — so the hierarchy survives without touching every
- * call site. Lightening this token quietly deletes a hundred dividers.
+ * `/50` to sit a step below a panel. At 83% the whole ladder still lands
+ * somewhere visible, `/40` at #ededed, `/50` at #e9e9e9, full strength at
+ * #d4d4d4. Lightening this token quietly deletes a hundred dividers.
  */
 export const neutral = {
   0: '0 0% 100%',
-  /**
-   * The bento tile, and the one place page and surface are allowed to differ.
-   *
-   * A card in this app separates by its rule: same white, one hairline. That
-   * works when there are three or four of them stacked down a column. The
-   * bento grid puts six or seven side by side at two different widths, and at
-   * that density a rule alone reads as a wireframe — the eye needs each module
-   * to be an object it can pick up, reorder and hide, not a region marked off
-   * on the page.
-   *
-   * So the tile gets a fill, 3.5% off the canvas: enough to make a shape on
-   * its own, with no hairline round it, far too little to read as a tinted
-   * panel. Still dead achromatic, so it costs the app no colour. A fill with
-   * a rim on top read as a form field, which is why the rim went and the
-   * fill stepped down from 98%. `.surface-card` is the same object.
-   */
   25: '0 0% 96.5%',
+  /**
+   * The page. Light grey, with the panels on it white.
+   *
+   * This is the iOS grouped list and the Airbnb card read: the page steps back
+   * and every module is a white object lifted off it by a soft grey shadow.
+   * It replaced a white page with panels 3.5% darker than it, which read as
+   * shapes cut into the page rather than things resting on it. Still dead
+   * achromatic, so the grey costs the app no colour.
+   */
+  30: '0 0% 96%',
   50: '0 0% 94%',
+  /**
+   * A quiet fill has to sit below the page to read on it. `50` did when the
+   * page was white, on a 96% page it all but vanishes, so the secondary
+   * buttons, segmented tracks and skeleton blocks on the page take this step.
+   */
+  75: '0 0% 92%',
   100: '0 0% 90%',
   200: '0 0% 83%',
   /**
@@ -161,20 +166,27 @@ export const ink = {
  * Every value here is pinned by a test in `tokens.test.ts`, which is worth
  * knowing before nudging one:
  *
- *   `on` on the fill                >= 2.3  (see below — a deliberate bar)
- *   `ink`/`inkDark` on the canvas   >= 4.5  (links, amounts, eyebrow labels)
- *   `solid` on the light canvas     >= 2.0  (a fill that reads as a shape)
+ *   `on` on the fill                >= 2.3    WCAG 2 (see below, a deliberate bar)
+ *   `ink`/`inkDark` on the canvas   >= Lc 50  APCA (links, amounts, eyebrow labels)
+ *   `solid` on the light canvas     >= 2.0    (a fill that reads as a shape)
  *   `solidDark` on the dark canvas  >= 3.0
  *
  * WHY THE FIRST BAR IS 2.3 AND NOT 4.5. `--primary` is Fanta's own orange,
- * `#ff8300`, and Fanta's own can puts a white wordmark on it. That pairing
- * measures 2.46:1. Holding white to 4.5:1 instead forces any hue down to a
- * relative luminance of about 0.18 — the muddy mid-tone band this palette
- * exists to escape, and the reason the previous orange came out `#e67700`.
- * Button labels here are bold and short, which is what makes it defensible;
- * it is still a real trade and it is made on purpose. Everything read at
- * LENGTH — body copy, links, amounts, muted labels — is a `-ink` token and is
- * still held to the full 4.5:1.
+ * `#ff8300`, and Fanta's own can puts a white wordmark on it. WCAG 2 rates
+ * that pairing 2.47:1 and near-black on it 7.5:1. APCA, which models how a
+ * light label on a mid-tone fill is actually seen, rates them Lc 53 and Lc 55:
+ * perceptually equal. The owner reads the white version better, so white it
+ * is, at every mode, on the condition that white text on the orange is
+ * 16px / 650 or larger and a figure on it is 24px or larger. Holding white to
+ * 4.5:1 instead forces any hue down to the muddy mid-tone band this palette
+ * exists to escape, the reason an earlier orange came out `#e67700`.
+ *
+ * WHY THE INK BAR IS APCA. One hue per colour: green and red are a single
+ * value for fill and text, with white on the fill, rather than a fill plus a
+ * darker `-ink` twin picked only to pass WCAG 2. The green that carries white
+ * measures 2.8:1 as text on the page under WCAG 2, which would push it back
+ * to two greens. APCA puts it at Lc 51, readable at the sizes and weights the
+ * app sets amounts in, so the ink tokens are held to Lc 50 instead.
  *
  * WHY `solid` AND `solidDark` DIFFER. The canvas caps the fill, not the label.
  * White leaves a bright hue nowhere to sit, so light mode takes each colour to
@@ -191,6 +203,7 @@ export const accent = {
     ink: '25 100% 33%',
     inkDark: '33 100% 62%',
     on: neutral[0],
+    onDark: neutral[0],
   },
   /** Hot coral, the Monzo note — a red that reads as warm rather than alarming. */
   coral: {
@@ -199,6 +212,7 @@ export const accent = {
     ink: '357 90% 42%',
     inkDark: '8 100% 70%',
     on: neutral[0],
+    onDark: neutral[0],
   },
   /** Gold, lime and mint are the yellow-green band: they take the near-black
    *  label, which is exactly what buys them the room to be this bright. */
@@ -208,13 +222,17 @@ export const accent = {
     ink: '36 100% 29%',
     inkDark: '44 100% 58%',
     on: neutral[900],
+    onDark: neutral[900],
   },
+  /** 37% rather than 38% so the fill still reads as a shape on the grey
+   *  page, at 2.06:1 against the 2.0 floor. */
   lime: {
-    solid: '76 100% 38%',
+    solid: '76 100% 37%',
     solidDark: '76 100% 52%',
     ink: '82 100% 24%',
     inkDark: '76 100% 55%',
     on: neutral[900],
+    onDark: neutral[900],
   },
   emerald: {
     solid: '158 100% 38%',
@@ -222,6 +240,7 @@ export const accent = {
     ink: '163 100% 25%',
     inkDark: '158 100% 50%',
     on: neutral[900],
+    onDark: neutral[900],
   },
   sky: {
     solid: '199 100% 50%',
@@ -229,6 +248,7 @@ export const accent = {
     ink: '204 100% 31%',
     inkDark: '199 100% 60%',
     on: neutral[0],
+    onDark: neutral[0],
   },
   violet: {
     solid: '262 100% 60%',
@@ -236,6 +256,7 @@ export const accent = {
     ink: '262 90% 50%',
     inkDark: '264 100% 78%',
     on: neutral[0],
+    onDark: neutral[0],
   },
   indigo: {
     solid: '236 100% 62%',
@@ -243,6 +264,7 @@ export const accent = {
     ink: '236 90% 50%',
     inkDark: '236 100% 78%',
     on: neutral[0],
+    onDark: neutral[0],
   },
   /** Barbie's own pink. Not in the accent picker — the theme owns it. */
   pink: {
@@ -251,28 +273,31 @@ export const accent = {
     ink: '333 90% 43%',
     inkDark: '330 100% 74%',
     on: neutral[0],
+    onDark: neutral[0],
   },
 } as const;
 
 /**
  * Status hues. Money-in green, caution gold, neutral-information blue, red.
  *
- * Same four-role shape as the accents, and for the same reason: `text-income`
- * outnumbers `bg-income` roughly three to one in the app, so the green has to
- * be readable AND fillable, and no single value is both.
+ * Same shape as the accents. On the light canvas green and red are ONE value
+ * each, fill and ink alike, with white riding the fill: `#00a862` for money
+ * in and `#d92d20` for danger. A second, darker green existed only to pass
+ * WCAG 2 as text, and two greens for one meaning is the duplicate this
+ * palette drops. See the note on `accent` for why APCA is the bar for ink.
  *
- * Income and warning sit in the yellow-green band, so they take the near-black
- * label. In practice almost every solid `bg-income` / `bg-warning` in the app
- * is a progress fill carrying no label at all; the one that does is the
- * offline banner's pill.
+ * Dark mode keeps its brighter values, so income takes the near-black label
+ * there through `onDark`. Warning still sits in the yellow-green band and
+ * takes the near-black label in both themes.
  */
 export const status = {
   income: {
-    solid: '158 100% 38%',
+    solid: '155 100% 33%',
     solidDark: '158 100% 46%',
-    ink: '163 100% 24%',
+    ink: '155 100% 33%',
     inkDark: '158 100% 50%',
-    on: neutral[900],
+    on: neutral[0],
+    onDark: neutral[900],
   },
   warning: {
     solid: '44 100% 43%',
@@ -280,6 +305,7 @@ export const status = {
     ink: '32 100% 30%',
     inkDark: '42 100% 58%',
     on: neutral[900],
+    onDark: neutral[900],
   },
   info: {
     solid: '199 100% 50%',
@@ -287,15 +313,18 @@ export const status = {
     ink: '207 100% 34%',
     inkDark: '199 100% 62%',
     on: neutral[0],
+    onDark: neutral[0],
   },
-  /** Red has the most headroom of any hue here — white clears 3.4:1 on it
-   *  without the fill having to give anything up. */
+  /** One red for fill and text, 4.8:1 with white on it and as text on
+   *  white. Spent on delete and danger only. `inkDark` sits at 72% so it
+   *  clears Lc 50 on the near-black page. */
   danger: {
-    solid: '4 100% 58%',
+    solid: '4 74% 49%',
     solidDark: '4 100% 62%',
-    ink: '356 85% 45%',
-    inkDark: '4 100% 70%',
+    ink: '4 74% 49%',
+    inkDark: '4 100% 72%',
     on: neutral[0],
+    onDark: neutral[0],
   },
 } as const;
 

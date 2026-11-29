@@ -107,19 +107,12 @@ export const BASE_TOKENS: TokenMap = {
 };
 
 /**
- * Light — white page, white cards, and a hairline doing the separating.
- *
- * The canvas used to be a warm cream so a card had something to lift off. It
- * no longer is: page and card are the same plain white, and the ONLY thing
- * drawing a panel is `--border` at full `--surface-ring`. That is what makes
- * `--surface-ring: 1` load-bearing here rather than decorative — drop it back
- * and every panel in the app dissolves into the page.
- *
- * The trade is deliberate. A tinted ground is a colour the user did not ask
- * for on every screen; a rule is a colour only where there is an edge.
+ * Light. A light grey page and white panels lifted off it by a soft grey
+ * shadow, the iOS grouped style. No hairline round a panel and no tint in the
+ * grey: the page steps back and the content is what carries colour.
  */
 const light: TokenMap = {
-  '--background': neutral[0],
+  '--background': neutral[30],
   '--foreground': neutral[900],
   '--card': neutral[0],
   '--card-foreground': neutral[900],
@@ -129,22 +122,22 @@ const light: TokenMap = {
   '--primary': accent.orange.solid,
   '--primary-foreground': accent.orange.on,
   '--primary-ink': accent.orange.ink,
-  '--secondary': neutral[50],
+  '--secondary': neutral[75],
   '--secondary-foreground': neutral[700],
-  '--muted': neutral[50],
+  '--muted': neutral[75],
   '--muted-foreground': neutral[500],
   '--accent': neutral[100],
   '--accent-foreground': neutral[800],
   '--destructive': status.danger.solid,
   '--destructive-foreground': status.danger.on,
   '--destructive-ink': status.danger.ink,
-  '--tile': neutral[25],
-  // No rim by default. The fill alone separates a panel, the way Cash App and
-  // Revolut draw theirs. The high-contrast themes below bring the rim back.
+  '--tile': neutral[0],
+  // No rim by default. The white panel and its shadow separate it from the
+  // grey page. The high-contrast themes below bring the rim back.
   '--tile-ring': '0 0% 7% / 0',
-  // The small tile a 3D object sits on: one step above the panel it is in, so
-  // the object reads as an app icon set into the row, not a coloured sticker.
-  '--object-tile': neutral[0],
+  // The small tile a 3D object sits on: one step off the white panel it is
+  // in, so the object reads as an app icon set into the row, not a sticker.
+  '--object-tile': neutral[25],
   '--border': neutral[200],
   // A decorative rule can sit below 3:1; a field boundary can't — see the
   // note on `neutral[300]` in palette.ts.
@@ -162,8 +155,6 @@ const light: TokenMap = {
   '--info-foreground': status.info.on,
   '--info-ink': status.info.ink,
   '--radius': '1rem',
-  // Full strength: on a white page over white cards the rule is the only
-  // separation there is. This is not a decorative hairline.
   '--surface-ring': '1',
   // Alpha on the neutral drop shadow under a raised control. See `.lift` in
   // index.css — grey, never the accent.
@@ -176,13 +167,12 @@ const light: TokenMap = {
   // backdrop-filter), so the read is built from translucency, a lit rim and
   // real elevation. Tuned per theme.
   '--glass-bg': neutral[0],
-  // Denser than it was, and with the lit rim and sheen switched off: both were
-  // white-on-white here, painting nothing while still costing a layer. The
-  // capsule's edge is the `--border` hairline in `.glass-capsule`, same as
-  // every other panel, and its shadow is plain black rather than warm brown.
-  '--glass-alpha': '0.8',
+  // White at 68% over the grey page, with a lit white rim along the top: on a
+  // grey ground the rim finally has something to read against. The sheen
+  // stays off, and the shadow is plain black rather than warm brown.
+  '--glass-alpha': '0.68',
   '--glass-sheen': '0',
-  '--glass-rim': '0 0% 100% / 0',
+  '--glass-rim': '0 0% 100% / 0.95',
   '--glass-drop': '0 0% 0% / 0.1',
 };
 
@@ -221,7 +211,7 @@ const dark: TokenMap = {
   '--input': ink[400],
   '--ring': accent.orange.inkDark,
   '--income': status.income.solidDark,
-  '--income-foreground': status.income.on,
+  '--income-foreground': status.income.onDark,
   '--income-ink': status.income.inkDark,
   '--warning': status.warning.solidDark,
   '--warning-foreground': status.warning.on,
@@ -302,18 +292,17 @@ export const THEMES: ThemeDefinition[] = [
 ];
 
 /**
- * Increase Contrast keeps the product's white-on-orange identity, but gives
- * that pairing a deeper orange fill. The foreground never flips to black.
- * Supporting greys and material edges also strengthen so the whole interface
- * responds to the system setting rather than only the primary button.
+ * Increase Contrast strengthens the supporting greys, rules and material
+ * edges so the whole interface answers the system setting. It leaves the
+ * brand orange alone in light and dark: white on it is already perceptually
+ * equal to near-black (APCA Lc 53 against 55), so a deeper fill would only
+ * make it a different orange. The foreground never flips to black.
  */
 export const HIGH_CONTRAST_THEMES: ThemeDefinition[] = [
   {
     name: 'light',
     selector: ':root',
     tokens: {
-      '--primary': accent.orange.ink,
-      '--primary-foreground': accent.orange.on,
       '--destructive': status.danger.ink,
       '--destructive-foreground': status.danger.on,
       '--info': status.info.ink,
@@ -329,8 +318,6 @@ export const HIGH_CONTRAST_THEMES: ThemeDefinition[] = [
     name: 'dark',
     selector: '.dark',
     tokens: {
-      '--primary': accent.orange.ink,
-      '--primary-foreground': accent.orange.on,
       '--destructive': status.danger.ink,
       '--destructive-foreground': status.danger.on,
       '--info': status.info.ink,
@@ -409,26 +396,17 @@ export const ACCENT_PROPERTIES = [
  * the order `ACCENT_PROPERTIES` lists them. Kept here so the runtime hook and
  * the inlined script cannot disagree about what an accent means.
  *
- * `on` is the same value in both themes on purpose: it is pinned to the fill
- * it rides on, and both fills are the same hue. The ink is not, because it is
- * pinned to the canvas instead, and the two canvases are opposites.
+ * The label is pinned to the fill it rides on and the ink to the canvas, so
+ * both follow the theme. Increase Contrast does not change an accent: the
+ * fill is the brand and white stays on it, see `HIGH_CONTRAST_THEMES`.
  */
 export const accentValues = (
   swatch: Swatch,
   isDark: boolean,
-  increasedContrast = false,
 ): [Hsl, Hsl, Hsl, Hsl] => {
-  if (increasedContrast && swatch.on === neutral[0]) {
-    if (isDark) {
-      return [swatch.ink, swatch.on, swatch.inkDark, swatch.inkDark];
-    }
-
-    return [swatch.ink, swatch.on, swatch.ink, swatch.ink];
-  }
-
   if (isDark) {
-    return [swatch.solidDark, swatch.on, swatch.inkDark, swatch.inkDark];
+    return [swatch.solidDark, swatch.onDark, swatch.inkDark, swatch.inkDark];
+  } else {
+    return [swatch.solid, swatch.on, swatch.ink, swatch.ink];
   }
-
-  return [swatch.solid, swatch.on, swatch.ink, swatch.ink];
 };

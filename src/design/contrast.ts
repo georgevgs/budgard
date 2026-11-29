@@ -58,3 +58,95 @@ export const AA_TEXT = 4.5;
 
 /** WCAG AA for large text, icons and UI boundaries. */
 export const AA_LARGE = 3;
+
+// APCA 0.0.98G-4g, the constants published with apca-w3. WCAG 2 treats a
+// light-on-dark pair as the mirror of dark-on-light, APCA does not, which is
+// why white on the brand orange and near-black on it rate almost the same
+// here while WCAG 2 puts them three times apart.
+const APCA = {
+  mainTrc: 2.4,
+  red: 0.2126729,
+  green: 0.7151522,
+  blue: 0.072175,
+  normalBackground: 0.56,
+  normalText: 0.57,
+  reverseText: 0.62,
+  reverseBackground: 0.65,
+  blackThreshold: 0.022,
+  blackClamp: 1.414,
+  scale: 1.14,
+  offset: 0.027,
+  deltaMinimum: 0.0005,
+  lowClip: 0.1,
+};
+
+/** APCA screen luminance. A plain power curve, not the WCAG piecewise one. */
+const screenLuminance = (hsl: string): number => {
+  const [red, green, blue] = toChannels(hsl).map((channel) =>
+    Math.pow(channel, APCA.mainTrc),
+  );
+
+  return APCA.red * red + APCA.green * green + APCA.blue * blue;
+};
+
+/** Soft clamp near black, so very dark pairs are not overrated. */
+const clampBlack = (luminance: number): number => {
+  if (luminance > APCA.blackThreshold) {
+    return luminance;
+  } else {
+    return (
+      luminance + Math.pow(APCA.blackThreshold - luminance, APCA.blackClamp)
+    );
+  }
+};
+
+const darkOnLight = (text: number, background: number): number => {
+  const contrast =
+    (Math.pow(background, APCA.normalBackground) -
+      Math.pow(text, APCA.normalText)) *
+    APCA.scale;
+
+  if (contrast < APCA.lowClip) {
+    return 0;
+  } else {
+    return contrast - APCA.offset;
+  }
+};
+
+const lightOnDark = (text: number, background: number): number => {
+  const contrast =
+    (Math.pow(background, APCA.reverseBackground) -
+      Math.pow(text, APCA.reverseText)) *
+    APCA.scale;
+
+  if (contrast > -APCA.lowClip) {
+    return 0;
+  } else {
+    return contrast + APCA.offset;
+  }
+};
+
+const polarContrast = (text: number, background: number): number => {
+  if (background > text) {
+    return darkOnLight(text, background);
+  } else {
+    return lightOnDark(text, background);
+  }
+};
+
+/**
+ * APCA lightness contrast (Lc) of text on a background, both HSL triples.
+ * Positive for dark text on a light ground, negative for light on dark, so a
+ * bar is compared against the absolute value. Lc 60 suits body text, Lc 45
+ * large or bold text.
+ */
+export const apcaContrast = (text: string, background: string): number => {
+  const textLuminance = clampBlack(screenLuminance(text));
+  const backgroundLuminance = clampBlack(screenLuminance(background));
+
+  if (Math.abs(backgroundLuminance - textLuminance) < APCA.deltaMinimum) {
+    return 0;
+  } else {
+    return polarContrast(textLuminance, backgroundLuminance) * 100;
+  }
+};
