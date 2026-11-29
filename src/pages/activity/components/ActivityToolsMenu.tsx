@@ -4,7 +4,7 @@ import Download from 'lucide-react/dist/esm/icons/download';
 import MoreHorizontal from 'lucide-react/dist/esm/icons/more-horizontal';
 import TagIcon from 'lucide-react/dist/esm/icons/tag';
 import Upload from 'lucide-react/dist/esm/icons/upload';
-import { Button } from '@/common/ui/button';
+import GlassIconButton from '@/common/components/common/GlassIconButton/GlassIconButton';
 import { ScrollSafeDropdownMenuTrigger } from '@/common/components/common/ScrollSafeDropdownMenuTrigger';
 import { Dialog, DialogContent } from '@/common/ui/dialog';
 import {
@@ -48,14 +48,9 @@ export const ActivityToolsMenu = ({
           isOpen={isMenuOpen}
           onOpenChange={setIsMenuOpen}
         >
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-11 w-11 rounded-full p-0 bg-muted text-foreground hover:bg-muted/80 ring-1 ring-border/40"
-            aria-label={t('activity.tools.label')}
-          >
-            <MoreHorizontal className="h-5 w-5" />
-          </Button>
+          <GlassIconButton label={t('activity.tools.label')}>
+            <MoreHorizontal />
+          </GlassIconButton>
         </ScrollSafeDropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-52">
           <DropdownMenuItem onClick={() => setIsTagManagerOpen(true)}>

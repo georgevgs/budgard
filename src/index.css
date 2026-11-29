@@ -202,6 +202,33 @@
     0 6px 20px hsl(0 0% 0% / var(--panel-shadow-strength));
 }
 
+@utility dock-action {
+  /* The add button beside the dock, the one control in the chrome that gets
+     a coloured glass ground (Apple HIG: colour the background of one control
+     only). A lit line along the top, a darker one along the bottom, and the
+     grey drop every raised thing carries. Grey, never a bloom. */
+  box-shadow:
+    inset 0 1px 0 hsl(0 0% 100% / 0.45),
+    inset 0 -2px 0 hsl(0 0% 0% / 0.1),
+    0 1px 2px -1px hsl(0 0% 0% / var(--lift-strength)),
+    0 10px 24px -8px hsl(0 0% 0% / var(--lift-strength));
+}
+
+@utility glass-button {
+  /* The round glass control in a screen's header: search, filter, the month
+     and year pills. The dock's material at a smaller size, white at 72% over
+     the page with a lit top rim, a half-pixel edge and a soft drop. */
+  border-radius: 9999px;
+  background: hsl(var(--glass-bg) / 0.72);
+  color: hsl(var(--foreground));
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 hsl(var(--glass-rim)),
+    0 0 0 0.5px hsl(var(--foreground) / 0.08),
+    0 4px 14px -2px hsl(var(--glass-drop));
+}
+
 @utility lift-soft {
   /* Half the depth — for something already sitting on a surface, like the Pro
      card on the pricing table, where the full shadow would detach it. */
@@ -1353,6 +1380,7 @@
   body::before,
   .adaptive-material,
   .glass-capsule,
+  .glass-button,
   .toast-custom {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
@@ -1364,6 +1392,7 @@
   }
 
   .glass-capsule,
+  .glass-button,
   .toast-custom {
     background-color: hsl(var(--card)) !important;
   }

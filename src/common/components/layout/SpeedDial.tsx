@@ -164,10 +164,10 @@ const SpeedDialOverlay = ({ isOpen, onClose }: SpeedDialOverlayProps) => {
 
 const renderToggleIcon = (isOpen: boolean) => {
   if (isOpen) {
-    return <X className="h-6 w-6" />;
+    return <X strokeWidth={2.6} />;
+  } else {
+    return <Plus strokeWidth={2.6} />;
   }
-
-  return <Plus className="h-6 w-6" />;
 };
 
 const getToggleLabel = (isOpen: boolean, t: TranslateFunction): string => {
@@ -189,13 +189,12 @@ const getActionsClass = (isOpen: boolean): string => {
 };
 
 const getToggleClass = (isOpen: boolean): string => {
-  // `lift` is a plain grey shadow. This used to be a coloured bloom drawn from
-  // --primary, on the reasoning that the FAB is the largest area of accent on
-  // any screen and should read as lit; on a white canvas that bloom spread the
-  // hue across the page around it, which is the one thing the palette will not
-  // do. The orange stops at the circle now and the depth is grey.
+  // `dock-action` is a grey drop under a lit glass rim. This used to be a
+  // coloured bloom drawn from --primary; on the page that bloom spread the hue
+  // around it, which is the one thing the palette will not do. The orange
+  // stops at the circle and the depth is grey.
   const base =
-    'size-(--dock-height) rounded-full lift [&_svg]:size-[18px] transition-transform duration-200 pointer-events-auto';
+    'size-(--dock-height) rounded-full dock-action [&_svg]:size-[26px] transition-transform duration-200 pointer-events-auto';
   if (isOpen) {
     return cn(base, 'rotate-45');
   }

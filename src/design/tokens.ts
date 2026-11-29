@@ -88,9 +88,10 @@ export const BASE_TOKENS: TokenMap = {
   // and iOS itself never grows a tab bar with the text size, a rem dock grew
   // until it covered the screen it was meant to navigate.
   '--dock-bottom': 'calc(env(safe-area-inset-bottom) + 12px)',
-  '--dock-height': '56px',
+  '--dock-height': '64px',
   '--dock-clearance': 'calc(var(--dock-bottom) + var(--dock-height))',
-  '--dock-action-slot': '68px',
+  // The 64px add button plus the 10px gap between it and the capsule.
+  '--dock-action-slot': '74px',
   // Phone-first: 16px from each edge. Past 480px the dock stops stretching
   // and centres instead, so it never spans a tablet window.
   '--dock-max-width': '480px',

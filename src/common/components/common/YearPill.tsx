@@ -30,7 +30,7 @@ export const YearPill = ({
       onValueChange={(value) => onYearChange(Number.parseInt(value, 10))}
     >
       <SelectTrigger
-        className="h-10 w-auto gap-1.5 rounded-full border-0 bg-tile px-3.5 text-xs font-medium shadow-[inset_0_0_0_1px_hsl(var(--tile-ring))]"
+        className="glass-button h-11 w-auto gap-1.5 rounded-full border-0 pl-4.5 pr-3.5 text-[0.9375rem] font-semibold"
         aria-label={t('analytics.selectYear')}
       >
         <SelectValue placeholder={t('analytics.selectYear')} />

@@ -4,6 +4,7 @@ import { MilestoneWatcher } from '@/common/components/common/MilestoneWatcher';
 import { PullToRefreshIndicator } from '@/common/components/common/PullToRefreshIndicator';
 import { NavTabs } from '@/common/components/layout/NavTabs';
 import { TopScrim } from '@/common/components/layout/TopScrim';
+import BottomScrim from '@/common/components/layout/BottomScrim/BottomScrim';
 import { OnboardingGate } from '@/common/components/onboarding/OnboardingGate';
 import { MainTabsLayout } from '@/common/components/routing/MainTabsLayout';
 import { UpgradeDialog } from '@/common/components/pro/UpgradeDialog';
@@ -54,6 +55,7 @@ export const AuthenticatedLayout = () => {
           <MainTabsLayout />
           <Outlet />
         </main>
+        <BottomScrim />
         <NavTabs />
         <MilestoneWatcher />
         <UpgradeDialog />

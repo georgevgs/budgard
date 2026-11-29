@@ -73,20 +73,21 @@ const renderTab = (tab: Tab, isActive: boolean) => {
       onClick={() => haptics.selection()}
       aria-current={currentPage(isActive)}
       className={cn(
-        'relative z-10 flex min-w-0 flex-1 flex-col items-center justify-center gap-[4px] rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'relative z-10 flex min-w-0 flex-1 flex-col items-center justify-center gap-[3px] rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         { active: isActive },
       )}
     >
       <Icon
         className={cn(
-          'size-[20px] shrink-0 transition-colors',
+          'size-[22px] shrink-0 transition-colors',
           getTabToneClassName(isActive),
         )}
       />
       <span
         className={cn(
-          'w-full whitespace-normal break-normal px-0.5 text-center text-[11px] font-semibold leading-tight transition-colors',
+          'w-full whitespace-normal break-normal px-0.5 text-center text-[10px] leading-tight transition-colors',
           getTabToneClassName(isActive),
+          getTabWeightClassName(isActive),
         )}
       >
         {tab.name}
@@ -124,6 +125,14 @@ const currentPage = (isActive: boolean): 'page' | undefined => {
   }
 
   return undefined;
+};
+
+const getTabWeightClassName = (isActive: boolean): string => {
+  if (isActive) {
+    return 'font-bold';
+  } else {
+    return 'font-semibold';
+  }
 };
 
 const getTabToneClassName = (isActive: boolean): string => {
