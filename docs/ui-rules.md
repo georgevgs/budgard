@@ -17,13 +17,13 @@ The display face is named in exactly one place: the `.type-*` scale in
 
 | class             | for                                        | size      | weight |
 | ----------------- | ------------------------------------------ | --------- | ------ |
-| `.type-slab`      | the figure a screen exists to answer       | 3.5rem    | 800    |
+| `.type-slab`      | the figure a screen exists to answer       | 4rem      | 800    |
 | `.type-figure-xl` | an amount being entered or inspected       | 2.75rem   | 780    |
 | `.type-figure-lg` | the headline figure of a section           | 2rem      | 760    |
 | `.type-figure`    | a number inside a module                   | 1.5rem    | 720    |
 | `.type-figure-sm` | a number inside a row or a small tile      | 1.25rem   | 700    |
-| `.type-title`     | a screen's own name (`PageHeader`)         | 1.375rem  | 720    |
-| `.type-heading`   | a section's name                           | 1.0625rem | 700    |
+| `.type-title`     | a screen's own name (`PageHeader`)         | 2rem      | 800    |
+| `.type-heading`   | a section's name                           | 1.25rem   | 750    |
 | `.type-wordmark`  | the Budgard logotype                       | 0.9375rem | 700    |
 | `.tile-label`     | an eyebrow over a figure (use `TileLabel`) | 0.8125rem | 600    |
 
@@ -36,6 +36,14 @@ Two rules hold it together:
 - **Tracking is optical and already set.** It tightens as the scale climbs
   (-0.055em at the top, -0.022em at the bottom). Never put a `tracking-[…]`
   next to a `.type-*` class.
+- **One ladder on every screen:** the slab figure (64px) over the screen
+  title (32px) over a section heading (20px) over a tile figure over a row
+  title (15px / 600) over a caption (13px / 500, muted). Cents are
+  `.type-fraction`, a size step, never an opacity.
+- **Spacing:** a 20px page gutter, 24px from the header to the first module,
+  32px between sections, 14px from a section heading to its content, 12px
+  between bento tiles, rows padded 12px by 18px inside a panel, 24px between
+  day groups in a feed.
 - **Eyebrows are sentence case.** A section or module caption is `TileLabel`
   (or `.tile-label`): a grey 13px caption at 600. No `uppercase`, no
   letterspacing, those read as a template.

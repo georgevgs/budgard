@@ -159,6 +159,9 @@ const light: TokenMap = {
   // Alpha on the neutral drop shadow under a raised control. See `.lift` in
   // index.css — grey, never the accent.
   '--lift-strength': lift.light,
+  // Alpha on the soft grey shadow under a white panel. See `.tile` in
+  // index.css.
+  '--panel-shadow-strength': '0.04',
   // Highlight sweeping across skeleton placeholders — light catching the
   // surface. White in every theme, far more transparent on dark where the
   // muted block already sits close to black.
@@ -221,6 +224,7 @@ const dark: TokenMap = {
   '--info-ink': status.info.inkDark,
   '--surface-ring': '1',
   '--lift-strength': lift.dark,
+  '--panel-shadow-strength': '0',
   '--skeleton-sheen': '0 0% 100% / 0.07',
   // The one surface allowed to sit above the page tone: the dock capsule has
   // content sliding under it, so it needs a ground of its own.
