@@ -21,7 +21,7 @@ describe('useSwipeActions', () => {
     act(() => result.current.handlers.onTouchMove(touchAt(40, 103)));
     act(() => result.current.handlers.onTouchEnd());
 
-    expect(result.current.offset).toBe(-88);
+    expect(result.current.offset).toBe(-68);
     expect(result.current.isOpen).toBe(true);
     expect(result.current.isDragging).toBe(false);
   });

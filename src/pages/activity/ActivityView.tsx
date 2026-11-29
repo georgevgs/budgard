@@ -7,6 +7,7 @@ import { ActivityFeed } from '@/pages/activity/components/ActivityFeed';
 import { ActivityToolbar } from '@/pages/activity/components/ActivityToolbar';
 import { ActivitySummary } from '@/pages/activity/components/ActivitySummary';
 import { ActivityFilterPanel } from '@/pages/activity/components/ActivityFilterPanel';
+import ActivityKindFilter from '@/pages/activity/components/ActivityKindFilter/ActivityKindFilter';
 import { ActivityToolsMenu } from '@/pages/activity/components/ActivityToolsMenu';
 import { ReviewQueueBanner } from '@/pages/activity/components/ReviewQueueBanner';
 import { FilterResultsAnnouncer } from '@/pages/activity/components/FilterResultsAnnouncer';
@@ -123,11 +124,9 @@ const ActivityView = () => {
             <ActivityFilterPanel
               categories={categories}
               tags={tags}
-              kind={activity.kind}
               period={activity.period}
               selectedCategoryId={activity.selectedCategoryId}
               selectedTagId={activity.selectedTagId}
-              onKindChange={activity.setKind}
               onPeriodChange={activity.setPeriod}
               onCategoryChange={activity.setSelectedCategoryId}
               onTagChange={activity.setSelectedTagId}
@@ -139,7 +138,11 @@ const ActivityView = () => {
           active={activity.hasActiveFilters}
         />
         {renderSummary(activity, defaultCurrency)}
-        <div className="mt-2">
+        <ActivityKindFilter
+          kind={activity.kind}
+          onKindChange={activity.setKind}
+        />
+        <div className="mt-6">
           <ActivityFeed
             transactions={activity.filteredRows}
             currency={defaultCurrency}
@@ -185,9 +188,8 @@ const renderSummary = (
   }
 
   return (
-    <div className="mt-3">
+    <div className="mt-1">
       <ActivitySummary
-        count={activity.filteredRows.length}
         expenseTotal={activity.expenseTotal}
         incomeTotal={activity.incomeTotal}
         currency={currency}

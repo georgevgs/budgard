@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import SlidersHorizontal from 'lucide-react/dist/esm/icons/sliders-horizontal';
 import TagIcon from 'lucide-react/dist/esm/icons/tag';
 import { Button } from '@/common/ui/button';
+import GlassIconButton from '@/common/components/common/GlassIconButton/GlassIconButton';
 import type { TranslateFunction } from '@/constants/translate';
 import {
   Dialog,
@@ -20,10 +21,7 @@ import {
 } from '@/common/ui/select';
 import { ActivityCategorySelect } from '@/pages/activity/components/ActivityCategorySelect';
 import { ActivityPeriodSelector } from '@/pages/activity/components/ActivityPeriodSelector';
-import type {
-  ActivityKind,
-  ActivityPeriod,
-} from '@/pages/activity/hooks/useActivityFeed';
+import type { ActivityPeriod } from '@/pages/activity/hooks/useActivityFeed';
 import type { Category } from '@/types/Category';
 import type { Tag } from '@/types/Tag';
 import { getColorFill } from '@/constants/categoryColor';
@@ -31,30 +29,28 @@ import { getColorFill } from '@/constants/categoryColor';
 type ActivityFilterPanelProps = {
   categories: Category[];
   tags: Tag[];
-  kind: ActivityKind;
   period: ActivityPeriod;
   selectedCategoryId: string | null;
   selectedTagId: string | null;
-  onKindChange: (kind: ActivityKind) => void;
   onPeriodChange: (period: ActivityPeriod) => void;
   onCategoryChange: (categoryId: string | null) => void;
   onTagChange: (tagId: string | null) => void;
 };
 
-// Every refinement lives behind one button, which carries a count so an active
-// choice remains visible without making every visit scan a control dashboard.
+// The rarer refinements live behind one round button, which carries a count
+// so an active choice remains visible without making every visit scan a
+// control dashboard. All, spent or received sits on the page instead, see
+// ActivityKindFilter.
 export const ActivityFilterPanel = (props: ActivityFilterPanelProps) => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const activeCount = countActive(
-    props.kind,
     props.period,
     props.selectedCategoryId,
     props.selectedTagId,
   );
 
   const handleClear = () => {
-    props.onKindChange('all');
     props.onPeriodChange('month');
     props.onCategoryChange(null);
     props.onTagChange(null);
@@ -92,17 +88,14 @@ const renderTrigger = (
   onOpen: () => void,
   t: TranslateFunction,
 ) => (
-  <Button
-    type="button"
-    variant="outline"
+  <GlassIconButton
+    label={getTriggerLabel(activeCount, t)}
     onClick={onOpen}
-    aria-label={getTriggerLabel(activeCount, t)}
-    className="h-10 shrink-0 gap-2 rounded-full border-0 bg-tile px-3.5 shadow-[inset_0_0_0_1px_hsl(var(--tile-ring))]"
+    className="relative"
   >
-    <SlidersHorizontal className="h-4 w-4" />
-    <span className="hidden sm:inline">{t('activity.refine.trigger')}</span>
+    <SlidersHorizontal />
     {renderCountBadge(activeCount)}
-  </Button>
+  </GlassIconButton>
 );
 
 const renderPanel = (
@@ -119,7 +112,6 @@ const renderPanel = (
       <DialogDescription>{t('activity.refine.description')}</DialogDescription>
     </DialogHeader>
     <div className="space-y-5">
-      {renderKindControl(props, t)}
       {renderPeriodControl(props, t)}
       <ActivityCategorySelect
         categories={props.categories}
@@ -142,29 +134,6 @@ const renderPanel = (
       </Button>
     </div>
   </DialogContent>
-);
-
-const renderKindControl = (
-  props: ActivityFilterPanelProps,
-  t: TranslateFunction,
-) => (
-  <section aria-labelledby="activity-kind-label">
-    <p
-      id="activity-kind-label"
-      className="mb-2 text-xs font-semibold text-muted-foreground"
-    >
-      {t('activity.kindLabel')}
-    </p>
-    <div
-      className="segmented grid w-full grid-cols-3"
-      role="group"
-      aria-labelledby="activity-kind-label"
-    >
-      {renderKindButton('all', props, t)}
-      {renderKindButton('expense', props, t)}
-      {renderKindButton('income', props, t)}
-    </div>
-  </section>
 );
 
 const renderPeriodControl = (
@@ -210,15 +179,11 @@ const renderTagControl = (
 );
 
 const countActive = (
-  kind: ActivityKind,
   period: ActivityPeriod,
   categoryId: string | null,
   tagId: string | null,
 ): number => {
   let count = 0;
-  if (kind !== 'all') {
-    count += 1;
-  }
   if (period !== 'month') {
     count += 1;
   }
@@ -230,27 +195,6 @@ const countActive = (
   }
 
   return count;
-};
-
-const renderKindButton = (
-  value: ActivityKind,
-  props: ActivityFilterPanelProps,
-  t: TranslateFunction,
-) => {
-  const isActive = props.kind === value;
-
-  return (
-    <button
-      key={value}
-      type="button"
-      onClick={() => props.onKindChange(value)}
-      aria-pressed={isActive}
-      data-active={isActive}
-      className="segmented-item cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      {t(`activity.filters.${value}`)}
-    </button>
-  );
 };
 
 const getTriggerLabel = (activeCount: number, t: TranslateFunction): string => {
@@ -269,7 +213,7 @@ const renderCountBadge = (activeCount: number) => {
   return (
     <span
       aria-hidden="true"
-      className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground"
+      className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-foreground px-1.5 text-[11px] font-bold text-background"
     >
       {activeCount}
     </span>

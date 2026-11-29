@@ -169,9 +169,6 @@
   "activity": {
     "title": "Δραστηριότητα",
     "kindLabel": "Τύπος συναλλαγής",
-    "netChange": "Καθαρή μεταβολή",
-    "transactionCount_one": "{{count}} συναλλαγή",
-    "transactionCount_other": "{{count}} συναλλαγές",
     "spent": "Έξοδα",
     "received": "Έσοδα",
     "searchPlaceholder": "Αναζήτηση…",
@@ -227,7 +224,9 @@
       "label": "Περισσότερες ενέργειες"
     },
     "openTransaction": "Άνοιγμα {{description}}",
-    "deleteTransaction": "Διαγραφή {{description}}"
+    "deleteTransaction": "Διαγραφή {{description}}",
+    "splitTransaction": "Διαχωρισμός {{description}}",
+    "periodTotals": "Σύνολα περιόδου"
   },
   "plan": {
     "title": "Πλάνο",

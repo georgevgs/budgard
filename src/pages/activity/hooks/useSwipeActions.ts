@@ -5,12 +5,17 @@ type Params = {
   // Revealed by dragging the row leftwards.
   onReveal?: () => void;
   isEnabled?: boolean;
+  /** How far the row slides, the width of whatever it reveals. */
+  actionWidth?: number;
 };
 
-// How far the row slides to expose the action behind it.
-const ACTION_WIDTH = 88;
-// Past this the row snaps open on release; short of it, it springs shut.
-const OPEN_THRESHOLD = ACTION_WIDTH * 0.45;
+// How far the row slides to expose the actions behind it: one 52px round
+// button, or two with 8px between them, plus room either side.
+export const SWIPE_SINGLE_WIDTH = 68;
+export const SWIPE_DOUBLE_WIDTH = 124;
+// Past this share of the width the row snaps open on release; short of it,
+// it springs shut.
+const OPEN_SHARE = 0.45;
 // A drag has to be clearly horizontal before it takes over, or every attempt
 // to scroll the list would drag a row sideways instead.
 const DIRECTION_LOCK_PX = 10;
@@ -36,6 +41,7 @@ export type SwipeActions = {
  */
 export const useSwipeActions = ({
   isEnabled = true,
+  actionWidth = SWIPE_SINGLE_WIDTH,
 }: Params = {}): SwipeActions => {
   const [offset, setOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
@@ -103,7 +109,7 @@ export const useSwipeActions = ({
         return;
       }
 
-      setOffset(clampOffset(openedAt.current + dx));
+      setOffset(clampOffset(openedAt.current + dx, actionWidth));
     },
 
     onTouchEnd: () => {
@@ -118,7 +124,7 @@ export const useSwipeActions = ({
       }
       axis.current = 'none';
       setIsDragging(false);
-      setOffset((current) => settle(current));
+      setOffset((current) => settle(current, actionWidth));
     },
 
     // A browser can cancel a touch when the OS takes over the gesture. Return
@@ -129,7 +135,7 @@ export const useSwipeActions = ({
 
   return {
     offset,
-    isOpen: offset <= -OPEN_THRESHOLD,
+    isOpen: offset <= -actionWidth * OPEN_SHARE,
     isDragging,
     close: () => setOffset(0),
     handlers,
@@ -138,22 +144,20 @@ export const useSwipeActions = ({
 
 // Left travel stops at the width of the action. Rightward drag past the
 // closed position does nothing — there is nothing revealed on that side.
-const clampOffset = (value: number): number => {
+const clampOffset = (value: number, actionWidth: number): number => {
   if (value > 0) {
     return 0;
+  } else {
+    return Math.max(value, -actionWidth);
   }
-
-  return Math.max(value, -ACTION_WIDTH);
 };
 
-const settle = (current: number): number => {
-  if (current <= -OPEN_THRESHOLD) {
+const settle = (current: number, actionWidth: number): number => {
+  if (current <= -actionWidth * OPEN_SHARE) {
     haptics.light();
 
-    return -ACTION_WIDTH;
+    return -actionWidth;
+  } else {
+    return 0;
   }
-
-  return 0;
 };
-
-export const SWIPE_ACTION_WIDTH = ACTION_WIDTH;

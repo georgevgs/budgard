@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import ArrowRight from 'lucide-react/dist/esm/icons/arrow-right';
 import Emoji3D from '@/common/components/common/Emoji3D/Emoji3D';
 import { formatCurrency } from '@/constants/utils';
+import { splitAmount } from '@/constants/splitAmount';
 import type { TodayStatus } from '@/pages/today/hooks/useTodayGuidance';
 import { BentoTile } from '@/common/components/bento';
 import type { TranslateFunction } from '@/constants/translate';
@@ -269,21 +270,4 @@ const resolveAriaLabel = (
   }
 
   return t('today.tile.slabAria', { label: resolveLabel(props, t), amount });
-};
-
-// The cents step back by size, never by opacity: white on the orange has no
-// contrast to spare. Splitting on the last separator rather than formatting
-// twice keeps every locale's grouping, currency position and decimal mark
-// exactly as Intl produced them.
-const splitAmount = (
-  amount: number,
-  currency: string,
-): { whole: string; fraction: string } => {
-  const text = formatCurrency(amount, currency);
-  const match = /^(.*)([.,]\d{2})(\D*)$/.exec(text);
-  if (!match) {
-    return { whole: text, fraction: '' };
-  }
-
-  return { whole: match[1], fraction: `${match[2]}${match[3]}` };
 };

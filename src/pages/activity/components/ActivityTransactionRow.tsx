@@ -45,16 +45,16 @@ export const ActivityTransactionRow = (props: ActivityTransactionRowProps) => {
       >
         {renderCategoryMark(transaction)}
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[0.9rem] font-medium leading-tight">
+          <span className="block truncate text-[0.9375rem] font-semibold leading-tight">
             {transaction.description}
           </span>
-          <span className="mt-0.5 block truncate text-[0.75rem] leading-tight text-muted-foreground">
+          <span className="mt-1 block truncate text-[0.8125rem] leading-tight text-muted-foreground">
             {renderCategoryName(transaction, t)}
           </span>
         </span>
         <span
           className={cn(
-            'shrink-0 text-[0.9rem] font-semibold tabular-nums',
+            'shrink-0 text-[0.9375rem] font-semibold tabular-nums',
             amount.tone,
           )}
           style={{ viewTransitionName: `tx-amount-${transaction.id}` }}
@@ -73,7 +73,7 @@ const renderCategoryMark = (transaction: Expense) => {
   return (
     <CategoryGlyph
       transaction={transaction}
-      className="h-10 w-10"
+      className="h-11 w-11 rounded-[0.875rem]"
       style={{ viewTransitionName: `tx-mark-${transaction.id}` }}
     />
   );

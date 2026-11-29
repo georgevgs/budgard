@@ -21,6 +21,7 @@ import { ReceiptViewer } from '@/pages/activity/components/ReceiptViewer';
 import { SplitExpenseDialog } from '@/pages/activity/components/SplitExpenseDialog';
 import { RefundExpenseDialog } from '@/pages/activity/components/RefundExpenseDialog';
 import type { Expense } from '@/types/Expense';
+import { canSplit } from '@/pages/activity/utils/splitEligibility';
 
 type ExpensesCardActionsProps = {
   expense: Expense;
@@ -166,19 +167,6 @@ const renderTemplateMenuItem = (
       {t('templates.saveAsTemplate')}
     </DropdownMenuItem>
   );
-};
-
-// Splitting rewrites the amount, so it follows the same rules as editing:
-// not for debt payments, recurring-generated rows, or refunds.
-const canSplit = (expense: Expense): boolean => {
-  if (expense.type === 'debt_payment' || expense.debt_id) {
-    return false;
-  }
-  if (expense.recurring_expense_id) {
-    return false;
-  }
-
-  return expense.amount > 0;
 };
 
 const canRefund = (expense: Expense): boolean => {

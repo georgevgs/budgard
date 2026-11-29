@@ -28,7 +28,7 @@ export const ActivityToolbar = ({
   filterPanel,
 }: ActivityToolbarProps) => {
   return (
-    <div className="adaptive-material sticky top-[env(safe-area-inset-top)] z-20 mt-3 space-y-2 bg-background/82 py-2 backdrop-blur-md">
+    <div className="adaptive-material sticky top-[env(safe-area-inset-top)] z-20 mt-3 space-y-4 bg-background/82 py-2 backdrop-blur-md">
       <ActivityFilters
         search={search}
         isSearchingAllTime={isSearchingAllTime}

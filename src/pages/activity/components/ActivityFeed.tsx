@@ -5,6 +5,8 @@ import { useInfiniteScroll } from '@/pages/activity/hooks/useInfiniteScroll';
 import { ActivityTransactionRow } from '@/pages/activity/components/ActivityTransactionRow';
 import { SwipeableRow } from '@/pages/activity/components/SwipeableRow';
 import { PendingHistoryNotice } from '@/pages/activity/components/PendingHistoryNotice';
+import { SplitExpenseDialog } from '@/pages/activity/components/SplitExpenseDialog';
+import { canSplit } from '@/pages/activity/utils/splitEligibility';
 import { groupExpensesByDate } from '@/pages/activity/utils/dateGrouping';
 import { useDateLocale } from '@/common/hooks/useDateLocale';
 import { formatCurrency } from '@/constants/utils';
@@ -32,6 +34,7 @@ export const ActivityFeed = (props: ActivityFeedProps) => {
   const { t } = useTranslation();
   const dateLocale = useDateLocale();
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [splitTarget, setSplitTarget] = useState<Expense | null>(null);
   const hasMore = visibleCount < props.transactions.length;
   // The list extends itself as it is hasScrolled. A "Show more" button asks the
   // user to keep confirming that they do, in fact, want to keep reading.
@@ -61,8 +64,14 @@ export const ActivityFeed = (props: ActivityFeedProps) => {
   }
 
   return (
-    <div className="space-y-4">
-      {groups.map((group) => renderGroup(group, props, t))}
+    <div className="space-y-6">
+      {groups.map((group) =>
+        renderGroup(group, props, (expense) => setSplitTarget(expense), t),
+      )}
+      <SwipeSplitDialog
+        expense={splitTarget}
+        onClose={() => setSplitTarget(null)}
+      />
       {renderPendingHistory(props.isHistoryPending)}
       <div ref={sentinelRef} aria-hidden="true" className="h-px" />
       {renderLoadMore(
@@ -79,7 +88,7 @@ const renderEmptyState = (props: ActivityFeedProps, t: TranslateFunction) => {
 
   return (
     <div
-      className="rounded-[1.625rem] border border-dashed border-border px-5 py-10 text-center sm:px-6 sm:py-12"
+      className="rounded-[1.5rem] border border-dashed border-border px-5 py-10 text-center sm:px-6 sm:py-12"
       role="status"
     >
       <p className="type-heading">{copy.title}</p>
@@ -142,6 +151,7 @@ type DateGroup = ReturnType<typeof groupExpensesByDate>[number];
 const renderGroup = (
   group: DateGroup,
   props: ActivityFeedProps,
+  onSplit: (expense: Expense) => void,
   t: TranslateFunction,
 ) => (
   <section
@@ -150,10 +160,10 @@ const renderGroup = (
     className="activity-day-group"
   >
     {/* Dates scroll with their group so they never float over transaction rows. */}
-    <div className="activity-day-header mb-1 flex items-baseline justify-between gap-3 px-1 py-1.5">
+    <div className="activity-day-header mb-1 flex items-baseline justify-between gap-3 pb-1">
       <h2
         id={`activity-${group.date}`}
-        className="text-sm font-semibold text-foreground"
+        className="text-sm font-[650] text-foreground"
       >
         {group.label}
       </h2>
@@ -166,9 +176,14 @@ const renderGroup = (
       {group.expenses.map((transaction) => (
         <SwipeableRow
           key={transaction.id}
+          canSplit={isSplittable(transaction)}
+          splitLabel={t('activity.splitTransaction', {
+            description: transaction.description,
+          })}
           deleteLabel={t('activity.deleteTransaction', {
             description: transaction.description,
           })}
+          onSplit={() => onSplit(transaction)}
           onDelete={() => deleteTransaction(transaction, props)}
         >
           <ActivityTransactionRow
@@ -185,6 +200,34 @@ const renderGroup = (
     </div>
   </section>
 );
+
+const isSplittable = (transaction: Expense): boolean =>
+  'income' !== transaction.type && canSplit(transaction);
+
+// One split sheet for the whole feed, opened from whichever row was swiped.
+const SwipeSplitDialog = ({
+  expense,
+  onClose,
+}: {
+  expense: Expense | null;
+  onClose: () => void;
+}) => {
+  if (null === expense) {
+    return null;
+  }
+
+  return (
+    <SplitExpenseDialog
+      expense={expense}
+      open
+      onOpenChange={(open) => {
+        if (false === open) {
+          onClose();
+        }
+      }}
+    />
+  );
+};
 
 const deleteTransaction = (transaction: Expense, props: ActivityFeedProps) => {
   if (transaction.type === 'income') {
@@ -206,7 +249,7 @@ const renderDayTotal = (group: DateGroup, currency: string) => {
   }
 
   return (
-    <span className="shrink-0 text-xs font-bold tabular-nums text-muted-foreground">
+    <span className="shrink-0 text-[0.8125rem] tabular-nums text-muted-foreground">
       −{formatCurrency(spent, currency)}
     </span>
   );

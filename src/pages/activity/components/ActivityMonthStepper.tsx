@@ -23,9 +23,9 @@ type ActivityMonthStepperProps = {
 
 // The detail control for one period option, so it only appears while that
 // option is chosen. Showing it under "last 30 days" would imply the month
-// still narrows the range, which it does not. Slimmer than a standalone
-// month picker on purpose — h-9 controls, no outer tile — now that it lives
-// inside the sticky toolbar rather than standing on its own row.
+// still narrows the range, which it does not. The month names the figures
+// under it and opens a picker, the two grey steppers on the right move it a
+// month at a time.
 export const ActivityMonthStepper = ({
   period,
   selectedMonth,
@@ -67,22 +67,12 @@ export const ActivityMonthStepper = ({
   };
 
   return (
-    <div className="flex items-center gap-1">
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={() => handleMonthChange('prev')}
-        className="h-9 w-9 shrink-0 rounded-full text-muted-foreground hover:text-foreground"
-        aria-label={t('navigation.previousMonth')}
-      >
-        <ChevronLeft className="h-4 w-4" />
-      </Button>
-
+    <div className="flex items-center justify-between gap-2">
       <Popover>
         <PopoverTrigger asChild>
           <Button
             variant="ghost"
-            className="h-9 flex-1 rounded-full text-xs font-semibold sm:text-sm"
+            className="-ml-2 h-11 rounded-full px-2 text-[0.9375rem] font-[650]"
             aria-label={t('navigation.selectMonth')}
           >
             {format(selectedDate, 'LLLL yyyy', { locale: dateLocale })}
@@ -96,15 +86,26 @@ export const ActivityMonthStepper = ({
         />
       </Popover>
 
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={() => handleMonthChange('next')}
-        className="h-9 w-9 shrink-0 rounded-full text-muted-foreground hover:text-foreground"
-        aria-label={t('navigation.nextMonth')}
-      >
-        <ChevronRight className="h-4 w-4" />
-      </Button>
+      <div className="flex shrink-0 gap-1">
+        <Button
+          variant="secondary"
+          size="icon"
+          onClick={() => handleMonthChange('prev')}
+          className="size-11 rounded-full"
+          aria-label={t('navigation.previousMonth')}
+        >
+          <ChevronLeft className="size-4.5" />
+        </Button>
+        <Button
+          variant="secondary"
+          size="icon"
+          onClick={() => handleMonthChange('next')}
+          className="size-11 rounded-full"
+          aria-label={t('navigation.nextMonth')}
+        >
+          <ChevronRight className="size-4.5" />
+        </Button>
+      </div>
     </div>
   );
 };
