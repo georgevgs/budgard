@@ -5,7 +5,12 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { buildInlineHeadScript } from '../../boot/inlineHeadScript';
-import { AA_LARGE, AA_TEXT, apcaContrast, contrastRatio } from '@/design/contrast';
+import {
+  AA_LARGE,
+  AA_TEXT,
+  apcaContrast,
+  contrastRatio,
+} from '@/design/contrast';
 import { buildManifestColors, buildTokensCss, hslToHex } from '../generate';
 import { accent, dataColors, neutral, status, type Swatch } from '../palette';
 import {
