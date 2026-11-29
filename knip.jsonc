@@ -40,6 +40,9 @@
   // duplicate export on purpose; the reasoning is at the top of the file.
   "ignore": [
     "src/config/realtimeStub.ts",
+    // Contrast calculations validate token pairs in tests; they are not
+    // browser code. Keep this independent validation implementation.
+    "src/design/contrast.ts",
   ],
 
   "ignoreDependencies": [
