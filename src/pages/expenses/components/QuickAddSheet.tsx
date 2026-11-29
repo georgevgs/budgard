@@ -6,6 +6,7 @@ import { AmountKeypad } from '@/common/components/common/AmountKeypad';
 import { QuickAddCategories } from '@/common/components/common/QuickAddCategories';
 import { QuickAddName } from '@/common/components/common/QuickAddName';
 import { QuickAddTemplates } from '@/pages/expenses/components/QuickAddTemplates';
+import QuickAddImpact from '@/pages/expenses/components/QuickAddImpact/QuickAddImpact';
 import { OnDemandData } from '@/common/components/onDemandData/OnDemandData';
 import { QuickReceiptScanAction } from '@/pages/expenses/components/QuickReceiptScanAction';
 import { useQuickAddDraft } from '@/common/hooks/useQuickAddDraft';
@@ -97,6 +98,7 @@ export const QuickAddSheet = ({
               className="caret-blink h-[0.8em] w-[3px] shrink-0 rounded-[2px] bg-primary"
             />
           </p>
+          <QuickAddImpact amount={draft.pad.amount} currency={draft.currency} />
 
           {renderTemplates(open, onUseTemplate, onClose)}
 

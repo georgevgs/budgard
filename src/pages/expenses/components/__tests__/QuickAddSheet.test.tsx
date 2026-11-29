@@ -56,6 +56,12 @@ vi.mock('@/common/contexts/DataContext', () => ({
   useTemplatesData: () => [],
 }));
 
+// The impact chip reads the month's position, which this suite does not
+// model. It has its own tests.
+vi.mock('@/pages/expenses/components/QuickAddImpact/QuickAddImpact', () => ({
+  default: () => null,
+}));
+
 vi.mock('@/common/hooks/dataOps/useTemplateOps', () => ({
   useTemplateOps: () => ({ handleTemplateDelete: vi.fn() }),
 }));

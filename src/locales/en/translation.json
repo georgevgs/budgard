@@ -411,7 +411,9 @@
       "moreDetails": "More details",
       "namePlaceholder": "What was it for?",
       "nameLabel": "Description (optional)",
-      "saveHint": "Add an amount to save"
+      "saveHint": "Add an amount to save",
+      "impactLeft": "{{amount}} left for today after this",
+      "impactOver": "{{amount}} over today's allowance"
     },
     "pad": {
       "backspace": "Delete",
