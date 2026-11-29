@@ -47,13 +47,14 @@ test.describe('charts', () => {
       expect(label ?? '').not.toBe('');
     }
 
-    // No path may contain NaN — the signature of a broken scale.
-    const paths = await app
-      .locator('svg[role="img"] path')
-      .evaluateAll((nodes) =>
-        nodes.map((node) => node.getAttribute('d') ?? ''),
-      );
-    expect(paths.length).toBeGreaterThan(0);
+    // No path may contain NaN, the signature of a broken scale. The
+    // six-month card draws bars only and paints first, so wait for the
+    // lazily loaded year chart, which draws paths, before reading them.
+    const pathLocator = app.locator('svg[role="img"] path');
+    await expect.poll(() => pathLocator.count()).toBeGreaterThan(0);
+    const paths = await pathLocator.evaluateAll((nodes) =>
+      nodes.map((node) => node.getAttribute('d') ?? ''),
+    );
     expect(paths.filter((d) => d.includes('NaN'))).toEqual([]);
 
     expect(errors).toEqual([]);

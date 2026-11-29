@@ -1361,7 +1361,7 @@
     "sixMonths": {
       "title": "Last 6 months",
       "average": "Avg {{amount}}",
-      "aria": "Spending over the last six months. {{month}} so far: {{amount}}. Six-month average: {{average}}"
+      "aria": "The last six months of spending. {{month}} so far: {{amount}}. Six-month average: {{average}}"
     },
     "whereItWent": {
       "all": "All categories"
