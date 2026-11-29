@@ -176,8 +176,10 @@ constrain new work:
 
 - **There is no persistent header.** Every screen draws its own via `PageHeader`,
   which decides the back button **from the route** — a screen cannot ship without
-  a way out by forgetting to pass one. `TopScrim` keeps the status-bar strip
-  legible while content scrolls under it.
+  a way out by forgetting to pass one. The one frosted strip
+  under the status bar (`body::before` in `index.css`) keeps the clock legible
+  while content scrolls under it, and fades out rather than ending on a hard
+  edge.
 - Today and Trends are bento grids: two columns, one full-span slab, half tiles
   below. Tones: `plain` / `slab` / `ink` / `ghost` / `bare`. At most
   one `slab` and one `ink` per screen — a second of either flattens the first.

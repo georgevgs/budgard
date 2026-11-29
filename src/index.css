@@ -329,7 +329,10 @@
     user-select: none;
   }
 
-  /* Frosted glass status bar overlay for iOS standalone */
+  /* The one frosted strip under the status bar, on every screen. There is no
+     app bar, so content scrolls up under the clock. The strip runs a fifth
+     past the inset and fades out there, a hard edge cut a line of text in
+     half. Zero height in a browser tab, where the inset is zero. */
   @supports (padding-top: env(safe-area-inset-top)) {
     body::before {
       content: '';
@@ -337,10 +340,12 @@
       top: 0;
       left: 0;
       right: 0;
-      height: env(safe-area-inset-top);
-      background: hsl(var(--background) / 0.7);
+      height: calc(env(safe-area-inset-top) * 1.2);
+      background: hsl(var(--background) / 0.8);
       -webkit-backdrop-filter: saturate(180%) blur(20px);
       backdrop-filter: saturate(180%) blur(20px);
+      -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent);
+      mask-image: linear-gradient(to bottom, #000 80%, transparent);
       z-index: 9999;
       pointer-events: none;
     }

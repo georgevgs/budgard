@@ -76,8 +76,10 @@ Two rules hold it together:
 - Avoid dense layouts — prefer whitespace
 - There is no app bar. Every screen draws its own header via `PageHeader`,
   which decides the back button from the route — a screen cannot ship without
-  a way out by forgetting to pass one. `TopScrim` keeps the status-bar strip
-  legible while content scrolls under it.
+  a way out by forgetting to pass one. The one frosted strip
+  under the status bar (`body::before` in `index.css`) keeps the clock legible
+  while content scrolls under it, and fades out rather than ending on a hard
+  edge.
 - Mobile dialogs are bottom sheets and use their handle or draggable header to
   swipe closed. The shared top-right close button is hidden below `sm` and
   remains visible on desktop, where drag dismissal is disabled. A committed
