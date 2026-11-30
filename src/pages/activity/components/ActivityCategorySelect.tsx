@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import Shapes from 'lucide-react/dist/esm/icons/shapes';
-import { CategoryIcon } from '@/common/components/common/CategoryIcon';
+import CategoryIcon from '@/common/components/common/CategoryIcon/CategoryIcon';
 import {
   Select,
   SelectContent,
@@ -76,7 +76,7 @@ const renderCategoryMark = (category: Category) => {
       className="flex h-6 w-6 items-center justify-center object-tile rounded-[32%]"
       aria-hidden="true"
     >
-      <CategoryIcon icon={category.icon} className="h-[68%] w-[68%]" />
+      <CategoryIcon category={category} className="h-[68%] w-[68%]" />
     </span>
   );
 };

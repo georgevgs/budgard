@@ -292,7 +292,6 @@ const buildCategoryRows = (
     rows.push({
       id: category.id,
       name: category.name,
-      color: category.color,
       icon: category.icon ?? null,
       cap: budget.monthly_amount,
       spent,

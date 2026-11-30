@@ -1,5 +1,5 @@
 import { format, parseISO } from 'date-fns';
-import { CategoryIcon } from '@/common/components/common/CategoryIcon';
+import CategoryIcon from '@/common/components/common/CategoryIcon/CategoryIcon';
 import { cn } from '@/constants/utils';
 import { describeAmount } from '@/constants/transactionAmount';
 import { useDateLocale } from '@/common/hooks/useDateLocale';
@@ -34,7 +34,7 @@ export const TransactionHero = ({
         aria-hidden="true"
       >
         <CategoryIcon
-          icon={getCategoryIconOrNull(transaction)}
+          category={transaction.category}
           className="h-[68%] w-[68%]"
         />
       </span>
@@ -60,12 +60,4 @@ const resolveKind = (isIncome: boolean): 'expense' | 'income' => {
   }
 
   return 'expense';
-};
-
-const getCategoryIconOrNull = (transaction: Expense): string | null => {
-  if (null === transaction.category || undefined === transaction.category) {
-    return null;
-  }
-
-  return transaction.category.icon;
 };

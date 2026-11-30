@@ -8,12 +8,12 @@ import {
   FormMessage,
 } from '@/common/ui/form';
 import { Popover, PopoverContent, PopoverTrigger } from '@/common/ui/popover';
+import CategoryIcon from '@/common/components/common/CategoryIcon/CategoryIcon';
 import { Button } from '@/common/ui/button';
 import { Input } from '@/common/ui/input';
 import { cn } from '@/constants/utils';
 import {
   renderCategoryButtonContent,
-  renderCategoryDot,
   renderBottomAction,
 } from '@/pages/income/utils/incomeFormHelpers';
 import type { UseIncomeCategoryPickerReturn } from '@/pages/income/hooks/useIncomeCategoryPicker';
@@ -107,7 +107,7 @@ export const IncomeCategoryField = ({
                     className="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent focus-visible:outline-none focus-visible:bg-accent text-left"
                     onClick={() => picker.handleCategorySelect(category.id)}
                   >
-                    {renderCategoryDot(category)}
+                    <CategoryIcon category={category} />
                     {category.name}
                   </button>
                 ))}

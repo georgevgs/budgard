@@ -1,9 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import Settings2 from 'lucide-react/dist/esm/icons/settings-2';
-import { CategoryIcon } from '@/common/components/common/CategoryIcon';
+import CategoryIcon from '@/common/components/common/CategoryIcon/CategoryIcon';
 import { Button } from '@/common/ui/button';
 import { formatCurrency, cn } from '@/constants/utils';
-import { getColorFill } from '@/constants/categoryColor';
 import type { TranslateFunction } from '@/constants/translate';
 
 const WARNING_THRESHOLD = 80;
@@ -12,7 +11,6 @@ const EXCEEDED_THRESHOLD = 100;
 export type BudgetCategoryRow = {
   id: string;
   name: string;
-  color: string;
   icon: string | null;
   cap: number;
   spent: number;
@@ -111,7 +109,12 @@ const CategoryBudgetRow = ({
 
   return (
     <div className="flex items-center gap-3.5 py-2">
-      <CategoryMark row={row} />
+      <span
+        className="object-tile flex size-11 shrink-0 items-center justify-center rounded-[0.875rem]"
+        aria-hidden="true"
+      >
+        <CategoryIcon category={row} className="size-7" />
+      </span>
       <span className="flex min-w-0 flex-1 flex-col gap-2.5">
         <span className="flex items-center justify-between gap-2">
           <span className="flex min-w-0 items-center gap-2">
@@ -186,27 +189,6 @@ const StatusBadge = ({
     );
   } else {
     return null;
-  }
-};
-
-const CategoryMark = ({ row }: { row: BudgetCategoryRow }) => {
-  if (null !== row.icon && '' !== row.icon) {
-    return (
-      <span
-        className="object-tile flex size-11 shrink-0 items-center justify-center rounded-[0.875rem]"
-        aria-hidden="true"
-      >
-        <CategoryIcon icon={row.icon} className="size-7" />
-      </span>
-    );
-  } else {
-    return (
-      <span
-        className="size-2 shrink-0 rounded-full"
-        style={{ backgroundColor: getColorFill(row.color) }}
-        aria-hidden="true"
-      />
-    );
   }
 };
 

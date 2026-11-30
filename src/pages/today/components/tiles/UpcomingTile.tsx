@@ -1,11 +1,10 @@
 import { differenceInCalendarDays, format } from 'date-fns';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { CategoryIcon } from '@/common/components/common/CategoryIcon';
+import CategoryIcon from '@/common/components/common/CategoryIcon/CategoryIcon';
 import { useDateLocale } from '@/common/hooks/useDateLocale';
 import { formatCurrency } from '@/constants/utils';
 import type { TranslateFunction } from '@/constants/translate';
-import type { RecurringExpense } from '@/types/RecurringExpense';
 import type {
   UpcomingBills,
   UpcomingEntry,
@@ -78,7 +77,7 @@ const UpcomingCard = ({
           className="object-tile flex h-24 items-center justify-center rounded-[1.125rem]"
         >
           <CategoryIcon
-            icon={getCategoryIconOrNull(entry.item)}
+            category={entry.item.category}
             className="object-press size-14 drop-shadow-[0_8px_10px_hsl(0_0%_0%/0.14)]"
           />
         </span>
@@ -114,13 +113,5 @@ const describeDay = (
     return t('today.upcoming.tomorrow');
   } else {
     return format(date, 'EEEE', { locale: dateLocale });
-  }
-};
-
-const getCategoryIconOrNull = (item: RecurringExpense): string | null => {
-  if (undefined === item.category) {
-    return null;
-  } else {
-    return item.category.icon;
   }
 };

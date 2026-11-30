@@ -3,7 +3,7 @@ import Plus from 'lucide-react/dist/esm/icons/plus';
 import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left';
 import Pencil from 'lucide-react/dist/esm/icons/pencil';
 import Trash2 from 'lucide-react/dist/esm/icons/trash-2';
-import { CategoryIcon } from '@/common/components/common/CategoryIcon';
+import CategoryIcon from '@/common/components/common/CategoryIcon/CategoryIcon';
 import { Button } from '@/common/ui/button';
 import type { TranslateFunction } from '@/constants/translate';
 import {
@@ -17,7 +17,6 @@ import { useCategoryManager } from '@/common/components/categories/hooks/useCate
 import { useDataConfig } from '@/common/contexts/DataContext';
 import type { Category, CategoryType } from '@/types/Category';
 import { CategoryForm } from '@/common/components/categories/CategoryForm';
-import { getColorFill } from '@/constants/categoryColor';
 import Emoji3D from '@/common/components/common/Emoji3D/Emoji3D';
 
 type CategoryManagerProps = {
@@ -200,7 +199,9 @@ const renderCategoryList = (
     <div className="divide-y divide-border/30">
       {categories.map((category) => (
         <div key={category.id} className="flex items-center gap-2.5 py-2 group">
-          {renderCategoryIndicator(category)}
+          <span className="object-tile flex h-7 w-7 shrink-0 items-center justify-center rounded-[32%]">
+            <CategoryIcon category={category} className="h-[68%] w-[68%]" />
+          </span>
           <span className="flex-1 text-sm font-medium truncate min-w-0">
             {category.name}
           </span>
@@ -254,21 +255,4 @@ const renderEmptyHelp = (type: CategoryType, t: TranslateFunction) => {
   }
 
   return t('categories.emptyHelp');
-};
-
-const renderCategoryIndicator = (category: Category) => {
-  if (category.icon) {
-    return (
-      <div className="flex h-7 w-7 shrink-0 items-center justify-center object-tile rounded-[32%]">
-        <CategoryIcon icon={category.icon} className="h-[68%] w-[68%]" />
-      </div>
-    );
-  }
-
-  return (
-    <div
-      className="w-2.5 h-2.5 rounded-full shrink-0"
-      style={{ backgroundColor: getColorFill(category.color) }}
-    />
-  );
 };

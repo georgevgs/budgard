@@ -1,7 +1,7 @@
 import { parseISO } from 'date-fns';
 import Plus from 'lucide-react/dist/esm/icons/plus';
 import Settings2 from 'lucide-react/dist/esm/icons/settings-2';
-import { CategoryIcon } from '@/common/components/common/CategoryIcon';
+import CategoryIcon from '@/common/components/common/CategoryIcon/CategoryIcon';
 import { amountToInput } from '@/constants/utils';
 import type { TranslateFunction } from '@/constants/translate';
 import {
@@ -10,7 +10,6 @@ import {
 } from '@/constants/transactionAmount';
 import type { Expense } from '@/types/Expense';
 import type { Category } from '@/types/Category';
-import { getColorFill } from '@/constants/categoryColor';
 
 export const getInitialAmount = (
   income: Expense | undefined,
@@ -75,23 +74,9 @@ export const renderCategoryButtonContent = (
 
   return (
     <span className="flex items-center gap-2">
-      {renderCategoryDot(category)}
+      <CategoryIcon category={category} />
       {category.name}
     </span>
-  );
-};
-
-export const renderCategoryDot = (category: Category) => {
-  if (category.icon) {
-    return <CategoryIcon icon={category.icon} />;
-  }
-
-  return (
-    <div
-      className="w-3 h-3 rounded-full shrink-0"
-      style={{ backgroundColor: getColorFill(category.color) }}
-      aria-hidden="true"
-    />
   );
 };
 

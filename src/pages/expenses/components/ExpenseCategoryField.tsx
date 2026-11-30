@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/common/ui/select';
-import { renderCategoryIndicator } from '@/constants/expensesFormHelpers';
+import CategoryIcon from '@/common/components/common/CategoryIcon/CategoryIcon';
 import type { Category } from '@/types/Category';
 import type { ExpenseFormData } from '@/pages/expenses/validations';
 
@@ -71,7 +71,7 @@ export const ExpenseCategoryField = ({
               {categories.map((category) => (
                 <SelectItem key={category.id} value={category.id}>
                   <div className="flex items-center gap-2">
-                    {renderCategoryIndicator(category)}
+                    <CategoryIcon category={category} />
                     {category.name}
                   </div>
                 </SelectItem>

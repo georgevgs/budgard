@@ -1,6 +1,6 @@
 import { parseISO } from 'date-fns';
 import Tag from 'lucide-react/dist/esm/icons/tag';
-import { CategoryIcon } from '@/common/components/common/CategoryIcon';
+import CategoryIcon from '@/common/components/common/CategoryIcon/CategoryIcon';
 import { amountToInput } from '@/constants/utils';
 import type { TranslateFunction } from '@/constants/translate';
 import {
@@ -8,8 +8,6 @@ import {
   resolveSourceCurrency,
 } from '@/constants/transactionAmount';
 import type { Expense } from '@/types/Expense';
-import type { Category, EmbeddedCategory } from '@/types/Category';
-import { getColorFill } from '@/constants/categoryColor';
 
 export const getInitialAmount = (
   expense: Expense | undefined,
@@ -132,36 +130,9 @@ export const renderSuggestionMeta = (suggestion: Expense) => {
 
   return (
     <span className="flex items-center gap-1.5 shrink-0 text-xs text-muted-foreground">
-      {renderSuggestionIcon(suggestion.category)}
+      <CategoryIcon category={suggestion.category} className="h-3.5 w-3.5" />
       {suggestion.category.name}
     </span>
-  );
-};
-
-const renderSuggestionIcon = (category: EmbeddedCategory) => {
-  if (category.icon) {
-    return <CategoryIcon icon={category.icon} className="h-3.5 w-3.5" />;
-  }
-
-  return (
-    <span
-      className="w-2 h-2 rounded-full"
-      style={{ backgroundColor: getColorFill(category.color) }}
-    />
-  );
-};
-
-export const renderCategoryIndicator = (category: Category) => {
-  if (category.icon) {
-    return <CategoryIcon icon={category.icon} />;
-  }
-
-  return (
-    <div
-      className="w-3 h-3 rounded-full shrink-0"
-      style={{ backgroundColor: getColorFill(category.color) }}
-      aria-hidden="true"
-    />
   );
 };
 

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { CategoryIcon } from '@/common/components/common/CategoryIcon';
+import Emoji3D from '@/common/components/common/Emoji3D/Emoji3D';
 import { Button } from '@/common/ui/button';
 import { cn } from '@/constants/utils';
 import type { TranslateFunction } from '@/constants/translate';
@@ -67,7 +67,7 @@ export const CategoryIconPicker = ({
               renderIconButtonState(value === emoji),
             )}
           >
-            <CategoryIcon icon={emoji} />
+            <Emoji3D emoji={emoji} className="h-4 w-4" />
           </button>
         ))}
       </div>

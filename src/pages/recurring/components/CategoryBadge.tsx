@@ -2,7 +2,7 @@ import type { ReactElement, CSSProperties } from 'react';
 import { cn } from '@/constants/utils.ts';
 import type { EmbeddedCategory } from '@/types/Category.ts';
 import { getColorDiscStyle } from '@/constants/categoryColor';
-import { CategoryIcon } from '@/common/components/common/CategoryIcon';
+import CategoryIcon from '@/common/components/common/CategoryIcon/CategoryIcon';
 
 type CategoryBadgeProps = {
   category: EmbeddedCategory;
@@ -27,7 +27,7 @@ export const CategoryBadge = ({
       )}
       style={getBadgeStyle(category.color)}
     >
-      <CategoryIcon icon={category.icon} className="h-3.5 w-3.5" />
+      <CategoryIcon category={category} className="h-3.5 w-3.5" />
       {category.name}
     </div>
   );

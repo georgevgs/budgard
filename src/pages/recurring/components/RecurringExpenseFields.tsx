@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { UseFormReturn } from 'react-hook-form';
 import { Input } from '@/common/ui/input';
-import { CategoryIcon } from '@/common/components/common/CategoryIcon';
+import CategoryIcon from '@/common/components/common/CategoryIcon/CategoryIcon';
 import { CurrencyInput } from '@/common/ui/currency-input';
 import { Label } from '@/common/ui/label';
 import {
@@ -19,7 +19,6 @@ import {
 } from '@/common/ui/select';
 import type { RecurringExpenseFormData } from '@/pages/recurring/validations';
 import type { Category } from '@/types/Category';
-import { getColorFill } from '@/constants/categoryColor';
 
 type RecurringExpenseFieldsProps = {
   form: UseFormReturn<RecurringExpenseFormData>;
@@ -89,7 +88,7 @@ export const RecurringExpenseFields = ({
                 {categories.map((category) => (
                   <SelectItem key={category.id} value={category.id}>
                     <div className="flex items-center gap-2">
-                      {renderCategoryIcon(category)}
+                      <CategoryIcon category={category} />
                       {category.name}
                     </div>
                   </SelectItem>
@@ -101,21 +100,5 @@ export const RecurringExpenseFields = ({
         )}
       />
     </>
-  );
-};
-
-const renderCategoryIcon = (category: {
-  icon?: string | null;
-  color: string;
-}) => {
-  if (category.icon) {
-    return <CategoryIcon icon={category.icon} />;
-  }
-
-  return (
-    <div
-      className="w-3 h-3 rounded-full shrink-0"
-      style={{ backgroundColor: getColorFill(category.color) }}
-    />
   );
 };

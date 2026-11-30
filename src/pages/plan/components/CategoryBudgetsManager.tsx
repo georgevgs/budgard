@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import Loader2 from 'lucide-react/dist/esm/icons/loader-2';
 import FolderOpen from 'lucide-react/dist/esm/icons/folder-open';
 import X from 'lucide-react/dist/esm/icons/x';
-import { CategoryIcon } from '@/common/components/common/CategoryIcon';
+import CategoryIcon from '@/common/components/common/CategoryIcon/CategoryIcon';
 import { Button } from '@/common/ui/button';
 import { Input } from '@/common/ui/input';
 import type { TranslateFunction } from '@/constants/translate';
@@ -20,7 +20,6 @@ import {
   type CategoryBudgetTotals,
 } from '@/pages/plan/hooks/useCategoryBudgetDrafts';
 import type { Category } from '@/types/Category';
-import { getColorFill } from '@/constants/categoryColor';
 
 type CategoryBudgetsManagerProps = {
   isOpen: boolean;
@@ -240,7 +239,9 @@ const renderCategoryRow = (
 
   return (
     <div key={category.id} className="flex items-center gap-3 py-2.5">
-      {renderCategoryIndicator(category)}
+      <span className="object-tile flex h-7 w-7 shrink-0 items-center justify-center rounded-[32%]">
+        <CategoryIcon category={category} className="h-[68%] w-[68%]" />
+      </span>
       <span className="flex-1 text-sm font-medium truncate min-w-0">
         {category.name}
       </span>
@@ -314,23 +315,6 @@ const renderEmptyState = (t: TranslateFunction) => {
         {t('budget.categoryBudgets.noCategoriesHelp')}
       </p>
     </div>
-  );
-};
-
-const renderCategoryIndicator = (category: Category) => {
-  if (category.icon) {
-    return (
-      <div className="flex h-7 w-7 shrink-0 items-center justify-center object-tile rounded-[32%]">
-        <CategoryIcon icon={category.icon} className="h-[68%] w-[68%]" />
-      </div>
-    );
-  }
-
-  return (
-    <div
-      className="w-2.5 h-2.5 rounded-full shrink-0"
-      style={{ backgroundColor: getColorFill(category.color) }}
-    />
   );
 };
 

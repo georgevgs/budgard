@@ -10,7 +10,6 @@ const row = (
 ): BudgetCategoryRow => ({
   id: 'c1',
   name: 'Food',
-  color: '#000000',
   icon: null,
   cap: 100,
   spent: 50,
@@ -50,8 +49,8 @@ describe('BudgetCategorySection', () => {
     expect(onManage).toHaveBeenCalledOnce();
   });
 
-  it('renders one row per cap with the category name', () => {
-    render(
+  it('renders category names and automatic icons for saved caps', () => {
+    const { container } = render(
       <BudgetCategorySection
         totalCategoryCount={2}
         rows={[
@@ -65,6 +64,12 @@ describe('BudgetCategorySection', () => {
 
     expect(screen.getByText('Food')).toBeInTheDocument();
     expect(screen.getByText('Transport')).toBeInTheDocument();
+    expect(
+      container.querySelector('img[src*="hamburger"]'),
+    ).toBeInTheDocument();
+    expect(
+      container.querySelector('img[src*="automobile"]'),
+    ).toBeInTheDocument();
   });
 
   // Budget status is ink and words, never orange or red: design/glass

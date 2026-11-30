@@ -1,13 +1,12 @@
 import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/common/ui/button';
-import { CategoryIcon } from '@/common/components/common/CategoryIcon';
+import CategoryIcon from '@/common/components/common/CategoryIcon/CategoryIcon';
 import { TemplateDeleteDialog } from '@/pages/expenses/components/TemplateDeleteDialog';
 import X from 'lucide-react/dist/esm/icons/x';
 import { cn, formatCurrency } from '@/constants/utils';
 import type { TranslateFunction } from '@/constants/translate';
 import type { ExpenseTemplate } from '@/types/ExpenseTemplate';
-import { getColorFill } from '@/constants/categoryColor';
 
 type TemplatesBarProps = {
   templates: ExpenseTemplate[];
@@ -144,21 +143,12 @@ const getTemplatesListClass = (isManaging: boolean): string | undefined => {
 };
 
 const renderCategoryIndicator = (template: ExpenseTemplate) => {
-  if (!template.category) {
+  const category = template.category;
+  if (undefined === category || null === category) {
     return null;
   }
 
-  if (template.category.icon) {
-    return <CategoryIcon icon={template.category.icon} />;
-  }
-
-  return (
-    <div
-      className="w-2.5 h-2.5 rounded-full shrink-0"
-      style={{ backgroundColor: getColorFill(template.category.color) }}
-      aria-hidden="true"
-    />
-  );
+  return <CategoryIcon category={category} />;
 };
 
 const renderDeleteButton = (

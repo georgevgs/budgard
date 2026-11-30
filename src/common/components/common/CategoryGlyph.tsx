@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { CategoryIcon } from '@/common/components/common/CategoryIcon';
+import CategoryIcon from '@/common/components/common/CategoryIcon/CategoryIcon';
 import { cn } from '@/constants/utils';
 import type { Expense } from '@/types/Expense';
 
@@ -41,17 +41,9 @@ export const CategoryGlyph = ({
       style={style}
     >
       <CategoryIcon
-        icon={getCategoryIconOrNull(transaction)}
+        category={transaction.category}
         className="h-[68%] w-[68%]"
       />
     </span>
   );
-};
-
-const getCategoryIconOrNull = (transaction: Expense): string | null => {
-  if (null === transaction.category || undefined === transaction.category) {
-    return null;
-  }
-
-  return transaction.category.icon;
 };

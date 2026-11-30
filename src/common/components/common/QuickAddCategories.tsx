@@ -1,4 +1,4 @@
-import { CategoryIcon } from '@/common/components/common/CategoryIcon';
+import CategoryIcon from '@/common/components/common/CategoryIcon/CategoryIcon';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/constants/utils';
 import { haptics } from '@/constants/haptics';
@@ -51,7 +51,7 @@ export const QuickAddCategories = ({
             chipTone(category.id === selectedId),
           )}
         >
-          <CategoryIcon icon={category.icon} className="size-7" />
+          <CategoryIcon category={category} className="size-7" />
           {category.name}
         </button>
       ))}

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left';
 import Check from 'lucide-react/dist/esm/icons/check';
 import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right';
-import { CategoryIcon } from '@/common/components/common/CategoryIcon';
+import Emoji3D from '@/common/components/common/Emoji3D/Emoji3D';
 import { Button } from '@/common/ui/button';
 import {
   DialogDescription,
@@ -71,7 +71,7 @@ export const OnboardingCategoriesStep = ({
                   'border-border/50 bg-card text-muted-foreground hover:border-border',
               )}
             >
-              <CategoryIcon icon={cat.icon} />
+              <Emoji3D emoji={cat.icon} className="h-4 w-4" />
               <span className="flex-1 text-left">
                 {t(`onboarding.presetCategories.${cat.nameKey}`)}
               </span>
