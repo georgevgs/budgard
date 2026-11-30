@@ -63,7 +63,7 @@ const resolveKind = (isIncome: boolean): 'expense' | 'income' => {
 };
 
 const getCategoryIconOrNull = (transaction: Expense): string | null => {
-  if (undefined === transaction.category) {
+  if (null === transaction.category || undefined === transaction.category) {
     return null;
   }
 

@@ -16,6 +16,35 @@ test.describe('transaction detail', () => {
     ).toBeVisible();
   });
 
+  test('shows an uncategorized expense in Activity, its details, and Today', async ({
+    app,
+    data,
+  }) => {
+    data.expenses = data.expenses.map((transaction) => {
+      if ('exp-1' === transaction.id) {
+        return { ...transaction, category_id: null };
+      } else {
+        return transaction;
+      }
+    });
+
+    await app.goto('/activity');
+    const expense = app.getByRole('link', { name: /open weekly shop/i });
+    await expect(expense.getByText('Uncategorized')).toBeVisible();
+    await expense.click();
+
+    await expect(app).toHaveURL(/\/t\/exp-1$/);
+    await expect(
+      app.getByRole('heading', { name: 'Weekly shop' }),
+    ).toBeVisible();
+    await expect(
+      app.getByText('Uncategorized').filter({ visible: true }),
+    ).toBeVisible();
+
+    await app.goto('/today');
+    await expect(expense).toBeVisible();
+  });
+
   test('saves a note when the field loses focus', async ({ app, data }) => {
     await app.goto('/t/exp-1');
 

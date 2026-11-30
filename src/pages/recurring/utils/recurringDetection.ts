@@ -115,7 +115,7 @@ const buildSuggestion = (unsorted: Expense[]): RecurringSuggestion | null => {
     frequency: cadence.frequency,
     type,
     categoryId: latest.category_id ?? null,
-    category: latest.category,
+    category: latest.category ?? undefined,
     nextDate: calculateNextDate(latest.date, cadence.frequency),
     occurrences: transactions.length,
   };

@@ -52,23 +52,23 @@ const collectTags = (transaction: Expense): EmbeddedTag[] => {
 };
 
 const renderCategory = (transaction: Expense, t: TranslateFunction) => {
-  const name = transaction.category?.name;
-  if (!name) {
+  const { category } = transaction;
+  if (undefined !== category && null !== category && '' !== category.name) {
+    return (
+      <span
+        className="rounded-full px-3 py-1 text-xs font-medium"
+        style={getColorDiscStyle(category.color)}
+      >
+        {category.name}
+      </span>
+    );
+  } else {
     return (
       <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
         {t('activity.uncategorized')}
       </span>
     );
   }
-
-  return (
-    <span
-      className="rounded-full px-3 py-1 text-xs font-medium"
-      style={getColorDiscStyle(getCategoryColorOrNull(transaction))}
-    >
-      {name}
-    </span>
-  );
 };
 
 // The one piece of state on this screen that changes what every other screen
@@ -85,12 +85,4 @@ const renderExcludedBadge = (isExcluded: boolean, t: TranslateFunction) => {
       {t('transaction.excludedBadge')}
     </span>
   );
-};
-
-const getCategoryColorOrNull = (transaction: Expense): string | null => {
-  if (undefined === transaction.category) {
-    return null;
-  }
-
-  return transaction.category.color;
 };

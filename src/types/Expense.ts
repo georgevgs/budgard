@@ -37,7 +37,7 @@ export type Expense = {
   // the refund dialog cap against what is still refundable rather than
   // against the original amount every time.
   refunded_expense_id?: string | null;
-  category?: EmbeddedCategory;
+  category?: EmbeddedCategory | null;
   // Primary tag (the free tier's single tag). Additional tags — Pro only —
   // arrive flattened from the expense_tags join table.
   tag?: EmbeddedTag;
