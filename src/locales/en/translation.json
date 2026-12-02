@@ -347,9 +347,9 @@
     "deleteTitle": "Delete income",
     "deleteConfirmation": "Are you sure you want to delete this income entry?",
     "amountLabel": "Amount",
-    "descriptionLabel": "Source",
+    "descriptionLabel": "Description",
     "descriptionPlaceholder": "e.g. Monthly salary",
-    "categoryLabel": "Category",
+    "categoryLabel": "Source",
     "selectCategory": "Select a source",
     "noCategory": "No source",
     "searchOrCreateCategory": "Search or create source...",
@@ -1218,8 +1218,7 @@
       "features": "Features",
       "pricing": "Pricing",
       "faq": "FAQ",
-      "signIn": "Sign in",
-      "getStarted": "Get started"
+      "signIn": "Sign in"
     },
     "hero": {
       "eyebrow": "A calmer money app",

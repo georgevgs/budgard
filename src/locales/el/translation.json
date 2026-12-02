@@ -347,9 +347,9 @@
     "deleteTitle": "Διαγραφή Εσόδου",
     "deleteConfirmation": "Σίγουρα θέλετε να διαγράψετε αυτό το έσοδο;",
     "amountLabel": "Ποσό",
-    "descriptionLabel": "Πηγή",
+    "descriptionLabel": "Περιγραφή",
     "descriptionPlaceholder": "π.χ. Μηνιαίος μισθός",
-    "categoryLabel": "Κατηγορία",
+    "categoryLabel": "Πηγή",
     "selectCategory": "Επιλέξτε πηγή",
     "noCategory": "Χωρίς πηγή",
     "searchOrCreateCategory": "Αναζήτηση ή δημιουργία πηγής...",
@@ -1218,8 +1218,7 @@
       "features": "Δυνατότητες",
       "pricing": "Τιμές",
       "faq": "Ερωτήσεις",
-      "signIn": "Σύνδεση",
-      "getStarted": "Ξεκινήστε"
+      "signIn": "Σύνδεση"
     },
     "hero": {
       "eyebrow": "Μια πιο ήρεμη εφαρμογή για τα χρήματα",

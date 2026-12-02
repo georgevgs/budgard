@@ -107,6 +107,7 @@ describe('useOtpAction', () => {
 
       expect(mockRequestOTP).not.toHaveBeenCalled();
       expect(result.current.state.error).toBe('auth.invalidEmail');
+      expect(result.current.state.email).toBe('not-an-email');
     });
 
     it('reports a send failure and stays on the request step', async () => {
@@ -120,6 +121,7 @@ describe('useOtpAction', () => {
 
       expect(result.current.state.step).toBe('request');
       expect(result.current.state.error).toBe('auth.sendFailed');
+      expect(result.current.state.email).toBe('george@example.com');
     });
   });
 

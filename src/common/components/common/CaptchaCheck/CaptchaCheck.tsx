@@ -37,7 +37,13 @@ const CaptchaCheck = ({ turnstileRef, onTokenChange }: CaptchaCheckProps) => {
           onSuccess={handleSuccess}
           onError={handleError}
           onExpire={() => onTokenChange(null)}
-          options={{ theme: 'auto', size: 'flexible' }}
+          // Most checks pass without a tap, so the widget only shows when one
+          // is needed.
+          options={{
+            theme: 'auto',
+            size: 'flexible',
+            appearance: 'interaction-only',
+          }}
         />
       </div>
       <CaptchaFailure isVisible={hasFailed} onRetry={handleRetry} />

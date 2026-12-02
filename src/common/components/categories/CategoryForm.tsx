@@ -78,55 +78,111 @@ export const CategoryForm = ({
     isInitialized,
   );
 
+  const submitLabel = getSubmitButtonText(
+    form.formState.isSubmitting,
+    isEditing,
+    t,
+  );
+
   return (
-    <div className="flex flex-col flex-1 min-h-0">
+    <div className="flex min-h-0 flex-1 flex-col">
       <div
-        className="flex justify-center pt-3 pb-2 sm:hidden shrink-0"
+        className="flex shrink-0 justify-center pt-3 pb-2 sm:hidden"
         data-drag-handle
       >
-        <div className="w-12 h-1.5 bg-muted-foreground/20 rounded-full" />
+        <div className="h-1.5 w-12 rounded-full bg-muted-foreground/20" />
       </div>
 
-      <div
-        className="overflow-y-auto flex-1 min-h-0 px-4 sm:px-6 py-4 sm:py-2 overscroll-contain"
-        style={{ touchAction: 'pan-y' }}
-      >
-        {renderHeader(isEditing, isIncomeCategory, isDisabled, onBack, t)}
+      <CategoryFormHeader
+        isEditing={isEditing}
+        isIncomeCategory={isIncomeCategory}
+        isDisabled={isDisabled}
+        onBack={onBack}
+      />
 
-        <Form {...form}>
-          <form
-            onSubmit={form.handleSubmit(handleSubmit)}
-            className="space-y-5 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-4"
+      <Form {...form}>
+        <form
+          onSubmit={form.handleSubmit(handleSubmit)}
+          className="flex min-h-0 flex-1 flex-col"
+        >
+          <div
+            className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 pt-2 pb-4 sm:px-6"
+            style={{ touchAction: 'pan-y' }}
           >
             <CategoryFormFields
               form={form}
               isIncomeCategory={isIncomeCategory}
               isDisabled={isDisabled}
             />
+          </div>
 
-            <div className="flex gap-3 justify-end pt-2 pb-2">
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={onBack}
-                disabled={isDisabled}
-              >
-                {t('common.cancel')}
-              </Button>
-              <Button
-                type="submit"
-                disabled={isDisabled || !form.formState.isValid}
-                className={getSubmitButtonClass(isIncomeCategory)}
-              >
-                {getSubmitButtonText(form.formState.isSubmitting, isEditing, t)}
-              </Button>
-            </div>
-          </form>
-        </Form>
+          <div className="flex shrink-0 gap-3 border-t border-border/50 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 sm:justify-end sm:px-6 sm:pb-3">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={onBack}
+              disabled={isDisabled}
+              className={SHEET_BUTTON}
+            >
+              {t('common.cancel')}
+            </Button>
+            <Button
+              type="submit"
+              disabled={isDisabled || false === form.formState.isValid}
+              className={SHEET_BUTTON}
+            >
+              {submitLabel}
+            </Button>
+          </div>
+        </form>
+      </Form>
+    </div>
+  );
+};
+
+// Save stays pinned below the scroll, so it is in reach however long the
+// colour and icon grids run.
+const SHEET_BUTTON = 'h-12 flex-1 rounded-full sm:h-10 sm:flex-none';
+
+// The same header as the category list it came from: back, then the title.
+const CategoryFormHeader = ({
+  isEditing,
+  isIncomeCategory,
+  isDisabled,
+  onBack,
+}: {
+  isEditing: boolean;
+  isIncomeCategory: boolean;
+  isDisabled: boolean;
+  onBack: () => void;
+}) => {
+  const { t } = useTranslation();
+  const title = renderFormTitle(isEditing, isIncomeCategory, t);
+  const description = renderFormDescription(isEditing, isIncomeCategory, t);
+
+  return (
+    <div className="shrink-0 px-4 pt-2 pb-2 sm:px-6 sm:pt-4">
+      <div className="flex items-start gap-2" data-draggable-area>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="h-11 w-11 shrink-0"
+          onClick={onBack}
+          disabled={isDisabled}
+          aria-label={t('common.back')}
+        >
+          <ArrowLeft className="h-4 w-4" />
+        </Button>
+        <DialogHeader className="min-w-0 flex-1 pr-10">
+          <DialogTitle className="text-xl">{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
       </div>
     </div>
   );
 };
+
 const getIsIncomeCategory = (
   category: Category | undefined,
   categoryType: 'expense' | 'income',
@@ -164,43 +220,6 @@ const getDefaultColor = (isIncomeCategory: boolean) => {
 
   return DEFAULT_CATEGORY_COLOR;
 };
-
-const getSubmitButtonClass = (isIncomeCategory: boolean) => {
-  if (isIncomeCategory) {
-    return 'bg-income text-income-foreground hover:bg-income/90';
-  }
-
-  return '';
-};
-
-const renderHeader = (
-  isEditing: boolean,
-  isIncomeCategory: boolean,
-  isDisabled: boolean,
-  onBack: () => void,
-  t: TranslateFunction,
-) => (
-  <DialogHeader className="pb-4 pr-10" data-draggable-area>
-    <div className="flex items-center gap-2">
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        onClick={onBack}
-        disabled={isDisabled}
-      >
-        <ArrowLeft className="h-4 w-4" />
-        <span className="sr-only">{t('common.cancel')}</span>
-      </Button>
-      <DialogTitle className="text-xl">
-        {renderFormTitle(isEditing, isIncomeCategory, t)}
-      </DialogTitle>
-    </div>
-    <DialogDescription>
-      {renderFormDescription(isEditing, isIncomeCategory, t)}
-    </DialogDescription>
-  </DialogHeader>
-);
 
 const renderFormTitle = (
   isEditing: boolean,

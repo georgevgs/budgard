@@ -53,7 +53,7 @@ export const QuickAddSheet = ({
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent
-        className="gap-0 p-0 sm:max-w-[420px]"
+        className="max-h-[calc(100dvh-env(safe-area-inset-top)-0.5rem)] gap-0 p-0 sm:max-h-[90dvh] sm:max-w-[420px]"
         onOpenChange={onClose}
         onFocusOutside={(event) => event.preventDefault()}
       >

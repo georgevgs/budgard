@@ -107,30 +107,45 @@ const requestCode = async (
     return { ...initialState };
   }
 
-  const captchaToken = formData.get('turnstile_token') as string;
-  if (!captchaToken) {
-    return rejectedRequest(effects.t('auth.securityCheck'));
+  const email = readTextField(formData, 'email');
+  const captchaToken = readTextField(formData, 'turnstile_token');
+  if ('' === captchaToken) {
+    return rejectedRequest(effects.t('auth.securityCheck'), email);
+  } else if (false === isValidEmail(email)) {
+    return rejectedRequest(effects.t('auth.invalidEmail'), email);
+  } else {
+    return sendCode(email, captchaToken, effects);
   }
+};
 
-  const email = formData.get('email') as string;
-  if (!isValidEmail(email)) {
-    return rejectedRequest(effects.t('auth.invalidEmail'));
-  }
-
+const sendCode = async (
+  email: string,
+  captchaToken: string,
+  effects: OtpEffects,
+): Promise<OtpState> => {
   const { error } = await authApi.requestOTP(email, captchaToken);
-  if (error) {
+  if (null === error) {
+    effects.clearCaptchaToken();
+    effects.toast({
+      title: effects.t('auth.codeSent'),
+      description: effects.t('auth.checkEmail'),
+    });
+
+    return { step: 'verify', email, error: null, lastSentAt: Date.now() };
+  } else {
     effects.resetCaptcha();
 
-    return rejectedRequest(effects.t('auth.sendFailed'));
+    return rejectedRequest(effects.t('auth.sendFailed'), email);
   }
+};
 
-  effects.clearCaptchaToken();
-  effects.toast({
-    title: effects.t('auth.codeSent'),
-    description: effects.t('auth.checkEmail'),
-  });
-
-  return { step: 'verify', email, error: null, lastSentAt: Date.now() };
+const readTextField = (formData: FormData, name: string): string => {
+  const value = formData.get(name);
+  if ('string' === typeof value) {
+    return value;
+  } else {
+    return '';
+  }
 };
 
 const verifyCode = async (
@@ -183,10 +198,10 @@ const resendCode = async (
   return { ...prev, error: null, lastSentAt: Date.now() };
 };
 
-// A rejected request clears the email along with the step: the form comes back
-// empty rather than half-filled with an address that did not work.
-const rejectedRequest = (error: string): OtpState => {
-  return { step: 'request', email: '', error, lastSentAt: null };
+// A rejected request keeps the address that was typed, so a captcha or network
+// failure, or a typo, is fixed in place instead of typed again from scratch.
+const rejectedRequest = (error: string, email: string): OtpState => {
+  return { step: 'request', email, error, lastSentAt: null };
 };
 
 const isValidEmail = (value: string): boolean => {

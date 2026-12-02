@@ -327,7 +327,8 @@
      bar, so content scrolls up under the clock. It is the page colour fading
      to nothing, the mirror of the scrim over the dock. A frosted band here
      washed text out up to a visible line, which read as the date cut in half.
-     Zero height in a browser tab, where the inset is zero. */
+     Zero height in a browser tab, where the inset is zero. It sits under the
+     dialog backdrop (z-50), or it paints a white band over the dimmed page. */
   @supports (padding-top: env(safe-area-inset-top)) {
     body::before {
       content: '';
@@ -341,7 +342,7 @@
         hsl(var(--background)) 45%,
         hsl(var(--background) / 0)
       );
-      z-index: 9999;
+      z-index: 45;
       pointer-events: none;
     }
   }
@@ -439,9 +440,10 @@
     margin-inline: auto;
     padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
     padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
-    /* Clears the status bar itself now that no app bar does it. The 1rem is
-       the gap the design leaves above the screen's title. */
-    padding-top: calc(env(safe-area-inset-top) + 1rem);
+    /* Clears the status bar itself now that no app bar does it. iOS 26 web
+       apps blur and fade content about 15px past the status bar, so the
+       screen's title starts 1.5rem down, clear of that edge. */
+    padding-top: calc(env(safe-area-inset-top) + 1.5rem);
     padding-bottom: 1.25rem;
 
     @media (width >= 40rem) {

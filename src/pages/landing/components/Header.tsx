@@ -76,8 +76,5 @@ const renderActions = (t: TranslateFunction, onSignIn: () => void) => (
     >
       {t('landing.nav.signIn')}
     </Button>
-    <Button size="sm" onClick={onSignIn} className="rounded-full px-4">
-      {t('landing.nav.getStarted')}
-    </Button>
   </div>
 );

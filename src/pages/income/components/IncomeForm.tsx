@@ -121,19 +121,26 @@ const renderActions = (
   onClose: () => void,
   t: TranslateFunction,
 ) => (
-  <div className="flex shrink-0 justify-end gap-3 border-t border-border/50 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 sm:px-6 sm:pb-3">
-    <Button type="button" variant="secondary" onClick={onClose}>
+  <div className="flex shrink-0 gap-3 border-t border-border/50 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 sm:justify-end sm:px-6 sm:pb-3">
+    <Button
+      type="button"
+      variant="secondary"
+      onClick={onClose}
+      className={SHEET_BUTTON}
+    >
       {t('common.cancel')}
     </Button>
     <Button
       type="submit"
       disabled={isSubmitting || !isValid}
-      className="bg-income text-income-foreground hover:bg-income/90"
+      className={SHEET_BUTTON}
     >
       {renderSaveButtonLabel(isSubmitting, t)}
     </Button>
   </div>
 );
+
+const SHEET_BUTTON = 'h-12 flex-1 rounded-full sm:h-10 sm:flex-none';
 
 const getOriginalCurrencyOrNull = (income: Expense | undefined) => {
   if (undefined === income) {
