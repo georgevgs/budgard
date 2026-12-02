@@ -366,18 +366,23 @@ describe('useDataLayer boot fetch', () => {
     expect(result.current.expenses.map((e) => e.id)).toContain('e-recent');
   });
 
-  it('reports a load failure with a retry action', async () => {
+  it('marks a failed first read for the page and clears it after a retry', async () => {
     svc.getCategories.mockRejectedValueOnce(new Error('server down'));
 
-    renderHook(() => useDataLayer());
+    const { result } = renderHook(() => useDataLayer());
 
-    await waitFor(() => expect(mockToast).toHaveBeenCalled());
-    expect(mockToast).toHaveBeenCalledWith(
-      expect.objectContaining({
-        variant: 'destructive',
-        action: expect.objectContaining({ onClick: expect.any(Function) }),
-      }),
+    await waitFor(() =>
+      expect(result.current.config.hasBootLoadError).toBe(true),
     );
+    expect(result.current.config.isInitialized).toBe(false);
+    expect(mockToast).not.toHaveBeenCalled();
+
+    await act(async () => {
+      await result.current.actions.refreshData();
+    });
+
+    expect(result.current.config.hasBootLoadError).toBe(false);
+    expect(result.current.config.isInitialized).toBe(true);
   });
 
   it('stays silent when the request is aborted', async () => {

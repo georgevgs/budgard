@@ -32,7 +32,7 @@ export const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
 
         <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pb-6 sm:pt-6">
           <DialogHeader className="pr-10" data-draggable-area>
-            <DialogTitle>{t('auth.signIn')}</DialogTitle>
+            <DialogTitle>{t('auth.emailTitle')}</DialogTitle>
             <DialogDescription>{t('auth.emailVerification')}</DialogDescription>
           </DialogHeader>
           <OtpForm onSuccess={() => onOpenChange(false)} />

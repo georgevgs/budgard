@@ -30,9 +30,7 @@ test('Data Saver leaves speculative features unloaded and still opens them on de
   ).toBe(false);
   expect(
     requests.some((url) =>
-      /\/rest\/v1\/(expense_templates|user_notification_settings)\?/.test(
-        url,
-      ),
+      /\/rest\/v1\/(expense_templates|user_notification_settings)\?/.test(url),
     ),
   ).toBe(false);
 
@@ -90,7 +88,9 @@ test('compresses a receipt in a local worker before uploading WebP', async ({
   await app.getByRole('button', { name: /add expense/i }).click();
   await app.getByRole('button', { name: /more details/i }).click();
   await app.getByLabel('Amount', { exact: true }).fill('12,50');
-  await app.getByLabel('Description', { exact: true }).fill('Worker receipt');
+  await app
+    .getByLabel('Description (optional)', { exact: true })
+    .fill('Worker receipt');
   const encoded = await app.evaluate(() => {
     const canvas = document.createElement('canvas');
     canvas.width = 2400;

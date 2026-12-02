@@ -78,7 +78,7 @@ export const useOnboardingActions = ({
     async (selectedIndices: number[]) => {
       if (selectedIndices.length === 0) {
         trackProductEvent({ name: 'onboarding_categories_submitted' });
-        setStep(2);
+        setStep(1);
 
         return;
       }
@@ -106,7 +106,7 @@ export const useOnboardingActions = ({
       }
       setIsSubmitting(false);
       trackProductEvent({ name: 'onboarding_categories_submitted' });
-      setStep(2);
+      setStep(1);
     },
     [session?.user?.id, handleCategoriesAddBulk, t, toast, setStep],
   );

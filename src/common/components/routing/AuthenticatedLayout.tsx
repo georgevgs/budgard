@@ -16,17 +16,20 @@ import { useRouteScrollRestoration } from '@/common/components/routing/hooks/use
 import { isMainTabPath } from '@/constants/routes';
 import { scheduleBackgroundWork } from '@/constants/backgroundWork';
 import { SkipToContentLink } from '@/common/components/routing/SkipToContentLink';
-import { useDataConfig } from '@/common/contexts/DataContext';
+import { useDataActions, useDataConfig } from '@/common/contexts/DataContext';
+import BootLoadError from '@/common/components/routing/BootLoadError/BootLoadError';
 import { useProductMetrics } from '@/common/components/routing/hooks/useProductMetrics';
 
 export const AuthenticatedLayout = () => {
   const { pathname } = useLocation();
-  const { isInitialized } = useDataConfig();
+  const { isInitialized, hasBootLoadError } = useDataConfig();
+  const { refreshData } = useDataActions();
   useProductMetrics(pathname, isInitialized);
   useOfflineSync();
   useCheckoutReturn();
   useRouteScrollRestoration();
   const refresh = usePageRefresh(isMainTabPath(pathname));
+  const isBootFailed = hasBootLoadError && false === isInitialized;
 
   useEffect(
     () => scheduleBackgroundWork([...mainTabPrefetches, ...formPrefetches]),
@@ -43,8 +46,10 @@ export const AuthenticatedLayout = () => {
           tabIndex={-1}
           className="pull-shell route-transition-content flex-1 pb-(--dock-inset) focus:outline-none"
         >
-          <MainTabsLayout />
-          <Outlet />
+          <RouteContent
+            isBootFailed={isBootFailed}
+            onRetry={() => void refreshData()}
+          />
         </main>
         <BottomScrim />
         <NavTabs />
@@ -53,4 +58,23 @@ export const AuthenticatedLayout = () => {
       </div>
     </QuickAddProvider>
   );
+};
+
+const RouteContent = ({
+  isBootFailed,
+  onRetry,
+}: {
+  isBootFailed: boolean;
+  onRetry: () => void;
+}) => {
+  if (isBootFailed) {
+    return <BootLoadError onRetry={onRetry} />;
+  } else {
+    return (
+      <>
+        <MainTabsLayout />
+        <Outlet />
+      </>
+    );
+  }
 };

@@ -12,8 +12,12 @@ type StoredSubscriptionSnapshot = {
   version: string;
   userId: string;
   savedAt: string;
-  subscription: Subscription;
+  subscription: Subscription | null;
 };
+
+// A stored null is a known free tier, so a free user does not wait on the
+// network either. No snapshot at all is what returns null from the loader.
+export type KnownSubscription = { subscription: Subscription | null };
 
 const CACHE_KEY = 'budgard-subscription-snapshot';
 
@@ -35,9 +39,9 @@ const CACHE_VERSION = `${CACHE_SCHEMA}:${APP_VERSION}`;
 
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
-export const loadSubscriptionSnapshot = (
+export const loadSubscriptionSnapshotOrNull = (
   userId: string,
-): Subscription | null => {
+): KnownSubscription | null => {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     if (!raw) {
@@ -60,11 +64,14 @@ export const loadSubscriptionSnapshot = (
       return null;
     }
 
-    if (!isStructurallyValid(stored.subscription)) {
+    if (
+      null !== stored.subscription &&
+      false === isStructurallyValid(stored.subscription)
+    ) {
       return null;
     }
 
-    return stored.subscription;
+    return { subscription: stored.subscription };
   } catch {
     return null;
   }
@@ -74,14 +81,6 @@ export const saveSubscriptionSnapshot = (
   userId: string,
   subscription: Subscription | null,
 ): void => {
-  // A missing row means free tier — same as having no snapshot at all, so
-  // store nothing and drop whatever an earlier Pro session left behind.
-  if (!subscription) {
-    clearSubscriptionSnapshot();
-
-    return;
-  }
-
   const stored: StoredSubscriptionSnapshot = {
     version: CACHE_VERSION,
     userId,

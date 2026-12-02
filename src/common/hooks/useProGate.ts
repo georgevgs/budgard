@@ -1,9 +1,9 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toast } from '@/common/hooks/useToast';
 import { useSubscription } from '@/common/contexts/SubscriptionContext';
 import { useUpgradeDialog } from '@/common/contexts/UpgradeDialogContext';
 import { PRO_GATES, isCapGate, type ProGateName } from '@/constants/proGates';
+import type { TranslateFunction } from '@/constants/translate';
 
 type AllowOptions = {
   // Runs just before the upsell when the action is blocked — closing a popover
@@ -16,7 +16,7 @@ type AllowOptions = {
 // upgrade flow — at its own call site.
 export const useProGate = () => {
   const { isPro } = useSubscription();
-  const { openUpgrade } = useUpgradeDialog();
+  const { openUpgradeWithReason } = useUpgradeDialog();
   const { t } = useTranslation();
 
   // True when the action may proceed. When it may not, this explains the limit
@@ -39,21 +39,24 @@ export const useProGate = () => {
 
       options.onBlock?.();
 
-      // Cap gates interpolate their limit; pro-only gates just name the
-      // feature. Either way the user is told what was blocked before the
-      // upgrade dialog asks them for money.
-      if (isCapGate(gate)) {
-        toast({ title: t(gate.messageKey, { limit: gate.limit }) });
-      } else {
-        toast({ title: t(gate.messageKey) });
-      }
-
-      openUpgrade();
+      openUpgradeWithReason(describeGate(gate, t));
 
       return false;
     },
-    [isPro, openUpgrade, t],
+    [isPro, openUpgradeWithReason, t],
   );
 
   return { isPro, allow };
+};
+
+// Cap gates interpolate their limit, pro-only gates name the feature.
+const describeGate = (
+  gate: (typeof PRO_GATES)[ProGateName],
+  t: TranslateFunction,
+): string => {
+  if (isCapGate(gate)) {
+    return t(gate.messageKey, { limit: gate.limit });
+  } else {
+    return t(gate.messageKey);
+  }
 };

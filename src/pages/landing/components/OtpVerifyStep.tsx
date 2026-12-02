@@ -1,6 +1,7 @@
 import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
+import type { TurnstileInstance } from '@marsidev/react-turnstile';
+import CaptchaCheck from '@/common/components/common/CaptchaCheck/CaptchaCheck';
 import { Button } from '@/common/ui/button';
 import CheckCircle2 from 'lucide-react/dist/esm/icons/check-circle-2';
 import type { TranslateFunction } from '@/constants/translate';
@@ -140,18 +141,7 @@ const renderOtpError = (error: string | null) => {
 const renderResendCaptcha = (
   turnstileRef: RefObject<TurnstileInstance | null>,
   onTokenChange: (token: string | null) => void,
-) => (
-  <div className="flex w-full justify-center">
-    <Turnstile
-      ref={turnstileRef}
-      siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY}
-      onSuccess={onTokenChange}
-      onError={() => onTokenChange(null)}
-      onExpire={() => onTokenChange(null)}
-      options={{ theme: 'auto', size: 'flexible' }}
-    />
-  </div>
-);
+) => <CaptchaCheck turnstileRef={turnstileRef} onTokenChange={onTokenChange} />;
 
 const getResendLabel = (
   cooldownSeconds: number,

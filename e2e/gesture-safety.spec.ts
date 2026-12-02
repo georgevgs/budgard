@@ -22,9 +22,9 @@ test('pinching a sheet header keeps the edit form open', async ({ app }) => {
   await pinch(dialog.locator('[data-drag-handle]'));
 
   await expect(dialog).toBeVisible();
-  await expect(app.getByLabel('Description', { exact: true })).toHaveValue(
-    'Weekly shop',
-  );
+  await expect(
+    app.getByLabel('Description (optional)', { exact: true }),
+  ).toHaveValue('Weekly shop');
   await app.getByRole('button', { name: /^cancel$/i }).click();
   await expect(dialog).toBeHidden();
 });

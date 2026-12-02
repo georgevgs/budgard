@@ -8,11 +8,11 @@ import { useExpensesData } from '@/common/contexts/DataContext';
 import { useAmountPad } from '@/common/hooks/useAmountPad';
 import { toIsoDate, todayIso } from '@/constants/dates';
 import { expenseDescriptionSchema } from '@/constants/validations';
+import { describeExpense } from '@/constants/expenseDescription';
 import type { Category } from '@/types/Category';
 import type { Expense } from '@/types/Expense';
 import type { ExpenseWritePayload } from '@/common/api/dataService';
 import type { ReceiptOptions } from '@/common/hooks/dataOps/useExpenseOps';
-import type { TranslateFunction } from '@/constants/translate';
 
 const RECENT_WINDOW = 60;
 const CHIP_LIMIT = 8;
@@ -64,7 +64,7 @@ export const useQuickAddDraft = ({ isOpen, onSubmit, onClose }: Params) => {
     [recentNames, name, categoryId],
   );
   const descriptionResult = expenseDescriptionSchema.safeParse(
-    describe(name, categoryId, categories, t),
+    describeExpense(name, categoryId, categories, t),
   );
   let nameErrorKey: string | null = null;
   if (!descriptionResult.success) {
@@ -126,28 +126,6 @@ export const useQuickAddDraft = ({ isOpen, onSubmit, onClose }: Params) => {
       date,
     }),
   };
-};
-
-// A typed name always wins. It stays optional because asking for one is the
-// step that makes logging a coffee feel like paperwork — but a row needs a
-// label to be readable in a list, so the category stands in when it is blank.
-const describe = (
-  name: string,
-  categoryId: string | null,
-  categories: Category[],
-  t: TranslateFunction,
-): string => {
-  const typed = name.trim();
-  if (typed) {
-    return typed;
-  }
-
-  const category = categories.find((item) => item.id === categoryId);
-  if (category) {
-    return category.name;
-  }
-
-  return t('expenses.quickAdd.untitled');
 };
 
 // One entry per distinct name, newest first — the same shape the full form's

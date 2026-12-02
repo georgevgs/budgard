@@ -17,7 +17,8 @@ export const expenseSchema = z.object({
 
       return amount > 0 && amount <= 1000000;
     }, 'validation.amountMax1M'),
-  description: expenseDescriptionSchema,
+  // Left blank, the category name is saved instead, see describeExpense.
+  description: z.union([z.literal(''), expenseDescriptionSchema]),
   category_id: z.string(),
   tag_id: z.string().optional(),
   // Additional tags beyond the primary (Pro). The form enforces the free

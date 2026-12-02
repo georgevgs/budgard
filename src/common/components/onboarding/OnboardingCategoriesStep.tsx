@@ -1,6 +1,5 @@
 import { useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left';
 import Check from 'lucide-react/dist/esm/icons/check';
 import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right';
 import Emoji3D from '@/common/components/common/Emoji3D/Emoji3D';
@@ -15,14 +14,12 @@ import { PRESET_CATEGORIES } from '@/common/components/onboarding/utils/presetCa
 
 type OnboardingCategoriesStepProps = {
   isSubmitting: boolean;
-  onBack: () => void;
   onSkip: () => void;
   onNext: (selectedIndices: number[]) => void;
 };
 
 export const OnboardingCategoriesStep = ({
   isSubmitting,
-  onBack,
   onSkip,
   onNext,
 }: OnboardingCategoriesStepProps) => {
@@ -82,15 +79,6 @@ export const OnboardingCategoriesStep = ({
       </div>
 
       <div className="flex gap-3">
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={onBack}
-          disabled={isSubmitting}
-          aria-label={t('common.back')}
-        >
-          <ArrowLeft className="h-4 w-4" />
-        </Button>
         <Button
           variant="ghost"
           className="flex-1"

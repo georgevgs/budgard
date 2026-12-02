@@ -13,7 +13,9 @@ vi.mock('@/common/api/subscriptionService', () => ({
 }));
 
 const cache = vi.hoisted(() => ({
-  loadSubscriptionSnapshot: vi.fn<(userId: string) => unknown>(() => null),
+  loadSubscriptionSnapshotOrNull: vi.fn<(userId: string) => unknown>(
+    () => null,
+  ),
   saveSubscriptionSnapshot: vi.fn(),
   clearSubscriptionSnapshot: vi.fn(),
 }));
@@ -27,7 +29,7 @@ const OTHER_PRO = { id: 's2', status: 'active' } as unknown as Subscription;
 beforeEach(() => {
   vi.clearAllMocks();
   auth.session = { user: { id: 'u1' } };
-  cache.loadSubscriptionSnapshot.mockReturnValue(null);
+  cache.loadSubscriptionSnapshotOrNull.mockReturnValue(null);
   svc.getSubscription.mockResolvedValue(PRO);
 });
 
@@ -38,13 +40,27 @@ afterEach(() => {
 describe('useSubscriptionState', () => {
   it('is Pro on the first paint when a snapshot exists', async () => {
     // A returning Pro user must not flash paywalls while the fetch resolves.
-    cache.loadSubscriptionSnapshot.mockReturnValue(PRO);
+    cache.loadSubscriptionSnapshotOrNull.mockReturnValue({ subscription: PRO });
 
     const { result } = renderHook(() => useSubscriptionState());
 
     expect(result.current.subscription).toEqual(PRO);
     expect(result.current.isLoading).toBe(false);
     await waitFor(() => expect(svc.getSubscription).toHaveBeenCalled());
+  });
+
+  it('does not wait on the network when a free tier is cached', async () => {
+    // Offline, the request retries for seconds and the app would hold its
+    // loading screen the whole time.
+    cache.loadSubscriptionSnapshotOrNull.mockReturnValue({
+      subscription: null,
+    });
+    svc.getSubscription.mockImplementation(() => new Promise(() => {}));
+
+    const { result } = renderHook(() => useSubscriptionState());
+
+    expect(result.current.subscription).toBeNull();
+    expect(result.current.isLoading).toBe(false);
   });
 
   it('loads from the network when there is no snapshot', async () => {
@@ -58,7 +74,7 @@ describe('useSubscriptionState', () => {
 
   it('never revokes access because a fetch failed', async () => {
     // A network blip must not downgrade a paying user mid-session.
-    cache.loadSubscriptionSnapshot.mockReturnValue(PRO);
+    cache.loadSubscriptionSnapshotOrNull.mockReturnValue({ subscription: PRO });
     svc.getSubscription.mockRejectedValue(new Error('offline'));
 
     const { result } = renderHook(() => useSubscriptionState());
@@ -77,7 +93,7 @@ describe('useSubscriptionState', () => {
   });
 
   it('drops the previous user Pro state the moment they sign out', async () => {
-    cache.loadSubscriptionSnapshot.mockReturnValue(PRO);
+    cache.loadSubscriptionSnapshotOrNull.mockReturnValue({ subscription: PRO });
     const { result, rerender } = renderHook(() => useSubscriptionState());
     await waitFor(() => expect(result.current.subscription).toEqual(PRO));
 
@@ -101,11 +117,13 @@ describe('useSubscriptionState', () => {
   });
 
   it('does not show one user the previous user subscription', async () => {
-    cache.loadSubscriptionSnapshot.mockReturnValue(PRO);
+    cache.loadSubscriptionSnapshotOrNull.mockReturnValue({ subscription: PRO });
     const { result, rerender } = renderHook(() => useSubscriptionState());
     await waitFor(() => expect(result.current.subscription).toEqual(PRO));
 
-    cache.loadSubscriptionSnapshot.mockReturnValue(OTHER_PRO);
+    cache.loadSubscriptionSnapshotOrNull.mockReturnValue({
+      subscription: OTHER_PRO,
+    });
     auth.session = { user: { id: 'u2' } };
     rerender();
 
@@ -113,12 +131,12 @@ describe('useSubscriptionState', () => {
   });
 
   it('clears the previous user Pro state when the next user has no cache', async () => {
-    cache.loadSubscriptionSnapshot.mockImplementation((userId) => {
-      if (userId === 'u1') {
-        return PRO;
+    cache.loadSubscriptionSnapshotOrNull.mockImplementation((userId) => {
+      if ('u1' === userId) {
+        return { subscription: PRO };
+      } else {
+        return null;
       }
-
-      return null;
     });
     const { result, rerender } = renderHook(() => useSubscriptionState());
     await waitFor(() => expect(result.current.subscription).toEqual(PRO));

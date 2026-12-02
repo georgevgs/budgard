@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { addDays, format } from 'date-fns';
 import { Button } from '@/common/ui/button';
 import { Dialog, DialogContent } from '@/common/ui/dialog';
 import { PaywallHero } from '@/common/components/pro/PaywallHero';
@@ -9,13 +10,19 @@ import { PaywallPlans } from '@/common/components/pro/PaywallPlans';
 import { useSubscription } from '@/common/contexts/SubscriptionContext';
 import { useUpgradeDialog } from '@/common/contexts/UpgradeDialogContext';
 import { useToast } from '@/common/hooks/useToast';
-import { useProPlans } from '@/common/hooks/useProPlans';
+import {
+  useProPlans,
+  type UseProPlansReturn,
+} from '@/common/hooks/useProPlans';
+import { useCurrentDate } from '@/common/hooks/useCurrentDate';
+import { useDateLocale } from '@/common/hooks/useDateLocale';
 import type { CheckoutPlan } from '@/common/api/subscriptionService';
 import type { TranslateFunction } from '@/constants/translate';
 
 export const UpgradeDialog = () => {
   const { t } = useTranslation();
-  const { isUpgradeOpen, closeUpgrade, preferredPlan } = useUpgradeDialog();
+  const { isUpgradeOpen, closeUpgrade, preferredPlan, reason } =
+    useUpgradeDialog();
   const { subscription, startCheckout, startPortal } = useSubscription();
 
   // No subscription row means the user never subscribed — the server gives
@@ -67,7 +74,7 @@ export const UpgradeDialog = () => {
         onOpenChange={handleOpenChange}
       >
         <div className="flex-1 overflow-y-auto px-6 pb-4 pt-10">
-          <PaywallHero />
+          <PaywallHero reason={reason} />
           <div className="mt-6">
             <PaywallFeatures />
           </div>
@@ -83,6 +90,7 @@ export const UpgradeDialog = () => {
           >
             {renderCtaLabel(isRedirecting, plans.isLoading, isTrialEligible, t)}
           </Button>
+          <TrialTerms isVisible={isTrialEligible} plan={plan} plans={plans} />
           {renderFootnote(t, closeUpgrade)}
         </div>
       </DialogContent>
@@ -126,6 +134,51 @@ const renderCtaLabel = (
   }
 
   return t('pro.cta');
+};
+
+// The same length as trial_period_days in the stripe-checkout function.
+const TRIAL_DAYS = 7;
+
+const TrialTerms = ({
+  isVisible,
+  plan,
+  plans,
+}: {
+  isVisible: boolean;
+  plan: CheckoutPlan;
+  plans: UseProPlansReturn;
+}) => {
+  const { t } = useTranslation();
+  const dateLocale = useDateLocale();
+  const now = useCurrentDate();
+
+  if (isVisible) {
+    const trialEnd = format(addDays(now, TRIAL_DAYS), 'd MMMM', {
+      locale: dateLocale,
+    });
+
+    return (
+      <p className="text-center text-xs leading-relaxed text-muted-foreground">
+        {t(`pro.trialTerms.${plan}`, {
+          date: trialEnd,
+          price: resolvePlanPrice(plan, plans),
+        })}
+      </p>
+    );
+  } else {
+    return null;
+  }
+};
+
+const resolvePlanPrice = (
+  plan: CheckoutPlan,
+  plans: UseProPlansReturn,
+): string => {
+  if ('yearly' === plan) {
+    return plans.yearlyLabel;
+  } else {
+    return plans.monthlyLabel;
+  }
 };
 
 // "Cancel anytime · Terms · Privacy" — the reassurance line every good

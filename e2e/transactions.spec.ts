@@ -8,7 +8,9 @@ test.describe('transactions', () => {
     await openAddExpense(app);
 
     await app.getByLabel('Amount', { exact: true }).fill('12,80');
-    await app.getByLabel('Description', { exact: true }).fill('Bus ticket');
+    await app
+      .getByLabel('Description (optional)', { exact: true })
+      .fill('Bus ticket');
     await app.getByRole('button', { name: /save/i }).click();
 
     // toHaveCount(1) rather than toBeVisible(): an optimistic insert renders
@@ -24,7 +26,7 @@ test.describe('transactions', () => {
       .toBe(true);
   });
 
-  test('keeps the Save button disabled until the form is valid', async ({
+  test('keeps the Save button disabled until there is an amount', async ({
     app,
   }) => {
     await app.goto('/today');
@@ -34,7 +36,6 @@ test.describe('transactions', () => {
     await expect(save).toBeDisabled();
 
     await app.getByLabel('Amount', { exact: true }).fill('9,00');
-    await app.getByLabel('Description', { exact: true }).fill('Coffee');
 
     await expect(save).toBeEnabled();
   });
@@ -51,7 +52,9 @@ test.describe('transactions', () => {
     await expect(app).toHaveURL(/\/t\/exp-1$/);
     await app.getByRole('button', { name: /^edit$/i }).click();
 
-    const description = app.getByLabel('Description', { exact: true });
+    const description = app.getByLabel('Description (optional)', {
+      exact: true,
+    });
     await expect(description).toHaveValue('Weekly shop');
 
     await description.fill('Weekly shop (corrected)');
@@ -76,7 +79,7 @@ test.describe('transactions', () => {
 
     await app.getByRole('button', { name: /^edit$/i }).click();
     await app
-      .getByLabel('Description', { exact: true })
+      .getByLabel('Description (optional)', { exact: true })
       .fill('Should not persist');
     await app.getByRole('button', { name: /cancel/i }).click();
 
@@ -97,5 +100,7 @@ const openAddExpense = async (page: import('@playwright/test').Page) => {
   await page.getByRole('button', { name: /open actions menu/i }).click();
   await page.getByRole('button', { name: /add expense/i }).click();
   await page.getByRole('button', { name: /more details/i }).click();
-  await expect(page.getByLabel('Description', { exact: true })).toBeVisible();
+  await expect(
+    page.getByLabel('Description (optional)', { exact: true }),
+  ).toBeVisible();
 };

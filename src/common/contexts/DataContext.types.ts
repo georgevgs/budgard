@@ -51,6 +51,7 @@ export type DataConfig = {
   // before claiming that an empty result covers the full history.
   isHistoryLoaded: boolean;
   hasHistoryLoadError: boolean;
+  hasBootLoadError: boolean;
   monthlyBudget: number | null;
   defaultCurrency: string;
   defaultSavingsPct: number | null;

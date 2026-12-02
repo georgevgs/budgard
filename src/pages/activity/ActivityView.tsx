@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { PageHeader } from '@/common/components/common/PageHeader';
 import { EmptyStateCard } from '@/common/ui/empty-state-card';
 import { ActivityHistoryError } from '@/pages/activity/components/ActivityHistoryError';
@@ -46,6 +47,20 @@ const ActivityView = () => {
   const quickAdd = useQuickAdd();
   const now = useCurrentDate();
   const activity = useActivityFeed(quickAdd.optimisticExpenses, now);
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const [appliedLinkKey, setAppliedLinkKey] = useState<string | null>(null);
+  const linkedCategoryId = searchParams.get('category');
+  // A detail view links here with a category and month. Each navigation has
+  // its own key, so following the same link again re-applies it.
+  if (null !== linkedCategoryId && location.key !== appliedLinkKey) {
+    setAppliedLinkKey(location.key);
+    activity.setSelectedCategoryId(linkedCategoryId);
+    activity.setPeriod('month');
+    activity.setSelectedMonth(
+      resolveLinkedMonth(searchParams.get('month'), activity.selectedMonth),
+    );
+  }
   const csvExport = useActivityCsvExport(
     activity.filteredRows,
     activity.exportScope,
@@ -216,6 +231,20 @@ const isPendingHistory = (
   }
 
   return false;
+};
+
+// YYYY-MM
+const MONTH_PATTERN = /^\d{4}-\d{2}$/;
+
+const resolveLinkedMonth = (
+  linkedMonth: string | null,
+  currentMonth: string,
+): string => {
+  if (null !== linkedMonth && MONTH_PATTERN.test(linkedMonth)) {
+    return linkedMonth;
+  } else {
+    return currentMonth;
+  }
 };
 
 const renderLoading = (showSkeleton: boolean) => {

@@ -2,36 +2,44 @@ const ONBOARDED_KEY = 'budgard_onboarded';
 const ONBOARDING_STARTED_KEY = 'budgard_onboarding_started';
 const ONBOARDING_STEP_KEY = 'budgard_onboarding_step';
 const ONBOARDING_SEQUENCE_KEY = 'budgard_onboarding_sequence';
-const CURRENT_SEQUENCE = 'categories-first';
+const CURRENT_SEQUENCE = 'categories-no-intro';
+const CATEGORIES_FIRST_SEQUENCE = 'categories-first';
 
 const FIRST_STEP = 0;
-const LAST_STEP = 3;
+// Categories, first expense, budget.
+const CURRENT_STEPS = [0, 1, 2];
+// Earlier orders opened on a welcome step that no longer exists.
+const CATEGORIES_FIRST_STEPS = [0, 0, 1, 2];
+const EXPENSE_FIRST_STEPS = [0, 1, 0, 2];
 
 export const readOnboardingStep = (userId: string): number => {
   const stored = Number(
     localStorage.getItem(scopedKey(ONBOARDING_STEP_KEY, userId)),
   );
-  if (!Number.isInteger(stored) || stored < FIRST_STEP || stored > LAST_STEP) {
+  const sequence = localStorage.getItem(
+    scopedKey(ONBOARDING_SEQUENCE_KEY, userId),
+  );
+
+  return mapStoredStep(stored, sequence);
+};
+
+// A flow already in progress keeps its place when the steps change order.
+const mapStoredStep = (stored: number, sequence: string | null): number => {
+  if (CURRENT_SEQUENCE === sequence) {
+    return stepFromOrder(CURRENT_STEPS, stored);
+  } else if (CATEGORIES_FIRST_SEQUENCE === sequence) {
+    return stepFromOrder(CATEGORIES_FIRST_STEPS, stored);
+  } else {
+    return stepFromOrder(EXPENSE_FIRST_STEPS, stored);
+  }
+};
+
+const stepFromOrder = (order: number[], stored: number): number => {
+  if (Number.isInteger(stored) && 0 <= stored && stored < order.length) {
+    return order[stored];
+  } else {
     return FIRST_STEP;
   }
-
-  if (
-    localStorage.getItem(scopedKey(ONBOARDING_SEQUENCE_KEY, userId)) ===
-    CURRENT_SEQUENCE
-  ) {
-    return stored;
-  }
-
-  // The first version stored numeric steps in expense-first order. Preserve a
-  // resumed user's place when the two middle steps move around it.
-  if (stored === 1) {
-    return 2;
-  }
-  if (stored === 2) {
-    return 1;
-  }
-
-  return stored;
 };
 
 export const startOnboarding = (userId: string): boolean => {

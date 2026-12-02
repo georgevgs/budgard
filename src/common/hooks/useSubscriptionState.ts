@@ -3,8 +3,9 @@ import { useAuth } from '@/common/contexts/AuthContext';
 import { subscriptionService } from '@/common/api/subscriptionService';
 import {
   clearSubscriptionSnapshot,
-  loadSubscriptionSnapshot,
+  loadSubscriptionSnapshotOrNull,
   saveSubscriptionSnapshot,
+  type KnownSubscription,
 } from '@/constants/subscriptionCache';
 import type { Subscription } from '@/types/Subscription';
 
@@ -23,14 +24,12 @@ export const useSubscriptionState = (): UseSubscriptionStateReturn => {
   const userId = session?.user?.id ?? null;
   // Hydrate from the local snapshot so a returning Pro user is Pro on the
   // very first paint instead of flashing paywalls until the fetch resolves.
-  const [subscription, setSubscription] = useState<Subscription | null>(() => {
-    if (!userId) {
-      return null;
-    }
-
-    return loadSubscriptionSnapshot(userId);
-  });
-  const [isLoading, setIsLoading] = useState(subscription === null);
+  const [subscription, setSubscription] = useState<Subscription | null>(() =>
+    readSubscriptionOrNull(loadKnownSubscriptionOrNull(userId)),
+  );
+  const [isLoading, setIsLoading] = useState(
+    () => null === loadKnownSubscriptionOrNull(userId),
+  );
   const lastFetchedAtRef = useRef(0);
 
   // Covers auth transitions after mount, where the lazy initializer ran with
@@ -41,9 +40,9 @@ export const useSubscriptionState = (): UseSubscriptionStateReturn => {
   if (userId !== prevUserId) {
     setPrevUserId(userId);
     if (userId) {
-      const cached = loadSubscriptionSnapshot(userId);
-      setSubscription(cached);
-      setIsLoading(cached === null);
+      const cached = loadSubscriptionSnapshotOrNull(userId);
+      setSubscription(readSubscriptionOrNull(cached));
+      setIsLoading(null === cached);
     } else {
       setSubscription(null);
       setIsLoading(false);
@@ -143,4 +142,24 @@ export const useSubscriptionState = (): UseSubscriptionStateReturn => {
   }, [userId, refresh]);
 
   return { subscription, isLoading, refresh };
+};
+
+const loadKnownSubscriptionOrNull = (
+  userId: string | null,
+): KnownSubscription | null => {
+  if (null === userId) {
+    return null;
+  }
+
+  return loadSubscriptionSnapshotOrNull(userId);
+};
+
+const readSubscriptionOrNull = (
+  known: KnownSubscription | null,
+): Subscription | null => {
+  if (null === known) {
+    return null;
+  }
+
+  return known.subscription;
 };

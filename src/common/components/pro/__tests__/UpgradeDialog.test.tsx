@@ -11,6 +11,7 @@ const closeUpgradeMock = vi.fn();
 // null = never subscribed (trial-eligible); any row means no trial CTA.
 let mockSubscription: Subscription | null = null;
 let mockPlansLoading = false;
+const upgradeState: { reason: string | null } = { reason: null };
 
 // jsdom cannot navigate; replace location so the redirect after checkout
 // creation is observable instead of throwing.
@@ -34,6 +35,7 @@ vi.mock('@/common/contexts/UpgradeDialogContext', () => ({
   useUpgradeDialog: () => ({
     isUpgradeOpen: true,
     preferredPlan: 'yearly',
+    reason: upgradeState.reason,
     openUpgrade: vi.fn(),
     closeUpgrade: closeUpgradeMock,
   }),
@@ -64,6 +66,21 @@ describe('UpgradeDialog', () => {
   beforeEach(() => {
     mockSubscription = null;
     mockPlansLoading = false;
+    upgradeState.reason = null;
+  });
+
+  it('says what was blocked in place of the general pitch', () => {
+    upgradeState.reason = 'pro.gate.receiptScan';
+    renderDialog();
+
+    expect(screen.getByText('pro.gate.receiptScan')).toBeInTheDocument();
+    expect(screen.queryByText('pro.dialogSubtitle')).not.toBeInTheDocument();
+  });
+
+  it('gives the general pitch when opened without a reason', () => {
+    renderDialog();
+
+    expect(screen.getByText('pro.dialogSubtitle')).toBeInTheDocument();
   });
 
   it('shows both plan cards with the yearly plan selected by default', () => {
@@ -155,12 +172,23 @@ describe('UpgradeDialog', () => {
     expect(screen.getByText('pro.trialCta')).toBeInTheDocument();
   });
 
+  it('says what a trial costs once it ends, for the selected plan', () => {
+    renderDialog();
+
+    expect(screen.getByText('pro.trialTerms.yearly')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('pro.monthly'));
+
+    expect(screen.getByText('pro.trialTerms.monthly')).toBeInTheDocument();
+  });
+
   it('shows the plain checkout CTA when a subscription row exists', () => {
     mockSubscription = { status: 'canceled' } as unknown as Subscription;
     renderDialog();
 
     expect(screen.getByText('pro.cta')).toBeInTheDocument();
     expect(screen.queryByText('pro.trialCta')).not.toBeInTheDocument();
+    expect(screen.queryByText(/pro\.trialTerms/)).not.toBeInTheDocument();
   });
 
   it('keeps checkout disabled until a price source has settled', () => {

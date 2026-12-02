@@ -42,6 +42,8 @@ export type DataState = {
   // error flag keeps a failed request from masquerading as an empty history.
   isHistoryLoaded: boolean;
   hasHistoryLoadError: boolean;
+  // The first server read failed with no cached snapshot to show instead.
+  hasBootLoadError: boolean;
 };
 
 // Every collection empty, every scalar at its default. This is also the
@@ -66,6 +68,7 @@ export const EMPTY_DATA: DataState = {
   isSecondaryLoaded: false,
   isHistoryLoaded: false,
   hasHistoryLoadError: false,
+  hasBootLoadError: false,
 };
 
 // A value or an updater, matching what a useState setter accepts — the
@@ -187,11 +190,13 @@ export const toSnapshot = (state: DataState): DataSnapshot => {
     isSecondaryLoaded,
     isHistoryLoaded,
     hasHistoryLoadError,
+    hasBootLoadError,
     ...data
   } = state;
   void isInitialized;
   void isHistoryLoaded;
   void hasHistoryLoadError;
+  void hasBootLoadError;
 
   return { ...data, secondaryLoaded: isSecondaryLoaded };
 };
@@ -237,4 +242,6 @@ export const createSetters = (
     dispatch({ type: 'set', key: 'isHistoryLoaded', value }),
   setHasHistoryLoadError: (value) =>
     dispatch({ type: 'set', key: 'hasHistoryLoadError', value }),
+  setHasBootLoadError: (value) =>
+    dispatch({ type: 'set', key: 'hasBootLoadError', value }),
 });

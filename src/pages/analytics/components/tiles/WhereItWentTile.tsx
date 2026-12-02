@@ -10,6 +10,7 @@ import type { CategoryBudget } from '@/types/CategoryBudget';
 
 type WhereItWentTileProps = {
   breakdown: CategoryRow[];
+  year: number;
   /** Month of the year whose spending is checked against category budgets,
    *  or null when the year on screen is not the current one. */
   currentMonthIndex: number | null;
@@ -33,6 +34,7 @@ const GREYS = [
 // the only orange, and its name steps up a weight.
 export const WhereItWentTile = ({
   breakdown,
+  year,
   currentMonthIndex,
   onCategoryClick,
 }: WhereItWentTileProps) => {
@@ -52,7 +54,7 @@ export const WhereItWentTile = ({
     return (
       <BentoTile tone="bare" isWide>
         <h2 className="type-heading mb-3.5">
-          {t('analytics.tile.whereItWent')}
+          {t('analytics.tile.whereItWent', { year })}
         </h2>
         <div className="tile pt-5 pb-2">
           <div className="mx-4.5 mb-2.5 flex h-3 gap-0.75" aria-hidden="true">

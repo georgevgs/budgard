@@ -20,7 +20,7 @@ vi.mock('@/common/contexts/SubscriptionContext', () => ({
 }));
 
 vi.mock('@/common/contexts/UpgradeDialogContext', () => ({
-  useUpgradeDialog: () => ({ openUpgrade: mockOpenUpgrade }),
+  useUpgradeDialog: () => ({ openUpgradeWithReason: mockOpenUpgrade }),
 }));
 
 vi.mock('@/common/hooks/useToast', () => ({

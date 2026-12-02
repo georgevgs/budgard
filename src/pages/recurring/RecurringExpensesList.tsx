@@ -32,6 +32,7 @@ const RecurringExpensesList = () => {
           list.activeCount,
           list.monthlyTotal,
           list.defaultCurrency,
+          0 < list.items.length,
           list.handleAddClick,
           t,
         )}
@@ -93,6 +94,7 @@ const renderHeader = (
   activeCount: number,
   monthlyTotal: number,
   currency: string,
+  hasItems: boolean,
   onAddClick: () => void,
   t: TranslateFunction,
 ) => (
@@ -106,18 +108,44 @@ const renderHeader = (
       currency,
     )}
     action={
-      <Button
-        onClick={onAddClick}
-        size="sm"
-        aria-label={renderAddCtaLabel(mode, t)}
-        className="h-10 rounded-full px-3.5"
-      >
-        <Plus className="h-4 w-4 sm:mr-2" />
-        <span className="hidden sm:inline">{renderAddCtaLabel(mode, t)}</span>
-      </Button>
+      <HeaderAddButton
+        isVisible={hasItems}
+        mode={mode}
+        onAddClick={onAddClick}
+      />
     }
   />
 );
+
+// An empty list already leads with its own add button.
+const HeaderAddButton = ({
+  isVisible,
+  mode,
+  onAddClick,
+}: {
+  isVisible: boolean;
+  mode: RecurringMode;
+  onAddClick: () => void;
+}) => {
+  const { t } = useTranslation();
+  const label = renderAddCtaLabel(mode, t);
+
+  if (isVisible) {
+    return (
+      <Button
+        onClick={onAddClick}
+        size="sm"
+        aria-label={label}
+        className="h-10 rounded-full px-3.5"
+      >
+        <Plus className="h-4 w-4 sm:mr-2" />
+        <span className="hidden sm:inline">{label}</span>
+      </Button>
+    );
+  } else {
+    return null;
+  }
+};
 
 const renderModeToggle = (
   mode: RecurringMode,

@@ -44,7 +44,7 @@ export const MonthlyDecisionCard = ({
         currency={currency}
       />
       <p className="mt-3 text-center text-sm leading-relaxed text-muted-foreground">
-        {t(`plan.decision.body.${decision.state}`, {
+        {t(`plan.decision.body.${resolveBodyKey(decision)}`, {
           savings: formatCurrency(decision.savingsReserve, currency),
         })}
       </p>
@@ -67,6 +67,14 @@ const resolveTitle = (
     return t('plan.decision.label.noBudget');
   } else {
     return t('plan.gauge.title');
+  }
+};
+
+const resolveBodyKey = (decision: MonthlyPosition): string => {
+  if ('ready' === decision.state && 0 === decision.committed) {
+    return 'readyNothingDue';
+  } else {
+    return decision.state;
   }
 };
 
@@ -148,6 +156,34 @@ const Stat = ({ label, children }: { label: string; children: ReactNode }) => {
 // number with no list behind it, so it jumps to the timeline and switches it
 // to the same window this figure is cut from.
 const CommittedStat = ({
+  committed,
+  currency,
+  onShowCommitted,
+}: {
+  committed: number;
+  currency: string;
+  onShowCommitted: () => void;
+}) => {
+  const { t } = useTranslation();
+
+  if (0 < committed) {
+    return (
+      <CommittedLink
+        committed={committed}
+        currency={currency}
+        onShowCommitted={onShowCommitted}
+      />
+    );
+  } else {
+    return (
+      <Stat label={t('plan.decision.committed')}>
+        {formatCurrency(committed, currency)}
+      </Stat>
+    );
+  }
+};
+
+const CommittedLink = ({
   committed,
   currency,
   onShowCommitted,

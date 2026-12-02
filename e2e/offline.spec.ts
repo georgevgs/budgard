@@ -10,7 +10,9 @@ test.describe('offline writes', () => {
     await app.goto('/today');
     await expect(app.getByText('Weekly shop')).toBeVisible();
     await expect
-      .poll(() => app.evaluate(() => localStorage.getItem('budgard-data-snapshot')))
+      .poll(() =>
+        app.evaluate(() => localStorage.getItem('budgard-data-snapshot')),
+      )
       .toContain('Weekly shop');
 
     setBackendReachable(false);
@@ -34,7 +36,9 @@ test.describe('offline writes', () => {
     await app.getByRole('button', { name: /add expense/i }).click();
     await app.getByRole('button', { name: /more details/i }).click();
     await app.getByLabel('Amount', { exact: true }).fill('7,50');
-    await app.getByLabel('Description', { exact: true }).fill('Offline coffee');
+    await app
+      .getByLabel('Description (optional)', { exact: true })
+      .fill('Offline coffee');
     await app.getByRole('button', { name: /save/i }).click();
 
     // The row is usable immediately even though nothing reached the server.

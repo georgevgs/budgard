@@ -6,7 +6,7 @@ import { DialogTitle, DialogDescription } from '@/common/ui/dialog';
 // pitch. There was an accent haze blurred behind the tile; it was the last
 // coloured wash left inside the app, and on a white sheet it read as a stain
 // rather than as light. The solid tile carries the brand on its own.
-export const PaywallHero = () => {
+export const PaywallHero = ({ reason }: { reason: string | null }) => {
   const { t } = useTranslation();
 
   return (
@@ -19,9 +19,18 @@ export const PaywallHero = () => {
           {t('pro.heroTitle')}
         </DialogTitle>
         <DialogDescription className="mx-auto max-w-[280px] text-sm leading-relaxed">
-          {t('pro.dialogSubtitle')}
+          {resolveDescription(reason, t('pro.dialogSubtitle'))}
         </DialogDescription>
       </div>
     </div>
   );
+};
+
+// A blocked action says what was blocked, in place of the general pitch.
+const resolveDescription = (reason: string | null, pitch: string): string => {
+  if (null !== reason) {
+    return reason;
+  } else {
+    return pitch;
+  }
 };

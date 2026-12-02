@@ -108,7 +108,17 @@ describe('shouldShowOnboarding', () => {
     localStorage.setItem(`budgard_onboarding_started:${USER_ID}`, 'true');
     localStorage.setItem(`budgard_onboarding_step:${USER_ID}`, '1');
 
-    expect(readOnboardingStep(USER_ID)).toBe(2);
+    expect(readOnboardingStep(USER_ID)).toBe(1);
+  });
+
+  it('preserves the place of a flow that started with the welcome step', () => {
+    localStorage.setItem(`budgard_onboarding_step:${USER_ID}`, '2');
+    localStorage.setItem(
+      `budgard_onboarding_sequence:${USER_ID}`,
+      'categories-first',
+    );
+
+    expect(readOnboardingStep(USER_ID)).toBe(1);
   });
 
   it('does not reuse another account onboarding state', () => {
@@ -121,20 +131,13 @@ describe('shouldShowOnboarding', () => {
 // ─── OnboardingFlow ──────────────────────────────────────────────────────────
 
 describe('OnboardingFlow', () => {
-  it('renders the welcome step first', () => {
+  it('opens on the first real task, not an intro slide', () => {
     renderFlow();
-    expect(screen.getByText('onboarding.welcomeTitle')).toBeInTheDocument();
-  });
-
-  it('sets up useful categories before the first expense', () => {
-    renderFlow();
-    fireEvent.click(screen.getByText('onboarding.getStarted'));
     expect(screen.getByText('onboarding.categoriesTitle')).toBeInTheDocument();
   });
 
   it('moves to the first expense when categories are deferred', () => {
     renderFlow();
-    fireEvent.click(screen.getByText('onboarding.getStarted'));
     fireEvent.click(screen.getByText('onboarding.skip'));
 
     expect(
@@ -144,7 +147,6 @@ describe('OnboardingFlow', () => {
 
   it('renders category buttons with translation keys', () => {
     renderFlow();
-    fireEvent.click(screen.getByText('onboarding.getStarted'));
 
     expect(
       screen.getByText('onboarding.presetCategories.food'),
@@ -159,7 +161,6 @@ describe('OnboardingFlow', () => {
 
   it('toggles category selection on click', () => {
     renderFlow();
-    fireEvent.click(screen.getByText('onboarding.getStarted'));
 
     const foodButton = screen
       .getByText('onboarding.presetCategories.food')
@@ -176,7 +177,6 @@ describe('OnboardingFlow', () => {
     mockHandleCategoriesAddBulk.mockResolvedValue(undefined);
 
     renderFlow();
-    fireEvent.click(screen.getByText('onboarding.getStarted'));
     fireEvent.click(screen.getByText('onboarding.next'));
 
     await waitFor(() => {
@@ -202,7 +202,6 @@ describe('OnboardingFlow', () => {
 
   it('skips category creation when none selected', async () => {
     renderFlow();
-    fireEvent.click(screen.getByText('onboarding.getStarted'));
 
     const categoryNames = ['food', 'housing', 'transport', 'entertainment'];
     for (const name of categoryNames) {
@@ -227,7 +226,6 @@ describe('OnboardingFlow', () => {
     const onComplete = vi.fn();
     renderFlow(onComplete);
 
-    fireEvent.click(screen.getByText('onboarding.getStarted'));
     fireEvent.click(screen.getByText('onboarding.skip'));
     fireEvent.click(screen.getByText('onboarding.exploreFirst'));
 
@@ -238,7 +236,6 @@ describe('OnboardingFlow', () => {
   it('saves the first expense after categories are available', () => {
     const onComplete = vi.fn();
     renderFlow(onComplete);
-    fireEvent.click(screen.getByText('onboarding.getStarted'));
     fireEvent.click(screen.getByText('onboarding.skip'));
 
     fireEvent.click(screen.getByRole('button', { name: '4' }));
@@ -259,7 +256,6 @@ describe('OnboardingFlow', () => {
     const onComplete = vi.fn();
     renderFlow(onComplete);
 
-    fireEvent.click(screen.getByText('onboarding.getStarted'));
     fireEvent.click(screen.getByText('onboarding.skip'));
     fireEvent.click(screen.getByText('onboarding.exploreFirst'));
     fireEvent.click(screen.getByText('onboarding.skip'));
@@ -271,7 +267,6 @@ describe('OnboardingFlow', () => {
   it('saves a budget and then completes onboarding', async () => {
     const onComplete = vi.fn();
     renderFlow(onComplete);
-    fireEvent.click(screen.getByText('onboarding.getStarted'));
     fireEvent.click(screen.getByText('onboarding.skip'));
     fireEvent.click(screen.getByText('onboarding.exploreFirst'));
     fireEvent.change(
@@ -289,7 +284,11 @@ describe('OnboardingFlow', () => {
   });
 
   it('returns to the saved step when setup resumes', () => {
-    localStorage.setItem(`budgard_onboarding_step:${USER_ID}`, '3');
+    localStorage.setItem(`budgard_onboarding_step:${USER_ID}`, '2');
+    localStorage.setItem(
+      `budgard_onboarding_sequence:${USER_ID}`,
+      'categories-no-intro',
+    );
 
     renderFlow();
 

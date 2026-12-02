@@ -7,13 +7,6 @@ import type { TranslateFunction } from '@/constants/translate';
 import { formatCurrency, cn } from '@/constants/utils';
 import { getCurrencySymbol } from '@/constants/currencies';
 import { lazyWithRetry } from '@/constants/lazyWithRetry';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/common/ui/select';
 
 const MonthlyTrendChart = lazyWithRetry(async () => {
   const module = await import('@/pages/analytics/components/MonthlyTrendChart');
@@ -299,52 +292,17 @@ const renderTrend = (
           />
         </Suspense>
       </div>
-      <MonthDetailSelect
-        data={data}
-        currency={currency}
-        onMonthClick={onMonthClick}
-      />
+      <MonthDetailHint />
     </div>
   );
 };
 
-const MonthDetailSelect = ({
-  data,
-  currency,
-  onMonthClick,
-}: {
-  data: MonthlyDatum[];
-  currency: string;
-  onMonthClick: (index: number) => void;
-}) => {
+const MonthDetailHint = () => {
   const { t } = useTranslation();
 
   return (
-    <div className="mt-3 flex flex-col gap-2 border-t border-border/40 pt-3 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-xs font-medium text-muted-foreground">
-        {t('analytics.viewMonthDetails')}
-      </p>
-      <Select
-        value=""
-        onValueChange={(value) => onMonthClick(Number.parseInt(value, 10))}
-      >
-        <SelectTrigger
-          className="h-11 rounded-full border-0 bg-tile px-4 shadow-[inset_0_0_0_1px_hsl(var(--tile-ring))] sm:w-56"
-          aria-label={t('analytics.viewMonthDetails')}
-        >
-          <SelectValue placeholder={t('analytics.chooseMonth')} />
-        </SelectTrigger>
-        <SelectContent>
-          {data.map((point) => (
-            <SelectItem
-              key={point.fullMonth}
-              value={point.monthIndex.toString()}
-            >
-              {point.fullMonth} — {formatCurrency(point.amount, currency)}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
+    <p className="mt-3 border-t border-border/40 pt-3 text-xs text-muted-foreground">
+      {t('analytics.tapMonthHint')}
+    </p>
   );
 };

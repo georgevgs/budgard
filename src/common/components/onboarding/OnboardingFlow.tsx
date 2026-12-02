@@ -8,14 +8,13 @@ import { useDataConfig } from '@/common/contexts/DataContext';
 import { useQuickAdd } from '@/common/contexts/QuickAddContext';
 import { useQuickAddDraft } from '@/common/hooks/useQuickAddDraft';
 import { useOnboardingActions } from '@/common/components/onboarding/hooks/useOnboardingActions';
-import { OnboardingWelcomeStep } from '@/common/components/onboarding/OnboardingWelcomeStep';
 import { OnboardingBudgetStep } from '@/common/components/onboarding/OnboardingBudgetStep';
 import { OnboardingCategoriesStep } from '@/common/components/onboarding/OnboardingCategoriesStep';
 import { OnboardingFirstExpenseStep } from '@/common/components/onboarding/OnboardingFirstExpenseStep';
 import type { TranslateFunction } from '@/constants/translate';
 import { trackProductEvent } from '@/common/api/productEventService';
 
-const STEP_COUNT = 4;
+const STEP_COUNT = 3;
 
 type OnboardingFlowProps = {
   isOpen: boolean;
@@ -50,13 +49,13 @@ const OnboardingFlow = ({
     (data: Parameters<typeof quickAdd.handleExpenseFormSubmit>[0]) => {
       trackProductEvent({ name: 'onboarding_first_expense_submitted' });
       quickAdd.handleExpenseFormSubmit(data);
-      setStep(3);
+      setStep(2);
     },
     [quickAdd, setStep],
   );
   const keepFlowOpen = useCallback(() => {}, []);
   const firstExpense = useQuickAddDraft({
-    isOpen: isOpen && step === 2,
+    isOpen: isOpen && 1 === step,
     onSubmit: handleFirstExpense,
     onClose: keepFlowOpen,
   });
@@ -64,24 +63,20 @@ const OnboardingFlow = ({
 
   const renderCurrentStep = () => {
     if (step === 0) {
-      return <OnboardingWelcomeStep onNext={() => setStep(1)} />;
-    }
-    if (step === 1) {
       return (
         <OnboardingCategoriesStep
           isSubmitting={isSubmitting}
-          onBack={() => setStep(0)}
-          onSkip={() => setStep(2)}
+          onSkip={() => setStep(1)}
           onNext={handleCategoriesNext}
         />
       );
     }
-    if (step === 2) {
+    if (1 === step) {
       return (
         <OnboardingFirstExpenseStep
           draft={firstExpense}
-          onBack={() => setStep(1)}
-          onSkip={() => setStep(3)}
+          onBack={() => setStep(0)}
+          onSkip={() => setStep(2)}
         />
       );
     }
@@ -90,7 +85,7 @@ const OnboardingFlow = ({
       <OnboardingBudgetStep
         isSubmitting={isSubmitting}
         currencySymbol={currencySymbol}
-        onBack={() => setStep(2)}
+        onBack={() => setStep(1)}
         onSkip={handleComplete}
         onNext={handleBudgetNext}
       />

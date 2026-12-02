@@ -87,9 +87,15 @@ describe('expenseSchema', () => {
     ).toBe(true);
   });
 
-  it('rejects empty description', () => {
+  it('accepts an empty description, the category name stands in on save', () => {
     expect(
       expenseSchema.safeParse({ ...validExpense, description: '' }).success,
+    ).toBe(true);
+  });
+
+  it('rejects a description of only spaces', () => {
+    expect(
+      expenseSchema.safeParse({ ...validExpense, description: '   ' }).success,
     ).toBe(false);
   });
 

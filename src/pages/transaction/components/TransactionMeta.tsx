@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import EyeOff from 'lucide-react/dist/esm/icons/eye-off';
 import { getColorDiscStyle } from '@/constants/categoryColor';
 import type { Expense } from '@/types/Expense';
@@ -55,12 +56,15 @@ const renderCategory = (transaction: Expense, t: TranslateFunction) => {
   const { category } = transaction;
   if (undefined !== category && null !== category && '' !== category.name) {
     return (
-      <span
-        className="rounded-full px-3 py-1 text-xs font-medium"
+      <Link
+        to={`/activity?category=${category.id}&month=${transaction.date.slice(0, 7)}`}
+        viewTransition
+        aria-label={t('transaction.categoryLink', { name: category.name })}
+        className="rounded-full px-3 py-1 text-xs font-medium transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         style={getColorDiscStyle(category.color)}
       >
         {category.name}
-      </span>
+      </Link>
     );
   } else {
     return (

@@ -1,6 +1,7 @@
 import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
+import type { TurnstileInstance } from '@marsidev/react-turnstile';
+import CaptchaCheck from '@/common/components/common/CaptchaCheck/CaptchaCheck';
 import type { TranslateFunction } from '@/constants/translate';
 import {
   AlertDialogCancel,
@@ -47,16 +48,7 @@ export const DeleteConfirmStep = ({
         {t('settings.data.deleteAccountCodeNotice', { email })}
       </p>
 
-      <div className="flex w-full justify-center">
-        <Turnstile
-          ref={turnstileRef}
-          siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY}
-          onSuccess={onTokenChange}
-          onError={() => onTokenChange(null)}
-          onExpire={() => onTokenChange(null)}
-          options={{ theme: 'auto', size: 'flexible' }}
-        />
-      </div>
+      <CaptchaCheck turnstileRef={turnstileRef} onTokenChange={onTokenChange} />
 
       {renderError(error)}
 

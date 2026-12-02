@@ -1,6 +1,29 @@
 import { test, expect } from './fixtures/test';
 
 test.describe('transaction detail', () => {
+  test('links its category to Activity filtered to that category', async ({
+    app,
+    data,
+  }) => {
+    data.expenses.push({
+      ...data.expenses[0],
+      id: 'exp-bus',
+      description: 'Bus pass',
+      category_id: 'cat-transport',
+    });
+
+    await app.goto('/t/exp-1');
+    await app.getByRole('link', { name: 'Show Groceries in Activity' }).click();
+
+    await expect(app).toHaveURL(/\/activity\?category=cat-groceries/);
+    await expect(
+      app.getByRole('link', { name: /open weekly shop/i }),
+    ).toBeVisible();
+    await expect(app.getByRole('link', { name: /open bus pass/i })).toHaveCount(
+      0,
+    );
+  });
+
   test('opens from an activity row and shows the transaction', async ({
     app,
   }) => {

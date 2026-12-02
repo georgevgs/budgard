@@ -29,6 +29,7 @@ const renderTile = (eatingThisMonth: number, monthIndex: number | null) => {
           row('groceries', 400, 300),
           row('eating', 150, eatingThisMonth),
         ]}
+        year={2026}
         currentMonthIndex={monthIndex}
         onCategoryClick={vi.fn()}
       />

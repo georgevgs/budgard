@@ -24,7 +24,8 @@ export const SpeedDialAction = ({
       </div>
       <Button
         size="icon"
-        className="lift h-12 w-12 rounded-full"
+        variant="secondary"
+        className="lift h-12 w-12 rounded-full bg-tile text-foreground hover:bg-accent"
         onClick={onClick}
         aria-label={label}
         tabIndex={getTabIndex(isOpen)}

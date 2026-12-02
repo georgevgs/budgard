@@ -9,7 +9,7 @@ import {
 import { Button } from '@/common/ui/button';
 import Plus from 'lucide-react/dist/esm/icons/plus';
 import Receipt from 'lucide-react/dist/esm/icons/receipt';
-import TrendingUp from 'lucide-react/dist/esm/icons/trending-up';
+import Banknote from 'lucide-react/dist/esm/icons/banknote';
 import X from 'lucide-react/dist/esm/icons/x';
 import { cn } from '@/constants/utils';
 import { haptics } from '@/constants/haptics';
@@ -82,7 +82,7 @@ export const SpeedDial = ({ onAddExpense, onAddIncome }: SpeedDialProps) => {
           <SpeedDialAction
             isOpen={isOpen}
             label={t('income.addIncome')}
-            icon={<TrendingUp className="h-5 w-5" />}
+            icon={<Banknote className="h-5 w-5" />}
             onClick={() => handleAction(onAddIncome)}
           />
         </div>

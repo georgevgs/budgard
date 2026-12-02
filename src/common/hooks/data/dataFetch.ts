@@ -42,6 +42,7 @@ const performFetch = async (
   const controller = new AbortController();
   session.controller = controller;
   session.isFetching = true;
+  session.setters.setHasBootLoadError(false);
   const recentCutoff = getRecentCutoff();
   const isFullRead = isForced && session.isHistoryLoaded;
   const sinceDate = readWindowStart(isFullRead, recentCutoff);
@@ -138,7 +139,7 @@ const performFetch = async (
     if (controller.signal.aborted) {
       return;
     }
-    handleFetchError(error, session);
+    handleFetchError(error, session, 0 === session.lastFetchAt);
   } finally {
     await Promise.all([deferred, supporting, optional]);
     if (session.controller === controller) {
@@ -185,10 +186,15 @@ const fetchEssentialData = async (
     defaultCurrency: budget?.default_currency ?? 'EUR',
     defaultSavingsPct: budget?.default_savings_pct ?? null,
     isInitialized: true,
+    hasBootLoadError: false,
   };
 };
 
-const handleFetchError = (error: unknown, session: DataSession): void => {
+const handleFetchError = (
+  error: unknown,
+  session: DataSession,
+  isBootRead = false,
+): void => {
   if (isAbortError(error)) {
     session.wasAborted = true;
 
@@ -204,10 +210,20 @@ const handleFetchError = (error: unknown, session: DataSession): void => {
   if (session.isHydratedFromCache) {
     return;
   }
+  // With nothing on screen yet, the page itself shows the failure and its
+  // retry, see BootLoadError.
+  if (isBootRead) {
+    session.setters.setHasBootLoadError(true);
+  } else {
+    showLoadFailedToast(session);
+  }
+};
+
+const showLoadFailedToast = (session: DataSession): void => {
   const { t, toast } = session.getFeedback();
   toast({
-    title: t('common.error'),
-    description: t('common.loadDataFailed'),
+    title: t('common.loadDataFailed'),
+    description: t('common.loadDataHint'),
     variant: 'destructive',
     action: {
       label: t('common.tryAgain'),

@@ -1,7 +1,10 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { format } from 'date-fns';
 import { parseCurrencyInput } from '@/constants/utils';
 import { useAuth } from '@/common/contexts/AuthContext';
+import { useCategoriesData } from '@/common/contexts/DataContext';
+import { describeExpense } from '@/constants/expenseDescription';
 import { collectExpenseTagIds } from '@/constants/expenseTags';
 import { prepareStoredTransactionAmount } from '@/constants/transactionAmount';
 import type { ReceiptOptions } from '@/common/hooks/dataOps/useExpenseOps';
@@ -32,6 +35,8 @@ export const useExpenseSubmit = ({
   onClose,
 }: UseExpenseSubmitArgs) => {
   const { session } = useAuth();
+  const { t } = useTranslation();
+  const { categories } = useCategoriesData();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (values: ExpenseFormData) => {
@@ -58,7 +63,12 @@ export const useExpenseSubmit = ({
 
       const expenseData: ExpenseWritePayload = {
         ...amount,
-        description: values.description,
+        description: describeExpense(
+          values.description,
+          normalizeCategoryId(values.category_id),
+          categories,
+          t,
+        ),
         category_id: normalizeCategoryId(values.category_id),
         tag_id: orderedTagIds[0] ?? null,
         extra_tag_ids: pickExtraTagIds(orderedTagIds, Boolean(expense)),

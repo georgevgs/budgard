@@ -11,6 +11,9 @@
     "loading": "Loading...",
     "error": "Error",
     "loadDataFailed": "Failed to load data",
+    "loadDataHint": "Check your connection and try again.",
+    "bootLoadFailedTitle": "Your data did not load",
+    "bootLoadFailedBody": "Check your connection and try again. Nothing you saved is lost.",
     "tryAgain": "Try again",
     "undo": "Undo",
     "success": "Success",
@@ -34,14 +37,15 @@
     "refreshing": "Refreshing"
   },
   "auth": {
-    "signIn": "Sign in",
-    "emailVerification": "Sign in to your account using email verification",
+    "emailTitle": "Continue with email",
+    "emailVerification": "We will email you a 6-digit code. New here? This creates your account.",
     "enterEmail": "Enter your email",
     "sendCode": "Send code",
     "verifyCode": "Verify code",
     "invalidEmail": "Enter a valid email address, like name@example.com.",
     "invalidCode": "Invalid verification code. Please try again.",
     "securityCheck": "Please complete the security check.",
+    "captchaFailed": "The security check did not load. A content blocker can stop it, turn it off for this page or try again.",
     "codeSent": "Code sent",
     "checkEmail": "Check your email for the 6-digit code.",
     "sendFailed": "Failed to send verification code. Please try again.",
@@ -203,13 +207,13 @@
       }
     },
     "context": {
-      "title": "Adjust this month",
-      "description": "Open your budget, balance, and saving details."
+      "title": "Change your budget",
+      "description": "The amount you plan to spend each month."
     },
     "tools": {
       "setUp": "Set up"
     },
-    "monthlyPlan": "This month's boundary",
+    "monthlyPlan": "Monthly budget",
     "decision": {
       "label": {
         "noBudget": "Next move",
@@ -219,16 +223,17 @@
       },
       "start": "Start here",
       "body": {
-        "noBudget": "Set a monthly boundary to see what is free after bills and savings.",
+        "noBudget": "Set a monthly budget to see what is free after bills and savings.",
         "shortfall": "This month needs an adjustment after spending, upcoming bills and savings.",
         "save": "Set aside {{savings}} to stay on target. The figure above is flexible after that.",
-        "ready": "Your upcoming bills are covered. This is still free to use."
+        "ready": "Your upcoming bills are covered. This is still free to use.",
+        "readyNothingDue": "Nothing is scheduled to go out this month. This is free to use."
       },
       "spent": "Spent",
       "committed": "Due",
       "savings": "Save",
       "action": {
-        "setBudget": "Set the boundary",
+        "setBudget": "Set a budget",
         "review": "Review spending",
         "save": "Set money aside",
         "adjust": "Adjust budget"
@@ -258,11 +263,11 @@
     "description": "Description",
     "category": "Category",
     "date": "Date",
-    "formDescription": "Fill in the details for your expense. All fields except category are required.",
+    "formDescription": "Leave the description blank and the category name is used.",
     "amountPlaceholder": "0,00",
     "amountLabel": "Amount",
     "descriptionPlaceholder": "Description",
-    "descriptionLabel": "Description",
+    "descriptionLabel": "Description (optional)",
     "selectCategory": "Select a category",
     "noCategory": "No category",
     "addTag": "Add tag",
@@ -318,7 +323,7 @@
       "confirm": "Record refund",
       "remaining": "{{refunded}} already refunded — {{remaining}} left"
     },
-    "saveHint": "Add an amount and a description to save",
+    "saveHint": "Add an amount to save",
     "quickAdd": {
       "untitled": "Expense",
       "moreDetails": "More details",
@@ -436,7 +441,7 @@
     "setBudget": "Set budget",
     "editBudget": "Edit budget",
     "remaining": "Left",
-    "monthlyBudget": "Monthly boundary",
+    "monthlyBudget": "Monthly budget",
     "budgetProgress": "{{current}} / {{total}}",
     "overBudget": "Over plan",
     "updateDescription": "Your current budget is {{amount}}. Enter a new amount to update it.",
@@ -642,8 +647,8 @@
       "deleteAccount": "Delete account",
       "deleteAccountDescription": "Permanently delete your account, associated data, and any active Pro subscription. This action cannot be undone.",
       "deleteAccountConfirmTitle": "Delete account",
-      "deleteAccountConfirmDescription": "This will permanently delete your account and all your data including expenses, categories, tags, and recurring expenses. Any active Pro subscription will be canceled immediately. This action cannot be undone.",
-      "deleteAccountConfirmButton": "Delete my account",
+      "deleteAccountConfirmDescription": "This will permanently delete your account and all your data including expenses, categories, tags, and recurring expenses. Any active Pro subscription will be canceled immediately. This action cannot be undone. Download your data first if you want to keep a copy.",
+      "deleteAccountConfirmButton": "Email me a code",
       "deleteAccountCodeNotice": "To confirm it's you, we'll email a 6-digit verification code to {{email}}.",
       "deleteAccountVerifyTitle": "Confirm deletion",
       "deleteAccountVerifyButton": "Verify & delete",
@@ -786,8 +791,7 @@
   },
   "analytics": {
     "selectYear": "Select year",
-    "viewMonthDetails": "View month details",
-    "chooseMonth": "Choose a month",
+    "tapMonthHint": "Tap a month to see what went into it.",
     "budgetLabel": "Budget: {{amount}}",
     "avgPerMonth": "avg {{amount}}/mo",
     "insights": {
@@ -814,7 +818,7 @@
     "monthlyTrend": "Monthly spending trend",
     "viewCategory": "View {{category}}",
     "tile": {
-      "whereItWent": "Where it went"
+      "whereItWent": "Where it went in {{year}}"
     },
     "headline": {
       "spentIn": "Spent in {{month}}",
@@ -956,22 +960,19 @@
   },
   "onboarding": {
     "progress": "Step {{current}} of {{total}}",
-    "welcomeTitle": "Welcome to Budgard",
-    "welcomeDescription": "A calm way to know where your money goes. Under a minute to set up — no spreadsheets, no judgement.",
-    "getStarted": "Let's go",
     "budgetTitle": "Set a monthly budget",
-    "budgetDescription": "Optional: add a monthly guardrail now, or tune it later in Settings.",
+    "budgetDescription": "Optional. Add a monthly budget now, or change it later in Plan.",
     "budgetAmountLabel": "Monthly budget amount",
     "budgetPlaceholder": "1.500",
     "categoriesTitle": "What do you usually spend on?",
-    "categoriesDescription": "Now shape Budgard around your real spending. You can add more later.",
+    "categoriesDescription": "Pick what you spend on most. You can add more later.",
     "firstExpenseTitle": "Log your first expense",
     "firstExpenseDescription": "Start with something from today. We’ll shape the rest around a real entry.",
     "exploreFirst": "Not now",
     "saveFirstExpense": "Save & continue",
     "skip": "Skip",
     "next": "Continue",
-    "budgetSaveFailed": "Could not save budget. You can set it later in settings.",
+    "budgetSaveFailed": "Could not save budget. You can set it later in Plan.",
     "categoriesSaveFailed": "Could not save categories. You can add them later.",
     "presetCategories": {
       "food": "Food",
@@ -1000,6 +1001,10 @@
     },
     "cta": "Continue to checkout",
     "trialCta": "Start 7-day free trial",
+    "trialTerms": {
+      "yearly": "Free until {{date}}, then {{price}} a year. Cancel before then and you pay nothing.",
+      "monthly": "Free until {{date}}, then {{price}} a month. Cancel before then and you pay nothing."
+    },
     "redirecting": "Taking you to checkout…",
     "checkoutError": "Couldn't start checkout. Please try again.",
     "features": {
@@ -1465,6 +1470,7 @@
   },
   "transaction": {
     "notFound": "That transaction is no longer here",
+    "categoryLink": "Show {{name}} in Activity",
     "notFoundBody": "It may have been deleted, or the link is out of date.",
     "backToActivity": "Back to activity",
     "delete": "Delete transaction",

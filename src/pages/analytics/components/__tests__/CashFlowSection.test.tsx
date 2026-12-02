@@ -24,6 +24,9 @@ vi.mock('@/pages/analytics/hooks/useMoneyFlowData', () => ({
 vi.mock('@/common/hooks/useCurrentDate', () => ({
   useCurrentDate: () => new Date(2026, 7, 15),
 }));
+vi.mock('@/common/components/charts/hooks/useChartSize', () => ({
+  useChartSize: () => ({ ref: vi.fn(), width: 320 }),
+}));
 vi.mock('@/common/hooks/useAnimatedNumber', () => ({
   useAnimatedNumber: (amount: number) => amount,
 }));
@@ -31,7 +34,7 @@ vi.mock('@/common/hooks/useAnimatedNumber', () => ({
 import { CashFlowSection } from '@/pages/analytics/components/CashFlowSection';
 
 describe('CashFlowSection', () => {
-  it('opens the calendar month selected from a partial-year series', () => {
+  it('opens the calendar month picked on the chart of a partial year', async () => {
     const onMonthClick = vi.fn();
     render(
       <CashFlowSection
@@ -49,11 +52,11 @@ describe('CashFlowSection', () => {
       />,
     );
 
-    Element.prototype.scrollIntoView = vi.fn();
-    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' });
-    fireEvent.keyDown(screen.getByRole('option', { name: /April 2026/ }), {
-      key: 'Enter',
-    });
+    const chart = await screen.findByRole('application');
+    fireEvent.keyDown(chart, { key: 'ArrowLeft' });
+    fireEvent.keyDown(chart, { key: 'Enter' });
+
     expect(onMonthClick).toHaveBeenCalledWith(3);
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
   });
 });

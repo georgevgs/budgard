@@ -36,6 +36,7 @@ export const TrendsOverview = (props: TrendsOverviewProps) => {
       <BentoGrid className="mt-8">
         <WhereItWentTile
           breakdown={stats.categoryBreakdown}
+          year={props.analytics.selectedYear}
           currentMonthIndex={currentMonthIndexOrNull(
             props.analytics.selectedYear,
           )}

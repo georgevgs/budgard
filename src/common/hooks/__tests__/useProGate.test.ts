@@ -5,12 +5,9 @@ import {
   FREE_RECURRING_EXPENSE_LIMIT,
 } from '@/constants/proLimits';
 
-const mockToast = vi.hoisted(() => vi.fn());
-vi.mock('@/common/hooks/useToast', () => ({ toast: mockToast }));
-
 const mockOpenUpgrade = vi.hoisted(() => vi.fn());
 vi.mock('@/common/contexts/UpgradeDialogContext', () => ({
-  useUpgradeDialog: () => ({ openUpgrade: mockOpenUpgrade }),
+  useUpgradeDialog: () => ({ openUpgradeWithReason: mockOpenUpgrade }),
 }));
 
 const plan = vi.hoisted(() => ({ isPro: false }));
@@ -42,14 +39,13 @@ describe('useProGate on the free plan', () => {
     expect(allow(gate, limit + 5)).toBe(false);
   });
 
-  it('explains the cap and opens the upgrade flow when blocking', () => {
+  it('opens the upgrade flow with the cap it hit', () => {
     const { allow } = renderGate().current;
 
     expect(allow('categories', FREE_CATEGORY_LIMIT)).toBe(false);
-    expect(mockToast).toHaveBeenCalledWith({
-      title: expect.stringContaining('categoryLimit'),
-    });
-    expect(mockOpenUpgrade).toHaveBeenCalled();
+    expect(mockOpenUpgrade).toHaveBeenCalledWith(
+      expect.stringContaining('categoryLimit'),
+    );
   });
 
   it('passes the limit into the message so the copy can name it', () => {
@@ -57,9 +53,7 @@ describe('useProGate on the free plan', () => {
 
     allow('recurringExpenses', FREE_RECURRING_EXPENSE_LIMIT);
     // The global i18n test mock interpolates {{limit}} into the key.
-    expect(mockToast).toHaveBeenCalledWith({
-      title: expect.any(String),
-    });
+    expect(mockOpenUpgrade).toHaveBeenCalledWith(expect.any(String));
   });
 
   it('blocks a Pro-only feature outright, with no count involved', () => {
@@ -71,17 +65,12 @@ describe('useProGate on the free plan', () => {
     expect(mockOpenUpgrade).toHaveBeenCalledTimes(3);
   });
 
-  it('names the blocked feature before opening a Pro-only upsell', () => {
-    // The upgrade dialog is generic ("Upgrade to Pro") and never says what the
-    // user just tried, so the gate has to.
+  it('names the blocked feature in the Pro-only upsell', () => {
     const { allow } = renderGate().current;
 
     allow('receiptScan');
 
-    expect(mockToast).toHaveBeenCalledWith({
-      title: 'pro.gate.receiptScan',
-    });
-    expect(mockOpenUpgrade).toHaveBeenCalled();
+    expect(mockOpenUpgrade).toHaveBeenCalledWith('pro.gate.receiptScan');
   });
 
   it('gives every gate something to say', () => {
@@ -127,6 +116,5 @@ describe('useProGate on Pro', () => {
     expect(allow('receiptScan')).toBe(true);
     expect(allow('csvExport')).toBe(true);
     expect(mockOpenUpgrade).not.toHaveBeenCalled();
-    expect(mockToast).not.toHaveBeenCalled();
   });
 });
