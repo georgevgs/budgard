@@ -39,7 +39,7 @@ export const ExpenseFormDetails = ({
   const scan = useReceiptScan({ form, receiptFile });
 
   return (
-    <>
+    <div>
       <button
         type="button"
         onClick={onToggleDetails}
@@ -60,19 +60,21 @@ export const ExpenseFormDetails = ({
           getDetailsRowsClass(shouldShowDetails),
         )}
       >
-        <div className="overflow-hidden space-y-4">
-          <ExpenseTagField form={form} tagPicker={tagPicker} />
+        <div className="overflow-hidden">
+          <div className="space-y-6 pt-6">
+            <ExpenseTagField form={form} tagPicker={tagPicker} />
 
-          <ReceiptUpload
-            currentReceiptPath={currentReceiptPath}
-            selectedFile={receiptFile}
-            isRemoving={isRemovingReceipt}
-            onFileSelect={onReceiptSelect}
-            onRemoveExisting={onRemoveExistingReceipt}
-            scan={scan}
-          />
+            <ReceiptUpload
+              currentReceiptPath={currentReceiptPath}
+              selectedFile={receiptFile}
+              isRemoving={isRemovingReceipt}
+              onFileSelect={onReceiptSelect}
+              onRemoveExisting={onRemoveExistingReceipt}
+              scan={scan}
+            />
+          </div>
         </div>
       </div>
-    </>
+    </div>
   );
 };

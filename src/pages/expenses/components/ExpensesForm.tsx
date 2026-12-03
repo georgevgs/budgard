@@ -114,10 +114,13 @@ export const ExpensesForm = ({
           className="flex min-h-0 flex-1 flex-col"
         >
           <div
-            className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6 sm:pt-6"
+            className="flex-1 overflow-y-auto overscroll-contain px-5 sm:px-6 sm:pt-6"
             style={{ touchAction: 'pan-y' }}
           >
-            <DialogHeader className="pb-4 pr-10" data-draggable-area>
+            <DialogHeader
+              className="px-10 pt-2 pb-7 sm:pl-0"
+              data-draggable-area
+            >
               <DialogTitle className="text-xl">
                 {renderFormTitle(Boolean(expense), t)}
               </DialogTitle>
@@ -126,7 +129,7 @@ export const ExpensesForm = ({
               </DialogDescription>
             </DialogHeader>
 
-            <div className="space-y-4 pb-4">
+            <div className="space-y-6 pb-6">
               <ExpenseAmountField form={form} conversion={conversion} />
               <ExpenseDescriptionField form={form} suggestions={suggestions} />
               <ExpenseCategoryField
