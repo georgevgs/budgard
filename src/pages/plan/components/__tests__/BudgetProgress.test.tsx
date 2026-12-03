@@ -158,6 +158,6 @@ describe('BudgetProgress', () => {
     const transform = container
       .querySelector('[style*="translateX"]')
       ?.getAttribute('style');
-    expect(transform).toContain('translateX(-0%)');
+    expect(transform).toContain('translateX(0%)');
   });
 });
