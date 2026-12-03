@@ -99,7 +99,8 @@ describe('Sentry URL scrubbing', () => {
     for (const hook of [
       'beforeSend: (event) => scrubEvent(event)',
       'beforeSendTransaction: (event) => scrubEvent(event)',
-      'beforeSendSpan: (span) => scrubSpan(span)',
+      'beforeSendSpan: withStaticSpan((span) => scrubSpan(span))',
+      "traceLifecycle: 'static'",
       'beforeBreadcrumb: (breadcrumb) => scrubBreadcrumb(breadcrumb)',
     ]) {
       expect(client).toContain(hook);
