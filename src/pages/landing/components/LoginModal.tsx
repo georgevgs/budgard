@@ -30,8 +30,8 @@ export const LoginModal = ({ open, onOpenChange }: LoginModalProps) => {
           <div className="w-12 h-1.5 bg-muted-foreground/20 rounded-full" />
         </div>
 
-        <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pb-6 sm:pt-6">
-          <DialogHeader className="pr-10" data-draggable-area>
+        <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pb-6 sm:pt-6">
+          <DialogHeader className="px-10 sm:pl-0" data-draggable-area>
             <DialogTitle>{t('auth.emailTitle')}</DialogTitle>
             <DialogDescription>{t('auth.emailVerification')}</DialogDescription>
           </DialogHeader>

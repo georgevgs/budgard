@@ -65,8 +65,7 @@ export const RecurringExpenseForm = ({
   };
 
   const isIncome = type === 'income';
-  const titleSuffix = getTitleSuffix(isIncome, t);
-  const formTitle = getFormTitle(Boolean(expense), titleSuffix, t);
+  const formTitle = getFormTitle(Boolean(expense), isIncome, t);
 
   return (
     <div className="flex flex-col flex-1 min-h-0">
@@ -80,17 +79,20 @@ export const RecurringExpenseForm = ({
           className="flex min-h-0 flex-1 flex-col"
         >
           <div
-            className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6"
+            className="flex-1 overflow-y-auto overscroll-contain px-5 sm:px-6"
             style={{ touchAction: 'pan-y' }}
           >
-            <DialogHeader className="pb-4 pr-10" data-draggable-area>
+            <DialogHeader
+              className="px-10 pt-2 pb-7 sm:pl-0"
+              data-draggable-area
+            >
               <DialogTitle className="text-xl">{formTitle}</DialogTitle>
               <DialogDescription>
                 {t('recurring.formDescription')}
               </DialogDescription>
             </DialogHeader>
 
-            <div className="space-y-4 pb-4">
+            <div className="space-y-6 pb-6">
               <RecurringExpenseFields form={form} categories={categories} />
 
               <RecurringScheduleFields
@@ -119,34 +121,41 @@ const renderActions = (
   onClose: () => void,
   t: TranslateFunction,
 ) => (
-  <div className="flex shrink-0 justify-end gap-2 border-t border-border/50 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 sm:px-6 sm:pb-3">
-    <Button type="button" variant="secondary" onClick={onClose}>
+  <div className="flex shrink-0 gap-3 border-t border-border/50 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:justify-end sm:px-6 sm:pb-3">
+    <Button
+      type="button"
+      variant="secondary"
+      onClick={onClose}
+      className={SHEET_BUTTON}
+    >
       {t('common.cancel')}
     </Button>
-    <Button type="submit" disabled={isSubmitting || !isValid}>
+    <Button
+      type="submit"
+      disabled={isSubmitting || false === isValid}
+      className={SHEET_BUTTON}
+    >
       {renderSubmitLabel(isSubmitting, isEditing, t)}
     </Button>
   </div>
 );
 
-const getTitleSuffix = (isIncome: boolean, t: TranslateFunction): string => {
-  if (isIncome) {
-    return t('recurring.income.suffix');
-  }
-
-  return t('recurring.expensesTitle');
-};
+const SHEET_BUTTON = 'h-12 flex-1 rounded-full sm:h-10 sm:flex-none';
 
 const getFormTitle = (
   isEditing: boolean,
-  titleSuffix: string,
+  isIncome: boolean,
   t: TranslateFunction,
 ): string => {
-  if (isEditing) {
-    return `${t('recurring.formEdit')} — ${titleSuffix}`;
+  if (isEditing && isIncome) {
+    return t('recurring.formTitle.editIncome');
+  } else if (isEditing) {
+    return t('recurring.formTitle.editExpense');
+  } else if (isIncome) {
+    return t('recurring.formTitle.addIncome');
+  } else {
+    return t('recurring.formTitle.addExpense');
   }
-
-  return `${t('recurring.formAdd')} — ${titleSuffix}`;
 };
 
 const resolveAmountDefault = (

@@ -52,7 +52,7 @@ export const CategoryManager = ({
         <div className="w-12 h-1.5 bg-muted-foreground/20 rounded-full" />
       </div>
 
-      <div className="shrink-0 px-4 pb-2 pt-2 sm:px-6 sm:pt-4">
+      <div className="shrink-0 px-5 pb-5 pt-2 sm:px-6 sm:pt-4">
         <div className="flex items-start gap-2" data-draggable-area>
           {renderBackButton(onBack, t)}
           <DialogHeader className="min-w-0 flex-1 pr-10">
@@ -67,7 +67,7 @@ export const CategoryManager = ({
       </div>
 
       <div
-        className="overflow-y-auto flex-1 min-h-0 px-4 sm:px-6 overscroll-contain"
+        className="overflow-y-auto flex-1 min-h-0 px-5 sm:px-6 overscroll-contain"
         style={{ touchAction: 'pan-y' }}
       >
         {renderCategoryList(
@@ -79,7 +79,7 @@ export const CategoryManager = ({
         )}
       </div>
 
-      <div className="shrink-0 border-t border-border/50 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 sm:px-6 sm:pb-3">
+      <div className="shrink-0 border-t border-border/50 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pb-3">
         <Button
           variant="secondary"
           size="sm"

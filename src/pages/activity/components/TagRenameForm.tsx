@@ -40,8 +40,8 @@ export const TagRenameForm = ({ tag, onClose }: TagRenameFormProps) => {
   };
 
   return (
-    <div className="space-y-4 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pb-4">
-      <DialogHeader className="pr-10" data-draggable-area>
+    <div className="space-y-6 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pb-4">
+      <DialogHeader className="px-10 sm:pl-0" data-draggable-area>
         <DialogTitle className="text-xl">{t('tags.renameTag')}</DialogTitle>
         <DialogDescription>{t('tags.renameDescription')}</DialogDescription>
       </DialogHeader>

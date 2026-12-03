@@ -97,7 +97,7 @@ export const MonthDrillDown = ({
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[480px]" onOpenChange={onClose}>
-        <DialogHeader className="pr-10" data-draggable-area>
+        <DialogHeader className="px-10 sm:pl-0" data-draggable-area>
           <DialogTitle className="capitalize">{monthLabel}</DialogTitle>
           <DialogDescription>
             {t('analytics.drillDown.monthTotal', {

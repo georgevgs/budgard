@@ -93,8 +93,8 @@ const renderDialog = ({
           <div className="w-12 h-1.5 bg-muted-foreground/20 rounded-full" />
         </div>
 
-        <div className="shrink-0 px-4 pb-3 pt-2 sm:px-6 sm:pt-6">
-          <DialogHeader className="pr-10" data-draggable-area>
+        <div className="shrink-0 px-5 pb-5 pt-2 sm:px-6 sm:pt-6">
+          <DialogHeader className="px-10 sm:pl-0" data-draggable-area>
             <DialogTitle>{t('budget.categoryBudgets.title')}</DialogTitle>
             <DialogDescription>
               {t('budget.categoryBudgets.description')}
@@ -105,7 +105,7 @@ const renderDialog = ({
         {renderTotalsBar(totals, monthlyBudget, defaultCurrency, t)}
 
         <div
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-2 sm:px-6"
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-2 sm:px-6"
           style={{ touchAction: 'pan-y' }}
         >
           {renderCategoryRows(
@@ -121,16 +121,22 @@ const renderDialog = ({
 
         {renderError(error)}
 
-        <div className="flex shrink-0 justify-end gap-2 border-t border-border/50 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pb-4">
+        <div className="flex shrink-0 gap-3 border-t border-border/50 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:justify-end sm:px-6 sm:pb-4">
           <Button
             type="button"
             variant="secondary"
             onClick={onClose}
             disabled={isSaving}
+            className={SHEET_BUTTON}
           >
             {t('common.cancel')}
           </Button>
-          <Button type="button" onClick={onSave} disabled={isSaving}>
+          <Button
+            type="button"
+            onClick={onSave}
+            disabled={isSaving}
+            className={SHEET_BUTTON}
+          >
             {renderSaveContent(isSaving, t)}
           </Button>
         </div>
@@ -138,6 +144,8 @@ const renderDialog = ({
     </Dialog>
   );
 };
+
+const SHEET_BUTTON = 'h-12 flex-1 rounded-full sm:h-10 sm:flex-none';
 
 const renderTotalsBar = (
   totals: CategoryBudgetTotals,
@@ -153,7 +161,7 @@ const renderTotalsBar = (
     monthlyBudget !== null && totals.allocated > monthlyBudget;
 
   return (
-    <div className="px-6 pb-2 shrink-0">
+    <div className="shrink-0 px-5 pb-2 sm:px-6">
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>
           {t('budget.categoryBudgets.allocated', {

@@ -57,24 +57,30 @@ export const BudgetForm = ({
           <div className="w-12 h-1.5 bg-muted-foreground/20 rounded-full" />
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-2 sm:px-6 sm:pb-6 sm:pt-6">
-          <DialogHeader className="pb-4 pr-10" data-draggable-area>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-2 sm:px-6 sm:pb-6 sm:pt-6">
+          <DialogHeader className="px-10 pt-2 pb-7 sm:pl-0" data-draggable-area>
             <DialogTitle>{renderTitle(isEditing, t)}</DialogTitle>
             <DialogDescription>
               {renderDescription(isEditing, currentBudget, currencyCode, t)}
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={form.submit} className="space-y-4">
+          <form onSubmit={form.submit} className="space-y-7">
             {renderAmountField(form, currencyCode, t)}
 
-            <div className="flex justify-end gap-2">
-              <Button type="button" variant="secondary" onClick={onClose}>
+            <div className="flex gap-3 sm:justify-end">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={onClose}
+                className={SHEET_BUTTON}
+              >
                 {t('common.cancel')}
               </Button>
               <Button
                 type="submit"
-                disabled={form.isSubmitting || !form.isValid}
+                disabled={form.isSubmitting || false === form.isValid}
+                className={SHEET_BUTTON}
               >
                 {renderSubmitContent(form.isSubmitting, isEditing, t)}
               </Button>
@@ -85,6 +91,8 @@ export const BudgetForm = ({
     </Dialog>
   );
 };
+const SHEET_BUTTON = 'h-12 flex-1 rounded-full sm:h-10 sm:flex-none';
+
 type BudgetFormApi = {
   register: UseFormRegister<BudgetFormData>;
   handleAmountChange: (event: React.ChangeEvent<HTMLInputElement>) => void;

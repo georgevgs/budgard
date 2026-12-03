@@ -506,8 +506,12 @@
     "noRecurring": "No recurring expenses set up yet",
     "noRecurringDescription": "Rent, Netflix, the gym you swear you'll use — set them once and let them roll.",
     "addFirstRecurring": "Add your first recurring expense",
-    "formAdd": "Add",
-    "formEdit": "Edit",
+    "formTitle": {
+      "addExpense": "Add recurring expense",
+      "editExpense": "Edit recurring expense",
+      "addIncome": "Add recurring income",
+      "editIncome": "Edit recurring income"
+    },
     "formDescription": "Set up an expense that will automatically repeat based on the frequency you choose.",
     "amount": "Amount",
     "description": "Description",
@@ -540,7 +544,6 @@
     "toggleLabel": "Toggle {{description}}",
     "income": {
       "title": "Recurring income",
-      "suffix": "Recurring income",
       "addRecurring": "Add recurring income",
       "monthlyFrom": "~{{amount}} / month from {{count}} active",
       "empty": "No recurring income set up yet",

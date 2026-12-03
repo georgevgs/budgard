@@ -54,8 +54,8 @@ export const TagManager = () => {
         <div className="w-12 h-1.5 bg-muted-foreground/20 rounded-full" />
       </div>
 
-      <div className="px-4 sm:px-6 pt-2 sm:pt-4 pb-2 shrink-0">
-        <DialogHeader className="pr-10" data-draggable-area>
+      <div className="px-5 sm:px-6 pt-2 sm:pt-4 pb-4 shrink-0">
+        <DialogHeader className="px-10 sm:pl-0" data-draggable-area>
           <DialogTitle className="text-xl">{t('tags.title')}</DialogTitle>
           <DialogDescription>{t('tags.manageDescription')}</DialogDescription>
         </DialogHeader>

@@ -106,7 +106,7 @@ export const CategoryForm = ({
           className="flex min-h-0 flex-1 flex-col"
         >
           <div
-            className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 pt-2 pb-4 sm:px-6"
+            className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 pt-2 pb-6 sm:px-6"
             style={{ touchAction: 'pan-y' }}
           >
             <CategoryFormFields
@@ -116,7 +116,7 @@ export const CategoryForm = ({
             />
           </div>
 
-          <div className="flex shrink-0 gap-3 border-t border-border/50 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 sm:justify-end sm:px-6 sm:pb-3">
+          <div className="flex shrink-0 gap-3 border-t border-border/50 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:justify-end sm:px-6 sm:pb-3">
             <Button
               type="button"
               variant="secondary"
@@ -161,7 +161,7 @@ const CategoryFormHeader = ({
   const description = renderFormDescription(isEditing, isIncomeCategory, t);
 
   return (
-    <div className="shrink-0 px-4 pt-2 pb-2 sm:px-6 sm:pt-4">
+    <div className="shrink-0 px-5 pt-2 pb-5 sm:px-6 sm:pt-4">
       <div className="flex items-start gap-2" data-draggable-area>
         <Button
           type="button"

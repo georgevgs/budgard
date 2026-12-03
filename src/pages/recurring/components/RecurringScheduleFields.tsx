@@ -65,7 +65,7 @@ export const RecurringScheduleFields = ({
               <SelectContent>
                 {frequencyValues.map((freq) => (
                   <SelectItem key={freq} value={freq}>
-                    <div className="flex flex-col">
+                    <div className="flex flex-col items-start text-left">
                       <span>{t(`recurring.frequencies.${freq}`)}</span>
                       <span className="text-xs text-muted-foreground">
                         {t(`recurring.frequencyDescriptions.${freq}`)}
@@ -80,7 +80,7 @@ export const RecurringScheduleFields = ({
         )}
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-4">
         <FormField
           control={form.control}
           name="start_date"

@@ -52,10 +52,10 @@ export const CsvImportDialog = ({ open, onClose }: CsvImportDialogProps) => {
 
         {/* Scrollable content */}
         <div
-          className="flex-1 overflow-y-auto overscroll-contain px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-6 sm:pb-4"
+          className="flex-1 overflow-y-auto overscroll-contain px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-6 sm:pb-4"
           style={{ touchAction: 'pan-y' }}
         >
-          <DialogHeader className="pb-4 pr-10 pt-2 sm:pt-0">
+          <DialogHeader className="px-10 pt-2 pb-7 sm:pt-0 sm:pl-0">
             <DialogTitle className="text-xl">{t('import.title')}</DialogTitle>
           </DialogHeader>
 

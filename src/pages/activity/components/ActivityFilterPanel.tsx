@@ -107,7 +107,7 @@ const renderPanel = (
   t: TranslateFunction,
 ) => (
   <DialogContent className="sm:max-w-[440px]" onOpenChange={onClose}>
-    <DialogHeader className="pr-10" data-draggable-area>
+    <DialogHeader className="px-10 sm:pl-0" data-draggable-area>
       <DialogTitle>{t('activity.refine.title')}</DialogTitle>
       <DialogDescription>{t('activity.refine.description')}</DialogDescription>
     </DialogHeader>
