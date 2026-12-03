@@ -2,7 +2,6 @@ import type { ReactElement, CSSProperties } from 'react';
 import { cn } from '@/constants/utils.ts';
 import type { EmbeddedCategory } from '@/types/Category.ts';
 import { getColorDiscStyle } from '@/constants/categoryColor';
-import CategoryIcon from '@/common/components/common/CategoryIcon/CategoryIcon';
 
 type CategoryBadgeProps = {
   category: EmbeddedCategory;
@@ -10,11 +9,9 @@ type CategoryBadgeProps = {
 };
 
 // A category, as a chip. The fill is the category's own hue in the same flat,
-// vivid tone the rows and the transaction hero use, with a white label that
-// stays readable on every one of the twenty-four swatches.
-//
-// The icon comes with it, because that is what identifies a category at a
-// glance everywhere else now — the rows, the breakdown, the hero.
+// vivid tone the transaction hero uses, with a white label that stays readable
+// on every one of the twenty-four swatches. No 3D icon, a 3D object sits on a
+// quiet tile and never on a coloured fill.
 export const CategoryBadge = ({
   category,
   className,
@@ -22,12 +19,11 @@ export const CategoryBadge = ({
   return (
     <div
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium',
+        'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium',
         className,
       )}
       style={getBadgeStyle(category.color)}
     >
-      <CategoryIcon category={category} className="h-3.5 w-3.5" />
       {category.name}
     </div>
   );
