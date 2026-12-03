@@ -23,7 +23,7 @@ test('Activity keeps search reachable while day headings scroll away', async ({
   const search = app.getByRole('textbox', { name: /search activity/i });
   await expect(search).toBeVisible();
   await expect(
-    app.getByRole('link', { name: /open scroll item 0$/i }),
+    app.getByRole('link', { name: /^scroll item 0\b/i }),
   ).toBeVisible();
 
   await app.mouse.wheel(0, 600);
@@ -37,7 +37,7 @@ test('Activity keeps search reachable while day headings scroll away', async ({
   ).not.toBeInViewport();
   await search.fill('Scroll item 50');
   await expect(
-    app.getByRole('link', { name: /open scroll item 50$/i }),
+    app.getByRole('link', { name: /^scroll item 50\b/i }),
   ).toBeVisible();
 });
 
@@ -46,11 +46,11 @@ test('switching from a long list to a shorter tab preserves both scroll position
 }) => {
   await app.goto('/activity');
   await expect(
-    app.getByRole('link', { name: /open scroll item 0$/i }),
+    app.getByRole('link', { name: /^scroll item 0\b/i }),
   ).toBeVisible();
   await app.mouse.wheel(0, 1400);
   await expect(
-    app.getByRole('link', { name: /open scroll item 30$/i }),
+    app.getByRole('link', { name: /^scroll item 30\b/i }),
   ).toBeVisible();
   await app.mouse.wheel(0, 600);
   await expect
@@ -77,10 +77,10 @@ test('returning after editing a transaction preserves loaded rows and the readin
 }) => {
   await app.goto('/activity');
   await expect(
-    app.getByRole('link', { name: /open scroll item 0$/i }),
+    app.getByRole('link', { name: /^scroll item 0\b/i }),
   ).toBeVisible();
   await app.mouse.wheel(0, 6000);
-  const transaction = app.getByRole('link', { name: /open scroll item 30$/i });
+  const transaction = app.getByRole('link', { name: /^scroll item 30\b/i });
   await expect(transaction).toBeVisible();
   await transaction.scrollIntoViewIfNeeded();
   const activityY = await app.evaluate(() => window.scrollY);
@@ -127,15 +127,15 @@ test('returning from a transaction preserves the Activity search', async ({
   await app.goto('/activity');
   const search = app.getByRole('textbox', { name: /search activity/i });
   await search.fill('Scroll item 30');
-  await app.getByRole('link', { name: /open scroll item 30$/i }).click();
+  await app.getByRole('link', { name: /^scroll item 30\b/i }).click();
   await expect(app).toHaveURL(/\/t\/scroll-30$/);
   await app.goBack();
 
   await expect(search).toHaveValue('Scroll item 30');
   await expect(
-    app.getByRole('link', { name: /open scroll item 30$/i }),
+    app.getByRole('link', { name: /^scroll item 30\b/i }),
   ).toBeVisible();
   await expect(
-    app.getByRole('link', { name: /open scroll item 0$/i }),
+    app.getByRole('link', { name: /^scroll item 0\b/i }),
   ).toBeHidden();
 });

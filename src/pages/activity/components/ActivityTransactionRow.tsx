@@ -38,9 +38,6 @@ export const ActivityTransactionRow = (props: ActivityTransactionRowProps) => {
       <Link
         to={`/t/${transaction.id}`}
         viewTransition
-        aria-label={t('activity.openTransaction', {
-          description: transaction.description,
-        })}
         className="flex min-w-0 flex-1 items-center gap-3.5 rounded-2xl py-2.5 pl-3 pr-2 text-left transition-[background-color,transform] hover:bg-foreground/4 active:scale-[0.985] active:bg-foreground/7 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
         {renderCategoryMark(transaction)}

@@ -66,6 +66,8 @@ export const ActivityMonthStepper = ({
     );
   };
 
+  const monthLabel = format(selectedDate, 'LLLL yyyy', { locale: dateLocale });
+
   return (
     <div className="flex items-center justify-between gap-2">
       <Popover>
@@ -73,9 +75,11 @@ export const ActivityMonthStepper = ({
           <Button
             variant="ghost"
             className="-ml-2 h-11 rounded-full px-2 text-[0.9375rem] font-[650]"
-            aria-label={t('navigation.selectMonth')}
+            aria-label={t('navigation.selectMonth', {
+              month: monthLabel,
+            })}
           >
-            {format(selectedDate, 'LLLL yyyy', { locale: dateLocale })}
+            {monthLabel}
           </Button>
         </PopoverTrigger>
         <MonthYearPickerContent

@@ -74,7 +74,6 @@ export const WhereItWentTile = ({
               key={row.id}
               type="button"
               onClick={() => onCategoryClick(row)}
-              aria-label={t('analytics.viewCategory', { category: row.name })}
               className="flex w-full cursor-pointer items-center gap-3 px-4.5 py-2.75 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             >
               <span

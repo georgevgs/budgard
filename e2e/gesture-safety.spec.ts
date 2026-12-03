@@ -2,7 +2,7 @@ import { expect, test } from './fixtures/test';
 
 test('pinching an Activity row does not expose Delete', async ({ app }) => {
   await app.goto('/activity');
-  const row = app.getByRole('link', { name: 'Open Weekly shop' });
+  const row = app.getByRole('link', { name: /^Weekly shop\b/ });
   await expect(row).toBeVisible();
 
   await pinch(row);

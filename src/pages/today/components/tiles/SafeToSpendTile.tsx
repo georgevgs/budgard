@@ -35,7 +35,6 @@ export const SafeToSpendTile = (props: SafeToSpendTileProps) => {
       tone="slab"
       isWide
       to="/plan"
-      ariaLabel={resolveAriaLabel(props, t)}
       onClick={() => trackProductEvent({ name: 'monthly_position_opened' })}
     >
       <Emoji3D
@@ -169,7 +168,7 @@ const describeRecovery = (
 // Plan's gauge draws. Spending alone left the bar short of full under an
 // "Over budget" badge whenever bills tipped the month over. The tick stays near-black in every theme, it
 // sits on the white bar and would vanish if it followed the dark foreground. The words under it carry the same reading,
-// and the tile's accessible name carries the figure, so the bar is hidden
+// and the tile's accessible name is its own text, so the bar is hidden
 // from assistive tech.
 const PlanProgress = ({
   isVisible,
@@ -260,18 +259,4 @@ const resolveLabel = (
   }
 
   return t('today.tiles.safeToSpend');
-};
-
-const resolveAriaLabel = (
-  props: SafeToSpendTileProps,
-  t: TranslateFunction,
-): string => {
-  // The label replaces the tile's content for assistive tech, so it has to
-  // carry the figure too.
-  const amount = formatCurrency(resolveAmount(props), props.currency);
-  if (props.safeToSpend === null) {
-    return t('today.tile.noBudgetSlabAria', { amount });
-  }
-
-  return t('today.tile.slabAria', { label: resolveLabel(props, t), amount });
 };

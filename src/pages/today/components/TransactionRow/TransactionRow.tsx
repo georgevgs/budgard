@@ -1,4 +1,3 @@
-import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { CategoryGlyph } from '@/common/components/common/CategoryGlyph';
 import { cn } from '@/constants/utils';
@@ -23,16 +22,12 @@ const TransactionRow = ({
   meta,
   to,
 }: TransactionRowProps) => {
-  const { t } = useTranslation();
   const amount = describeAmount(transaction.amount, kind, currency);
 
   return (
     <Link
       to={to}
       viewTransition
-      aria-label={t('activity.openTransaction', {
-        description: transaction.description,
-      })}
       className="flex w-full cursor-pointer items-center gap-3.5 px-4.5 py-3 text-left transition-[background-color,transform] hover:bg-foreground/4 active:scale-[0.985] active:bg-foreground/7 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
     >
       <CategoryGlyph

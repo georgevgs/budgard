@@ -16,9 +16,9 @@ test.describe('transactions', () => {
     // toHaveCount(1) rather than toBeVisible(): an optimistic insert renders
     // the temp row and the saved row side by side for a beat, and this asserts
     // the reconcile actually collapses them instead of leaving a duplicate.
-    await expect(
-      app.getByRole('link', { name: 'Open Bus ticket' }),
-    ).toHaveCount(1);
+    await expect(app.getByRole('link', { name: /^Bus ticket\b/ })).toHaveCount(
+      1,
+    );
 
     // It reached the service layer, not just the optimistic list.
     await expect
@@ -48,7 +48,7 @@ test.describe('transactions', () => {
   }) => {
     await app.goto('/activity');
 
-    await app.getByRole('link', { name: /open weekly shop/i }).click();
+    await app.getByRole('link', { name: /^weekly shop\b/i }).click();
     await expect(app).toHaveURL(/\/t\/exp-1$/);
     await app.getByRole('button', { name: /^edit$/i }).click();
 

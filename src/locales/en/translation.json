@@ -93,8 +93,6 @@
     },
     "tile": {
       "spentOfBudget": "{{spent}} of {{budget}}",
-      "slabAria": "{{label}}: {{amount}}",
-      "noBudgetSlabAria": "{{amount}} spent so far this month. Set a monthly budget",
       "slabCaption": "Left this month after planned bills",
       "daysLeft_one": "{{count}} day left",
       "daysLeft_other": "{{count}} days left",
@@ -163,7 +161,6 @@
     "tools": {
       "label": "More actions"
     },
-    "openTransaction": "Open {{description}}",
     "deleteTransaction": "Delete {{description}}",
     "splitTransaction": "Split {{description}}",
     "periodTotals": "Totals for this period"
@@ -748,7 +745,7 @@
     "nextMonth": "Next month",
     "previousYear": "Previous year",
     "nextYear": "Next year",
-    "selectMonth": "Select month",
+    "selectMonth": "{{month}}, select month",
     "today": "Today"
   },
   "dateGroup": {
@@ -816,7 +813,6 @@
     "emptyDescription": "Add your first expenses and this screen fills with insights about your spending.",
     "trendSummary": "Spending over {{count}} months, {{first}} to {{last}}, ranging from {{low}} to {{high}}.",
     "monthlyTrend": "Monthly spending trend",
-    "viewCategory": "View {{category}}",
     "tile": {
       "whereItWent": "Where it went in {{year}}"
     },

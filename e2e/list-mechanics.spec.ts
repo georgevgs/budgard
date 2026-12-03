@@ -25,14 +25,14 @@ test.describe('activity list', () => {
 
   test('extends itself as it is scrolled', async ({ app }) => {
     await app.goto('/activity');
-    await expect(app.getByRole('link', { name: /open item 0/i })).toBeVisible();
+    await expect(app.getByRole('link', { name: /^item 0\b/i })).toBeVisible();
 
     // Well past the first page of twenty.
-    await expect(app.getByRole('link', { name: /open item 30/i })).toBeHidden();
+    await expect(app.getByRole('link', { name: /^item 30\b/i })).toBeHidden();
 
     await app.mouse.wheel(0, 6000);
 
-    await expect(app.getByRole('link', { name: /open item 30/i })).toBeVisible({
+    await expect(app.getByRole('link', { name: /^item 30\b/i })).toBeVisible({
       timeout: 10_000,
     });
   });
@@ -41,25 +41,23 @@ test.describe('activity list', () => {
   // rendering, it does not remove them, and Find-in-page depends on that.
   test('keeps scrolled-past rows in the document', async ({ app }) => {
     await app.goto('/activity');
-    await expect(app.getByRole('link', { name: /open item 0/i })).toBeVisible();
+    await expect(app.getByRole('link', { name: /^item 0\b/i })).toBeVisible();
 
     await app.mouse.wheel(0, 6000);
-    await expect(app.getByRole('link', { name: /open item 30/i })).toBeVisible({
+    await expect(app.getByRole('link', { name: /^item 30\b/i })).toBeVisible({
       timeout: 10_000,
     });
 
     await app.mouse.wheel(0, -6000);
 
-    await expect(app.getByRole('link', { name: /open item 30/i })).toHaveCount(
-      1,
-    );
+    await expect(app.getByRole('link', { name: /^item 30\b/i })).toHaveCount(1);
   });
 
   test('the delete action behind a row is not a keyboard tab stop', async ({
     app,
   }) => {
     await app.goto('/activity');
-    await expect(app.getByRole('link', { name: /open item 0/i })).toBeVisible();
+    await expect(app.getByRole('link', { name: /^item 0\b/i })).toBeVisible();
 
     // Queried by attribute rather than by role: while the row is closed the
     // action is aria-hidden, which is the point — it is not offered until it
@@ -74,7 +72,7 @@ test.describe('activity list', () => {
 
   test('scrolling from a row menu button does not open it', async ({ app }) => {
     await app.goto('/activity');
-    const rowLink = app.getByRole('link', { name: /open item 0/i });
+    const rowLink = app.getByRole('link', { name: /^item 0\b/i });
     await expect(rowLink).toBeVisible();
     const menuTrigger = rowLink
       .locator('..')
@@ -102,7 +100,7 @@ test.describe('activity list', () => {
 
   test('tapping a row menu button still opens it', async ({ app }) => {
     await app.goto('/activity');
-    const rowLink = app.getByRole('link', { name: /open item 0/i });
+    const rowLink = app.getByRole('link', { name: /^item 0\b/i });
     await expect(rowLink).toBeVisible();
     const menuTrigger = rowLink
       .locator('..')

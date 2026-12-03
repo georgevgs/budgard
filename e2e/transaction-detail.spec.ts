@@ -17,9 +17,9 @@ test.describe('transaction detail', () => {
 
     await expect(app).toHaveURL(/\/activity\?category=cat-groceries/);
     await expect(
-      app.getByRole('link', { name: /open weekly shop/i }),
+      app.getByRole('link', { name: /^weekly shop\b/i }),
     ).toBeVisible();
-    await expect(app.getByRole('link', { name: /open bus pass/i })).toHaveCount(
+    await expect(app.getByRole('link', { name: /^bus pass\b/i })).toHaveCount(
       0,
     );
   });
@@ -28,7 +28,7 @@ test.describe('transaction detail', () => {
     app,
   }) => {
     await app.goto('/activity');
-    await app.getByRole('link', { name: /open weekly shop/i }).click();
+    await app.getByRole('link', { name: /^weekly shop\b/i }).click();
 
     await expect(app).toHaveURL(/\/t\/exp-1$/);
     await expect(
@@ -52,7 +52,7 @@ test.describe('transaction detail', () => {
     });
 
     await app.goto('/activity');
-    const expense = app.getByRole('link', { name: /open weekly shop/i });
+    const expense = app.getByRole('link', { name: /^weekly shop\b/i });
     await expect(expense.getByText('Uncategorized')).toBeVisible();
     await expense.click();
 
@@ -85,7 +85,7 @@ test.describe('transaction detail', () => {
     app,
   }) => {
     await app.goto('/today');
-    await app.getByRole('link', { name: /open weekly shop/i }).click();
+    await app.getByRole('link', { name: /^weekly shop\b/i }).click();
 
     await expect(app).toHaveURL(/\/t\/exp-1$/);
     await expect(

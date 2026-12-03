@@ -93,8 +93,6 @@
     },
     "tile": {
       "spentOfBudget": "{{spent}} από {{budget}}",
-      "slabAria": "{{label}}: {{amount}}",
-      "noBudgetSlabAria": "{{amount}} έχουν ξοδευτεί μέχρι τώρα αυτόν τον μήνα. Ορισμός μηνιαίου προϋπολογισμού",
       "slabCaption": "Απομένουν αυτόν τον μήνα μετά τους προγραμματισμένους λογαριασμούς",
       "daysLeft_one": "Απομένει {{count}} ημέρα",
       "daysLeft_other": "Απομένουν {{count}} ημέρες",
@@ -163,7 +161,6 @@
     "tools": {
       "label": "Περισσότερες ενέργειες"
     },
-    "openTransaction": "Άνοιγμα {{description}}",
     "deleteTransaction": "Διαγραφή {{description}}",
     "splitTransaction": "Διαχωρισμός {{description}}",
     "periodTotals": "Σύνολα περιόδου"
@@ -748,7 +745,7 @@
     "nextMonth": "Επόμενος μήνας",
     "previousYear": "Προηγούμενο έτος",
     "nextYear": "Επόμενο έτος",
-    "selectMonth": "Επιλογή μήνα",
+    "selectMonth": "{{month}}, επιλογή μήνα",
     "today": "Σήμερα"
   },
   "dateGroup": {
@@ -816,7 +813,6 @@
     "emptyDescription": "Προσθέστε τα πρώτα σας έξοδα και εδώ θα εμφανιστούν αναλύσεις για τις δαπάνες σας.",
     "trendSummary": "Δαπάνες σε {{count}} μήνες, από {{first}} έως {{last}}, από {{low}} έως {{high}}.",
     "monthlyTrend": "Μηνιαία τάση δαπανών",
-    "viewCategory": "Προβολή {{category}}",
     "tile": {
       "whereItWent": "Πού πήγαν το {{year}}"
     },

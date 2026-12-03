@@ -43,7 +43,7 @@ test.describe('offline writes', () => {
 
     // The row is usable immediately even though nothing reached the server.
     await expect(
-      app.getByRole('link', { name: 'Open Offline coffee' }),
+      app.getByRole('link', { name: /^Offline coffee\b/ }),
     ).toBeVisible();
     expect(
       data.expenses.some((row) => row.description === 'Offline coffee'),

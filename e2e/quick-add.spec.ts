@@ -54,13 +54,13 @@ test.describe('quick add', () => {
       .toBe(8.25);
     // The success toast repeats the description. Target the transaction's
     // accessible name so feedback timing cannot turn this into two matches.
-    const savedRow = app.getByLabel('Open Bus fare');
+    const savedRow = app.getByRole('link', { name: /^Bus fare\b/ });
     await expect(savedRow).toHaveCount(1);
     await expect(savedRow).toBeVisible();
 
     await app.reload();
-    await expect(app.getByLabel('Open Bus fare')).toHaveCount(1);
-    await expect(app.getByLabel('Open Bus fare')).toBeVisible();
+    await expect(app.getByRole('link', { name: /^Bus fare\b/ })).toHaveCount(1);
+    await expect(app.getByRole('link', { name: /^Bus fare\b/ })).toBeVisible();
   });
 
   test('cannot save nothing', async ({ app }) => {
