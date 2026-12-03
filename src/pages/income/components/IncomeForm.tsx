@@ -88,10 +88,13 @@ export const IncomeForm = ({ income, onClose }: IncomeFormProps) => {
           className="flex min-h-0 flex-1 flex-col"
         >
           <div
-            className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6"
+            className="flex-1 overflow-y-auto overscroll-contain px-5 sm:px-6"
             style={{ touchAction: 'pan-y' }}
           >
-            <DialogHeader className="pb-4 pr-10" data-draggable-area>
+            <DialogHeader
+              className="px-10 pt-2 pb-7 sm:pl-0"
+              data-draggable-area
+            >
               <DialogTitle className="text-xl">
                 {renderFormTitle(Boolean(income), t)}
               </DialogTitle>
@@ -100,7 +103,7 @@ export const IncomeForm = ({ income, onClose }: IncomeFormProps) => {
               </DialogDescription>
             </DialogHeader>
 
-            <div className="space-y-4 pb-4">
+            <div className="space-y-6 pb-6">
               <IncomeAmountField form={form} conversion={conversion} />
               <IncomeDescriptionField form={form} />
               <IncomeCategoryField form={form} picker={picker} />
@@ -121,7 +124,7 @@ const renderActions = (
   onClose: () => void,
   t: TranslateFunction,
 ) => (
-  <div className="flex shrink-0 gap-3 border-t border-border/50 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 sm:justify-end sm:px-6 sm:pb-3">
+  <div className="flex shrink-0 gap-3 border-t border-border/50 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:justify-end sm:px-6 sm:pb-3">
     <Button
       type="button"
       variant="secondary"
