@@ -5,5 +5,5 @@ type EyebrowLabelProps = {
 };
 
 export const EyebrowLabel = ({ children }: EyebrowLabelProps) => {
-  return <TileLabel className="text-primary-ink">{children}</TileLabel>;
+  return <TileLabel>{children}</TileLabel>;
 };

@@ -1,187 +1,131 @@
-import type { ComponentType, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import CalendarRange from 'lucide-react/dist/esm/icons/calendar-range';
-import ChartSpline from 'lucide-react/dist/esm/icons/chart-spline';
-import House from 'lucide-react/dist/esm/icons/house';
-import List from 'lucide-react/dist/esm/icons/list';
+import Emoji3D from '@/common/components/common/Emoji3D/Emoji3D';
+import ObjectTile from '@/common/components/common/ObjectTile/ObjectTile';
 import { EyebrowLabel } from '@/pages/landing/components/EyebrowLabel';
 import { Reveal } from '@/pages/landing/components/Reveal';
 import { SectionShell } from '@/pages/landing/components/SectionShell';
-import { BentoGrid, BentoTile, TileLabel } from '@/common/components/bento';
-
-type Tx = (key: string, opts?: Record<string, unknown>) => string;
-type FeatureTab = {
-  key: 'today' | 'activity' | 'plan' | 'trends';
-  Icon: ComponentType<{ className?: string }>;
-};
+import { TileLabel } from '@/common/components/bento';
 
 export const FeatureTour = () => {
   const { t } = useTranslation();
 
   return (
     <SectionShell id="features" tone="muted">
-      <Reveal>{renderHeader(t)}</Reveal>
-      <div className="mx-auto mt-12 max-w-4xl">
-        <BentoGrid>
-          {featureTabs().map((tab, index) => (
-            <Reveal key={tab.key} delay={80 + index * 70}>
-              {renderFeatureTile(tab, t)}
-            </Reveal>
+      <Reveal>
+        <div className="mx-auto max-w-3xl text-center">
+          <EyebrowLabel>{t('landing.features.eyebrow')}</EyebrowLabel>
+          <h2 className="mt-3 type-heading text-3xl leading-[1.08] sm:text-4xl md:text-5xl">
+            {t('landing.features.heading')}
+          </h2>
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground">
+            {t('landing.features.body')}
+          </p>
+        </div>
+      </Reveal>
+
+      <div
+        role="region"
+        aria-label={t('landing.features.eyebrow')}
+        tabIndex={0}
+        className="scrollbar-none -mx-5 mt-12 snap-x snap-mandatory scroll-px-5 overflow-x-auto px-5 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:mx-0 sm:overflow-visible sm:px-0"
+      >
+        <ul className="flex gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-4">
+          {PLACES.map((place, index) => (
+            <li key={place.key} className="w-64 shrink-0 snap-start sm:w-auto">
+              <Reveal delay={80 + index * 70} className="h-full">
+                <PlaceCard placeKey={place.key} emoji={place.emoji} />
+              </Reveal>
+            </li>
           ))}
-        </BentoGrid>
+        </ul>
       </div>
-      <Reveal delay={160}>{renderCapabilities(t)}</Reveal>
+
+      <div className="mt-16 grid gap-4 md:grid-cols-3">
+        {CAPABILITIES.map((capability, index) => (
+          <Reveal key={capability.index} delay={120 + index * 70}>
+            <CapabilityGroup
+              index={capability.index}
+              emojis={capability.emojis}
+            />
+          </Reveal>
+        ))}
+      </div>
     </SectionShell>
   );
 };
 
-const featureTabs = (): FeatureTab[] => [
-  { key: 'today', Icon: House },
-  { key: 'activity', Icon: List },
-  { key: 'plan', Icon: CalendarRange },
-  { key: 'trends', Icon: ChartSpline },
-];
+// Each place in the app and the object that stands for it in the app itself.
+const PLACES = [
+  { key: 'today', emoji: '💰' },
+  { key: 'activity', emoji: '🧾' },
+  { key: 'plan', emoji: '🗓️' },
+  { key: 'trends', emoji: '📊' },
+] as const;
 
-const renderHeader = (t: Tx) => (
-  <div className="mx-auto max-w-3xl text-center">
-    <EyebrowLabel>{t('landing.features.eyebrow')}</EyebrowLabel>
-    <h2 className="mt-3 type-heading text-3xl leading-[1.08] sm:text-4xl md:text-5xl">
-      {t('landing.features.heading')}
-    </h2>
-    <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground">
-      {t('landing.features.body')}
-    </p>
-  </div>
-);
+// One object per line of each group, in the order of its items.
+const CAPABILITIES = [
+  { index: 1, emojis: ['💶', '📱', '🗃️'] },
+  { index: 2, emojis: ['🔔', '🗓️', '💰'] },
+  { index: 3, emojis: ['📈', '📊', '📤'] },
+] as const;
 
-const renderFeatureTile = (tab: FeatureTab, t: Tx) => (
-  <BentoTile className="flex h-full min-h-64 flex-col p-4 sm:p-5">
-    <div className="flex items-center justify-between gap-3">
-      <TileLabel>{t(`navigation.${tab.key}`)}</TileLabel>
-      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-primary-ink">
-        <tab.Icon className="h-4 w-4" />
+// Today's "Coming up" card at full size: the object on a quiet well, then the
+// words under it.
+const PlaceCard = ({
+  placeKey,
+  emoji,
+}: {
+  placeKey: string;
+  emoji: string;
+}) => {
+  const { t } = useTranslation();
+
+  return (
+    <div className="tile flex h-full flex-col gap-4 p-2.5 pb-5">
+      <span className="object-tile flex h-40 items-center justify-center rounded-[1.25rem]">
+        <Emoji3D
+          emoji={emoji}
+          className="size-22 drop-shadow-[0_12px_16px_hsl(0_0%_0%/0.16)]"
+        />
+      </span>
+      <span className="flex flex-col gap-1.5 px-2.5">
+        <TileLabel>{t(`navigation.${placeKey}`)}</TileLabel>
+        <span className="type-heading text-lg leading-snug">
+          {t(`landing.features.${placeKey}.title`)}
+        </span>
+        <span className="text-sm leading-relaxed text-muted-foreground">
+          {t(`landing.features.${placeKey}.body`)}
+        </span>
       </span>
     </div>
-    <h3 className="mt-5 type-heading text-base">
-      {t(`landing.features.${tab.key}.title`)}
-    </h3>
-    <p className="mt-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-      {t(`landing.features.${tab.key}.body`)}
-    </p>
-    <div className="mt-auto pt-6">{renderFeatureDemo(tab.key, t)}</div>
-  </BentoTile>
-);
-
-const renderFeatureDemo = (key: FeatureTab['key'], t: Tx): ReactNode => {
-  if (key === 'today') {
-    return (
-      <div>
-        <p className="type-figure-lg text-primary-ink">
-          {t('landing.features.today.figure')}
-        </p>
-        <p className="mt-1 text-[0.72rem] text-muted-foreground">
-          {t('landing.features.today.caption')}
-        </p>
-      </div>
-    );
-  }
-  if (key === 'activity') {
-    return (
-      <div className="space-y-2">
-        {renderMoneyRow(t('landing.features.activity.income'), '+€2,400', true)}
-        {renderMoneyRow(
-          t('landing.features.activity.expense'),
-          '−€24.80',
-          false,
-        )}
-      </div>
-    );
-  }
-  if (key === 'plan') {
-    return (
-      <div>
-        <div className="flex items-baseline justify-between gap-3 text-xs">
-          <span className="font-medium">
-            {t('landing.features.plan.progress')}
-          </span>
-          <span className="font-semibold tabular-nums">€1,058 / €2,000</span>
-        </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
-          <div className="h-full w-[53%] rounded-full bg-primary" />
-        </div>
-      </div>
-    );
-  }
-
-  return renderTrendDemo(t);
-};
-
-const renderMoneyRow = (label: string, amount: string, isIncome: boolean) => {
-  let amountClass = 'font-semibold tabular-nums';
-  if (isIncome) {
-    amountClass = 'font-semibold tabular-nums text-income-ink';
-  }
-
-  return (
-    <div className="flex items-center justify-between gap-3 text-xs">
-      <span className="min-w-0 truncate font-medium">{label}</span>
-      <span className={amountClass}>{amount}</span>
-    </div>
   );
 };
 
-const renderTrendDemo = (t: Tx) => (
-  <div>
-    <div className="flex h-12 items-end gap-1.5" aria-hidden="true">
-      {[42, 68, 52, 84, 62, 92, 74].map((height, index) =>
-        renderBar(height, index),
-      )}
-    </div>
-    <p className="mt-2 text-[0.72rem] text-muted-foreground">
-      {t('landing.features.trends.caption')}
-    </p>
-  </div>
-);
-
-const renderBar = (height: number, index: number) => {
-  let tone = 'bg-foreground/25';
-  if (index === 5) {
-    tone = 'bg-primary';
-  }
+const CapabilityGroup = ({
+  index,
+  emojis,
+}: {
+  index: number;
+  emojis: readonly string[];
+}) => {
+  const { t } = useTranslation();
 
   return (
-    <span
-      key={height}
-      className={`flex-1 rounded-sm ${tone}`}
-      style={{ height: `${height}%` }}
-    />
+    <div className="tile h-full p-5 sm:p-6">
+      <TileLabel>{t(`landing.features.capability${index}.eyebrow`)}</TileLabel>
+      <h3 className="mt-2 type-heading text-xl">
+        {t(`landing.features.capability${index}.title`)}
+      </h3>
+      <ul className="mt-5 flex flex-col gap-4">
+        {emojis.map((emoji, itemIndex) => (
+          <li key={emoji} className="flex items-center gap-3.5">
+            <ObjectTile emoji={emoji} className="h-11 w-11" />
+            <span className="text-sm leading-snug text-secondary-foreground">
+              {t(`landing.features.capability${index}.item${itemIndex + 1}`)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 };
-
-const renderCapabilities = (t: Tx) => (
-  <div className="surface-card-flush mx-auto mt-10 grid max-w-4xl divide-y divide-border/50 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-    {[1, 2, 3].map((index) => renderCapability(index, t))}
-  </div>
-);
-
-const renderCapability = (index: number, t: Tx) => (
-  <div key={index} className="p-5 sm:p-6">
-    <TileLabel>{t(`landing.features.capability${index}.eyebrow`)}</TileLabel>
-    <h3 className="mt-3 type-heading">
-      {t(`landing.features.capability${index}.title`)}
-    </h3>
-    <ul className="mt-4 space-y-2.5">
-      {[1, 2, 3].map((item) => (
-        <li
-          key={item}
-          className="flex items-start gap-2.5 text-xs leading-relaxed"
-        >
-          <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-primary" />
-          <span className="text-foreground/80">
-            {t(`landing.features.capability${index}.item${item}`)}
-          </span>
-        </li>
-      ))}
-    </ul>
-  </div>
-);

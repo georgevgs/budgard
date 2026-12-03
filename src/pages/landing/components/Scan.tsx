@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next';
+import ArrowRight from 'lucide-react/dist/esm/icons/arrow-right';
+import Check from 'lucide-react/dist/esm/icons/check';
+import Emoji3D from '@/common/components/common/Emoji3D/Emoji3D';
+import ObjectTile from '@/common/components/common/ObjectTile/ObjectTile';
 import { SectionShell } from '@/pages/landing/components/SectionShell';
 import { EyebrowLabel } from '@/pages/landing/components/EyebrowLabel';
 import { Reveal } from '@/pages/landing/components/Reveal';
-import ArrowRight from 'lucide-react/dist/esm/icons/arrow-right';
 import { TileLabel } from '@/common/components/bento';
-
-type Tx = (key: string) => string;
 
 // The one feature that demonstrates itself in a single frame: receipt on the
 // left, the expense it becomes on the right.
@@ -14,75 +15,82 @@ export const Scan = () => {
 
   return (
     <SectionShell tone="default">
-      <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-        <Reveal>{renderCopy(t)}</Reveal>
+      <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+        <Reveal>
+          <EyebrowLabel>{t('landing.scan.eyebrow')}</EyebrowLabel>
+          <h2 className="type-heading mt-3 text-3xl leading-[1.08] sm:text-4xl md:text-5xl">
+            {t('landing.scan.heading')}
+          </h2>
+          <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground">
+            {t('landing.scan.body')}
+          </p>
+          <ul className="mt-6 flex flex-col gap-3 text-sm text-secondary-foreground">
+            {SCAN_POINTS.map((point) => (
+              <li key={point} className="flex items-start gap-2.5">
+                <Check
+                  aria-hidden="true"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-foreground"
+                />
+                <span>{t(`landing.scan.${point}`)}</span>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
         <Reveal delay={120}>
-          <div className="max-w-md mx-auto lg:max-w-none">{renderDemo(t)}</div>
+          <div className="mx-auto grid max-w-md grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 sm:gap-4 lg:max-w-none">
+            <ReceiptCard />
+            <ArrowRight
+              aria-hidden="true"
+              className="h-5 w-5 text-foreground/60"
+            />
+            <ExpenseCard />
+          </div>
         </Reveal>
       </div>
     </SectionShell>
   );
 };
-const renderCopy = (t: Tx) => (
-  <div>
-    <EyebrowLabel>{t('landing.scan.eyebrow')}</EyebrowLabel>
-    <h2 className="type-heading mt-3 text-3xl leading-[1.08] sm:text-4xl md:text-5xl">
-      {t('landing.scan.heading')}
-    </h2>
-    <p className="mt-5 text-base text-muted-foreground leading-relaxed max-w-md">
-      {t('landing.scan.body')}
-    </p>
-    <ul className="mt-6 space-y-2.5 text-sm text-foreground/80">
-      {[1, 2, 3].map((n) => renderPoint(t(`landing.scan.point${n}`)))}
-    </ul>
-  </div>
-);
 
-const renderPoint = (text: string) => (
-  <li key={text} className="flex items-start gap-2.5">
-    <span className="mt-2 w-1 h-1 rounded-full bg-primary shrink-0" />
-    <span>{text}</span>
-  </li>
-);
+const SCAN_POINTS = ['point1', 'point2', 'point3'];
 
-// Receipt on the left, the expense it becomes on the right. The whole pitch is
-// that one turns into the other, so showing both at once says it faster than
-// any sentence.
-const renderDemo = (t: Tx) => (
-  <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-4">
-    {renderReceipt(t)}
-    <ArrowRight aria-hidden="true" className="h-5 w-5 text-foreground/60" />
-    {renderResult(t)}
-  </div>
-);
+const ReceiptCard = () => {
+  const { t } = useTranslation();
 
-const renderReceipt = (t: Tx) => (
-  <div className="surface-card p-4 lift">
-    <TileLabel>{t('landing.scan.receiptLabel')}</TileLabel>
-    <div className="mt-3 space-y-1.5">
-      <div className="h-1.5 w-3/4 rounded-full bg-muted" />
-      <div className="h-1.5 w-1/2 rounded-full bg-muted" />
-      <div className="h-1.5 w-2/3 rounded-full bg-muted" />
-    </div>
-    <div className="mt-4 border-t border-dashed border-border pt-3 flex items-baseline justify-between">
-      <span className="text-[11px] font-medium">
-        {t('landing.scan.receiptTotal')}
+  return (
+    <div className="tile flex flex-col gap-3 p-2.5 pb-4">
+      <span className="object-tile flex h-28 items-center justify-center rounded-[1rem]">
+        <Emoji3D
+          emoji="🧾"
+          className="size-16 -rotate-6 drop-shadow-[0_10px_14px_hsl(0_0%_0%/0.16)]"
+        />
       </span>
-      <span className="type-figure-sm text-sm">€24.80</span>
+      <span className="flex flex-col gap-1 px-1.5">
+        <TileLabel>{t('landing.scan.receiptLabel')}</TileLabel>
+        <span className="flex items-baseline justify-between gap-2 text-sm">
+          <span className="font-medium">{t('landing.scan.receiptTotal')}</span>
+          <span className="type-figure-sm text-sm">€24.80</span>
+        </span>
+      </span>
     </div>
-  </div>
-);
+  );
+};
 
-const renderResult = (t: Tx) => (
-  <div className="surface-card p-4 lift">
-    <TileLabel>{t('landing.scan.resultLabel')}</TileLabel>
-    <p className="type-heading mt-2 text-sm">{t('landing.scan.merchant')}</p>
-    <p className="text-[11px] text-muted-foreground">
-      {t('landing.scan.resultDate')}
-    </p>
-    <p className="type-figure mt-3 text-[22px]">€24.80</p>
-    <span className="mt-3 inline-flex items-center rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-semibold text-primary-ink">
-      {t('landing.scan.category')}
-    </span>
-  </div>
-);
+const ExpenseCard = () => {
+  const { t } = useTranslation();
+
+  return (
+    <div className="tile flex flex-col gap-3 p-4">
+      <TileLabel>{t('landing.scan.resultLabel')}</TileLabel>
+      <ObjectTile emoji="🍔" className="h-11 w-11" />
+      <span className="flex min-w-0 flex-col">
+        <span className="truncate text-sm font-semibold">
+          {t('landing.scan.merchant')}
+        </span>
+        <span className="text-xs text-muted-foreground">
+          {t('landing.scan.category')} · {t('landing.scan.resultDate')}
+        </span>
+      </span>
+      <span className="type-figure text-[22px]">€24.80</span>
+    </div>
+  );
+};

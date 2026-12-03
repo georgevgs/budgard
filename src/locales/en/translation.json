@@ -1225,13 +1225,14 @@
       "installCta": "Add to Home Screen",
       "trust": "Built in the EU · No ads · No cross-site tracking · Yours to keep",
       "previewSafeAmount": "€742.00",
-      "previewDate": "Monday, 31 August",
-      "previewPerDay": "€24.73 / day",
-      "previewUpcoming": "€88.40 planned this week",
-      "previewBillDay": "Fri",
+      "previewDate": "Monday, 14 September",
+      "previewSpent": "€880",
+      "previewBudget": "€2,000",
       "previewBill": "Internet",
-      "previewLeftToday": "€18.40",
-      "previewDaily": "€24.73"
+      "previewBillAmount": "€48.40",
+      "previewSubscription": "Music",
+      "previewSubscriptionWhen": "Thu 17",
+      "previewSubscriptionAmount": "€10.99"
     },
     "features": {
       "eyebrow": "Four places. One money life.",

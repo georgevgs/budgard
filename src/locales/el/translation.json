@@ -1225,13 +1225,14 @@
       "installCta": "Προσθήκη στην Αρχική",
       "trust": "Φτιαγμένο στην ΕΕ · Χωρίς διαφημίσεις · Χωρίς παρακολούθηση μεταξύ ιστοτόπων",
       "previewSafeAmount": "742,00 €",
-      "previewDate": "Δευτέρα, 31 Αυγούστου",
-      "previewPerDay": "24,73 € / ημέρα",
-      "previewUpcoming": "88,40 € προγραμματισμένα αυτή την εβδομάδα",
-      "previewBillDay": "Παρ",
+      "previewDate": "Δευτέρα, 14 Σεπτεμβρίου",
+      "previewSpent": "880 €",
+      "previewBudget": "2.000 €",
       "previewBill": "Ίντερνετ",
-      "previewLeftToday": "18,40 €",
-      "previewDaily": "24,73 €"
+      "previewBillAmount": "48,40 €",
+      "previewSubscription": "Μουσική",
+      "previewSubscriptionWhen": "Πέμ 17",
+      "previewSubscriptionAmount": "10,99 €"
     },
     "features": {
       "eyebrow": "Τέσσερα μέρη. Μία οικονομική ζωή.",

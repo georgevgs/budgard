@@ -105,7 +105,7 @@ const renderSaveBadge = (t: Tx, value: Cycle, plans: UseProPlansReturn) => {
   }
 
   return (
-    <span className="ml-2 text-[11px] font-semibold uppercase tracking-wider text-primary-ink">
+    <span className="ml-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
       {t('landing.pricing.savePercent', { percent })}
     </span>
   );
@@ -144,8 +144,8 @@ const renderProCard = (
   plans: UseProPlansReturn,
   onGetPro: (plan: Cycle) => void,
 ) => (
-  <div className="surface-card relative flex flex-col border-2 border-primary/60 p-8 lift-soft">
-    <div className="absolute -top-3 left-8 px-2.5 h-6 inline-flex items-center rounded-full bg-primary text-primary-foreground text-[11px] font-semibold tracking-wide">
+  <div className="surface-card relative flex flex-col p-8 ring-2 ring-foreground lift-soft">
+    <div className="absolute -top-3 left-8 px-2.5 h-6 inline-flex items-center rounded-full bg-foreground text-background text-[11px] font-semibold tracking-wide">
       {t('landing.pricing.recommended')}
     </div>
     <h3 className="type-heading text-lg">{t('landing.pricing.pro.title')}</h3>
@@ -202,7 +202,7 @@ const renderProPrice = (t: Tx, cycle: Cycle, plans: UseProPlansReturn) => {
 
 const renderFeature = (label: string) => (
   <li key={label} className="flex items-start gap-3 text-sm">
-    <Check className="h-4 w-4 mt-0.5 text-primary-ink shrink-0" />
+    <Check className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />
     <span className="text-foreground/85">{label}</span>
   </li>
 );

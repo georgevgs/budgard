@@ -14,6 +14,7 @@ import chartIncreasing from '@/assets/emoji3d/chart-increasing.webp?no-inline';
 import checkMarkButton from '@/assets/emoji3d/check-mark-button.webp?no-inline';
 import clapperBoard from '@/assets/emoji3d/clapper-board.webp?no-inline';
 import euroBanknote from '@/assets/emoji3d/euro-banknote.webp?no-inline';
+import globeShowingEuropeAfrica from '@/assets/emoji3d/globe-showing-europe-africa.webp?no-inline';
 import graduationCap from '@/assets/emoji3d/graduation-cap.webp?no-inline';
 import haircut from '@/assets/emoji3d/haircut.webp?no-inline';
 import hamburger from '@/assets/emoji3d/hamburger.webp?no-inline';
@@ -24,6 +25,7 @@ import label from '@/assets/emoji3d/label.webp?no-inline';
 import laptop from '@/assets/emoji3d/laptop.webp?no-inline';
 import liftingWeights from '@/assets/emoji3d/lifting-weights.webp?no-inline';
 import lightBulb from '@/assets/emoji3d/light-bulb.webp?no-inline';
+import locked from '@/assets/emoji3d/locked.webp?no-inline';
 import mobilePhone from '@/assets/emoji3d/mobile-phone.webp?no-inline';
 import moneyBag from '@/assets/emoji3d/money-bag.webp?no-inline';
 import musicalNote from '@/assets/emoji3d/musical-note.webp?no-inline';
@@ -34,6 +36,7 @@ import pill from '@/assets/emoji3d/pill.webp?no-inline';
 import pizza from '@/assets/emoji3d/pizza.webp?no-inline';
 import purse from '@/assets/emoji3d/purse.webp?no-inline';
 import receipt from '@/assets/emoji3d/receipt.webp?no-inline';
+import shield from '@/assets/emoji3d/shield.webp?no-inline';
 import shoppingCart from '@/assets/emoji3d/shopping-cart.webp?no-inline';
 import sparkles from '@/assets/emoji3d/sparkles.webp?no-inline';
 import spiralCalendar from '@/assets/emoji3d/spiral-calendar.webp?no-inline';
@@ -96,4 +99,7 @@ const SOURCES_BY_EMOJI: Record<string, string> = {
   '✅': checkMarkButton,
   '🏷️': label,
   '🪪': identificationCard,
+  '🌍': globeShowingEuropeAfrica,
+  '🛡️': shield,
+  '🔒': locked,
 };
