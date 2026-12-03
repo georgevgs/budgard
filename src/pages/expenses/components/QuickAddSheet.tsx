@@ -85,7 +85,7 @@ export const QuickAddSheet = ({
           <p
             data-draggable-area
             className={cn(
-              'flex min-w-0 items-center justify-center gap-1 pb-3 type-slab text-[clamp(3rem,19vw,5rem)]',
+              'mt-4 flex min-w-0 items-center justify-center gap-1 pb-4 type-slab text-[clamp(3rem,19vw,5rem)]',
               amountTone(draft.pad.isEmpty),
             )}
             aria-live="polite"
@@ -102,15 +102,17 @@ export const QuickAddSheet = ({
 
           {renderTemplates(open, onUseTemplate, onClose)}
 
-          <QuickAddName
-            value={draft.name}
-            suggestions={draft.suggestions}
-            errorKey={draft.nameErrorKey}
-            onChange={draft.setName}
-            onSelect={draft.applySuggestion}
-          />
+          <div className="mt-7">
+            <QuickAddName
+              value={draft.name}
+              suggestions={draft.suggestions}
+              errorKey={draft.nameErrorKey}
+              onChange={draft.setName}
+              onSelect={draft.applySuggestion}
+            />
+          </div>
 
-          <div className="mt-2.5">
+          <div className="mt-3">
             <QuickAddCategories
               categories={draft.categories}
               selectedId={draft.categoryId}
@@ -118,7 +120,7 @@ export const QuickAddSheet = ({
             />
           </div>
 
-          <div className="mt-4">
+          <div className="mt-7">
             <AmountKeypad pad={draft.pad} />
           </div>
         </div>
@@ -171,7 +173,7 @@ const QuickAddActions = ({
   const { t } = useTranslation();
 
   return (
-    <div className="shrink-0 px-5 pt-2 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+    <div className="shrink-0 px-5 pt-5 pb-[calc(1rem+env(safe-area-inset-bottom))]">
       <QuickAddSaveHint isAmountEmpty={draft.pad.isEmpty} />
       <div className="flex flex-wrap items-center gap-3">
         <Button
@@ -200,7 +202,7 @@ const QuickAddSaveHint = ({ isAmountEmpty }: { isAmountEmpty: boolean }) => {
 
   if (isAmountEmpty) {
     return (
-      <p className="mb-2 text-center text-xs text-muted-foreground">
+      <p className="mb-3 text-center text-xs text-muted-foreground">
         {t('expenses.quickAdd.saveHint')}
       </p>
     );

@@ -29,7 +29,7 @@ const QuickAddImpact = ({ amount, currency }: QuickAddImpactProps) => {
   }
 
   return (
-    <p className="mx-auto -mt-1 mb-3 flex h-[30px] w-fit max-w-full items-center rounded-full bg-secondary px-3 text-[0.8125rem] font-semibold text-secondary-foreground">
+    <p className="mx-auto flex h-[30px] w-fit max-w-full items-center rounded-full bg-secondary px-3 text-[0.8125rem] font-semibold text-secondary-foreground">
       <span className="truncate">
         {describeImpact(today, amount, currency, t)}
       </span>
