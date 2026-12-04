@@ -101,14 +101,14 @@ longer than English, often as one long word. A layout that fits English at
   graphic sit outside it and keep the user's size.
 
 `npx playwright test e2e/screens-large-text.spec.ts` renders every screen, the
-sheets and dialogs they open, and the landing page in Greek at 23px and 28px to
-`.playwright/screens-large-text/`. It fails naming the element when one of
-three things happens: a box spills past the box that clips it, the phone or
-the panel holding it; two lines of text draw over each other; or text escapes
-its control or is cut at the side without an ellipsis. Carousels, clipped
-progress fills and screen-reader-only text are exempt. Run it and look at the
-pictures after any layout change, a guard cannot judge a title broken in the
-middle of a word.
+sheets and dialogs they open, and the landing page in Greek at 23px and 28px,
+light and dark, to `.playwright/screens-large-text/`. It fails naming the
+element when one of three things happens: a box spills past the box that clips
+it, the phone or the panel holding it; two lines of text draw over each other;
+or text escapes its control or is cut at the side without an ellipsis.
+Carousels, clipped progress fills and screen-reader-only text are exempt. Run
+it and look at the pictures after any layout change, a guard cannot judge a
+title broken in the middle of a word.
 
 ## Icons
 

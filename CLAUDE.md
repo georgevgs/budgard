@@ -219,8 +219,9 @@ accessibility size), and Greek runs long single words. The long form is in
 - **No `hyphens: auto` on content-sized layouts.** It shrinks min-content and
   splits titles into syllables. `body` already breaks over-long words.
 - `e2e/screens-large-text.spec.ts` renders every screen, sheet and the landing
-  page in Greek at 23px and 28px, and fails on spill, overlapping lines and
-  cut text. Run it after a layout change and look at the pictures.
+  page in Greek at 23px and 28px, light and dark, and fails on spill,
+  overlapping lines and cut text. Run it after a layout change and look at the
+  pictures.
 
 ---
 

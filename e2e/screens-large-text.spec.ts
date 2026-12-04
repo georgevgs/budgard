@@ -17,6 +17,7 @@ import { expect, test } from './fixtures/test';
 // that folder. Gitignored output.
 const SHOTS = '.playwright/screens-large-text';
 const ROOT_FONT_SIZES = [23, 28];
+const THEMES = ['light', 'dark'];
 const ROUTES = [
   ['today', '/today'],
   ['activity', '/activity'],
@@ -188,66 +189,74 @@ test.use({
 });
 
 for (const rootFontSize of ROOT_FONT_SIZES) {
-  test.describe(`greek at ${rootFontSize}px`, () => {
-    // On `page`, not `app`, so the landing test stays signed out.
-    test.beforeEach(async ({ page }) => {
-      await page.addInitScript((size) => {
-        localStorage.setItem('i18nextLng', 'el');
-        // The CSP blocks an injected <style>, an inline style set from script
-        // is allowed.
-        document.addEventListener('DOMContentLoaded', () => {
-          document.documentElement.style.setProperty(
-            'font-size',
-            `${size}px`,
-            'important',
-          );
-        });
-      }, rootFontSize);
-    });
+  for (const theme of THEMES) {
+    const shots = `${SHOTS}/el-${rootFontSize}-${theme}`;
 
-    for (const [name, path] of ROUTES) {
-      test(`screenshot ${name}`, async ({ app, data }) => {
-        seedInGreek(data);
-        await app.goto(path);
-        await app.waitForTimeout(2500);
-        await app.screenshot({
-          path: `${SHOTS}/el-${rootFontSize}/${name}.png`,
+    test.describe(`greek at ${rootFontSize}px, ${theme}`, () => {
+      // On `page`, not `app`, so the landing test stays signed out.
+      test.beforeEach(async ({ page }) => {
+        await page.addInitScript(
+          ({ size, themeName }) => {
+            localStorage.setItem('i18nextLng', 'el');
+            localStorage.setItem('theme', themeName);
+            // The CSP blocks an injected <style>, an inline style set from script
+            // is allowed.
+            document.addEventListener('DOMContentLoaded', () => {
+              document.documentElement.style.setProperty(
+                'font-size',
+                `${size}px`,
+                'important',
+              );
+            });
+          },
+          { size: rootFontSize, themeName: theme },
+        );
+      });
+
+      for (const [name, path] of ROUTES) {
+        test(`screenshot ${name}`, async ({ app, data }) => {
+          seedInGreek(data);
+          await app.goto(path);
+          await app.waitForTimeout(2500);
+          await app.screenshot({
+            path: `${shots}/${name}.png`,
+            fullPage: true,
+          });
+          expect(await app.evaluate(listSpillingPastTheirBox)).toEqual([]);
+          expect(await app.evaluate(listOverlappingText)).toEqual([]);
+          expect(await app.evaluate(listCutOrEscapedText)).toEqual([]);
+        });
+      }
+
+      test('screenshot landing', async ({ page }) => {
+        await page.goto('/');
+        await page.waitForTimeout(2000);
+        await page.screenshot({
+          path: `${shots}/landing.png`,
           fullPage: true,
         });
-        expect(await app.evaluate(listSpillingPastTheirBox)).toEqual([]);
-        expect(await app.evaluate(listOverlappingText)).toEqual([]);
-        expect(await app.evaluate(listCutOrEscapedText)).toEqual([]);
+        expect(await page.evaluate(listSpillingPastTheirBox)).toEqual([]);
+        expect(await page.evaluate(listOverlappingText)).toEqual([]);
+        expect(await page.evaluate(listCutOrEscapedText)).toEqual([]);
       });
-    }
 
-    test('screenshot landing', async ({ page }) => {
-      await page.goto('/');
-      await page.waitForTimeout(2000);
-      await page.screenshot({
-        path: `${SHOTS}/el-${rootFontSize}/landing.png`,
-        fullPage: true,
-      });
-      expect(await page.evaluate(listSpillingPastTheirBox)).toEqual([]);
-      expect(await page.evaluate(listOverlappingText)).toEqual([]);
-      expect(await page.evaluate(listCutOrEscapedText)).toEqual([]);
-    });
-
-    for (const [name, path, open] of SHEETS) {
-      test(`screenshot ${name}`, async ({ app, data }) => {
-        seedInGreek(data);
-        await app.goto(path);
-        await app.waitForTimeout(2000);
-        await open(app);
-        await app.waitForTimeout(900);
-        await app.screenshot({
-          path: `${SHOTS}/el-${rootFontSize}/${name}.png`,
+      for (const [name, path, open] of SHEETS) {
+        test(`screenshot ${name}`, async ({ app, data }) => {
+          seedInGreek(data);
+          await app.goto(path);
+          await app.waitForTimeout(2000);
+          await open(app);
+          await app.waitForTimeout(900);
+          await app.screenshot({
+            path: `${shots}/${name}.png`,
+          });
+          expect(await app.evaluate(listSpillingPastTheirBox)).toEqual([]);
+          expect(await app.evaluate(listOverlappingText)).toEqual([]);
+          expect(await app.evaluate(listCutOrEscapedText)).toEqual([]);
         });
-        expect(await app.evaluate(listSpillingPastTheirBox)).toEqual([]);
-        expect(await app.evaluate(listOverlappingText)).toEqual([]);
-        expect(await app.evaluate(listCutOrEscapedText)).toEqual([]);
-      });
-    }
-  });
+      }
+    });
+  }
 }
 
 const openQuickAdd = async (app: Page) => {
