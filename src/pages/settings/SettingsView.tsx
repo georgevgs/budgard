@@ -143,9 +143,12 @@ const renderGroupLink = (group: Group, t: TranslateFunction) => {
       key={group.section}
       to={`/settings/${group.section}`}
       viewTransition
-      className="group flex min-h-20 items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+      className="group flex min-h-20 items-center gap-[min(0.875rem,16px)] px-4 py-3.5 transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
     >
-      <ObjectTile emoji={group.emoji} />
+      <ObjectTile
+        emoji={group.emoji}
+        className="h-[min(2.5rem,44px)] w-[min(2.5rem,44px)]"
+      />
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold">
           {t(`settings.groups.${group.section}.title`)}
@@ -155,7 +158,7 @@ const renderGroupLink = (group: Group, t: TranslateFunction) => {
         </span>
       </span>
       <ChevronRight
-        className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+        className="size-[min(1rem,18px)] shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
         aria-hidden="true"
       />
     </Link>

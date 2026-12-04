@@ -87,6 +87,10 @@ longer than English, often as one long word. A layout that fits English at
 - **Space reserved for a control matches where the control shows.** The
   dialog's close button is hidden below `sm`, so a header leaves room for it
   with `sm:pr-10`, never a bare `pr-10` that narrows the title on a phone.
+- **A row's decoration stops growing, its words do not.** The object tile,
+  the chevron and the gap between them are capped at about their default size
+  (`h-[min(2.5rem,44px)]`, `size-[min(1rem,18px)]`), so at 28px the title keeps
+  room for a whole Greek word. The Settings index is the reference.
 - **A radius is half the one-line height, not 9999px.** A chip at `min-h-7`
   takes `rounded-[0.875rem]`. One line still reads as a pill, two lines become
   a rounded box, and the curve never cuts the ends off a wrapped label.
@@ -102,7 +106,8 @@ longer than English, often as one long word. A layout that fits English at
 
 `npx playwright test e2e/screens-large-text.spec.ts` renders every screen, the
 sheets and dialogs they open, and the landing page in Greek at 23px and 28px,
-light and dark, to `.playwright/screens-large-text/`. It fails naming the
+light and dark, each also with Increase Contrast, to
+`.playwright/screens-large-text/`. It fails naming the
 element when one of three things happens: a box spills past the box that clips
 it, the phone or the panel holding it; two lines of text draw over each other;
 or text escapes its control or is cut at the side without an ellipsis.

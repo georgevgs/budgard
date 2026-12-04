@@ -17,7 +17,14 @@ import { expect, test } from './fixtures/test';
 // that folder. Gitignored output.
 const SHOTS = '.playwright/screens-large-text';
 const ROOT_FONT_SIZES = [23, 28];
-const THEMES = ['light', 'dark'];
+// The high-contrast looks only change colours, the panel ring among them, so
+// they are rendered to be looked at as much as checked.
+const LOOKS = [
+  { name: 'light', theme: 'light', contrast: 'no-preference' },
+  { name: 'dark', theme: 'dark', contrast: 'no-preference' },
+  { name: 'light-contrast', theme: 'light', contrast: 'more' },
+  { name: 'dark-contrast', theme: 'dark', contrast: 'more' },
+] as const;
 const ROUTES = [
   ['today', '/today'],
   ['activity', '/activity'],
@@ -189,12 +196,13 @@ test.use({
 });
 
 for (const rootFontSize of ROOT_FONT_SIZES) {
-  for (const theme of THEMES) {
-    const shots = `${SHOTS}/el-${rootFontSize}-${theme}`;
+  for (const look of LOOKS) {
+    const shots = `${SHOTS}/el-${rootFontSize}-${look.name}`;
 
-    test.describe(`greek at ${rootFontSize}px, ${theme}`, () => {
+    test.describe(`greek at ${rootFontSize}px, ${look.name}`, () => {
       // On `page`, not `app`, so the landing test stays signed out.
       test.beforeEach(async ({ page }) => {
+        await page.emulateMedia({ contrast: look.contrast });
         await page.addInitScript(
           ({ size, themeName }) => {
             localStorage.setItem('i18nextLng', 'el');
@@ -209,7 +217,7 @@ for (const rootFontSize of ROOT_FONT_SIZES) {
               );
             });
           },
-          { size: rootFontSize, themeName: theme },
+          { size: rootFontSize, themeName: look.theme },
         );
       });
 
