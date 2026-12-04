@@ -120,7 +120,7 @@ const renderPanel = (
       />
       {renderTagControl(props, onTagChange, t)}
     </div>
-    <div className="flex justify-between gap-3 pt-2">
+    <div className="flex flex-wrap justify-between gap-3 pt-2">
       <Button
         type="button"
         variant="ghost"
@@ -129,7 +129,11 @@ const renderPanel = (
       >
         {t('activity.refine.clear')}
       </Button>
-      <Button type="button" onClick={onClose}>
+      <Button
+        type="button"
+        className="ml-auto h-auto min-h-12 whitespace-normal"
+        onClick={onClose}
+      >
         {t('activity.refine.done')}
       </Button>
     </div>

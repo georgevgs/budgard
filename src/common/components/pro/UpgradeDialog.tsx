@@ -86,7 +86,7 @@ export const UpgradeDialog = () => {
           <Button
             onClick={handleCheckout}
             disabled={isRedirecting || plans.isLoading}
-            className="lift h-12 w-full rounded-full text-base font-semibold"
+            className="lift h-auto min-h-12 w-full rounded-[1.5rem] text-base leading-snug font-semibold whitespace-normal"
           >
             {renderCtaLabel(isRedirecting, plans.isLoading, isTrialEligible, t)}
           </Button>

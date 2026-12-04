@@ -20,7 +20,7 @@ export const Privacy = () => {
           </p>
         </Reveal>
       </div>
-      <div className="mt-12 grid gap-4 sm:grid-cols-3">
+      <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-3">
         {PILLARS.map((pillar, index) => (
           <Reveal key={pillar.index} delay={index * 100}>
             <div className="tile h-full p-6">

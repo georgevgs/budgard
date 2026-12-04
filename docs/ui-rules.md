@@ -48,6 +48,68 @@ Two rules hold it together:
   (or `.tile-label`): a grey 13px caption at 600. No `uppercase`, no
   letterspacing, those read as a template.
 
+---
+
+## Large text and long words
+
+On iOS, `html { font: -apple-system-body }` carries the user's Dynamic Type
+setting into the root rem. Every rem in the app grows with it: 17px by
+default, 23px at the largest standard size, 28px at the first accessibility
+size and more beyond. The phone does not get wider. Greek strings also run
+longer than English, often as one long word. A layout that fits English at
+17px is not done until it fits Greek at 28px.
+
+- **Long words break, they never spill.** `body` sets
+  `overflow-wrap: break-word`. Do not add `hyphens: auto` to anything a layout
+  sizes by its content: it gives every word break points, shrinks min-content,
+  and a title squeezed by its neighbours splits into syllables instead of
+  wrapping the neighbour to the next line.
+- **A row with a trailing figure reflows.** Text, then an amount: the text
+  block is `min-w-0 flex-[1_1_6rem]`, the figure `ml-auto shrink-0`, and both
+  sit in a `flex flex-wrap` line. Side by side while the text keeps 6rem, the
+  figure drops under the text once it would not. `TransactionRow` is the
+  reference. A row that keeps both on one line at every size ends up as
+  "Sam..." beside a number.
+- **A figure never truncates.** Truncate a description if you must, never an
+  amount. When numbers do not fit side by side they wrap onto another line.
+  See Plan's spent, due and saved strip.
+- **No fixed size on a box that holds text.** `min-h-*` and vertical padding,
+  never `h-*`. No `w-*` on a text column, use `min-w-*` if columns must line
+  up. A Button label that can be long overrides the vendored
+  `whitespace-nowrap` and `h-*` with `h-auto min-h-* whitespace-normal`.
+- **A row of buttons wraps.** A sheet footer is `flex flex-wrap`, each button
+  `flex-[1_1_8rem]` with `min-w-fit`, so two short labels sit side by side and
+  two long ones stack, full width, rather than squeezing each other.
+- **A grid names its one column.** A bare `grid` with only an `sm:` or `md:`
+  template has an auto column, and an auto column grows to its widest
+  unbreakable content and pushes the page sideways. Write `grid-cols-1` below
+  the breakpoint.
+- **Space reserved for a control matches where the control shows.** The
+  dialog's close button is hidden below `sm`, so a header leaves room for it
+  with `sm:pr-10`, never a bare `pr-10` that narrows the title on a phone.
+- **A radius is half the one-line height, not 9999px.** A chip at `min-h-7`
+  takes `rounded-[0.875rem]`. One line still reads as a pill, two lines become
+  a rounded box, and the curve never cuts the ends off a wrapped label.
+  `.segmented` and `.segmented-item` follow this.
+- **A title is at least its longest word, at most the line.** `PageHeader`
+  sizes its title `w-min min-w-0 max-w-full grow`, so the trailing action
+  wraps under it before the title gets squeezed, and a single word wider than
+  the phone still breaks.
+- **Text drawn inside a graphic is sized to the graphic.** The gauge's figure
+  is `min(2.75rem, 16cqw)` against an `@container`, the proportion it has at
+  the default size, so it never crosses the arc. Words that explain the
+  graphic sit outside it and keep the user's size.
+
+`npx playwright test e2e/screens-large-text.spec.ts` renders every screen, the
+sheets and dialogs they open, and the landing page in Greek at 23px and 28px to
+`.playwright/screens-large-text/`. It fails naming the element when one of
+three things happens: a box spills past the box that clips it, the phone or
+the panel holding it; two lines of text draw over each other; or text escapes
+its control or is cut at the side without an ellipsis. Carousels, clipped
+progress fills and screen-reader-only text are exempt. Run it and look at the
+pictures after any layout change, a guard cannot judge a title broken in the
+middle of a word.
+
 ## Icons
 
 - **3D for things, line for actions.** A thing the user browses, owns or

@@ -209,7 +209,7 @@ const renderBudgetState = ({
           })}
         />
 
-        <div className="flex items-center justify-between text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
           <span className="font-medium">
             {t('budget.budgetProgress', {
               current: formatCurrency(monthlySpent, currencyCode),

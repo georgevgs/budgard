@@ -19,11 +19,11 @@ export const FeedbackSection = () => {
           <p className="text-sm leading-relaxed text-muted-foreground">
             {t('settings.feedback.description')}
           </p>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Button
               type="button"
               variant="secondary"
-              className="bg-background hover:bg-background/70"
+              className="h-auto min-h-12 bg-background whitespace-normal hover:bg-background/70"
               onClick={() => setKind('feedback')}
             >
               <MessageSquare className="mr-2 h-4 w-4" />
@@ -32,7 +32,7 @@ export const FeedbackSection = () => {
             <Button
               type="button"
               variant="secondary"
-              className="bg-background hover:bg-background/70"
+              className="h-auto min-h-12 bg-background whitespace-normal hover:bg-background/70"
               onClick={() => setKind('bug')}
             >
               <Bug className="mr-2 h-4 w-4" />

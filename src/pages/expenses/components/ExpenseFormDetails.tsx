@@ -56,7 +56,7 @@ export const ExpenseFormDetails = ({
 
       <div
         className={cn(
-          'grid transition-[grid-template-rows] duration-200',
+          'grid grid-cols-1 transition-[grid-template-rows] duration-200',
           getDetailsRowsClass(shouldShowDetails),
         )}
       >

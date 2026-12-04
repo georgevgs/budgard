@@ -290,22 +290,24 @@ const renderEntry = (
           {format(entry.date, 'd')}
         </span>
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-[0.9375rem] font-semibold leading-tight">
-          {entry.item.description}
+      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3.5 gap-y-1">
+        <span className="min-w-0 flex-[1_1_6rem]">
+          <span className="block truncate text-[0.9375rem] font-semibold leading-tight">
+            {entry.item.description}
+          </span>
+          <span className="mt-1 block text-[0.8125rem] leading-tight text-muted-foreground">
+            {t(`plan.timeline.kind.${entry.kind}`)}
+          </span>
         </span>
-        <span className="mt-1 block text-[0.8125rem] leading-tight text-muted-foreground">
-          {t(`plan.timeline.kind.${entry.kind}`)}
+        <span
+          className={cn(
+            'ml-auto shrink-0 text-[0.9375rem] font-semibold tabular-nums',
+            tone.amountClass,
+          )}
+        >
+          {tone.sign}
+          {formatCurrency(entry.item.amount, currency)}
         </span>
-      </span>
-      <span
-        className={cn(
-          'shrink-0 text-[0.9375rem] font-semibold tabular-nums',
-          tone.amountClass,
-        )}
-      >
-        {tone.sign}
-        {formatCurrency(entry.item.amount, currency)}
       </span>
     </li>
   );

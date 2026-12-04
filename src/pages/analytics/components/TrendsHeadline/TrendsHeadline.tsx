@@ -53,8 +53,11 @@ const DeltaChip = ({
     return null;
   } else if (comparison.delta < 0) {
     return (
-      <span className="panel-shadow mt-3.5 inline-flex h-7 items-center gap-1.5 rounded-full bg-tile px-3 text-[0.8125rem] font-semibold">
-        <TrendingDown aria-hidden="true" className="size-4 text-income-ink" />
+      <span className="panel-shadow mt-3.5 inline-flex min-h-7 items-center gap-1.5 rounded-[0.875rem] bg-tile px-3 py-1.5 text-[0.8125rem] leading-snug font-semibold">
+        <TrendingDown
+          aria-hidden="true"
+          className="size-4 shrink-0 text-income-ink"
+        />
         {t('analytics.headline.less', {
           amount,
           month: comparison.lastMonthLabel,
@@ -63,8 +66,8 @@ const DeltaChip = ({
     );
   } else {
     return (
-      <span className="panel-shadow mt-3.5 inline-flex h-7 items-center gap-1.5 rounded-full bg-tile px-3 text-[0.8125rem] font-semibold">
-        <TrendingUp aria-hidden="true" className="size-4" />
+      <span className="panel-shadow mt-3.5 inline-flex min-h-7 items-center gap-1.5 rounded-[0.875rem] bg-tile px-3 py-1.5 text-[0.8125rem] leading-snug font-semibold">
+        <TrendingUp aria-hidden="true" className="size-4 shrink-0" />
         {t('analytics.headline.more', {
           amount,
           month: comparison.lastMonthLabel,

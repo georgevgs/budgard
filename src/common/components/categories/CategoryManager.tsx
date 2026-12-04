@@ -55,7 +55,7 @@ export const CategoryManager = ({
       <div className="shrink-0 px-5 pb-5 pt-2 sm:px-6 sm:pt-4">
         <div className="flex items-start gap-2" data-draggable-area>
           {renderBackButton(onBack, t)}
-          <DialogHeader className="min-w-0 flex-1 pr-10">
+          <DialogHeader className="min-w-0 flex-1 sm:pr-10">
             <DialogTitle className="text-xl">
               {renderManagerTitle(categoryType, t)}
             </DialogTitle>
@@ -83,10 +83,10 @@ export const CategoryManager = ({
         <Button
           variant="secondary"
           size="sm"
-          className="w-full"
+          className="h-auto min-h-11 w-full whitespace-normal"
           onClick={manager.handleAddClick}
         >
-          <Plus className="h-4 w-4 mr-2" />
+          <Plus className="h-4 w-4 mr-2 shrink-0" />
           {renderAddButtonLabel(categoryType, t)}
         </Button>
       </div>
@@ -198,31 +198,36 @@ const renderCategoryList = (
   return (
     <div className="divide-y divide-border/30">
       {categories.map((category) => (
-        <div key={category.id} className="flex items-center gap-2.5 py-2 group">
+        <div
+          key={category.id}
+          className="flex flex-wrap items-center gap-x-2.5 gap-y-1 py-2 group"
+        >
           <span className="object-tile flex h-7 w-7 shrink-0 items-center justify-center rounded-[32%]">
             <CategoryIcon category={category} className="h-[68%] w-[68%]" />
           </span>
-          <span className="flex-1 text-sm font-medium truncate min-w-0">
+          <span className="min-w-0 flex-[1_1_6rem] text-sm font-medium">
             {category.name}
           </span>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="-my-1.5 h-11 w-11 shrink-0 text-muted-foreground hover:text-foreground"
-            onClick={() => onEdit(category)}
-            aria-label={t('categories.editCategory')}
-          >
-            <Pencil className="h-3.5 w-3.5" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="-my-1.5 h-11 w-11 shrink-0 text-muted-foreground hover:text-destructive-ink"
-            onClick={() => onDelete(category)}
-            aria-label={t('categories.deleteCategory')}
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-          </Button>
+          <span className="ml-auto flex shrink-0 items-center gap-2.5">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="-my-1.5 h-11 w-11 shrink-0 text-muted-foreground hover:text-foreground"
+              onClick={() => onEdit(category)}
+              aria-label={t('categories.editCategory')}
+            >
+              <Pencil className="h-3.5 w-3.5" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="-my-1.5 h-11 w-11 shrink-0 text-muted-foreground hover:text-destructive-ink"
+              onClick={() => onDelete(category)}
+              aria-label={t('categories.deleteCategory')}
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </Button>
+          </span>
         </div>
       ))}
     </div>

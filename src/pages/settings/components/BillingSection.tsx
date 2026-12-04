@@ -93,7 +93,10 @@ const renderFreeContent = (onUpgrade: () => void, t: TranslateFunction) => (
     <p className="text-xs text-muted-foreground">
       {t('settings.billing.freeBody')}
     </p>
-    <Button className="w-full" onClick={onUpgrade}>
+    <Button
+      className="h-auto min-h-12 w-full whitespace-normal"
+      onClick={onUpgrade}
+    >
       <Sparkles className="h-4 w-4 mr-2" />
       {t('settings.billing.upgrade')}
     </Button>

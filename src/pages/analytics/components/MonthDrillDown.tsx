@@ -153,12 +153,18 @@ const renderCategoryBreakdown = (
                 className="w-2.5 h-2.5 rounded-full shrink-0"
                 style={{ backgroundColor: getColorFill(cat.color) }}
               />
-              <span className="text-sm flex-1 truncate">{cat.name}</span>
-              <span className="text-sm font-semibold tabular-nums shrink-0">
-                {formatCurrency(cat.amount, currency)}
-              </span>
-              <span className="text-xs text-muted-foreground tabular-nums w-8 text-right shrink-0">
-                {Math.round(pct)}%
+              <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-0.5">
+                <span className="min-w-0 flex-[1_1_6rem] truncate text-sm">
+                  {cat.name}
+                </span>
+                <span className="ml-auto flex shrink-0 items-center gap-3">
+                  <span className="text-sm font-semibold tabular-nums">
+                    {formatCurrency(cat.amount, currency)}
+                  </span>
+                  <span className="min-w-8 text-right text-xs text-muted-foreground tabular-nums">
+                    {Math.round(pct)}%
+                  </span>
+                </span>
               </span>
             </div>
           );
@@ -185,9 +191,9 @@ const renderTopExpenses = (
         {expenses.map((expense) => (
           <div
             key={expense.id}
-            className="flex items-center justify-between py-2 border-b border-border/30 last:border-0"
+            className="flex flex-wrap items-center gap-x-3 gap-y-0.5 border-b border-border/30 py-2 last:border-0"
           >
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-[1_1_6rem]">
               <div className="flex items-center gap-1.5">
                 {renderCategoryDot(expense)}
                 <p className="text-sm font-medium truncate">
@@ -201,7 +207,7 @@ const renderTopExpenses = (
                 {renderCategoryName(expense)}
               </p>
             </div>
-            <span className="text-sm font-semibold tabular-nums shrink-0 ml-3">
+            <span className="ml-auto shrink-0 text-sm font-semibold tabular-nums">
               {formatCurrency(expense.amount, currency)}
             </span>
           </div>

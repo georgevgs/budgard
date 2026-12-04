@@ -120,7 +120,7 @@ const StatWell = ({
 
   if (isVisible) {
     return (
-      <div className="mt-6 grid grid-cols-3 gap-2 rounded-[1.25rem] bg-[hsl(var(--object-tile))] py-4 shadow-[inset_0_0_0_1px_hsl(var(--tile-ring))]">
+      <div className="mt-6 flex flex-wrap justify-center gap-x-2 gap-y-4 rounded-[1.25rem] bg-[hsl(var(--object-tile))] py-4 shadow-[inset_0_0_0_1px_hsl(var(--tile-ring))]">
         <Stat label={t('plan.decision.spent')}>
           {formatCurrency(decision.spent, currency)}
         </Stat>
@@ -141,13 +141,9 @@ const StatWell = ({
 
 const Stat = ({ label, children }: { label: string; children: ReactNode }) => {
   return (
-    <div className="flex min-w-0 flex-col items-center gap-1 px-1">
-      <span className="max-w-full truncate text-base font-[650] tabular-nums">
-        {children}
-      </span>
-      <span className="max-w-full truncate text-xs text-muted-foreground">
-        {label}
-      </span>
+    <div className="flex flex-[1_1_5rem] flex-col items-center gap-1 px-1 text-center">
+      <span className="text-base font-[650] tabular-nums">{children}</span>
+      <span className="text-xs text-muted-foreground">{label}</span>
     </div>
   );
 };
@@ -201,16 +197,16 @@ const CommittedLink = ({
       aria-label={t('plan.decision.committedAction', {
         amount: formatCurrency(committed, currency),
       })}
-      className="flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex flex-[1_1_5rem] flex-col items-center gap-1 rounded-xl px-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span className="flex max-w-full items-center gap-0.5 text-base font-[650] tabular-nums">
-        <span className="truncate">{formatCurrency(committed, currency)}</span>
+      <span className="flex items-center gap-0.5 text-base font-[650] tabular-nums">
+        <span>{formatCurrency(committed, currency)}</span>
         <ChevronRight
           className="size-3.5 shrink-0 text-muted-foreground"
           aria-hidden="true"
         />
       </span>
-      <span className="max-w-full truncate text-xs text-muted-foreground">
+      <span className="text-xs text-muted-foreground">
         {t('plan.decision.committed')}
       </span>
     </a>
@@ -218,7 +214,7 @@ const CommittedLink = ({
 };
 
 const ACTION_CLASS_NAME =
-  'mt-4 flex h-12 w-full items-center justify-center rounded-full bg-secondary px-4 text-[0.9375rem] font-[650] text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+  'mt-4 flex min-h-12 w-full items-center justify-center rounded-full bg-secondary px-4 py-2 text-center text-[0.9375rem] leading-snug font-[650] text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 // A grey button, not orange: the card is already the screen's answer, and
 // adjusting the plan is a secondary step.

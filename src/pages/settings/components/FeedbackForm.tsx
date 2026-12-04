@@ -44,12 +44,18 @@ export const FeedbackForm = ({ kind, onClose }: FeedbackFormProps) => {
             </FormItem>
           )}
         />
-        <div className="flex justify-end gap-3">
-          <Button type="button" variant="ghost" onClick={onClose}>
+        <div className="flex flex-wrap justify-end gap-3">
+          <Button
+            type="button"
+            variant="ghost"
+            className="h-auto min-h-11 whitespace-normal"
+            onClick={onClose}
+          >
             {t('common.cancel')}
           </Button>
           <Button
             type="submit"
+            className="h-auto min-h-11 whitespace-normal"
             disabled={!feedback.form.formState.isValid || feedback.isSubmitting}
           >
             {getSubmitLabel(feedback.isSubmitting, t)}

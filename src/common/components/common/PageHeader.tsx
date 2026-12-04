@@ -26,7 +26,7 @@ export const PageHeader = ({ title, subtitle, action }: PageHeaderProps) => {
   return (
     <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
       {renderBack(pathname)}
-      <div className="min-w-min flex-1">
+      <div className="w-min min-w-0 max-w-full grow">
         <h1 className="type-title leading-tight">{title}</h1>
         {renderSubtitle(subtitle)}
       </div>

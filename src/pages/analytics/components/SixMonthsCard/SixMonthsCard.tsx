@@ -28,7 +28,7 @@ const SixMonthsCard = ({ months, currency }: SixMonthsCardProps) => {
       aria-labelledby="six-months-title"
       className="surface-card mt-8 px-5 pt-5 pb-4"
     >
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h2 id="six-months-title" className="text-[0.9375rem] font-[650]">
           {t('analytics.sixMonths.title')}
         </h2>

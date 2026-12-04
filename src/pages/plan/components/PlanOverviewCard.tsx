@@ -30,13 +30,15 @@ export const PlanOverviewCard = ({
       className="group flex min-h-18 items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
     >
       <ObjectTile emoji={emoji} />
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold">{title}</span>
-        <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
-          {description}
+      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3.5 gap-y-1">
+        <span className="min-w-0 flex-[1_1_6rem]">
+          <span className="block text-sm font-semibold">{title}</span>
+          <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
+            {description}
+          </span>
         </span>
+        <OverviewValue value={value} setupLabel={setupLabel} />
       </span>
-      {renderValue(value, setupLabel)}
       <ChevronRight
         className="h-4 w-4 shrink-0 text-muted-foreground/70"
         aria-hidden="true"
@@ -45,16 +47,24 @@ export const PlanOverviewCard = ({
   );
 };
 
-const renderValue = (value: string | null, setupLabel: string) => {
-  if (!value) {
+const OverviewValue = ({
+  value,
+  setupLabel,
+}: {
+  value: string | null;
+  setupLabel: string;
+}) => {
+  if (null !== value && '' !== value) {
     return (
-      <span className="shrink-0 text-xs font-medium text-muted-foreground">
+      <span className="ml-auto shrink-0 text-xs font-semibold tabular-nums">
+        {value}
+      </span>
+    );
+  } else {
+    return (
+      <span className="ml-auto shrink-0 text-xs font-medium text-muted-foreground">
         {setupLabel}
       </span>
     );
   }
-
-  return (
-    <span className="shrink-0 text-xs font-semibold tabular-nums">{value}</span>
-  );
 };

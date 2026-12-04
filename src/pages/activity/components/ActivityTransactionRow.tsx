@@ -27,6 +27,7 @@ export const ActivityTransactionRow = (props: ActivityTransactionRowProps) => {
     resolveKind(isIncome),
     props.currency,
   );
+  const categoryName = renderCategoryName(transaction, t);
 
   return (
     <div className="flex min-h-15 items-center gap-1 pr-1.5">
@@ -41,22 +42,24 @@ export const ActivityTransactionRow = (props: ActivityTransactionRowProps) => {
         className="flex min-w-0 flex-1 items-center gap-3.5 rounded-2xl py-2.5 pl-3 pr-2 text-left transition-[background-color,transform] hover:bg-foreground/4 active:scale-[0.985] active:bg-foreground/7 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
         {renderCategoryMark(transaction)}
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[0.9375rem] font-semibold leading-tight">
-            {transaction.description}
+        <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3.5 gap-y-1">
+          <span className="min-w-0 flex-[1_1_6rem]">
+            <span className="block truncate text-[0.9375rem] font-semibold leading-tight">
+              {transaction.description}
+            </span>
+            <span className="mt-1 block truncate text-[0.8125rem] leading-tight text-muted-foreground">
+              {categoryName}
+            </span>
           </span>
-          <span className="mt-1 block truncate text-[0.8125rem] leading-tight text-muted-foreground">
-            {renderCategoryName(transaction, t)}
+          <span
+            className={cn(
+              'ml-auto shrink-0 text-[0.9375rem] font-semibold tabular-nums',
+              amount.tone,
+            )}
+            style={{ viewTransitionName: `tx-amount-${transaction.id}` }}
+          >
+            {amount.text}
           </span>
-        </span>
-        <span
-          className={cn(
-            'shrink-0 text-[0.9375rem] font-semibold tabular-nums',
-            amount.tone,
-          )}
-          style={{ viewTransitionName: `tx-amount-${transaction.id}` }}
-        >
-          {amount.text}
         </span>
       </Link>
       {renderActions(props, isIncome)}

@@ -121,7 +121,7 @@ const renderActions = (
   onClose: () => void,
   t: TranslateFunction,
 ) => (
-  <div className="flex shrink-0 gap-3 border-t border-border/50 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:justify-end sm:px-6 sm:pb-3">
+  <div className="flex shrink-0 flex-wrap gap-3 border-t border-border/50 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:justify-end sm:px-6 sm:pb-3">
     <Button
       type="button"
       variant="secondary"
@@ -140,7 +140,8 @@ const renderActions = (
   </div>
 );
 
-const SHEET_BUTTON = 'h-12 flex-1 rounded-full sm:h-10 sm:flex-none';
+const SHEET_BUTTON =
+  'h-auto min-h-12 min-w-fit flex-[1_1_8rem] rounded-[1.5rem] py-2 leading-snug whitespace-normal sm:min-h-10 sm:flex-none';
 
 const getFormTitle = (
   isEditing: boolean,

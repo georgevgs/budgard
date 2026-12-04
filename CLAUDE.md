@@ -199,6 +199,29 @@ constrain new work:
 - **Do not override a scale class's weight or tracking.** Rank comes from weight;
   a `font-semibold` on top flattens the ladder. Size may be overridden.
 
+### Large text
+
+Every rem grows with iOS Dynamic Type (17px default, 28px at the first
+accessibility size), and Greek runs long single words. The long form is in
+`docs/ui-rules.md` under "Large text and long words".
+
+- **A row with a trailing figure reflows**: text `min-w-0 flex-[1_1_6rem]`,
+  figure `ml-auto shrink-0`, inside `flex flex-wrap`. `TransactionRow` is the
+  reference. A figure never truncates.
+- **No `h-*` or `w-*` on a box that holds text**, `min-h-*` / `min-w-*` and
+  padding instead. A radius is half the one-line height, never `rounded-full`
+  on something that can wrap.
+- **A Button with a label that can grow** overrides the vendored
+  `whitespace-nowrap` and fixed height: `h-auto min-h-* whitespace-normal`.
+  Footers of buttons are `flex flex-wrap`.
+- **Every `grid` names `grid-cols-1`** below its breakpoint. A bare auto
+  column grows to its widest word and pushes the page sideways.
+- **No `hyphens: auto` on content-sized layouts.** It shrinks min-content and
+  splits titles into syllables. `body` already breaks over-long words.
+- `e2e/screens-large-text.spec.ts` renders every screen, sheet and the landing
+  page in Greek at 23px and 28px, and fails on spill, overlapping lines and
+  cut text. Run it after a layout change and look at the pictures.
+
 ---
 
 ## ✅ Before you finish

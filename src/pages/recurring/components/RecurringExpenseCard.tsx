@@ -44,8 +44,8 @@ export const RecurringExpenseCard = ({
       )}
     >
       <div className="p-4">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex-1 min-w-0">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <div className="min-w-0 flex-[1_1_6rem]">
             <p className="font-medium truncate">{expense.description}</p>
             <div className="flex items-center gap-2 mt-1 flex-wrap">
               {renderCategoryBadge(expense)}
@@ -65,7 +65,7 @@ export const RecurringExpenseCard = ({
             {renderNextOccurrence(expense, nextOccurrence, dateLocale, t)}
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             <Switch
               checked={expense.active}
               onCheckedChange={(checked) => onToggle(expense.id, checked)}

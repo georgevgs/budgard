@@ -21,7 +21,7 @@ describe('PageHeader', () => {
     const action = screen.getByRole('button', { name: 'Add' }).parentElement;
 
     expect(header).toHaveClass('flex-wrap');
-    expect(title.parentElement).toHaveClass('min-w-min');
+    expect(title.parentElement).toHaveClass('w-min', 'max-w-full', 'grow');
     expect(action).toHaveClass('ml-auto', 'shrink-0');
     expect(title).not.toHaveClass('truncate');
   });

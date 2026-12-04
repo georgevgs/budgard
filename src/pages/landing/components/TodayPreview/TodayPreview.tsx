@@ -42,10 +42,10 @@ const TodayPreview = () => {
             <span className="text-base leading-tight font-[650]">
               {t('today.tiles.safeToSpend')}
             </span>
-            <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-foreground px-2.5 text-xs leading-none font-[650] text-background">
+            <span className="inline-flex min-h-6 items-center gap-1.5 rounded-[0.75rem] bg-foreground px-2.5 py-1 text-xs leading-tight font-[650] text-background">
               <span
                 aria-hidden="true"
-                className="size-1.5 rounded-full bg-income"
+                className="size-1.5 shrink-0 rounded-full bg-income"
               />
               {t('today.chip.comfortable')}
             </span>

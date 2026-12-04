@@ -21,7 +21,7 @@ describe('ExpenseFormActions', () => {
 
     expect(hint.parentElement).not.toBe(actions);
     expect(save.parentElement).toBe(actions);
-    expect(actions).toHaveClass('flex-nowrap');
+    expect(actions).toHaveClass('flex-wrap');
     expect(within(actions as HTMLElement).getAllByRole('button')).toHaveLength(
       2,
     );

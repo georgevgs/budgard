@@ -28,7 +28,7 @@ describe('Plan translation layout', () => {
       'utf8',
     );
 
-    expect(source).toContain('if (!value)');
+    expect(source).toContain("null !== value && '' !== value");
     expect(source).toContain('{setupLabel}');
   });
 });

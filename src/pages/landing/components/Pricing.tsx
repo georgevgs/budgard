@@ -28,7 +28,7 @@ export const Pricing = ({ onGetStarted, onGetPro }: PricingProps) => {
     <SectionShell id="pricing" tone="muted">
       <Reveal>{renderHeader(t)}</Reveal>
       <Reveal delay={100}>{renderToggle(t, cycle, setCycle, plans)}</Reveal>
-      <div className="mt-10 grid md:grid-cols-2 gap-5 max-w-4xl mx-auto">
+      <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl mx-auto">
         <Reveal delay={150}>{renderFreeCard(t, onGetStarted)}</Reveal>
         <Reveal delay={250}>{renderProCard(t, cycle, plans, onGetPro)}</Reveal>
       </div>
@@ -117,7 +117,7 @@ const renderFreeCard = (t: Tx, onGetStarted: () => void) => (
     <p className="mt-1 text-sm text-muted-foreground">
       {t('landing.pricing.free.subtitle')}
     </p>
-    <div className="mt-6 flex items-baseline gap-1.5">
+    <div className="mt-6 flex flex-wrap items-baseline gap-x-1.5">
       <span className="type-figure-xl text-5xl">€0</span>
       <span className="text-sm text-muted-foreground">
         {t('landing.pricing.forever')}
@@ -126,7 +126,7 @@ const renderFreeCard = (t: Tx, onGetStarted: () => void) => (
     <Button
       onClick={onGetStarted}
       variant="outline"
-      className="mt-6 rounded-full h-11"
+      className="mt-6 h-auto min-h-11 rounded-[1.375rem] py-2 leading-snug whitespace-normal"
     >
       {t('landing.pricing.free.cta')}
     </Button>
@@ -156,7 +156,7 @@ const renderProCard = (
     <Button
       onClick={() => onGetPro(cycle)}
       disabled={plans.isLoading}
-      className="mt-6 rounded-full h-11"
+      className="mt-6 h-auto min-h-11 rounded-[1.375rem] py-2 leading-snug whitespace-normal"
     >
       {t('landing.pricing.pro.cta')}
     </Button>
@@ -174,7 +174,7 @@ const renderProCard = (
 const renderProPrice = (t: Tx, cycle: Cycle, plans: UseProPlansReturn) => {
   if (cycle === 'monthly') {
     return (
-      <div className="mt-6 flex items-baseline gap-1.5">
+      <div className="mt-6 flex flex-wrap items-baseline gap-x-1.5">
         <span className="type-figure-xl text-5xl">{plans.monthlyLabel}</span>
         <span className="text-sm text-muted-foreground">
           {t('landing.pricing.perMonth')}
@@ -185,7 +185,7 @@ const renderProPrice = (t: Tx, cycle: Cycle, plans: UseProPlansReturn) => {
 
   return (
     <div className="mt-6">
-      <div className="flex items-baseline gap-1.5">
+      <div className="flex flex-wrap items-baseline gap-x-1.5">
         <span className="type-figure-xl text-5xl">
           {plans.yearlyPerMonthLabel}
         </span>
@@ -203,6 +203,6 @@ const renderProPrice = (t: Tx, cycle: Cycle, plans: UseProPlansReturn) => {
 const renderFeature = (label: string) => (
   <li key={label} className="flex items-start gap-3 text-sm">
     <Check className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />
-    <span className="text-foreground/85">{label}</span>
+    <span className="min-w-0 text-foreground/85">{label}</span>
   </li>
 );

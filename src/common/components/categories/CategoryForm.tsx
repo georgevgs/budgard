@@ -116,7 +116,7 @@ export const CategoryForm = ({
             />
           </div>
 
-          <div className="flex shrink-0 gap-3 border-t border-border/50 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:justify-end sm:px-6 sm:pb-3">
+          <div className="flex shrink-0 flex-wrap gap-3 border-t border-border/50 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:justify-end sm:px-6 sm:pb-3">
             <Button
               type="button"
               variant="secondary"
@@ -142,7 +142,8 @@ export const CategoryForm = ({
 
 // Save stays pinned below the scroll, so it is in reach however long the
 // colour and icon grids run.
-const SHEET_BUTTON = 'h-12 flex-1 rounded-full sm:h-10 sm:flex-none';
+const SHEET_BUTTON =
+  'h-auto min-h-12 min-w-fit flex-[1_1_8rem] rounded-[1.5rem] py-2 leading-snug whitespace-normal sm:min-h-10 sm:flex-none';
 
 // The same header as the category list it came from: back, then the title.
 const CategoryFormHeader = ({
@@ -174,7 +175,7 @@ const CategoryFormHeader = ({
         >
           <ArrowLeft className="h-4 w-4" />
         </Button>
-        <DialogHeader className="min-w-0 flex-1 pr-10">
+        <DialogHeader className="min-w-0 flex-1 sm:pr-10">
           <DialogTitle className="text-xl">{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>

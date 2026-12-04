@@ -34,7 +34,7 @@ export const Hero = ({ onGetStarted }: HeroProps) => {
 
   return (
     <section id="top" className="overflow-hidden bg-background">
-      <div className="landing-gutter mx-auto grid max-w-6xl items-center gap-14 pt-14 pb-20 sm:pt-24 sm:pb-28 lg:grid-cols-[minmax(0,1fr)_minmax(22rem,25rem)] lg:gap-24">
+      <div className="landing-gutter mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 pt-14 pb-20 sm:pt-24 sm:pb-28 lg:grid-cols-[minmax(0,1fr)_minmax(22rem,25rem)] lg:gap-24">
         <div className="max-w-xl">
           <Reveal>
             <TileLabel>{t('landing.hero.eyebrow')}</TileLabel>
@@ -54,10 +54,10 @@ export const Hero = ({ onGetStarted }: HeroProps) => {
               <Button
                 size="lg"
                 onClick={onGetStarted}
-                className="group lift h-13 rounded-full px-8 text-base"
+                className="group lift h-auto min-h-13 rounded-[1.625rem] px-8 py-2 text-base leading-snug whitespace-normal"
               >
                 {t('landing.hero.primaryCta')}
-                <ArrowRight className="ml-1 h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                <ArrowRight className="ml-1 h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
               </Button>
               <InstallButton
                 isVisible={shouldShowInstall}

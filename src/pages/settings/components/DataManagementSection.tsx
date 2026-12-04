@@ -32,7 +32,7 @@ export const DataManagementSection = ({
             </p>
             <Button
               variant="secondary"
-              className="w-full bg-background hover:bg-background/70"
+              className="h-auto min-h-12 w-full bg-background whitespace-normal hover:bg-background/70"
               onClick={handleExport}
               disabled={isExporting}
             >
@@ -47,7 +47,7 @@ export const DataManagementSection = ({
             </p>
             <Button
               variant="destructive"
-              className="w-full"
+              className="h-auto min-h-12 w-full whitespace-normal"
               onClick={() => setIsDeleteDialogOpen(true)}
             >
               <Trash2 className="h-4 w-4 mr-2" />

@@ -28,7 +28,7 @@ export const ImportsSection = () => {
           </p>
           <Button
             variant="secondary"
-            className="bg-background hover:bg-background/70"
+            className="h-auto min-h-12 max-w-full bg-background whitespace-normal hover:bg-background/70"
             onClick={() => setIsImportOpen(true)}
           >
             <Upload className="mr-2 h-4 w-4" aria-hidden="true" />

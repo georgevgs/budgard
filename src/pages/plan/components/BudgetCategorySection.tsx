@@ -116,14 +116,14 @@ const CategoryBudgetRow = ({
         <CategoryIcon category={row} className="size-7" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-2.5">
-        <span className="flex items-center justify-between gap-2">
-          <span className="flex min-w-0 items-center gap-2">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <span className="flex min-w-0 flex-[1_1_6rem] items-center gap-2">
             <span className="truncate text-[0.9375rem] font-semibold">
               {row.name}
             </span>
             <StatusBadge row={row} currency={currency} />
           </span>
-          <span className="shrink-0 text-[0.8125rem] tabular-nums text-muted-foreground">
+          <span className="ml-auto shrink-0 text-[0.8125rem] tabular-nums text-muted-foreground">
             {t('budget.categoryBudgets.spentOfCap', {
               spent: formatCurrency(row.spent, currency),
               cap: formatCurrency(row.cap, currency),

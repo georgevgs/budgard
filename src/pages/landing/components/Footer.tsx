@@ -16,7 +16,7 @@ export const Footer = ({ currentLang, onChangeLanguage }: FooterProps) => {
   return (
     <footer className="border-t border-border/60 bg-background">
       <div className="landing-gutter mx-auto max-w-6xl py-14">
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
           {renderBrandColumn(t)}
           {renderLinkColumn(t, 'product', ['features', 'pricing', 'faq'])}
           {renderLinkColumn(t, 'company', ['privacy', 'terms', 'contact'])}

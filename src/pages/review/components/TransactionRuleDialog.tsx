@@ -93,7 +93,7 @@ const getTransactionType = (transaction: Expense): 'expense' | 'income' => {
 };
 
 const renderMatchFields = (form: Form, t: TranslateFunction) => (
-  <div className="grid gap-3 sm:grid-cols-[9rem_1fr]">
+  <div className="grid grid-cols-1 gap-3 sm:grid-cols-[9rem_1fr]">
     <div className="space-y-1.5">
       <Label htmlFor="rule-match-type">{t('review.rule.matchType')}</Label>
       <select

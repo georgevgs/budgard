@@ -51,7 +51,7 @@ export const SplitExpenseDialog = ({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[440px]" onOpenChange={onOpenChange}>
-        <DialogHeader data-draggable-area className="pr-10 pt-2">
+        <DialogHeader data-draggable-area className="sm:pr-10 pt-2">
           <DialogTitle>{t('expenses.split.title')}</DialogTitle>
           <DialogDescription>
             {t('expenses.split.description', {

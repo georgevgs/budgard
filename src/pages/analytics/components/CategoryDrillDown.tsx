@@ -68,7 +68,7 @@ export const CategoryDrillDown = ({
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[480px]" onOpenChange={onClose}>
-        <DialogHeader className="pr-10" data-draggable-area>
+        <DialogHeader className="sm:pr-10" data-draggable-area>
           <div className="flex items-center gap-2.5">
             <div
               className="w-3 h-3 rounded-full shrink-0"
@@ -129,11 +129,14 @@ const renderMonthlyBreakdown = (
           }
 
           return (
-            <div key={month.label} className="flex items-center gap-3">
-              <span className="text-xs text-muted-foreground w-20 shrink-0 capitalize">
+            <div
+              key={month.label}
+              className="flex flex-wrap items-center gap-x-3 gap-y-1"
+            >
+              <span className="min-w-20 shrink-0 text-xs text-muted-foreground capitalize">
                 {month.label}
               </span>
-              <div className="flex-1 h-4 bg-muted/50 rounded-full overflow-hidden">
+              <div className="h-4 flex-[1_1_6rem] overflow-hidden rounded-full bg-muted/50">
                 <div
                   className="h-full rounded-full transition-[width] duration-500"
                   style={{
@@ -142,7 +145,7 @@ const renderMonthlyBreakdown = (
                   }}
                 />
               </div>
-              <span className="text-xs font-medium tabular-nums w-20 text-right shrink-0">
+              <span className="ml-auto min-w-20 shrink-0 text-right text-xs font-medium tabular-nums">
                 {formatCurrency(month.amount, currency)}
               </span>
             </div>
@@ -161,9 +164,9 @@ const renderExpenseRow = (
   return (
     <div
       key={expense.id}
-      className="flex items-center justify-between py-2 border-b border-border/30 last:border-0"
+      className="flex flex-wrap items-center gap-x-3 gap-y-0.5 border-b border-border/30 py-2 last:border-0"
     >
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-[1_1_6rem]">
         <p className="text-sm font-medium truncate">{expense.description}</p>
         <p className="text-xs text-muted-foreground">
           {format(parseISO(expense.date), 'PP', {
@@ -172,7 +175,7 @@ const renderExpenseRow = (
           {renderTagInRow(expense)}
         </p>
       </div>
-      <span className="text-sm font-semibold tabular-nums shrink-0 ml-3">
+      <span className="ml-auto shrink-0 text-sm font-semibold tabular-nums">
         {formatCurrency(expense.amount, currency)}
       </span>
     </div>

@@ -48,7 +48,7 @@ const TILE_CLASS_NAME =
 const OBJECT_CLASS_NAME = 'object-press h-7.5 w-7.5';
 
 const LABEL_CLASS_NAME =
-  'w-full truncate text-center text-xs font-medium text-secondary-foreground';
+  'w-full text-center text-xs leading-tight font-medium text-secondary-foreground';
 
 const ActionButton = ({
   emoji,

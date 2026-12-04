@@ -49,7 +49,7 @@ const RecurringExpensesList = () => {
         onDismiss={list.handleSuggestionDismiss}
       />
 
-      <div className="grid gap-4">
+      <div className="grid grid-cols-1 gap-4">
         {renderExpensesList(
           list.items,
           list.mode,

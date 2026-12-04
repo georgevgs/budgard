@@ -26,7 +26,7 @@ export const RecurringLoading = () => {
       </div>
 
       {/* Cards */}
-      <div className="grid gap-4">
+      <div className="grid grid-cols-1 gap-4">
         {ROWS.map((row, i) => (
           <div key={`skeleton-${i}`} className="surface-card p-4">
             <div className="flex items-center justify-between gap-3">

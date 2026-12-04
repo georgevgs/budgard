@@ -24,10 +24,10 @@ export const FinalCta = ({ onGetStarted }: FinalCtaProps) => {
             <Button
               size="lg"
               onClick={onGetStarted}
-              className="mt-8 h-12 rounded-full bg-background px-8 text-foreground hover:bg-background/90"
+              className="mt-8 h-auto min-h-12 max-w-full rounded-[1.5rem] bg-background px-8 py-2 leading-snug text-foreground whitespace-normal hover:bg-background/90"
             >
               {t('landing.finalCta.cta')}
-              <ArrowRight className="ml-1 h-4 w-4" />
+              <ArrowRight className="ml-1 h-4 w-4 shrink-0" />
             </Button>
           </div>
         </Reveal>

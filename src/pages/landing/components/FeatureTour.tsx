@@ -31,7 +31,10 @@ export const FeatureTour = () => {
       >
         <ul className="flex gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-4">
           {PLACES.map((place, index) => (
-            <li key={place.key} className="w-64 shrink-0 snap-start sm:w-auto">
+            <li
+              key={place.key}
+              className="w-[min(16rem,80vw)] shrink-0 snap-start sm:w-auto"
+            >
               <Reveal delay={80 + index * 70} className="h-full">
                 <PlaceCard placeKey={place.key} emoji={place.emoji} />
               </Reveal>
@@ -40,7 +43,7 @@ export const FeatureTour = () => {
         </ul>
       </div>
 
-      <div className="mt-16 grid gap-4 md:grid-cols-3">
+      <div className="mt-16 grid grid-cols-1 gap-4 md:grid-cols-3">
         {CAPABILITIES.map((capability, index) => (
           <Reveal key={capability.index} delay={120 + index * 70}>
             <CapabilityGroup
@@ -120,7 +123,7 @@ const CapabilityGroup = ({
         {emojis.map((emoji, itemIndex) => (
           <li key={emoji} className="flex items-center gap-3.5">
             <ObjectTile emoji={emoji} className="h-11 w-11" />
-            <span className="text-sm leading-snug text-secondary-foreground">
+            <span className="min-w-0 text-sm leading-snug text-secondary-foreground">
               {t(`landing.features.capability${index}.item${itemIndex + 1}`)}
             </span>
           </li>

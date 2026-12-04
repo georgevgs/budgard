@@ -98,7 +98,7 @@ const StatusChip = ({
 
   if (isVisible) {
     return (
-      <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-foreground px-2.5 text-xs leading-none font-[650] text-background">
+      <span className="inline-flex min-h-6 items-center gap-1.5 rounded-[0.75rem] bg-foreground px-2.5 py-1 text-xs leading-tight font-[650] text-background">
         <StatusDot status={status} />
         {t(`today.chip.${status}`)}
       </span>
@@ -111,11 +111,17 @@ const StatusChip = ({
 const StatusDot = ({ status }: { status: TodayStatus }) => {
   if ('comfortable' === status) {
     return (
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-income" />
+      <span
+        aria-hidden="true"
+        className="size-1.5 shrink-0 rounded-full bg-income"
+      />
     );
   } else if ('watchful' === status) {
     return (
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-warning" />
+      <span
+        aria-hidden="true"
+        className="size-1.5 shrink-0 rounded-full bg-warning"
+      />
     );
   } else {
     return null;

@@ -83,19 +83,23 @@ export const WhereItWentTile = ({
                   toneFor(row.id, index, actionableId),
                 )}
               />
-              <span
-                className={cn(
-                  'min-w-0 flex-1 truncate text-[0.9375rem]',
-                  weightFor(row.id, actionableId),
-                )}
-              >
-                {row.name}
-              </span>
-              <span className="w-10 shrink-0 text-right text-[0.8125rem] text-muted-foreground tabular-nums">
-                {Math.round(toShare(row.amount, total))}%
-              </span>
-              <span className="w-24 shrink-0 text-right text-[0.9375rem] font-semibold tabular-nums">
-                {formatCurrency(row.amount, defaultCurrency)}
+              <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-0.5">
+                <span
+                  className={cn(
+                    'min-w-0 flex-[1_1_6rem] truncate text-[0.9375rem]',
+                    weightFor(row.id, actionableId),
+                  )}
+                >
+                  {row.name}
+                </span>
+                <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-3">
+                  <span className="min-w-10 text-right text-[0.8125rem] text-muted-foreground tabular-nums">
+                    {Math.round(toShare(row.amount, total))}%
+                  </span>
+                  <span className="min-w-24 text-right text-[0.9375rem] font-semibold tabular-nums">
+                    {formatCurrency(row.amount, defaultCurrency)}
+                  </span>
+                </span>
               </span>
             </button>
           ))}

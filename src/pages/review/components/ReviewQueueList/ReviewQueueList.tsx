@@ -57,7 +57,7 @@ const ReviewQueueList = ({
           <Button
             type="button"
             variant="secondary"
-            className="mt-5"
+            className="mt-5 h-auto min-h-12 max-w-full whitespace-normal"
             onClick={() => navigate('/activity', { viewTransition: true })}
           >
             {t('review.backToActivity')}

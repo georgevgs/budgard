@@ -15,7 +15,7 @@ export const Scan = () => {
 
   return (
     <SectionShell tone="default">
-      <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+      <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-20">
         <Reveal>
           <EyebrowLabel>{t('landing.scan.eyebrow')}</EyebrowLabel>
           <h2 className="type-heading mt-3 text-3xl leading-[1.08] sm:text-4xl md:text-5xl">
@@ -66,8 +66,10 @@ const ReceiptCard = () => {
       </span>
       <span className="flex flex-col gap-1 px-1.5">
         <TileLabel>{t('landing.scan.receiptLabel')}</TileLabel>
-        <span className="flex items-baseline justify-between gap-2 text-sm">
-          <span className="font-medium">{t('landing.scan.receiptTotal')}</span>
+        <span className="flex flex-wrap items-baseline justify-between gap-x-2 text-sm">
+          <span className="min-w-0 font-medium">
+            {t('landing.scan.receiptTotal')}
+          </span>
           <span className="type-figure-sm text-sm">€24.80</span>
         </span>
       </span>

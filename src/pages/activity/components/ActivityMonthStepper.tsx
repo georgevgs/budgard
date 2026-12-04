@@ -74,7 +74,7 @@ export const ActivityMonthStepper = ({
         <PopoverTrigger asChild>
           <Button
             variant="ghost"
-            className="-ml-2 h-11 rounded-full px-2 text-[0.9375rem] font-[650]"
+            className="-ml-2 h-auto min-h-11 min-w-0 rounded-full px-2 text-left text-[0.9375rem] leading-snug font-[650] whitespace-normal"
             aria-label={t('navigation.selectMonth', {
               month: monthLabel,
             })}

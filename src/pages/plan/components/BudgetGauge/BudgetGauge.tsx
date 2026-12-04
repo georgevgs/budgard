@@ -14,7 +14,9 @@ type BudgetGaugeProps = {
 const ARC = 'M 24 142 A 116 116 0 0 1 256 142';
 
 // Plan's answer, as a half ring that fills in orange as the month is used up,
-// with what is left set inside it. Orange because it is this screen's answer,
+// with what is left set inside it. The figure is sized to the ring, so it
+// never crosses the arc. The caption is plain text under the ring and grows
+// with the user's text size. Orange because it is this screen's answer,
 // the way the slab is Today's. Past the plan the ring is full and the words
 // under the figure say so, never a second hue.
 const BudgetGauge = ({ left, budget, currency }: BudgetGaugeProps) => {
@@ -25,34 +27,37 @@ const BudgetGauge = ({ left, budget, currency }: BudgetGaugeProps) => {
   const total = formatCurrency(budget, currency);
 
   return (
-    <div className="relative mx-auto mt-5 aspect-[280/156] w-full max-w-70">
-      <svg
-        viewBox="0 0 280 156"
-        role="img"
-        aria-label={describeGauge(left, amount, total, t)}
-        className="size-full"
-      >
-        <path
-          d={ARC}
-          fill="none"
-          strokeWidth="18"
-          strokeLinecap="round"
-          className="stroke-muted"
-        />
-        <UsedArc share={usedShare} />
-      </svg>
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-1 flex flex-col items-center gap-1"
-      >
-        <span className="type-slab text-[2.75rem]">
+    <div className="mx-auto mt-5 w-full max-w-70">
+      <div className="@container relative aspect-[280/156]">
+        <svg
+          viewBox="0 0 280 156"
+          role="img"
+          aria-label={describeGauge(left, amount, total, t)}
+          className="size-full"
+        >
+          <path
+            d={ARC}
+            fill="none"
+            strokeWidth="18"
+            strokeLinecap="round"
+            className="stroke-muted"
+          />
+          <UsedArc share={usedShare} />
+        </svg>
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-1 type-slab text-center text-[min(2.75rem,16cqw)]"
+        >
           {whole}
           <span className="type-fraction">{fraction}</span>
         </span>
-        <span className="text-sm text-muted-foreground">
-          {describeCaption(left, total, t)}
-        </span>
       </div>
+      <p
+        aria-hidden="true"
+        className="mt-1 text-center text-sm text-muted-foreground"
+      >
+        {describeCaption(left, total, t)}
+      </p>
     </div>
   );
 };
