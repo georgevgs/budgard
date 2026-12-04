@@ -8,9 +8,9 @@ const MIN_AXIS_LEFT = 24;
 
 // The left gutter has to fit the widest y-axis label. Measuring text properly
 // would mean a canvas context per chart, so this estimates from the formatted
-// string — 6.6px per character at 11px Inter, which is close enough that the
-// labels never clip and the plot never leaves a visible gap.
-const CHAR_WIDTH = 6.6;
+// string at 7.2px per character, the width of Inter's tabular digit at 11px.
+// Digits are the widest glyphs a label holds, so the estimate only errs wide.
+const CHAR_WIDTH = 7.2;
 
 export const buildPlot = (
   width: number,
