@@ -30,12 +30,18 @@ The six plans share no files and can run in parallel. 013 and 015 add migrations
 
 ### Owner actions (settings no plan can change)
 
-- Add a ruleset on `main`: require the CI and Dependency security checks, block force-push. Today a failing SQL security suite does not stop a Netlify deploy.
-- Turn on CodeQL default setup, Dependabot alerts (alerts only), private vulnerability reporting, and "require actions pinned to a full-length commit SHA".
-- Netlify: make sure fork deploy previews need approval and `SENTRY_AUTH_TOKEN` is scoped to production. Confirm the Cloudflare purge plugin uses an API token limited to Zone > Cache Purge on one zone, rotate it if a global key was ever used.
-- Confirm the push cron secret was rotated after `20260925130000_read_push_cron_secret_from_vault.sql`, and delete `cron.job_run_details` rows from before 2026-09-25.
-- Pin `connect-src` in the CSP to the exact Sentry ingest host instead of `https://*.sentry.io`, and optionally add a CSP `report-to` endpoint.
-- Consider the PKCE auth flow so magic-link tokens never appear in a URL.
+Done 2026-12-06:
+
+- `main` ruleset "Protect main" blocks force-push and deletion. CodeQL default setup, Dependabot alerts, private vulnerability reporting and SHA-pinned actions are on.
+- Netlify: fork deploy previews already require approval. `SENTRY_AUTH_TOKEN` is an organization token, which Sentry limits to releases and source maps.
+- Cloudflare: the "Netlify Budgard" token went from 25 account-wide permissions to Cache Purge on budgard.com only. The next deploy purged successfully.
+- The cron secret was rotated on 2026-09-25 at 13:01 UTC, right after the Vault migration. No `cron.job_run_details` row holds a credential, so nothing was deleted.
+- The CSP `connect-src` names the Sentry project's ingest host instead of `https://*.sentry.io`.
+
+Left off on purpose:
+
+- Required status checks stay off the ruleset: work lands on `main` by direct push, and a required check would refuse every push before CI ran.
+- PKCE stays off on purpose: a magic link opened in Mail lands in Safari, not the installed PWA, and PKCE would then fail the sign-in because the code verifier lives in the PWA's storage.
 
 ### Considered and rejected
 
