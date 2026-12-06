@@ -277,6 +277,64 @@ BEGIN
 END;
 $$;
 
+-- A row naming another account is refused before any trigger reads that
+-- account's plan, so the answer is the same whatever plan it is on.
+RESET ROLE;
+SELECT pg_temp.sign_in(other_id, 'otp') FROM security_test_users;
+SET LOCAL ROLE authenticated;
+
+DO $$
+DECLARE
+  owner_uuid UUID;
+BEGIN
+  SELECT owner_id INTO owner_uuid FROM security_test_users;
+
+  BEGIN
+    INSERT INTO public.category_budgets (user_id, category_id, monthly_amount)
+    VALUES (owner_uuid, gen_random_uuid(), 10);
+    RAISE EXCEPTION 'A row naming another account was stored';
+  EXCEPTION
+    WHEN insufficient_privilege THEN NULL;
+    WHEN check_violation THEN
+      RAISE EXCEPTION 'A trigger answered for another account before the owner guard';
+  END;
+END;
+$$;
+
+-- Retyping a category counts against the free cap like an insert.
+RESET ROLE;
+SELECT pg_temp.sign_in(owner_id, 'otp') FROM security_test_users;
+SET LOCAL ROLE authenticated;
+
+DO $$
+DECLARE
+  owner_uuid UUID;
+  expense_count INTEGER;
+  income_category UUID;
+BEGIN
+  SELECT owner_id INTO owner_uuid FROM security_test_users;
+  SELECT count(*) INTO expense_count
+  FROM public.categories WHERE user_id = owner_uuid AND type = 'expense';
+
+  INSERT INTO public.categories (user_id, name, type, color, icon)
+  SELECT owner_uuid, 'Cap fixture ' || n, 'expense', 'primary', 'Tag'
+  FROM generate_series(1, 10 - expense_count) AS n;
+
+  INSERT INTO public.categories (user_id, name, type, color, icon)
+  VALUES (owner_uuid, 'Cap fixture income', 'income', 'primary', 'Tag')
+  RETURNING id INTO income_category;
+
+  UPDATE public.categories SET name = 'Cap fixture renamed'
+  WHERE user_id = owner_uuid AND name = 'Security fixture owner';
+
+  BEGIN
+    UPDATE public.categories SET type = 'expense' WHERE id = income_category;
+    RAISE EXCEPTION 'Retyping a category passed the free category cap';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+END;
+$$;
+
 -- Per-account ceilings on client-writable stores. Rows are backdated on the
 -- way in to prove the window runs on server time, not on what the client sent.
 RESET ROLE;
@@ -462,6 +520,45 @@ BEGIN
   IF cron_secret IS NOT NULL
      AND NOT public.push_cron_secret_matches(cron_secret) THEN
     RAISE EXCEPTION 'The push worker would refuse the secret pg_cron sends';
+  END IF;
+END;
+$$;
+
+-- Catalog invariants: every public table has row level security, and the
+-- anon key can execute no function of ours in public.
+RESET ROLE;
+
+DO $$
+DECLARE
+  unprotected TEXT;
+  anon_callable TEXT;
+BEGIN
+  SELECT string_agg(c.relname, ', ') INTO unprotected
+  FROM pg_catalog.pg_class AS c
+  JOIN pg_catalog.pg_namespace AS n ON n.oid = c.relnamespace
+  WHERE n.nspname = 'public'
+    AND c.relkind IN ('r', 'p')
+    AND NOT c.relrowsecurity;
+
+  IF unprotected IS NOT NULL THEN
+    RAISE EXCEPTION 'Public tables without row level security: %', unprotected;
+  END IF;
+
+  SELECT string_agg(p.oid::regprocedure::text, ', ') INTO anon_callable
+  FROM pg_catalog.pg_proc AS p
+  JOIN pg_catalog.pg_namespace AS n ON n.oid = p.pronamespace
+  WHERE n.nspname = 'public'
+    AND p.prokind = 'f'
+    AND NOT EXISTS (
+      SELECT 1 FROM pg_catalog.pg_depend AS d
+      WHERE d.classid = 'pg_catalog.pg_proc'::regclass
+        AND d.objid = p.oid
+        AND d.deptype = 'e'
+    )
+    AND has_function_privilege('anon', p.oid, 'EXECUTE');
+
+  IF anon_callable IS NOT NULL THEN
+    RAISE EXCEPTION 'Functions the anon key can execute: %', anon_callable;
   END IF;
 END;
 $$;

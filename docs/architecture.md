@@ -527,9 +527,12 @@ Migrations are in `supabase/migrations/` and are append-only history — never
 edit an applied one. Run `supabase migration list --remote` to see what is
 applied.
 
-Security-definer functions use an empty `search_path` with schema-qualified
-objects. Compatibility parameters in legacy RPCs must be validated rather
-than silently ignored.
+New security-definer functions use an empty `search_path` with
+schema-qualified objects; some older ones still pin `search_path = public`.
+A new function in `public` revokes EXECUTE from PUBLIC and anon, and the SQL
+security suite fails if one is left callable with the anon key.
+Compatibility parameters in legacy RPCs must be validated rather than
+silently ignored.
 
 ---
 
