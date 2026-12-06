@@ -13,6 +13,39 @@ The [simplification roadmap](simplification-roadmap.md) records the 2026-11-24 s
 | [009](009-own-the-receipt-preview-lifetime.md) | Give each receipt preview one URL lifetime | P1 | Small / low | Planned |
 | [010](010-read-push-settings-once.md) | Reuse the push batch's notification settings | P2 | Small / medium | Planned |
 
+## Security plans (2026-12-06 audit of `a7c0d91`)
+
+Four parallel read-only audits: Edge Functions and Stripe, database and RLS, frontend and PWA, supply chain and CI. No critical or high finding. RLS on all 17 tables, webhook signature, redirect URLs, CORS, CSV export escaping, source maps and backup encryption all hold.
+
+| Plan | Change | Priority | Effort / risk | Status |
+| --- | --- | --- | --- | --- |
+| [011](011-clear-local-data-on-sign-out.md) | Sign-out removes cached financial data, failed sign-outs are reported | P1 | S / low | DONE |
+| [012](012-complete-account-deletion.md) | Account deletion closes the open checkout and removes every receipt | P1 | M / med | DONE |
+| [013](013-harden-database-triggers-and-grants.md) | Owner guard before definer triggers, category cap on retype, anon grant sweep | P1 | M / med | DONE |
+| [014](014-scrub-sentry-replay-urls.md) | Session Replay URLs scrubbed like every other Sentry payload | P2 | S / low | DONE |
+| [015](015-harden-stripe-functions.md) | Webhook cancels orphaned subscriptions, terminal status stays final, no PII in logs | P2 | M / low | BLOCKED (applied, uncommitted: house-lint `house/no-parent-import` flags the `../_shared` imports Supabase documents as the way to share code) |
+| [016](016-repo-and-header-hygiene.md) | Ignore secret-shaped files, drop CI token, SECURITY.md, Permissions-Policy, import size cap | P2 | S / low | DONE |
+
+The six plans share no files and can run in parallel. 013 and 015 add migrations (`20261206100000`, `20261206110000`) that only CI can run, there is no Docker locally. 012 and 015 change Edge Functions that need a manual `supabase functions deploy`.
+
+### Owner actions (settings no plan can change)
+
+- Add a ruleset on `main`: require the CI and Dependency security checks, block force-push. Today a failing SQL security suite does not stop a Netlify deploy.
+- Turn on CodeQL default setup, Dependabot alerts (alerts only), private vulnerability reporting, and "require actions pinned to a full-length commit SHA".
+- Netlify: make sure fork deploy previews need approval and `SENTRY_AUTH_TOKEN` is scoped to production. Confirm the Cloudflare purge plugin uses an API token limited to Zone > Cache Purge on one zone, rotate it if a global key was ever used.
+- Confirm the push cron secret was rotated after `20260925130000_read_push_cron_secret_from_vault.sql`, and delete `cron.job_run_details` rows from before 2026-09-25.
+- Pin `connect-src` in the CSP to the exact Sentry ingest host instead of `https://*.sentry.io`, and optionally add a CSP `report-to` endpoint.
+- Consider the PKCE auth flow so magic-link tokens never appear in a URL.
+
+### Considered and rejected
+
+- Webhook price allowlist: rotating or grandfathering a price would silently stop granting Pro to paying users, and the threat needs Stripe dashboard access.
+- Atomic open-checkout-session swap: only the user can race their own two plan buttons, against their own card, inside a 5-per-10-minutes rate limit.
+- Per-account cap on recurring income: a product decision, not a security fix.
+- `/tmp` path in the backup-monitor installer: single-user Mac, the plists hold paths only.
+- HSTS preload, `Cross-Origin-Resource-Policy`: a lasting commitment or a crawler risk for little gain.
+- Rewriting every older definer function to an empty `search_path`: not reachable through PostgREST; 013 corrects the doc instead.
+
 Run 006 first so later packets use consistent checks. The other three packets can be scheduled independently. Finish 007 before extending the Activity export gate or consolidating transaction reconciliation.
 
 S is hours and M is roughly a day before review. Run each plan's drift and verification checks before updating its status. Leave implementation work uncommitted.
