@@ -24,7 +24,7 @@ type ScrubbableEvent = {
 };
 
 // Values that are a URL (or carry one) and keep their path.
-const URL_KEYS = ['url', 'from', 'to', 'http.url', 'url.full'];
+const URL_KEYS = ['url', 'from', 'to', 'previous', 'http.url', 'url.full'];
 // Values that are nothing but the query or fragment, so they go entirely.
 const QUERY_KEYS = ['http.query', 'http.fragment', 'url.query'];
 
@@ -77,6 +77,50 @@ export const scrubSpan = <T extends ScrubbableSpan>(span: T): T => {
   }
 
   return scrubbed;
+};
+
+// Session Replay builds its own payloads, so beforeSend never sees them.
+export const scrubRecordingEvent = <T extends { type: number; data?: unknown }>(
+  event: T,
+): T => {
+  if (
+    5 === event.type &&
+    isRecord(event.data) &&
+    isRecord(event.data.payload)
+  ) {
+    const payload = scrubReplayPayload(event.data.payload);
+
+    return { ...event, data: { ...event.data, payload } };
+  } else {
+    return event;
+  }
+};
+
+export const scrubReplayUrls = (event: {
+  type?: string;
+  urls?: unknown;
+}): void => {
+  if ('replay_event' === event.type && Array.isArray(event.urls)) {
+    event.urls = event.urls
+      .filter((url): url is string => 'string' === typeof url)
+      .map(scrubUrl);
+  }
+};
+
+const scrubReplayPayload = (payload: UrlBag): UrlBag => {
+  const scrubbed: UrlBag = { ...payload };
+  if ('string' === typeof payload.description) {
+    scrubbed.description = scrubUrl(payload.description);
+  }
+  if (isRecord(payload.data)) {
+    scrubbed.data = scrubBag(payload.data);
+  }
+
+  return scrubbed;
+};
+
+const isRecord = (value: unknown): value is UrlBag => {
+  return 'object' === typeof value && null !== value;
 };
 
 const scrubRequest = (request: ScrubbableRequest): ScrubbableRequest => {

@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import {
   scrubBreadcrumb,
   scrubEvent,
+  scrubRecordingEvent,
+  scrubReplayUrls,
   scrubSpan,
   scrubUrl,
 } from '@/config/sentryScrub';
@@ -84,6 +86,58 @@ describe('Sentry URL scrubbing', () => {
     expect(event.spans?.[0]?.description).toBe(
       'GET https://e2e.supabase.co/rest/v1/expenses',
     );
+  });
+
+  it('keeps the path only in a custom replay recording event', () => {
+    const event = {
+      type: 5,
+      timestamp: 1,
+      data: {
+        tag: 'performanceSpan',
+        payload: {
+          op: 'navigation.push',
+          description: '/activity?category=fixture',
+          data: { previous: '/join?token=fixture', size: 3 },
+        },
+      },
+    };
+
+    const scrubbed = scrubRecordingEvent(event);
+
+    expect(scrubbed).toEqual({
+      type: 5,
+      timestamp: 1,
+      data: {
+        tag: 'performanceSpan',
+        payload: {
+          op: 'navigation.push',
+          description: '/activity',
+          data: { previous: '/join', size: 3 },
+        },
+      },
+    });
+    expect(JSON.stringify(scrubbed)).not.toContain('token');
+    expect(JSON.stringify(scrubbed)).not.toContain('fixture');
+  });
+
+  it('returns a recording event that is not custom unchanged', () => {
+    const snapshot = { type: 2, data: { href: '/join?token=fixture' } };
+
+    expect(scrubRecordingEvent(snapshot)).toBe(snapshot);
+  });
+
+  it('scrubs the urls of a replay event and leaves other events alone', () => {
+    const replay = {
+      type: 'replay_event',
+      urls: ['https://budgard.com/activity?category=fixture', '/join#token=x'],
+    };
+    const error = { type: 'error', urls: ['/join?token=fixture'] };
+
+    scrubReplayUrls(replay);
+    scrubReplayUrls(error);
+
+    expect(replay.urls).toEqual(['https://budgard.com/activity', '/join']);
+    expect(error.urls).toEqual(['/join?token=fixture']);
   });
 
   it('is wired into every Sentry send path, with replays only around errors', () => {
