@@ -1498,7 +1498,8 @@
       "label": "Signed-in devices",
       "description": "Budgard cannot list your devices individually, but it can sign out of all of them at once. Do this if you have lost a device.",
       "signOutEverywhere": "Sign out everywhere",
-      "signOutConfirm": "You will be signed out on every device, including this one. Your data is untouched."
+      "signOutConfirm": "You will be signed out on every device, including this one. Your data is untouched.",
+      "signOutEverywhereFailed": "Could not sign out of your other devices. Check your connection and try again."
     }
   }
 }

@@ -1,5 +1,6 @@
 import { captureException } from '@/config/sentry';
 import { supabase } from '@/config/supabase';
+import { clearSignedInSnapshots } from '@/constants/signedInSnapshots';
 import type { Session } from '@supabase/supabase-js';
 
 const readStoredSession = (): Session | null => {
@@ -60,6 +61,10 @@ export const markIntentionalSignOut = () => {
   _intentionalSignOut = true;
 };
 
+export const clearIntentionalSignOut = () => {
+  _intentionalSignOut = false;
+};
+
 supabase.auth.onAuthStateChange((event, session) => {
   if (_recoveryTimer !== null) {
     clearTimeout(_recoveryTimer);
@@ -96,6 +101,7 @@ supabase.auth.onAuthStateChange((event, session) => {
               });
             }
             _lastKnownSession = null;
+            clearSignedInSnapshots();
             notify({ session: null, isLoading: false });
           }
         })
@@ -106,6 +112,7 @@ supabase.auth.onAuthStateChange((event, session) => {
             });
           }
           _lastKnownSession = null;
+          clearSignedInSnapshots();
           notify({ session: null, isLoading: false });
         });
     }, 2000);
@@ -116,6 +123,7 @@ supabase.auth.onAuthStateChange((event, session) => {
 
   _intentionalSignOut = false;
   _lastKnownSession = null;
+  clearSignedInSnapshots();
   notify({ session, isLoading: false });
 });
 

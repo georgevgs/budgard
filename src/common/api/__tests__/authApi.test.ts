@@ -10,6 +10,7 @@ const lastCallOrder = (fn: unknown): number => {
 // Must mock authStore before importing the auth module
 vi.mock('@/constants/authStore', () => ({
   markIntentionalSignOut: vi.fn(),
+  clearIntentionalSignOut: vi.fn(),
   getCurrentUserId: vi.fn(() => 'user-1'),
 }));
 
@@ -19,7 +20,10 @@ vi.mock('@/common/api/pushDeviceApi', () => ({
 }));
 
 import { authApi } from '@/common/api/authApi';
-import { markIntentionalSignOut } from '@/constants/authStore';
+import {
+  clearIntentionalSignOut,
+  markIntentionalSignOut,
+} from '@/constants/authStore';
 import {
   releaseAccountPush,
   releaseDevicePush,
@@ -76,6 +80,16 @@ describe('authApi', () => {
     expect(supabase.auth.signOut).toHaveBeenCalled();
   });
 
+  it('signOut ends only this device so it works offline', async () => {
+    vi.mocked(supabase.auth.signOut).mockResolvedValue({
+      error: null,
+    } as never);
+
+    await authApi.signOut();
+
+    expect(supabase.auth.signOut).toHaveBeenLastCalledWith({ scope: 'local' });
+  });
+
   // After the token is gone RLS will not let the row be deleted, and the
   // device would keep showing this account's bills on its lock screen.
   it('signOut releases this device push row while the session is still valid', async () => {
@@ -103,5 +117,28 @@ describe('authApi', () => {
       lastCallOrder(supabase.auth.signOut),
     );
     expect(supabase.auth.signOut).toHaveBeenLastCalledWith({ scope: 'global' });
+  });
+
+  it('signOutEverywhere undoes the intent flag when the request fails', async () => {
+    vi.mocked(clearIntentionalSignOut).mockClear();
+    vi.mocked(supabase.auth.signOut).mockResolvedValue({
+      error: { message: 'network' },
+    } as never);
+
+    const result = await authApi.signOutEverywhere();
+
+    expect(clearIntentionalSignOut).toHaveBeenCalledTimes(1);
+    expect(result.error).not.toBeNull();
+  });
+
+  it('signOutEverywhere keeps the intent flag when the request succeeds', async () => {
+    vi.mocked(clearIntentionalSignOut).mockClear();
+    vi.mocked(supabase.auth.signOut).mockResolvedValue({
+      error: null,
+    } as never);
+
+    await authApi.signOutEverywhere();
+
+    expect(clearIntentionalSignOut).not.toHaveBeenCalled();
   });
 });

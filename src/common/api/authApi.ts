@@ -1,5 +1,6 @@
 import { supabase } from '@/config/supabase';
 import {
+  clearIntentionalSignOut,
   getCurrentUserId,
   markIntentionalSignOut,
 } from '@/constants/authStore';
@@ -31,11 +32,12 @@ export const authApi = {
   },
 
   // The push row is released first, while the session can still delete it.
+  // Local scope removes this device's session before the request, so it works offline.
   async signOut() {
     markIntentionalSignOut();
     await releaseDevicePush();
 
-    return supabase.auth.signOut();
+    return supabase.auth.signOut({ scope: 'local' });
   },
 
   // Revokes every refresh token for the account, not just this browser's.
@@ -48,6 +50,11 @@ export const authApi = {
     markIntentionalSignOut();
     await releaseAccountPush(getCurrentUserId());
 
-    return supabase.auth.signOut({ scope: 'global' });
+    const result = await supabase.auth.signOut({ scope: 'global' });
+    if (null !== result.error) {
+      clearIntentionalSignOut();
+    }
+
+    return result;
   },
 };

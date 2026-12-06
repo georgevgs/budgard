@@ -150,4 +150,88 @@ describe('authStore', () => {
     expect(mockRefreshSession).not.toHaveBeenCalled();
     expect(authStore.getSnapshot().session).toBeNull();
   });
+
+  describe('local snapshots', () => {
+    const DATA_KEY = 'budgard-data-snapshot';
+    const SUBSCRIPTION_KEY = 'budgard-subscription-snapshot';
+
+    const seedSnapshots = () => {
+      localStorage.setItem(DATA_KEY, '{"expenses":[]}');
+      localStorage.setItem(SUBSCRIPTION_KEY, '{"plan":"pro"}');
+    };
+
+    const emitAuthChange = (event: string, session: unknown) => {
+      if (null !== authChangeCallback) {
+        authChangeCallback(event, session);
+      }
+    };
+
+    const signIn = () => {
+      emitAuthChange('SIGNED_IN', {
+        user: { id: 'u1' },
+        access_token: 'tok',
+        refresh_token: 'ref-token',
+      });
+    };
+
+    it('removes both snapshots on an intentional sign out', async () => {
+      const { markIntentionalSignOut } = await import('@/constants/authStore');
+      signIn();
+      seedSnapshots();
+
+      markIntentionalSignOut();
+      emitAuthChange('SIGNED_OUT', null);
+
+      expect(localStorage.getItem(DATA_KEY)).toBeNull();
+      expect(localStorage.getItem(SUBSCRIPTION_KEY)).toBeNull();
+    });
+
+    it('removes both snapshots when the recovery refresh fails', async () => {
+      signIn();
+      seedSnapshots();
+      emitAuthChange('SIGNED_OUT', null);
+      mockRefreshSession.mockResolvedValue({
+        data: { session: null },
+        error: { message: 'expired' },
+      });
+
+      await vi.advanceTimersByTimeAsync(2000);
+
+      expect(localStorage.getItem(DATA_KEY)).toBeNull();
+      expect(localStorage.getItem(SUBSCRIPTION_KEY)).toBeNull();
+    });
+
+    it('removes both snapshots when the recovery refresh rejects', async () => {
+      signIn();
+      seedSnapshots();
+      emitAuthChange('SIGNED_OUT', null);
+      mockRefreshSession.mockRejectedValue(new Error('network'));
+
+      await vi.advanceTimersByTimeAsync(2000);
+
+      expect(localStorage.getItem(DATA_KEY)).toBeNull();
+      expect(localStorage.getItem(SUBSCRIPTION_KEY)).toBeNull();
+    });
+
+    it('keeps both snapshots when the recovery refresh succeeds', async () => {
+      signIn();
+      seedSnapshots();
+      emitAuthChange('SIGNED_OUT', null);
+      mockRefreshSession.mockResolvedValue({
+        data: {
+          session: {
+            user: { id: 'u1' },
+            access_token: 'new-tok',
+            refresh_token: 'new-ref',
+          },
+        },
+        error: null,
+      });
+
+      await vi.advanceTimersByTimeAsync(2000);
+
+      expect(localStorage.getItem(DATA_KEY)).not.toBeNull();
+      expect(localStorage.getItem(SUBSCRIPTION_KEY)).not.toBeNull();
+    });
+  });
 });

@@ -1,4 +1,5 @@
 import type { Subscription } from '@/types/Subscription';
+import { SUBSCRIPTION_SNAPSHOT_KEY } from '@/constants/signedInSnapshots';
 
 // Snapshot of the user's subscription row, persisted locally so the next app
 // open knows Pro status immediately (cache-then-network, like dataCache).
@@ -19,7 +20,7 @@ type StoredSubscriptionSnapshot = {
 // network either. No snapshot at all is what returns null from the loader.
 export type KnownSubscription = { subscription: Subscription | null };
 
-const CACHE_KEY = 'budgard-subscription-snapshot';
+const CACHE_KEY = SUBSCRIPTION_SNAPSHOT_KEY;
 
 const CACHE_SCHEMA = 1;
 

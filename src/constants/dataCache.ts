@@ -6,6 +6,7 @@ import type { ExpenseTemplate } from '@/types/ExpenseTemplate';
 import type { CategoryBudget } from '@/types/CategoryBudget';
 import type { NotificationPreferences } from '@/types/Budget';
 import { toIsoDate } from '@/constants/dates';
+import { DATA_SNAPSHOT_KEY } from '@/constants/signedInSnapshots';
 
 // Snapshot of the DataContext bootstrap payload, persisted locally so the
 // next app open can paint with real data immediately while the network
@@ -40,7 +41,7 @@ type StoredSnapshot = {
   data: DataSnapshot;
 };
 
-const CACHE_KEY = 'budgard-data-snapshot';
+const CACHE_KEY = DATA_SNAPSHOT_KEY;
 
 // Structural version of the snapshot envelope itself. This changes only when
 // DataSnapshot stops being backwards-compatible; ordinary app releases must

@@ -80,7 +80,7 @@ export const useSettingsHandlers = () => {
     try {
       await authApi.signOut();
     } catch {
-      // Supabase clears local session even on network failure
+      // Local sign-out has already removed the session, a failed revoke request is not shown.
     }
   };
 
