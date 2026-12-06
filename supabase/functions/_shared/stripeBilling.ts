@@ -69,6 +69,34 @@ export const cancelStripeSubscription = async ({
   throw new Error(`Stripe cancellation failed with status ${response.status}`);
 };
 
+type CloseCheckoutSessionArgs = {
+  sessionId: string;
+  secretKey: string;
+  fetcher?: StripeFetch;
+};
+
+// An open session is expired so it can no longer be paid. A completed one
+// returns its subscription, the caller cancels it with the rest.
+export const closeCheckoutSessionOrNull = async ({
+  sessionId,
+  secretKey,
+  fetcher = fetch,
+}: CloseCheckoutSessionArgs): Promise<string | null> => {
+  if (false === sessionId.startsWith('cs_')) {
+    throw new Error('Invalid Stripe checkout session id');
+  }
+
+  const url = `${STRIPE_API_BASE}/checkout/sessions/${sessionId}`;
+  const headers = stripeHeaders(secretKey);
+  const response = await fetcher(url, { method: 'GET', headers });
+
+  if (404 === response.status) {
+    return null;
+  } else {
+    return settleCheckoutSession({ response, url, headers, fetcher });
+  }
+};
+
 type ListLiveSubscriptionsArgs = {
   customerReference: StripeCustomerReference;
   secretKey: string;
@@ -221,6 +249,61 @@ const isStripeCustomer = (value: unknown): value is { id: string } => {
     'id' in value &&
     'string' === typeof value.id &&
     value.id.startsWith('cus_')
+  );
+};
+
+type SettleCheckoutSessionArgs = {
+  response: Response;
+  url: string;
+  headers: HeadersInit;
+  fetcher: StripeFetch;
+};
+
+const settleCheckoutSession = async ({
+  response,
+  url,
+  headers,
+  fetcher,
+}: SettleCheckoutSessionArgs): Promise<string | null> => {
+  if (false === response.ok) {
+    throw new Error(
+      `Stripe checkout lookup failed with status ${response.status}`,
+    );
+  }
+
+  const body = await response.json();
+  if (false === isCheckoutSession(body)) {
+    throw new Error('Unexpected Stripe checkout session payload');
+  }
+
+  if ('open' === body.status) {
+    const expired = await fetcher(`${url}/expire`, { method: 'POST', headers });
+    if (false === expired.ok) {
+      throw new Error(
+        `Stripe checkout expiry failed with status ${expired.status}`,
+      );
+    }
+
+    return null;
+  } else if (
+    'complete' === body.status &&
+    'string' === typeof body.subscription
+  ) {
+    return body.subscription;
+  } else {
+    return null;
+  }
+};
+
+const isCheckoutSession = (
+  value: unknown,
+): value is { status: string; subscription: unknown } => {
+  return (
+    'object' === typeof value &&
+    null !== value &&
+    'status' in value &&
+    'string' === typeof value.status &&
+    'subscription' in value
   );
 };
 

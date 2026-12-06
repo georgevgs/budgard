@@ -8,6 +8,8 @@ export type SubscriptionForDeletion = {
 
 type AccountDeletionSteps = {
   deleteReceipts: () => Promise<void>;
+  // The subscription id of a checkout that already completed, null otherwise.
+  closeCheckoutSessionOrNull: () => Promise<string | null>;
   loadSubscription: () => Promise<SubscriptionForDeletion | null>;
   // Null means Stripe could not enumerate the customer; see
   // listLiveStripeSubscriptions for why that does not block deletion.
@@ -21,8 +23,10 @@ type AccountDeletionSteps = {
 // External systems cannot share a transaction, so order is the safety net:
 // preserve the auth user until storage cleanup and Stripe cancellation both
 // succeed. Every completed step is idempotent, making a later retry safe.
+// The open checkout is closed before the cancellations so it cannot be paid.
 export const runAccountDeletion = async ({
   deleteReceipts,
+  closeCheckoutSessionOrNull,
   loadSubscription,
   listLiveSubscriptions,
   cancelSubscription,
@@ -30,15 +34,23 @@ export const runAccountDeletion = async ({
 }: AccountDeletionSteps): Promise<void> => {
   await deleteReceipts();
 
+  const checkoutSubscriptionId = await closeCheckoutSessionOrNull();
   const subscription = await loadSubscription();
-  if (subscription) {
-    const subscriptionIds = await collectCancellations(
+  const subscriptionIds = new Set<string>();
+  if (null !== checkoutSubscriptionId) {
+    subscriptionIds.add(checkoutSubscriptionId);
+  }
+  if (null !== subscription) {
+    const rowIds = await collectCancellations(
       subscription,
       listLiveSubscriptions,
     );
-    for (const subscriptionId of subscriptionIds) {
-      await cancelSubscription(subscriptionId);
+    for (const rowId of rowIds) {
+      subscriptionIds.add(rowId);
     }
+  }
+  for (const subscriptionId of subscriptionIds) {
+    await cancelSubscription(subscriptionId);
   }
 
   await deleteAuthUser();

@@ -5,6 +5,7 @@ import { isRecentlyAuthenticated } from '../_shared/sessionAssurance.ts';
 import { emptyStorageFolder } from '../_shared/storageCleanup.ts';
 import {
   cancelStripeSubscription,
+  closeCheckoutSessionOrNull,
   listLiveStripeSubscriptions,
   resolveStripeCustomerReference,
 } from '../_shared/stripeBilling.ts';
@@ -83,11 +84,34 @@ Deno.serve(async (req) => {
     await runAccountDeletion({
       // Auth cascades do not remove Storage objects. Cleanup happens first so
       // a storage failure leaves the account intact and safely retryable.
+      // Legacy upper-case folders are still readable and writable by policy.
       deleteReceipts: async () => {
-        await emptyStorageFolder(
-          adminClient.storage.from('receipts'),
-          user.id,
-        );
+        const receipts = adminClient.storage.from('receipts');
+        await emptyStorageFolder(receipts, user.id);
+        await emptyStorageFolder(receipts, user.id.toUpperCase());
+      },
+      // The row is the user's last session and cascades away with the auth
+      // user, so an open session is expired here or it could still be paid.
+      closeCheckoutSessionOrNull: async () => {
+        const { data, error } = await adminClient
+          .from('open_checkout_sessions')
+          .select('stripe_session_id')
+          .eq('user_id', user.id)
+          .maybeSingle();
+        if (error) {
+          throw new Error('Checkout session lookup failed');
+        }
+
+        if (null === data) {
+          return null;
+        } else if (undefined === stripeSecretKey) {
+          throw new Error('Stripe billing is not configured');
+        } else {
+          return closeCheckoutSessionOrNull({
+            sessionId: data.stripe_session_id,
+            secretKey: stripeSecretKey,
+          });
+        }
       },
       // Read billing before deleting auth: the cascade removes this row and
       // with it the only local link to the Stripe subscription.

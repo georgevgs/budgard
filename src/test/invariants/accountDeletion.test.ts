@@ -8,12 +8,18 @@ const activeSubscription = {
 };
 
 const noOtherSubscriptions = () => Promise.resolve([]);
+const noCheckout = () => Promise.resolve(null);
 
 describe('Account deletion orchestration', () => {
   it('cleans storage, cancels billing, then deletes the auth user', async () => {
     const calls: string[] = [];
     const deleteReceipts = vi.fn(async () => {
       calls.push('receipts');
+    });
+    const closeCheckoutSessionOrNull = vi.fn(async () => {
+      calls.push('checkout');
+
+      return null;
     });
     const loadSubscription = vi.fn(async () => {
       calls.push('load-subscription');
@@ -29,6 +35,7 @@ describe('Account deletion orchestration', () => {
 
     await runAccountDeletion({
       deleteReceipts,
+      closeCheckoutSessionOrNull,
       loadSubscription,
       listLiveSubscriptions: noOtherSubscriptions,
       cancelSubscription,
@@ -37,6 +44,7 @@ describe('Account deletion orchestration', () => {
 
     expect(calls).toEqual([
       'receipts',
+      'checkout',
       'load-subscription',
       'cancel-subscription',
       'delete-user',
@@ -50,6 +58,7 @@ describe('Account deletion orchestration', () => {
 
     await runAccountDeletion({
       deleteReceipts: vi.fn().mockResolvedValue(undefined),
+      closeCheckoutSessionOrNull: noCheckout,
       loadSubscription: vi.fn().mockResolvedValue({
         ...activeSubscription,
         status: 'canceled',
@@ -69,6 +78,7 @@ describe('Account deletion orchestration', () => {
 
     await runAccountDeletion({
       deleteReceipts: vi.fn().mockResolvedValue(undefined),
+      closeCheckoutSessionOrNull: noCheckout,
       loadSubscription: vi.fn().mockResolvedValue(null),
       listLiveSubscriptions: noOtherSubscriptions,
       cancelSubscription,
@@ -86,6 +96,7 @@ describe('Account deletion orchestration', () => {
     await expect(
       runAccountDeletion({
         deleteReceipts: vi.fn().mockResolvedValue(undefined),
+        closeCheckoutSessionOrNull: noCheckout,
         loadSubscription: vi.fn().mockResolvedValue(activeSubscription),
         listLiveSubscriptions: noOtherSubscriptions,
         cancelSubscription: vi.fn().mockRejectedValue(cancelError),
@@ -103,6 +114,7 @@ describe('Account deletion orchestration', () => {
     await expect(
       runAccountDeletion({
         deleteReceipts: vi.fn().mockResolvedValue(undefined),
+        closeCheckoutSessionOrNull: noCheckout,
         loadSubscription: vi.fn().mockRejectedValue(lookupError),
         listLiveSubscriptions: noOtherSubscriptions,
         cancelSubscription,
@@ -122,6 +134,7 @@ describe('Account deletion orchestration', () => {
     await expect(
       runAccountDeletion({
         deleteReceipts: vi.fn().mockRejectedValue(storageError),
+        closeCheckoutSessionOrNull: noCheckout,
         loadSubscription,
         listLiveSubscriptions: noOtherSubscriptions,
         cancelSubscription,
@@ -138,6 +151,7 @@ describe('Account deletion orchestration', () => {
 
     await runAccountDeletion({
       deleteReceipts: vi.fn().mockResolvedValue(undefined),
+      closeCheckoutSessionOrNull: noCheckout,
       loadSubscription: vi.fn().mockResolvedValue(activeSubscription),
       listLiveSubscriptions: vi.fn().mockResolvedValue(['sub_123', 'sub_456']),
       cancelSubscription,
@@ -153,6 +167,7 @@ describe('Account deletion orchestration', () => {
 
     await runAccountDeletion({
       deleteReceipts: vi.fn().mockResolvedValue(undefined),
+      closeCheckoutSessionOrNull: noCheckout,
       loadSubscription: vi.fn().mockResolvedValue({
         ...activeSubscription,
         status: 'canceled',
@@ -172,6 +187,7 @@ describe('Account deletion orchestration', () => {
 
     await runAccountDeletion({
       deleteReceipts: vi.fn().mockResolvedValue(undefined),
+      closeCheckoutSessionOrNull: noCheckout,
       loadSubscription: vi.fn().mockResolvedValue(activeSubscription),
       listLiveSubscriptions: vi.fn().mockResolvedValue(null),
       cancelSubscription,
@@ -182,6 +198,57 @@ describe('Account deletion orchestration', () => {
     expect(deleteAuthUser).toHaveBeenCalledOnce();
   });
 
+  it('cancels the subscription of a completed checkout when no row exists yet', async () => {
+    const cancelSubscription = vi.fn().mockResolvedValue(undefined);
+    const deleteAuthUser = vi.fn().mockResolvedValue(undefined);
+
+    await runAccountDeletion({
+      deleteReceipts: vi.fn().mockResolvedValue(undefined),
+      closeCheckoutSessionOrNull: vi.fn().mockResolvedValue('sub_paid'),
+      loadSubscription: vi.fn().mockResolvedValue(null),
+      listLiveSubscriptions: noOtherSubscriptions,
+      cancelSubscription,
+      deleteAuthUser,
+    });
+
+    expect(cancelSubscription.mock.calls).toEqual([['sub_paid']]);
+    expect(deleteAuthUser).toHaveBeenCalledOnce();
+  });
+
+  it('cancels a subscription once when checkout and the row name the same one', async () => {
+    const cancelSubscription = vi.fn().mockResolvedValue(undefined);
+
+    await runAccountDeletion({
+      deleteReceipts: vi.fn().mockResolvedValue(undefined),
+      closeCheckoutSessionOrNull: vi.fn().mockResolvedValue('sub_123'),
+      loadSubscription: vi.fn().mockResolvedValue(activeSubscription),
+      listLiveSubscriptions: vi.fn().mockResolvedValue(['sub_123']),
+      cancelSubscription,
+      deleteAuthUser: vi.fn().mockResolvedValue(undefined),
+    });
+
+    expect(cancelSubscription.mock.calls).toEqual([['sub_123']]);
+  });
+
+  it('keeps the account when closing the checkout session fails', async () => {
+    const checkoutError = new Error('Stripe checkout lookup failed');
+    const loadSubscription = vi.fn();
+    const deleteAuthUser = vi.fn();
+
+    await expect(
+      runAccountDeletion({
+        deleteReceipts: vi.fn().mockResolvedValue(undefined),
+        closeCheckoutSessionOrNull: vi.fn().mockRejectedValue(checkoutError),
+        loadSubscription,
+        listLiveSubscriptions: noOtherSubscriptions,
+        cancelSubscription: vi.fn(),
+        deleteAuthUser,
+      }),
+    ).rejects.toBe(checkoutError);
+    expect(loadSubscription).not.toHaveBeenCalled();
+    expect(deleteAuthUser).not.toHaveBeenCalled();
+  });
+
   it('keeps the account when listing the customer fails transiently', async () => {
     const listError = new Error('Stripe listing failed with status 503');
     const deleteAuthUser = vi.fn();
@@ -189,6 +256,7 @@ describe('Account deletion orchestration', () => {
     await expect(
       runAccountDeletion({
         deleteReceipts: vi.fn().mockResolvedValue(undefined),
+        closeCheckoutSessionOrNull: noCheckout,
         loadSubscription: vi.fn().mockResolvedValue(activeSubscription),
         listLiveSubscriptions: vi.fn().mockRejectedValue(listError),
         cancelSubscription: vi.fn(),
