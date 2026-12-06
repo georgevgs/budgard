@@ -1,5 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { shouldCancelStripeSubscription } from '@/../supabase/functions/_shared/stripeBilling.ts';
 import { loadEdgeHandler } from './edgeFunctionHarness';
 
 const SECRET = 'test-runtime-value';
@@ -7,6 +8,10 @@ const USER_ID = 'user-1';
 const EVENT_CREATED = 1_800_000_000;
 const ITEM_PERIOD_END = 1_810_000_000;
 const TOP_LEVEL_PERIOD_END = 1_820_000_000;
+
+const ORPHANED_RESULT = {
+  error: { code: '23503', message: 'violates foreign key constraint' },
+};
 
 const nowInSeconds = () => Math.floor(Date.now() / 1000);
 
@@ -59,11 +64,14 @@ const signedRequest = (body: string) =>
 
 const setup = (rpcResult: unknown = { error: null }) => {
   const rpc = vi.fn().mockResolvedValue(rpcResult);
+  const cancelStripeSubscription = vi.fn().mockResolvedValue(undefined);
   const handler = loadEdgeHandler('stripe-webhook', {
     createClient: () => ({ rpc }),
+    cancelStripeSubscription,
+    shouldCancelStripeSubscription,
   });
 
-  return { handler, rpc };
+  return { handler, rpc, cancelStripeSubscription };
 };
 
 afterEach(() => vi.restoreAllMocks());
@@ -214,6 +222,38 @@ describe('stripe webhook storage failures', () => {
     expect(log).toHaveBeenCalledWith(
       'stripe-webhook: customer.subscription.updated for sub_1 names a user that no longer exists',
     );
+  });
+
+  it('cancels a live subscription that names a user that no longer exists', async () => {
+    const { handler, cancelStripeSubscription } = setup(ORPHANED_RESULT);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const response = await handler(signedRequest(eventBody()));
+
+    expect(response.status).toBe(200);
+    expect(cancelStripeSubscription).toHaveBeenCalledWith({
+      subscriptionId: 'sub_1',
+      secretKey: SECRET,
+    });
+  });
+
+  it('does not cancel a subscription that is already canceled', async () => {
+    const { handler, cancelStripeSubscription } = setup(ORPHANED_RESULT);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const response = await handler(
+      signedRequest(eventBody(subscriptionObject({ status: 'canceled' }))),
+    );
+
+    expect(response.status).toBe(200);
+    expect(cancelStripeSubscription).not.toHaveBeenCalled();
+  });
+
+  it('asks Stripe to retry when cancelling the orphaned subscription fails', async () => {
+    const { handler, cancelStripeSubscription } = setup(ORPHANED_RESULT);
+    cancelStripeSubscription.mockRejectedValue(new Error('Stripe is down'));
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const response = await handler(signedRequest(eventBody()));
+
+    expect(response.status).toBe(500);
   });
 
   it('asks Stripe to retry on any other storage error', async () => {

@@ -1,4 +1,8 @@
 import { createClient } from 'supabase';
+import {
+  cancelStripeSubscription,
+  shouldCancelStripeSubscription,
+} from '../_shared/stripeBilling.ts';
 
 // Stripe webhook receiver. Mirrors subscription state into the subscriptions
 // table. Called by Stripe servers with a signed Stripe-Signature header
@@ -112,32 +116,74 @@ Deno.serve(async (req) => {
     buildEventParams(userId, subscription, event.created),
   );
 
-  return storeResultResponse(error, event.type, subscription.id);
+  return storeResultResponse(error, event.type, subscription);
 });
 
 // --- Helpers ---
 
 // A deleted account cancels billing first, so the final event can name a user
 // that is gone. Postgres 23503 is the foreign key failure, retrying it never
-// succeeds, so it is acknowledged.
-const storeResultResponse = (
+// succeeds, so that event is acknowledged. A subscription that can still charge
+// is cancelled here, because nobody can reach the billing portal any more.
+const storeResultResponse = async (
   error: { code?: string } | null,
   eventType: string,
-  subscriptionId: string,
-) => {
+  subscription: StripeSubscription,
+): Promise<Response> => {
   if (null === error) {
     return jsonResponse({ received: true }, 200);
   } else if ('23503' === error.code) {
-    console.error(
-      `stripe-webhook: ${eventType} for ${subscriptionId} names a user that no longer exists`,
-    );
-
-    return jsonResponse({ received: true }, 200);
+    return orphanedSubscriptionResponse(eventType, subscription);
   } else {
     console.error('stripe-webhook: apply_subscription_event failed:', error);
 
     // Non-200 makes Stripe retry the delivery.
     return jsonResponse({ error: 'Failed to store subscription' }, 500);
+  }
+};
+
+const orphanedSubscriptionResponse = async (
+  eventType: string,
+  subscription: StripeSubscription,
+): Promise<Response> => {
+  console.error(
+    `stripe-webhook: ${eventType} for ${subscription.id} names a user that no longer exists`,
+  );
+  if (shouldCancelStripeSubscription(subscription.status)) {
+    return cancelOrphanedSubscription(subscription.id);
+  } else {
+    return jsonResponse({ received: true }, 200);
+  }
+};
+
+const cancelOrphanedSubscription = async (
+  subscriptionId: string,
+): Promise<Response> => {
+  const secretKey = Deno.env.get('STRIPE_SECRET_KEY');
+  if (undefined !== secretKey && '' !== secretKey) {
+    return cancelWithKey(subscriptionId, secretKey);
+  } else {
+    console.error('stripe-webhook: STRIPE_SECRET_KEY is not set');
+
+    return jsonResponse({ error: 'Server misconfigured' }, 500);
+  }
+};
+
+const cancelWithKey = async (
+  subscriptionId: string,
+  secretKey: string,
+): Promise<Response> => {
+  try {
+    await cancelStripeSubscription({ subscriptionId, secretKey });
+
+    return jsonResponse({ received: true }, 200);
+  } catch {
+    console.error(
+      `stripe-webhook: cancelling orphaned ${subscriptionId} failed`,
+    );
+
+    // Non-200 makes Stripe retry the delivery.
+    return jsonResponse({ error: 'Failed to cancel subscription' }, 500);
   }
 };
 

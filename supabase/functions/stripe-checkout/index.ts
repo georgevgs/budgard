@@ -6,6 +6,7 @@ import {
   resolveStripeCustomerReference,
   type StripeCustomerReference,
 } from '../_shared/stripeBilling.ts';
+import { describeStripeError } from '../_shared/stripeErrors.ts';
 
 // Creates a Stripe (Managed Payments) subscription Checkout Session for the
 // authenticated user and returns its URL. The user's id travels in
@@ -157,7 +158,7 @@ Deno.serve(async (req) => {
     if (!stripeResponse.ok) {
       const errorBody = await stripeResponse.text();
       console.error(
-        `stripe-checkout: Stripe returned ${stripeResponse.status}: ${errorBody}`,
+        `stripe-checkout: Stripe returned ${describeStripeError(stripeResponse.status, errorBody)}`,
       );
 
       return jsonResponse({ error: 'Failed to create checkout' }, 502);
@@ -272,7 +273,7 @@ const expireSession = async (
   if (false === response.ok) {
     const errorBody = await response.text();
     console.error(
-      `stripe-checkout: expiring the previous session returned ${response.status}: ${errorBody}`,
+      `stripe-checkout: expiring the previous session returned ${describeStripeError(response.status, errorBody)}`,
     );
   }
 };

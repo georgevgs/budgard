@@ -2,6 +2,7 @@ import { createClient } from 'supabase';
 import { corsHeadersFor, jsonResponder } from '../_shared/cors.ts';
 import { isPasswordlessSession } from '../_shared/sessionAssurance.ts';
 import { resolveStripeCustomerReference } from '../_shared/stripeBilling.ts';
+import { describeStripeError } from '../_shared/stripeErrors.ts';
 
 // Creates a Stripe customer portal session for the authenticated user and
 // returns its URL. The portal is Stripe-hosted and interoperates with Managed
@@ -93,7 +94,7 @@ Deno.serve(async (req) => {
     if (!stripeResponse.ok) {
       const errorBody = await stripeResponse.text();
       console.error(
-        `stripe-portal: Stripe returned ${stripeResponse.status}: ${errorBody}`,
+        `stripe-portal: Stripe returned ${describeStripeError(stripeResponse.status, errorBody)}`,
       );
 
       return jsonResponse({ error: 'Failed to open billing portal' }, 502);

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describeStripeError } from '@/../supabase/functions/_shared/stripeErrors.ts';
 import { loadEdgeHandler } from './edgeFunctionHarness';
 
 const USER_ID = 'user-1';
@@ -73,6 +74,7 @@ const setup = ({
     isPasswordlessSession: vi.fn().mockReturnValue(isPasswordless),
     hasPriorStripeSubscription: vi.fn().mockResolvedValue(false),
     resolveStripeCustomerReference: () => null,
+    describeStripeError,
   });
 
   return { handler, fetchStripe, adminFrom, eq, upsert };

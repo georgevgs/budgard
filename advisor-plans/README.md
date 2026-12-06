@@ -23,7 +23,7 @@ Four parallel read-only audits: Edge Functions and Stripe, database and RLS, fro
 | [012](012-complete-account-deletion.md) | Account deletion closes the open checkout and removes every receipt | P1 | M / med | DONE |
 | [013](013-harden-database-triggers-and-grants.md) | Owner guard before definer triggers, category cap on retype, anon grant sweep | P1 | M / med | DONE |
 | [014](014-scrub-sentry-replay-urls.md) | Session Replay URLs scrubbed like every other Sentry payload | P2 | S / low | DONE |
-| [015](015-harden-stripe-functions.md) | Webhook cancels orphaned subscriptions, terminal status stays final, no PII in logs | P2 | M / low | BLOCKED (applied, uncommitted: house-lint `house/no-parent-import` flags the `../_shared` imports Supabase documents as the way to share code) |
+| [015](015-harden-stripe-functions.md) | Webhook cancels orphaned subscriptions, terminal status stays final, no PII in logs | P2 | M / low | DONE |
 | [016](016-repo-and-header-hygiene.md) | Ignore secret-shaped files, drop CI token, SECURITY.md, Permissions-Policy, import size cap | P2 | S / low | DONE |
 
 The six plans share no files and can run in parallel. 013 and 015 add migrations (`20261206100000`, `20261206110000`) that only CI can run, there is no Docker locally. 012 and 015 change Edge Functions that need a manual `supabase functions deploy`.

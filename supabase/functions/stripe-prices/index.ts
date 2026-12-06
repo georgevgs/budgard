@@ -37,50 +37,85 @@ Deno.serve(async (req) => {
   const jsonResponse = jsonResponder(req, {
     'Cache-Control': 'public, max-age=3600',
   });
+  const errorResponse = jsonResponder(req, { 'Cache-Control': 'no-store' });
 
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeadersFor(req) });
   }
 
-  if (req.method !== 'GET') {
-    return jsonResponse({ error: 'Method not allowed' }, 405);
-  }
-
-  try {
-    const now = Date.now();
-    if (cachedPlans && now - cachedAt < CACHE_TTL_MS) {
-      return jsonResponse(cachedPlans, 200);
-    }
-
-    const secretKey = Deno.env.get('STRIPE_SECRET_KEY');
-    const monthlyId = Deno.env.get('STRIPE_PRICE_MONTHLY');
-    const yearlyId = Deno.env.get('STRIPE_PRICE_YEARLY');
-    if (!secretKey || !monthlyId || !yearlyId) {
-      console.error('stripe-prices: missing Stripe env configuration');
-
-      return jsonResponse({ error: 'Server misconfigured' }, 500);
-    }
-
-    const [monthly, yearly] = await Promise.all([
-      fetchPrice(monthlyId, secretKey),
-      fetchPrice(yearlyId, secretKey),
-    ]);
-    if (!monthly || !yearly) {
-      return jsonResponse({ error: 'Failed to load prices' }, 502);
-    }
-
-    cachedPlans = { monthly, yearly };
-    cachedAt = now;
-
-    return jsonResponse(cachedPlans, 200);
-  } catch (err) {
-    console.error('stripe-prices error:', err);
-
-    return jsonResponse({ error: 'Internal server error' }, 500);
+  if ('GET' === req.method) {
+    return servePlans(jsonResponse, errorResponse);
+  } else {
+    return errorResponse({ error: 'Method not allowed' }, 405);
   }
 });
 
 // --- Helpers ---
+
+type Responder = (body: Record<string, unknown>, status: number) => Response;
+
+const servePlans = async (
+  jsonResponse: Responder,
+  errorResponse: Responder,
+): Promise<Response> => {
+  try {
+    const now = Date.now();
+    if (cachedPlans && now - cachedAt < CACHE_TTL_MS) {
+      return jsonResponse(cachedPlans, 200);
+    } else {
+      return await loadPlans(now, jsonResponse, errorResponse);
+    }
+  } catch (error) {
+    console.error('stripe-prices error:', error);
+
+    return errorResponse({ error: 'Internal server error' }, 500);
+  }
+};
+
+const loadPlans = async (
+  now: number,
+  jsonResponse: Responder,
+  errorResponse: Responder,
+): Promise<Response> => {
+  const secretKey = Deno.env.get('STRIPE_SECRET_KEY');
+  const monthlyId = Deno.env.get('STRIPE_PRICE_MONTHLY');
+  const yearlyId = Deno.env.get('STRIPE_PRICE_YEARLY');
+  if (isFilled(secretKey) && isFilled(monthlyId) && isFilled(yearlyId)) {
+    return fetchPlans(now, monthlyId, yearlyId, secretKey, {
+      jsonResponse,
+      errorResponse,
+    });
+  } else {
+    console.error('stripe-prices: missing Stripe env configuration');
+
+    return errorResponse({ error: 'Server misconfigured' }, 500);
+  }
+};
+
+const isFilled = (value: string | undefined): value is string => {
+  return undefined !== value && '' !== value;
+};
+
+const fetchPlans = async (
+  now: number,
+  monthlyId: string,
+  yearlyId: string,
+  secretKey: string,
+  responders: { jsonResponse: Responder; errorResponse: Responder },
+): Promise<Response> => {
+  const [monthly, yearly] = await Promise.all([
+    fetchPrice(monthlyId, secretKey),
+    fetchPrice(yearlyId, secretKey),
+  ]);
+  if (null === monthly || null === yearly) {
+    return responders.errorResponse({ error: 'Failed to load prices' }, 502);
+  } else {
+    cachedPlans = { monthly, yearly };
+    cachedAt = now;
+
+    return responders.jsonResponse(cachedPlans, 200);
+  }
+};
 
 const fetchPrice = async (
   priceId: string,
