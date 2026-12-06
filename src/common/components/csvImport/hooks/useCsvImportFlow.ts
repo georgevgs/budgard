@@ -37,6 +37,8 @@ import {
 import type { Category } from '@/types/Category';
 import type { TranslateFunction } from '@/constants/translate';
 
+const MAX_IMPORT_FILE_BYTES = 10485760; // 10 MiB, years of bank statements fit well below it
+
 export const useCsvImportFlow = (onClose: () => void) => {
   const { t } = useTranslation();
   const { expenseCategories: categories } = useCategoriesData();
@@ -253,10 +255,29 @@ const loadImportFile = async (
   file: File,
   categories: Category[],
 ): Promise<LoadOutcome> => {
-  if (!isImportableFile(file.name)) {
-    return { status: 'rejected', messageKey: 'import.invalidFileType' };
-  }
+  const rejectionKey = getImportRejectionKeyOrNull(file);
 
+  if (null === rejectionKey) {
+    return readAcceptedFile(file, categories);
+  } else {
+    return { status: 'rejected', messageKey: rejectionKey };
+  }
+};
+
+const getImportRejectionKeyOrNull = (file: File) => {
+  if (false === isImportableFile(file.name)) {
+    return 'import.invalidFileType';
+  } else if (MAX_IMPORT_FILE_BYTES < file.size) {
+    return 'import.fileTooLarge';
+  } else {
+    return null;
+  }
+};
+
+const readAcceptedFile = async (
+  file: File,
+  categories: Category[],
+): Promise<LoadOutcome> => {
   try {
     const loaded = await readImportFile(file, categories);
 

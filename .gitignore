@@ -13,12 +13,19 @@
 # Vite
 .vite/
 
-# Environment files
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+# Environment files. Every variant is private, the e2e placeholders are the
+# one tracked exception.
+.env*
+!.env.e2e
+.dev.vars*
+
+# Keys and database dumps
+*.pem
+*.key
+*.p12
+*.gpg
+*.dump
+*.sql.gz
 
 # Editor directories and files
 .vscode/*

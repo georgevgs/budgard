@@ -880,6 +880,7 @@
     "formatHint": "CSV, OFX, QFX or QIF. Most banks export at least one of these — OFX and QIF describe their own columns, so there is nothing to map.",
     "selectFile": "Select file",
     "invalidFileType": "Please select a CSV, OFX, QFX or QIF file",
+    "fileTooLarge": "This file is too large to import. Split it into smaller files of up to 10 MB.",
     "parseError": "Failed to parse CSV file",
     "mappingDescription": "Select which columns contain the expense data:",
     "dateColumn": "Date",

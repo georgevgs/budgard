@@ -85,6 +85,27 @@ describe('accepting a file', () => {
     );
   });
 
+  it('refuses a file over the size limit without reading it', async () => {
+    const flow = render();
+    const file = new File([CSV], 'statement.csv', { type: 'text/csv' });
+    Object.defineProperty(file, 'size', { value: 10485761 });
+    const readAsText = vi.spyOn(FileReader.prototype, 'readAsText');
+
+    await act(async () => {
+      flow.current.handleFileInput({ target: { files: [file] } } as never);
+    });
+
+    expect(flow.current.step).toBe('upload');
+    expect(readAsText).not.toHaveBeenCalled();
+    expect(mockToast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        description: 'import.fileTooLarge',
+        variant: 'destructive',
+      }),
+    );
+    readAsText.mockRestore();
+  });
+
   it('sends a CSV to the mapping step with a suggested mapping', async () => {
     const r = render();
 
