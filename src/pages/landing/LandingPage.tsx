@@ -1,7 +1,6 @@
-import { useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { changeAppLanguage } from '@/config/i18n';
-import { LoginModal } from '@/pages/landing/components/LoginModal';
 import { Header } from '@/pages/landing/components/Header';
 import { Hero } from '@/pages/landing/components/Hero';
 import { FeatureTour } from '@/pages/landing/components/FeatureTour';
@@ -13,10 +12,26 @@ import { FinalCta } from '@/pages/landing/components/FinalCta';
 import { Footer } from '@/pages/landing/components/Footer';
 import { saveUpgradeIntent } from '@/constants/upgradeIntent';
 import type { ProPlanId } from '@/constants/proPlans';
+import { lazyWithRetry } from '@/constants/lazyWithRetry';
+import { scheduleBackgroundWork } from '@/constants/backgroundWork';
+
+type DialogProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+};
+
+const loadLoginModal = () => import('@/pages/landing/components/LoginModal');
+
+const LoginModal = lazyWithRetry<DialogProps>(() =>
+  loadLoginModal().then((module) => ({ default: module.LoginModal })),
+);
 
 const LandingPage = () => {
   const { i18n } = useTranslation();
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [hasRequestedLogin, setHasRequestedLogin] = useState(false);
+
+  useEffect(() => scheduleBackgroundWork([loadLoginModal]), []);
 
   let currentLang: 'el' | 'en' = 'en';
   if (i18n.language.startsWith('el')) {
@@ -28,6 +43,7 @@ const LandingPage = () => {
   };
 
   const handleGetStarted = () => {
+    setHasRequestedLogin(true);
     setIsLoginModalOpen(true);
   };
 
@@ -35,6 +51,7 @@ const LandingPage = () => {
   // the upgrade flow on it (useUpgradeIntent).
   const handleGetPro = (plan: ProPlanId) => {
     saveUpgradeIntent(plan);
+    setHasRequestedLogin(true);
     setIsLoginModalOpen(true);
   };
 
@@ -52,9 +69,29 @@ const LandingPage = () => {
         currentLang={currentLang}
         onChangeLanguage={handleLanguageChange}
       />
-      <LoginModal open={isLoginModalOpen} onOpenChange={setIsLoginModalOpen} />
+      <LazyLoginModal
+        isVisible={hasRequestedLogin}
+        open={isLoginModalOpen}
+        onOpenChange={setIsLoginModalOpen}
+      />
     </div>
   );
 };
 
 export default LandingPage;
+
+const LazyLoginModal = ({
+  isVisible,
+  open,
+  onOpenChange,
+}: { isVisible: boolean } & DialogProps) => {
+  if (isVisible) {
+    return (
+      <Suspense fallback={null}>
+        <LoginModal open={open} onOpenChange={onOpenChange} />
+      </Suspense>
+    );
+  } else {
+    return null;
+  }
+};
