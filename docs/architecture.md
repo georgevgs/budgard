@@ -53,7 +53,8 @@ guards, lazy-module declarations and the keep-alive tab layout live under
 
 The four main tabs live in `src/constants/routes.ts` (`MAIN_TAB_PATHS`) because more
 than one place has to know exactly which routes are tabs. `MainTabsLayout`
-mounts each tab when first visited and hides inactive tabs. It lives in
+mounts each tab when first visited and hides inactive tabs. The tab elements
+are module constants, so a navigation does not re-render the hidden tabs. It lives in
 `AuthenticatedLayout` beside the route outlet, so opening a secondary screen
 also preserves tab filters and loaded rows. `common/components/routing/hooks/useRouteScrollRestoration` records
 scroll positions while each route is visible and restores them on navigation.
@@ -147,6 +148,9 @@ Financial summaries retain a 30-second foreground freshness window. Overlapping
 automatic refreshes share a request; manual refresh supersedes it and refreshes
 all previously requested data. Once transaction history has loaded, refreshes
 include it too so edits and deletions on another device do not leave a stale tail.
+The reducer keeps the previous object for every row a refresh returns
+unchanged (`reuseUnchangedRows`, for the row arrays in `ROW_KEYS`), so a refresh
+that changed nothing re-renders nothing and schedules no snapshot write.
 
 Templates and notification settings are requested by
 `OnDemandData` only when their form or screen opens. Each domain shares in-flight
