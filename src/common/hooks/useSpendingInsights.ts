@@ -55,6 +55,7 @@ export const useSpendingInsights = (
   } = params;
   const { t } = useTranslation();
   const now = useCurrentDate();
+  const thisMonthAmount = monthComparison.thisMonthAmount;
 
   return useMemo(() => {
     const dayOfMonth = now.getDate();
@@ -82,7 +83,7 @@ export const useSpendingInsights = (
         t,
       }),
       monthProjectionInsight({
-        thisMonthAmount: monthComparison.thisMonthAmount,
+        thisMonthAmount,
         everydaySpent: pace.everydaySpent,
         upcomingThisMonth,
         dayOfMonth,
@@ -98,7 +99,7 @@ export const useSpendingInsights = (
     categories,
     monthlyBudget,
     safeToSpend,
-    monthComparison,
+    thisMonthAmount,
     upcomingThisMonth,
     defaultCurrency,
     now,

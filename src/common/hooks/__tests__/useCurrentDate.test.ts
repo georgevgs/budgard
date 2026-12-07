@@ -41,6 +41,17 @@ describe('useCurrentDate', () => {
 
     expect(result.current.getDate()).toBe(27);
   });
+
+  it('keeps the same date when the app returns within the same day and band', () => {
+    vi.setSystemTime(new Date(2026, 7, 26, 10, 0, 0));
+    const { result } = renderHook(() => useCurrentDate());
+    const first = result.current;
+    vi.setSystemTime(new Date(2026, 7, 26, 10, 30, 0));
+
+    act(() => document.dispatchEvent(new Event('visibilitychange')));
+
+    expect(result.current).toBe(first);
+  });
 });
 
 describe('getNextRefreshDelay', () => {

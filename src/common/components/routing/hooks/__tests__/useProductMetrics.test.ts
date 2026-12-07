@@ -78,4 +78,14 @@ describe('useProductMetrics', () => {
       track.mock.calls.some(([event]) => event.name === 'today_ready'),
     ).toBe(false);
   });
+
+  it('reads the data snapshot once per mount, not on every render', () => {
+    const { rerender } = renderHook(() => useProductMetrics('/today', true));
+
+    rerender();
+    rerender();
+    rerender();
+
+    expect(cache.hasDataSnapshot).toHaveBeenCalledTimes(1);
+  });
 });

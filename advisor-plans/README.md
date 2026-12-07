@@ -65,7 +65,7 @@ Verdict: the network and database are in good shape. The live HTML answers in ab
 | Plan | Change | Priority | Effort / risk | Status |
 | --- | --- | --- | --- | --- |
 | [017](017-paint-the-landing-without-waiting.md) | Landing hero paints without the JS fade, sign-in and install dialogs load on demand. Measured: landing startup 280.6 → 217.2 kB gzip | P1 | S / low | DONE |
-| [018](018-stop-per-render-work-in-the-app-shell.md) | No snapshot parse per render, hoisted tab elements, cached number formatter, fixed insights memo, stable date within a band | P1 | S / low | Planned |
+| [018](018-stop-per-render-work-in-the-app-shell.md) | No snapshot parse per render, hoisted tab elements, cached number formatter, fixed insights memo, stable date within a band | P1 | S / low | DONE |
 | [019](019-keep-unchanged-rows-on-refetch.md) | A resume refetch that changed nothing keeps row identity, re-renders nothing and skips the snapshot rewrite | P2 | M / med | DONE |
 
 The three share no files and can run in parallel. 018 and 019 together cover most of what a resume costs today. None needs a migration or an Edge Function deploy.

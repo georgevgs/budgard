@@ -11,7 +11,8 @@ export const useCurrentDate = (): Date => {
   const [currentDate, setCurrentDate] = useState(() => new Date());
 
   useEffect(() => {
-    const refresh = () => setCurrentDate(new Date());
+    const refresh = () =>
+      setCurrentDate((previous) => pickCurrentDate(previous, new Date()));
     const handleVisibilityChange = () => {
       if (document.visibilityState !== 'visible') {
         return;
@@ -46,4 +47,30 @@ export const getNextRefreshDelay = (currentDate: Date): number => {
   }
 
   return Math.max(boundary.getTime() - currentDate.getTime(), MINIMUM_DELAY_MS);
+};
+
+const pickCurrentDate = (previous: Date, now: Date): Date => {
+  if (isSameDayAndBand(previous, now)) {
+    return previous;
+  } else {
+    return now;
+  }
+};
+
+const isSameDayAndBand = (first: Date, second: Date): boolean => {
+  return (
+    first.toDateString() === second.toDateString() &&
+    getGreetingBand(first) === getGreetingBand(second)
+  );
+};
+
+const getGreetingBand = (date: Date): number => {
+  const hour = date.getHours();
+  if (hour < AFTERNOON_HOUR) {
+    return 0;
+  } else if (hour < EVENING_HOUR) {
+    return 1;
+  } else {
+    return 2;
+  }
 };

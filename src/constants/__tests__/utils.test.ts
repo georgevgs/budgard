@@ -42,6 +42,14 @@ describe('formatCurrency', () => {
   it('rounds to two decimal places', () => {
     expect(formatCurrency(10.999)).toBe('11,00€');
   });
+
+  it('formats a negative amount', () => {
+    expect(formatCurrency(-1234.5)).toBe('-1.234,50€');
+  });
+
+  it('formats a zero-decimal currency without cents', () => {
+    expect(formatCurrency(1250, 'JPY')).toBe('1.250¥');
+  });
 });
 
 describe('formatCurrencyInput', () => {

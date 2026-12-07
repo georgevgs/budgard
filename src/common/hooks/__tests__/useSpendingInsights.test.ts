@@ -233,4 +233,26 @@ describe('useSpendingInsights', () => {
     expect(anomaly).toBeDefined();
     expect(anomaly!.variant).toBe('warning');
   });
+
+  it('keeps the same insights while only the comparison object changes', () => {
+    const expenses = [makeExpense('2026-03-01', 100)];
+    const initialProps: Parameters<typeof useSpendingInsights>[0] = {
+      expenses,
+      monthlyBudget: 500,
+      safeToSpend: 340,
+      monthComparison: { thisMonthAmount: 100 },
+      upcomingThisMonth: 0,
+      categories,
+      defaultCurrency: 'EUR',
+    };
+    const { result, rerender } = renderHook(
+      (props) => useSpendingInsights(props),
+      { initialProps },
+    );
+    const first = result.current;
+
+    rerender({ ...initialProps, monthComparison: { thisMonthAmount: 100 } });
+
+    expect(result.current).toBe(first);
+  });
 });

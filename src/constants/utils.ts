@@ -14,12 +14,26 @@ export const formatCurrency = (
   currencyCode: string = 'EUR',
 ): string => {
   const decimals = getCurrencyDecimals(currencyCode);
-  const formatted = amount.toLocaleString('de-DE', {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  });
+  const formatted = getAmountFormatter(decimals).format(amount);
 
   return formatted + getCurrencySymbol(currencyCode);
+};
+
+const amountFormatters = new Map<number, Intl.NumberFormat>();
+
+const getAmountFormatter = (decimals: number): Intl.NumberFormat => {
+  const cached = amountFormatters.get(decimals);
+  if (undefined !== cached) {
+    return cached;
+  } else {
+    const formatter = new Intl.NumberFormat('de-DE', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    });
+    amountFormatters.set(decimals, formatter);
+
+    return formatter;
+  }
 };
 
 export const formatCurrencyInput = (value: string): string => {

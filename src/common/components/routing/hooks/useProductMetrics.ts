@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/common/contexts/AuthContext';
 import { trackProductEvent } from '@/common/api/productEventService';
 import type { ProductEventName } from '@/common/api/productEventService';
@@ -13,7 +13,7 @@ export const useProductMetrics = (
   const hasTrackedToday = useRef(false);
   const lastVisit = useRef<string | null>(null);
   const initialPath = useRef(pathname);
-  const hadSnapshot = useRef(hasDataSnapshot(userId));
+  const [hadSnapshot] = useState(() => hasDataSnapshot(userId));
 
   useEffect(() => {
     if (!session?.user.id || hasTrackedOpen.current) {
@@ -47,9 +47,9 @@ export const useProductMetrics = (
     trackProductEvent({
       name: 'today_ready',
       durationMs: performance.now(),
-      loadKind: resolveLoadKind(hadSnapshot.current),
+      loadKind: resolveLoadKind(hadSnapshot),
     });
-  }, [isInitialized]);
+  }, [isInitialized, hadSnapshot]);
 };
 
 const FEATURE_EVENTS: Partial<Record<string, ProductEventName>> = {
