@@ -5,6 +5,7 @@ import {
   type DataState,
 } from '@/common/hooks/data/dataReducer';
 import type { DataSnapshot } from '@/constants/dataCache';
+import type { Category } from '@/types/Category';
 import type { Expense } from '@/types/Expense';
 
 const expense = (id: string): Expense =>
@@ -78,6 +79,45 @@ describe('set', () => {
       type: 'set',
       key: 'expenses',
       value: [expense('b')] as never,
+    });
+
+    expect(next).not.toBe(start);
+  });
+
+  it('returns the same state when a refetch brings equal rows in new objects', () => {
+    const start = { ...EMPTY_DATA, expenses: [expense('a'), expense('b')] };
+
+    const next = dataReducer(start, {
+      type: 'set',
+      key: 'expenses',
+      value: [expense('a'), expense('b')] as never,
+    });
+
+    expect(next).toBe(start);
+  });
+
+  it('keeps the identity of the rows that did not change', () => {
+    const start = { ...EMPTY_DATA, expenses: [expense('a'), expense('b')] };
+    const changed = { ...expense('b'), amount: 5 };
+
+    const next = dataReducer(start, {
+      type: 'set',
+      key: 'expenses',
+      value: [expense('a'), changed] as never,
+    });
+
+    expect(next).not.toBe(start);
+    expect(next.expenses[0]).toBe(start.expenses[0]);
+    expect(next.expenses[1]).toBe(changed);
+  });
+
+  it('does not compare a field that is not a row array', () => {
+    const start = { ...EMPTY_DATA, loadedOptionalDomains: ['templates'] };
+
+    const next = dataReducer(start, {
+      type: 'set',
+      key: 'loadedOptionalDomains',
+      value: ['templates'],
     });
 
     expect(next).not.toBe(start);
@@ -165,5 +205,46 @@ describe('applyPrimary', () => {
     expect(next.monthlyBudget).toBe(900);
     expect(next.isInitialized).toBe(true);
     expect(next.incomes).toEqual([]);
+  });
+
+  it('returns the same state when the values equal what the state holds', () => {
+    const category = (): Category =>
+      ({ id: 'c1', name: 'Food', color: '#fff' }) as Category;
+    const start: DataState = {
+      ...EMPTY_DATA,
+      categories: [category()],
+      monthlyBudget: 900,
+      isInitialized: true,
+    };
+
+    const next = dataReducer(start, {
+      type: 'applyPrimary',
+      values: {
+        categories: [category()],
+        monthlyBudget: 900,
+        isInitialized: true,
+      },
+    });
+
+    expect(next).toBe(start);
+  });
+
+  it('keeps the identity of unchanged rows when another value moved', () => {
+    const category = (): Category =>
+      ({ id: 'c1', name: 'Food', color: '#fff' }) as Category;
+    const start: DataState = {
+      ...EMPTY_DATA,
+      categories: [category()],
+      monthlyBudget: 900,
+    };
+
+    const next = dataReducer(start, {
+      type: 'applyPrimary',
+      values: { categories: [category()], monthlyBudget: 1000 },
+    });
+
+    expect(next).not.toBe(start);
+    expect(next.monthlyBudget).toBe(1000);
+    expect(next.categories).toBe(start.categories);
   });
 });

@@ -62,6 +62,42 @@ export const keepPendingWrites = <T extends { id: string }>(
   return [...unsynced, ...merged];
 };
 
+// Keeps the previous object for every row the server returned unchanged, and
+// the previous array when nothing moved, so an idle refetch re-renders nothing.
+export const reuseUnchangedRows = <T extends { id: string }>(
+  previous: T[],
+  next: T[],
+): T[] => {
+  const previousById = new Map(previous.map((row) => [row.id, row]));
+  const rows = next.map((row) =>
+    pickUnchangedRow(previousById.get(row.id), row),
+  );
+  if (isSameList(previous, rows)) {
+    return previous;
+  } else {
+    return rows;
+  }
+};
+
+const pickUnchangedRow = <T>(previousRow: T | undefined, row: T): T => {
+  if (undefined !== previousRow && isSameRow(previousRow, row)) {
+    return previousRow;
+  } else {
+    return row;
+  }
+};
+
+const isSameRow = <T>(first: T, second: T): boolean => {
+  return first === second || JSON.stringify(first) === JSON.stringify(second);
+};
+
+const isSameList = <T>(first: T[], second: T[]): boolean => {
+  return (
+    first.length === second.length &&
+    first.every((row, index) => row === second[index])
+  );
+};
+
 export const isAbortError = (error: unknown): boolean => {
   if (error instanceof DOMException && error.name === 'AbortError') {
     return true;

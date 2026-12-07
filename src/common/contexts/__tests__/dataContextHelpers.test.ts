@@ -3,6 +3,7 @@ import {
   keepPendingWrites,
   mergeUniqueById,
   replaceRecentWindow,
+  reuseUnchangedRows,
 } from '@/common/contexts/dataContextHelpers';
 
 const row = (id: string, date: string) => ({ id, date });
@@ -102,5 +103,61 @@ describe('keepPendingWrites', () => {
     expect(keepPendingWrites([], [row('a', 1), row('b', 2)], pending)).toEqual([
       row('b', 2),
     ]);
+  });
+});
+
+describe('reuseUnchangedRows', () => {
+  const entry = (id: string, amount: number, categoryName = 'Food') => ({
+    id,
+    amount,
+    category: { name: categoryName },
+  });
+
+  it('returns the previous array when the content is equal', () => {
+    const previous = [entry('a', 1), entry('b', 2)];
+    const next = [entry('a', 1), entry('b', 2)];
+
+    expect(reuseUnchangedRows(previous, next)).toBe(previous);
+  });
+
+  it('keeps the previous object for every row that did not change', () => {
+    const previous = [entry('a', 1), entry('b', 2), entry('c', 3)];
+    const next = [entry('a', 1), entry('b', 20), entry('c', 3)];
+
+    const result = reuseUnchangedRows(previous, next);
+
+    expect(result).not.toBe(previous);
+    expect(result[0]).toBe(previous[0]);
+    expect(result[1]).toBe(next[1]);
+    expect(result[2]).toBe(previous[2]);
+  });
+
+  it('drops a row that was removed', () => {
+    const previous = [entry('a', 1), entry('b', 2)];
+    const next = [entry('a', 1)];
+
+    const result = reuseUnchangedRows(previous, next);
+
+    expect(result).toEqual([entry('a', 1)]);
+    expect(result[0]).toBe(previous[0]);
+  });
+
+  it('treats a different order as a change', () => {
+    const previous = [entry('a', 1), entry('b', 2)];
+    const next = [entry('b', 2), entry('a', 1)];
+
+    const result = reuseUnchangedRows(previous, next);
+
+    expect(result).not.toBe(previous);
+    expect(result.map((item) => item.id)).toEqual(['b', 'a']);
+  });
+
+  it('takes the new object when a nested embed changed', () => {
+    const previous = [entry('a', 1, 'Food')];
+    const next = [entry('a', 1, 'Groceries')];
+
+    const result = reuseUnchangedRows(previous, next);
+
+    expect(result[0]).toBe(next[0]);
   });
 });

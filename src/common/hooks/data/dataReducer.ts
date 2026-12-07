@@ -6,6 +6,7 @@ import type { ExpenseTemplate } from '@/types/ExpenseTemplate';
 import type { CategoryBudget } from '@/types/CategoryBudget';
 import type { NotificationPreferences } from '@/types/Budget';
 import type { DataSnapshot } from '@/constants/dataCache';
+import { reuseUnchangedRows } from '@/common/contexts/dataContextHelpers';
 
 // One shape for the whole data layer, replacing twenty-one separate useState
 // calls.
@@ -123,23 +124,76 @@ export const dataReducer = (
   }
 
   if (action.type === 'applyPrimary') {
-    return { ...state, ...action.values };
+    return applyPrimaryValues(state, action.values);
+  } else {
+    return applySet(state, action);
   }
+};
 
+const applySet = (state: DataState, action: SetAction): DataState => {
   // The one cast in here. A mapped-key union cannot be narrowed to a single
-  // K by the compiler, so the read and write are widened locally — the
+  // K by the compiler, so the read and write are widened locally, the
   // boundary above and the setters below stay fully checked.
   const key = action.key as keyof DataState;
   const previous = state[key] as unknown;
-  const next = resolve(action.value as Updater<unknown>, previous);
+  const next = keepUnchangedRows(
+    key,
+    previous,
+    resolve(action.value as Updater<unknown>, previous),
+  );
   // Bail out when nothing moved. A refetch that returns an identical array
   // still produces a new reference, and without this every consumer of that
   // slice re-renders for a fetch that changed nothing.
   if (next === previous) {
     return state;
+  } else {
+    return { ...state, [key]: next };
   }
+};
 
-  return { ...state, [key]: next };
+const ROW_KEYS: ReadonlyArray<keyof DataState> = [
+  'categories',
+  'expenses',
+  'incomes',
+  'recurringExpenses',
+  'recurringIncomes',
+  'tags',
+  'templates',
+  'categoryBudgets',
+];
+
+const keepUnchangedRows = (
+  key: keyof DataState,
+  previous: unknown,
+  next: unknown,
+): unknown => {
+  if (ROW_KEYS.includes(key)) {
+    return reuseUnchangedRows(
+      previous as Array<{ id: string }>,
+      next as Array<{ id: string }>,
+    );
+  } else {
+    return next;
+  }
+};
+
+const applyPrimaryValues = (
+  state: DataState,
+  values: Partial<DataState>,
+): DataState => {
+  const keys = Object.keys(values) as Array<keyof DataState>;
+  const next = keys.reduce<DataState>(
+    (merged, key) => ({
+      ...merged,
+      [key]: keepUnchangedRows(key, state[key], values[key]),
+    }),
+    state,
+  );
+  if (keys.every((key) => next[key] === state[key])) {
+    return state;
+  } else {
+    return next;
+  }
 };
 
 const resolve = <T>(value: Updater<T>, previous: T): T => {

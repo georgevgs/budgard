@@ -413,6 +413,11 @@ describe('useDataLayer boot fetch', () => {
       expenses: [{ id: 'cached' }],
       incomes: [],
       categories: [],
+      recurringExpenses: [],
+      recurringIncomes: [],
+      tags: [],
+      templates: [],
+      categoryBudgets: [],
     } as never);
     svc.getCategories.mockRejectedValueOnce(new Error('server down'));
 
