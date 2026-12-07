@@ -87,6 +87,21 @@ Baseline at `4c6ef7e`: critical path 187.9 / 190 kB (99%), landing startup 280.6
 | Teaching a rule rewrites every matching row, then refreshes everything | `IS DISTINCT FROM` guard in the RPC, patch local state from returned ids | S–M / low–med | [RPC](../supabase/migrations/20260831161403_add_transaction_review_and_rules.sql#L264), [refresh](../src/common/hooks/dataOps/useTransactionReviewOps.ts#L72) |
 | Recurring expenses and incomes are two queries on one table at boot | One `.in('type', [...])` read split on the client | S / low | [recurringApi](../src/pages/recurring/recurringApi.ts#L9), [dataDeferred](../src/common/hooks/data/dataDeferred.ts#L10) |
 
+**Re-checked after 2.20.3, all deferred.** None of the ten earns its change yet. 019 and 018 already remove most of what a resume or tab switch triggered, so the sorts, the Activity re-render and the snapshot write now run only when data really changes. Per item:
+
+- Activity row memo: unmeasured. It needs id-taking handlers and per-tap transition names, so it is not a simple change. Profile on a phone before planning.
+- Snapshot write: since 019 it only runs on a real change. The largest snapshot is about 600 KB, far from the roughly 5 MB quota.
+- `localeCompare` sorts: about 1,000 rows, memoized, and recomputed only when data changes. A few milliseconds at most.
+- Activity search: about 1,000 rows times a few string checks per keystroke, roughly a millisecond.
+- Offline replay double fetch: rare (only after offline writes), and the fix needs temp-id reconciliation.
+- Extra-tag saves: Pro-only and rare, and the delete is needed on a replayed create, so skipping it needs a new branch for one round trip.
+- Pull-to-refresh full history: the largest account is about 1,200 rows in all, two pages.
+- Font preload: `font-display: swap` already lets text paint before the font arrives. Preloading would need a build-time step for hashed URLs and a choice between subsets.
+- Rule apply rewrite: a rare action, and the fix needs a migration.
+- Two recurring queries: one request saved out of about eleven, which run in parallel.
+
+Revisit when an account passes about 5,000 rows, or when an on-device profile shows one of these.
+
 **Scale-dependent, not worth doing at 6 accounts.** Revisit at a few hundred: the hourly push batch computes every user's alerts and drops 23/24 of them in JS, and looks up devices one user at a time ([batch](../supabase/functions/send-push-notifications/index.ts#L263)); write-side `WITH CHECK` still calls `can_access_financial_space(user_id)` per written row ([policies](../supabase/migrations/20261129100000_drop_removed_features.sql#L74)); the keyset `.or()` cursor has no range bound for the index; the import reconciliation uses `abs(date - date)`; the receipt quota `LIKE` scan; `expenses_date_idx` and the three indexes the advisor reports unused; `checkout_attempts` has no primary key.
 
 ### Direction
