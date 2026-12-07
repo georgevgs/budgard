@@ -56,6 +56,56 @@ Run 006 first so later packets use consistent checks. The other three packets ca
 
 S is hours and M is roughly a day before review. Run each plan's drift and verification checks before updating its status. Leave implementation work uncommitted.
 
+## Performance plans (2026-12-07 audit of `4c6ef7e`)
+
+Measured, not guessed: a production build from an isolated copy, the bundle budgets, the live site, the Supabase performance advisor and the live row counts. Then two read-only code audits (React runtime, Supabase data layer), with every cited line re-read before it landed here. Checked against Supabase's RLS performance guide, web.dev on LCP, Vite 8, Astro's islands docs and Netlify's guidance on Cloudflare.
+
+Verdict: the network and database are in good shape. The live HTML answers in about 100 ms and assets come from Cloudflare's cache in about 45 ms, Brotli, HTTP/2 and 3. Every RLS policy already uses the `(select ...)` initPlan form, and the advisor reports no `auth_rls_initplan` finding. The cost sits in the client: what the landing page loads before it can paint, and work the app redoes on every tab switch and resume.
+
+| Plan | Change | Priority | Effort / risk | Status |
+| --- | --- | --- | --- | --- |
+| [017](017-paint-the-landing-without-waiting.md) | Landing hero paints without the JS fade, sign-in and install dialogs load on demand. Measured: landing startup 280.6 → 217.2 kB gzip | P1 | S / low | Planned |
+| [018](018-stop-per-render-work-in-the-app-shell.md) | No snapshot parse per render, hoisted tab elements, cached number formatter, fixed insights memo, stable date within a band | P1 | S / low | Planned |
+| [019](019-keep-unchanged-rows-on-refetch.md) | A resume refetch that changed nothing keeps row identity, re-renders nothing and skips the snapshot rewrite | P2 | M / med | Planned |
+
+The three share no files and can run in parallel. 018 and 019 together cover most of what a resume costs today. None needs a migration or an Edge Function deploy.
+
+Baseline at `4c6ef7e`: critical path 187.9 / 190 kB (99%), landing startup 280.6 / 288, authenticated startup 339.3 / 375, precache 490.6 / 565. Scale: 6 accounts, the largest with 933 expense rows (about 600 KB of JSON) in the 12-month window.
+
+### Further performance findings (not planned yet)
+
+| Finding | Next change | Effort / risk | Evidence |
+| --- | --- | --- | --- |
+| Activity rows re-render on every navigation and write | `memo` the row with id-taking handlers, clone in `normalizeType` only when `type` differs, set the two `view-transition-name`s only on the tapped row. Profile on an iPhone first | M / med | [ActivityFeed rows](../src/pages/activity/components/ActivityFeed.tsx#L176), [per-row names](../src/pages/activity/components/ActivityTransactionRow.tsx#L59), [row clone](../src/pages/activity/hooks/useActivityFeed.ts#L41) |
+| Snapshot write is synchronous and can hit the quota | After 019, schedule the save at idle; later move the store to IndexedDB. A quota error silently deletes the snapshot and every launch boots network-first | M / med | [saveDataSnapshot](../src/constants/dataCache.ts#L131) |
+| Full-history sorts with `localeCompare` for four recent rows | Plain `<` on ISO strings, a linear top-4 scan for Today, merge two sorted lists in Activity | S / low | [buildRecentActivity](../src/pages/today/hooks/useTodayGuidance.ts#L249), [feed sort](../src/pages/activity/hooks/useActivityFeed.ts#L255) |
+| Activity search scans all time per keystroke | Precompute a lowercase key per row, `useDeferredValue` on the query, reset `visibleCount` on new results | S / low | [filter](../src/pages/activity/hooks/useActivityFeed.ts#L213) |
+| Offline replay downloads the window twice | Merge the rows the replay already returns instead of `refreshExpenses` + `refreshIncomes`, which also race the visibility refetch | S–M / low–med | [reportSync](../src/common/hooks/useOfflineSync.ts#L24) |
+| Saving with extra tags takes four sequential requests | Skip the no-op `expense_tags` delete on a create, drop the embed from a write that is re-selected anyway | S / low | [createExpense](../src/pages/expenses/expensesApi.ts#L93) |
+| Pull-to-refresh with history loaded re-reads everything sequentially | Refresh the recent window, reconcile the tail in the background | M / med | [readWindowStart](../src/common/hooks/data/dataFetch.ts#L47), [paging](../src/common/api/dataAccess.ts#L100) |
+| Fonts start after the JS render on a cold landing visit | Preload the display face's latin subset from the build, add metric-matched fallbacks. Greek subsets make the choice less obvious, so measure | S / low | [fonts.css](../src/design/fonts.css) |
+| Teaching a rule rewrites every matching row, then refreshes everything | `IS DISTINCT FROM` guard in the RPC, patch local state from returned ids | S–M / low–med | [RPC](../supabase/migrations/20260831161403_add_transaction_review_and_rules.sql#L264), [refresh](../src/common/hooks/dataOps/useTransactionReviewOps.ts#L72) |
+| Recurring expenses and incomes are two queries on one table at boot | One `.in('type', [...])` read split on the client | S / low | [recurringApi](../src/pages/recurring/recurringApi.ts#L9), [dataDeferred](../src/common/hooks/data/dataDeferred.ts#L10) |
+
+**Scale-dependent, not worth doing at 6 accounts.** Revisit at a few hundred: the hourly push batch computes every user's alerts and drops 23/24 of them in JS, and looks up devices one user at a time ([batch](../supabase/functions/send-push-notifications/index.ts#L263)); write-side `WITH CHECK` still calls `can_access_financial_space(user_id)` per written row ([policies](../supabase/migrations/20261129100000_drop_removed_features.sql#L74)); the keyset `.or()` cursor has no range bound for the index; the import reconciliation uses `abs(date - date)`; the receipt quota `LIKE` scan; `expenses_date_idx` and the three indexes the advisor reports unused; `checkout_attempts` has no primary key.
+
+### Direction
+
+- **Prerender the landing page.** It is client-rendered, so even after 017 a first visit downloads about 217 kB gzip before any content. Static HTML (an Astro site like the owner's other projects, or a build-time `react-dom/server` render of `LandingPage` into `index.html`) would paint on the HTML alone. The catch is that `/` is also the installed PWA's `start_url`. Installed users get the app shell from the service worker's `navigateFallback`, but a signed-in user opening `/` in a browser would see landing markup first. This touches the boot and update path that has had incidents before. Spike before planning.
+- **Delta sync.** 019 stops the re-render. The 600 KB download per resume only goes away with an `updated_at` column (trigger-maintained) plus a change counter or delete tombstones, so a resume can ask "what changed since T". It is a migration plus offline-queue reconciliation work, L.
+- **React Compiler.** `eslint-plugin-react-hooks` 7 already enforces the compiler's rules at error level, so the codebase is close to compiler-ready. It would make 018's hoisting and most of the Activity memo work automatic. Measure the bundle and render cost before adopting it.
+
+### Considered and rejected (performance)
+
+- Switching `minify: 'terser'` to Vite 8's default Oxc: build-time only. No published size comparison exists, and terser's `drop_console` is in use.
+- Removing Cloudflare from in front of Netlify: Netlify discourages the proxy, but this setup is deliberate (404 cache rule, purge plugin), and the live numbers are good.
+- Rewriting RLS read policies for initPlan caching: they already use it.
+- New `manualChunks` groups: they regressed the critical path before (see the comment in `vite.config.ts`).
+- Virtualizing Activity: rows reveal 20 at a time. Memoize rows first, then measure.
+- Zod Mini: invasive schema rewrite. 017 takes Zod off the landing, and the 24 kB it adds to the authenticated startup serves quick-add, which must not wait on a chunk.
+
+Not audited: Settings, Review, onboarding and the CSV import UI at runtime, service-worker runtime behaviour, and on-device profiling. Every millisecond figure above is an estimate from code, not a trace.
+
 ## Further findings
 
 | Finding | User impact and next change | Effort / fix risk | Evidence |
