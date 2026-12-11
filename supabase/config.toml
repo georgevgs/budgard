@@ -127,15 +127,20 @@ enable_confirmations = false
 # If enabled, users will need to reauthenticate or have logged in recently to change their password.
 secure_password_change = false
 # Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
-max_frequency = "1s"
+# Sign-in codes count too. 60 seconds matches RESEND_COOLDOWN_SECONDS in
+# useResendCooldown.ts, a longer wait here would fail a resend the app offers.
+# Hosted value: Dashboard → Authentication → Rate Limits → "Minimum interval
+# per user" — keep the two equal.
+max_frequency = "60s"
 # Number of characters used in the email OTP.
 otp_length = 6
 # Number of seconds before the email OTP expires (defaults to 1 hour).
-# Ten minutes: the code and the link are the only credential this app has, and
+# Five minutes: the code and the link are the only credential this app has, and
 # verification is throttled per IP rather than per code, so the lifetime is
 # what bounds a distributed guess. Hosted value: Dashboard → Authentication →
-# Providers → Email → "Email OTP Expiration" — keep the two equal.
-otp_expiry = 600
+# Providers → Email → "Email OTP Expiration" — keep the two equal. The hosted
+# "Magic link or OTP" email template says 5 minutes, keep it in step too.
+otp_expiry = 300
 
 [auth.sms]
 # Turns the SMS provider on or off; see `[auth.email] enabled`.
