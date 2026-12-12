@@ -2,6 +2,74 @@
 
 Open plans and open findings from the 2026-11-24 audit of `main`, checked against the code on 2026-11-29. Evidence links point at current source and may have moved a few lines.
 
+## Dead code and readability plans (2026-12-12 audit of `9e2e4aa`)
+
+Goal: simple, readable code that follows `~/.agents/AGENTS.md`, `CLAUDE.md` and the repo docs, for a reader who opens the repo cold. Baseline: typecheck 0, lint 0, 1,743/1,743 tests, knip and `knip --production` clean, no ternaries. House-lint reports 3,635 findings in old code (no-early-return 1,155, yoda 590, no-negation 588, comment-voice 424, no-render-call 229). Old code stays as it is, so those findings are not planned as a sweep. Four read-only audits ran: dead code, data layer, features, and first impression. Every finding was checked again against the code, and every plan's excerpts were checked against the live files.
+
+The owner decided that half-width bento tiles are not coming back, so 021 deletes the two-column grid.
+
+| Plan | Change | Priority | Effort / risk | Depends on | Status |
+| --- | --- | --- | --- | --- | --- |
+| [020](020-remove-feature-cut-leftovers.md) | Boot deletes the removed PIN lock's hash and five other dead localStorage keys. 10 unused i18n keys, unused params and fields, stale comments and four invariant tests that guard dropped SQL are fixed | P1 | M / low | none | Planned |
+| [021](021-delete-the-unused-bento-columns.md) | Delete the two-column bento grid, `isWide`, the span CSS and the half-tile boot skeleton that makes Today jump | P2 | S / low | none | Planned |
+| [022](022-open-the-repo-front-door.md) | Each lazy route declared once, architecture tree fixed, `.env.example`, README "Run locally" and "Architecture at a glance" | P1 | S / low | owner action below, for Part B | Planned |
+| [023](023-split-the-csv-import-dialog-into-steps.md) | CSV import dialog becomes step components, and the drop zone owns its drag state | P2 | M / med | none | Planned |
+| [024](024-share-the-offline-write-path.md) | One offline write path for expenses and incomes, a `MutationType` union the compiler holds in lock-step, `withStore` for IndexedDB. Claim and replay unchanged | P2 | M / med | none | Planned |
+| [025](025-one-receipt-ocr-hook.md) | One `useReceiptOcr()` owns the OCR run, both scan flows own their state, no setters passed in | P2 | M / med | none | Planned |
+| [026](026-compute-spending-pace-once.md) | Today computes pace once, with one threshold for the status chip and the pace insight (today +8 and +5 disagree). `useSpendingInsights` moves into `pages/today` | P1 | S / low | 020 | Planned |
+| [027](027-one-overlay-state-for-card-actions.md) | Card actions get one overlay state and a shared menu handoff (9 copies). Three render-helper components become components | P2 | M / med | 009, run after 028 | Planned |
+| [028](028-hooks-return-values.md) | Rules hooks own their state, the split, refund and budget dialogs stop wiping typed input on a refetch | P2 | M / med | none | Planned |
+| [029](029-one-list-of-data-state-keys.md) | One `FIELD_GROUPS` record places every `DataState` field, and the snapshot functions are complete by type | P3 | S / low | 007, 020 | Planned |
+| [030](030-share-the-edge-auth-guard-and-name-amount-ceilings.md) | Shared Edge `authenticateCaller` for three functions, named amount ceilings in place of seven literals | P3 | S / low | 028 | Planned |
+| [031](031-remove-history-comments.md) | Remove about 70 "used to / no longer" comments, keeping the current reason where one exists | P3 | S / low | 020-030 | Planned |
+
+### Order
+
+Plans with no shared files can run at the same time:
+
+1. **Wave 1**: 020, 021, 022, 023, 024, 025, 028. Start with the P1s: 020, then 022.
+2. **Wave 2**: 026 (after 020), 027 (after 009 and 028), 029 (after 007 and 020), 030 (after 028).
+3. **Wave 3**: 031. It runs last and reconciles its comment list against whatever the earlier plans left.
+
+Why the dependencies exist:
+
+- 026 needs 020: 020 trims `useMonthlyPosition`'s return value and removes `today.*` locale keys.
+- 027 needs 009 and 028: 009 rewrites the receipt viewer inside `ExpensesCardActions.tsx`, and 028 changes `useCategoryBudgetDrafts`, which `CategoryBudgetsManager` reads.
+- 029 needs 007 and 020: 007 replaces the history flags in the same files.
+- 030 needs 028: both edit `useCategoryBudgetDrafts.ts`.
+- 024 should land **before** the roadmap's "Offline claim and replay" packet. The typed union makes that packet smaller, and 024 leaves claim semantics alone.
+
+### Owner actions (no plan may change these)
+
+- Add `!.env.example` to `.gitignore`. `.gitignore:18` (`.env*`) ignores it today, so 022's README and `.env.example` steps wait on this. `.gitignore` has uncommitted owner edits.
+- After 021: if `CLAUDE.md` still had uncommitted edits when 021 ran, change its "two columns, one full-span slab, half tiles below" line yourself, then run `npm run sync:agents`.
+- After 022: `CLAUDE.md` says "Routes are lazy-loaded in `src/App.tsx`". After 022 every lazy page is declared in `routing/lazyRouteModules.ts`, so update that line too.
+- After 030: deploy by hand with `supabase functions deploy delete-account stripe-checkout stripe-portal`.
+- Decide: rename `package.json` "name" from `expense-tracker` to `budgard`. `bun.lock` line 6 repeats the name, so the change also touches the lockfile.
+- Decide: keep `advisor-plans/` tracked in git, or ignore it. 15 files are tracked today.
+- Decide on 026's threshold: the plan defaults to "ahead" above +8 points, today's status-chip rule. +5 is the insight's rule today. Both come from the same 2026-08-07 commit, and no doc or test chooses between them.
+
+### New finding (not planned)
+
+| Finding | User impact and next change | Effort / risk | Evidence |
+| --- | --- | --- | --- |
+| An expense deleted offline keeps its receipt image in storage | The online delete removes the receipt file after the row goes. The offline path queues only the row delete, replay calls `deleteExpense`, and no trigger cleans `storage.objects`. The image stays until account deletion. Queue the receipt path with the delete, or delete server-side by trigger. It touches 024's files, so do it after 024 | S–M / low | [offline delete](../src/common/hooks/dataOps/useExpenseOps.ts#L320), [online delete](../src/common/hooks/dataOps/useExpenseOps.ts#L334), [replay](../src/common/hooks/useOfflineSync.ts#L166) |
+
+### Considered and rejected (2026-12-12)
+
+- Renaming `src/common/components/common/`: about 100 importers. Moving out the five components only one feature uses is enough.
+- Moving `src/constants/`: it is documented, and react-typescript-style-guide.com defines that folder as app-wide constants and utilities.
+- A global move to PascalCase folders, or sweeping the 3,635 old house-lint findings: old code stays until it is touched.
+- Rewriting the setter-taking optimistic shapes in `dataOps/helpers.ts`: they are the documented rollback contract.
+- Rewriting `usePwaUpdate` or `usePullToRefresh`: risky, tested, and the update path has had incidents before.
+- A generic list manager for tags and categories: there are only two cases.
+- A typed Supabase client: L effort, worth a spike only.
+- Renaming `src/constants/forecast.ts` (020): it is still live, with five importers including Today's guidance.
+- Rewording "financial space" in SQL and in `useOfflineSync.ts`: the RLS predicate keeps its documented name, and 024 owns the offline file.
+- Folding `useAmountPad`'s `MAX_CENTS` into 030's named ceilings: it is the same ceiling in cents, and the house rules want a flat literal there.
+
+Not audited this round: runtime behaviour on a device, SQL suites against a fresh database, and the Swift brand renderer. None of the plans has been executed. The agents that wrote them ran reads and greps only, so every test and type snippet in them is unrun until an executor runs it.
+
 ## Open plans
 
 The [simplification roadmap](simplification-roadmap.md) records the 2026-11-24 scan against `fd2592e`. It covers the application, test fixtures, backend, build and release tooling, and the Swift brand renderer.
