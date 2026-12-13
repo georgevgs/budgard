@@ -66,7 +66,9 @@ is **bun**.
 - **Pro gating**: every free-tier limit is declared in
   `src/constants/proGates.ts` and asked through `useProGate().allow(...)`.
   Do not read `isPro` and hand-roll a toast + `openUpgrade()` at a new call site.
-- **Routes** are lazy-loaded in `src/App.tsx`. A folder under `src/pages/` that
+- **Routes** are lazy-loaded: every page is declared once under
+  `src/common/components/routing/` (`lazyRouteModules.ts`, with `tabLoaders.ts`
+  and `publicPages.ts` kept small for the entry chunk). A folder under `src/pages/` that
   no route owns is not a page: if several features or the router itself reach
   for it, it belongs under `src/common/`.
 
@@ -184,8 +186,8 @@ constrain new work:
   the status bar (`body::before` in `index.css`) is the page colour fading to
   nothing, so content fades out under the clock. A frosted band there washed
   the date out up to a hard line.
-- Today and Trends are bento grids: two columns, one full-span slab, half tiles
-  below. Tones: `plain` / `slab` / `bare`. At most
+- Today and Trends are bento grids: one column, the slab first, full-width
+  tiles below. Tones: `plain` / `slab` / `bare`. At most
   one `slab` per screen, and one `.tile-ink` panel.
 - **Today is a fixed grid**: the slab with its actions, upcoming bills, one
   insight, recent activity. There is no user arrangement. A tile with nothing

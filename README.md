@@ -116,7 +116,7 @@ React 19 + TypeScript + Vite on the frontend. Supabase handles auth (email OTP),
 
 UI components from shadcn/ui, charts hand-rolled as inline SVG in `src/common/components/charts/` (no charting library), forms from react-hook-form + Zod. State lives in React Context with optimistic updates (custom rollback pattern) so the UI never feels slow. Cloudflare Turnstile protects the auth flow. Errors are monitored with Sentry. Push notifications use the Web Push API with VAPID authentication.
 
-### Key architecture
+### Architecture at a glance
 
 - **State**: Context API — `AuthContext` for sessions and the user id, and narrow `DataContext` slices so consumers don't re-render on unrelated mutations
 - **Data**: Supabase queries live at feature-root `*Api.ts` modules or `src/common/api/`; the last 12 months load first, with older history fetched on demand
@@ -126,6 +126,38 @@ UI components from shadcn/ui, charts hand-rolled as inline SVG in `src/common/co
 - **Path alias**: `@/*` maps to `./src/*`
 - **i18n**: i18next with browser language detection
 - **Offline**: Expenses and incomes queue offline with automatic sync on reconnect
+
+Start reading here:
+
+- `src/App.tsx` and `src/common/components/routing/` for the boot sequence, the signed-out and signed-in routers and how
+  routes load lazily
+- `src/common/hooks/dataOps/useMutationRunner.ts`, the one shell every optimistic write shares (guard, optimistic update,
+  rollback, retry toast), and `useExpenseOps.ts` for a hook built on it
+- `src/pages/expenses/` for one feature end to end: Supabase queries in `expensesApi.ts`, hooks, Zod schemas in
+  `validations.ts` and the form components
+- `src/design/tokens.ts`, the single source of every colour in the app
+
+More detail: [architecture](docs/architecture.md), [code style](docs/style-guide.md) and [UI rules](docs/ui-rules.md).
+
+## Run locally
+
+You need [bun](https://bun.sh) 1.3.14 (pinned in `.bun-version`), Node 24 (`.node-version`, a few scripts run on it) and
+Docker if you want a local Supabase. The Supabase CLI is a dev dependency, run it with `bunx`.
+
+```bash
+bun install                  # respects the lockfile
+bunx supabase start          # local Postgres, auth and storage, replays every migration
+cp .env.example .env.local   # then put the API URL and anon key the CLI printed into it
+bun run dev                  # http://localhost:5173
+```
+
+Sign-in is an email code. Locally the email lands in the Supabase mail viewer (the CLI prints its address, port 54324 in
+`supabase/config.toml`), so no real email is sent. There is no seed data, a new account starts at onboarding.
+`.env.example` says which variables are required and which are optional. The Turnstile key in it is Cloudflare's public
+test key, so sign-in works without a Cloudflare account.
+
+The end-to-end suite needs no backend, it builds the app against a placeholder host and intercepts every request. Install
+the browser once with `bunx playwright install chromium`, then `bun run test:e2e`.
 
 ## Scripts
 

@@ -13,10 +13,11 @@
 # Vite
 .vite/
 
-# Environment files. Every variant is private, the e2e placeholders are the
-# one tracked exception.
+# Environment files. Every variant is private, the e2e placeholders and the
+# example file are the tracked exceptions.
 .env*
 !.env.e2e
+!.env.example
 .dev.vars*
 
 # Keys and database dumps
