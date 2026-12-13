@@ -15,7 +15,7 @@ export const refreshTransactions = (
 ): Promise<void> => {
   return runRefresh(session, `refresh ${type}`, async () => {
     const recentCutoff = getRecentCutoff();
-    const includesFullHistory = session.isHistoryLoaded;
+    const includesFullHistory = 'ready' === session.historyStatus;
     let sinceDate: string | undefined;
     if (!includesFullHistory) {
       sinceDate = recentCutoff;

@@ -44,7 +44,7 @@ const performFetch = async (
   session.isFetching = true;
   session.setters.setHasBootLoadError(false);
   const recentCutoff = getRecentCutoff();
-  const isFullRead = isForced && session.isHistoryLoaded;
+  const isFullRead = isForced && 'ready' === session.historyStatus;
   const sinceDate = readWindowStart(isFullRead, recentCutoff);
 
   const deferred = fetchDeferredData(session, controller.signal).catch(
@@ -82,10 +82,9 @@ const performFetch = async (
       return;
     }
     session.dispatch({ type: 'applyPrimary', values });
-    if (session.isHistoryLoaded && sinceDate !== undefined) {
+    if ('ready' === session.historyStatus && undefined !== sinceDate) {
       // Preserve the older tail, but allow server deletions in the recent
       // window to disappear. A merge alone would resurrect those rows.
-      session.setters.setIsHistoryLoaded(true);
       session.setters.setExpenses((prev) =>
         keepPendingWrites(
           prev,

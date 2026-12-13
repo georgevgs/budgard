@@ -1,4 +1,8 @@
-import type { DataAction, DataSetters } from '@/common/hooks/data/dataReducer';
+import type {
+  DataAction,
+  DataSetters,
+  HistoryStatus,
+} from '@/common/hooks/data/dataReducer';
 import type { TranslateFunction } from '@/constants/translate';
 import type { useToast } from '@/common/hooks/useToast';
 import type { LocalWriteLog } from '@/common/hooks/data/localWrites';
@@ -29,7 +33,7 @@ export type DataSession = {
   lastFetchAt: number;
   wasAborted: boolean;
   isHydratedFromCache: boolean;
-  isHistoryLoaded: boolean;
+  historyStatus: HistoryStatus;
   isHistoryRequested: boolean;
   historyController: AbortController | null;
   historyLoad: Promise<void> | null;
@@ -55,7 +59,7 @@ export const createDataSession = (
   lastFetchAt: 0,
   wasAborted: false,
   isHydratedFromCache: hasDataSnapshot(userId),
-  isHistoryLoaded: false,
+  historyStatus: 'idle',
   isHistoryRequested: false,
   historyController: null,
   historyLoad: null,

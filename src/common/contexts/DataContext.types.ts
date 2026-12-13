@@ -1,4 +1,5 @@
 import type { OnDemandDomain } from '@/common/hooks/data/dataOptional';
+import type { HistoryStatus } from '@/common/hooks/data/dataReducer';
 import type { Dispatch, SetStateAction } from 'react';
 import type { Category } from '@/types/Category';
 import type { Expense } from '@/types/Expense';
@@ -47,10 +48,8 @@ export type DataConfig = {
   isInitialized: boolean;
   // Flips true after recurring incomes finish loading. Plan waits on this.
   isSecondaryLoaded: boolean;
-  // True when the pre-cutoff request has settled. Inspect the error flag
-  // before claiming that an empty result covers the full history.
-  isHistoryLoaded: boolean;
-  hasHistoryLoadError: boolean;
+  // Only `ready` means the pre-cutoff tail is present.
+  historyStatus: HistoryStatus;
   hasBootLoadError: boolean;
   monthlyBudget: number | null;
   defaultCurrency: string;

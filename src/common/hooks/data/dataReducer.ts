@@ -20,6 +20,8 @@ import { reuseUnchangedRows } from '@/common/contexts/dataContextHelpers';
 // to be audited by hand against the state list every time a field was added,
 // and twice it was not.
 
+export type HistoryStatus = 'idle' | 'loading' | 'ready' | 'error';
+
 export type DataState = {
   categories: Category[];
   expenses: Expense[];
@@ -39,10 +41,9 @@ export type DataState = {
   // Sticky once true, flips false only on the sign-out reset, never on a
   // background refetch, so Plan does not blank on a foreground refresh.
   isSecondaryLoaded: boolean;
-  // Settles after the pre-cutoff request succeeds or fails. The separate
-  // error flag keeps a failed request from masquerading as an empty history.
-  isHistoryLoaded: boolean;
-  hasHistoryLoadError: boolean;
+  // Where the pre-cutoff request stands. Only `ready` means the older tail is
+  // present, so a failed request cannot masquerade as an empty history.
+  historyStatus: HistoryStatus;
   // The first server read failed with no cached snapshot to show instead.
   hasBootLoadError: boolean;
 };
@@ -67,8 +68,7 @@ export const EMPTY_DATA: DataState = {
   dailyReminderHour: null,
   isInitialized: false,
   isSecondaryLoaded: false,
-  isHistoryLoaded: false,
-  hasHistoryLoadError: false,
+  historyStatus: 'idle',
   hasBootLoadError: false,
 };
 
@@ -234,7 +234,7 @@ const legacyOptionalDomains = (snapshot: DataSnapshot): string[] => {
 };
 
 // The locally cached snapshot is every data field plus a flag describing how
-// far the fetch had got — i.e. the state minus the two booleans that describe
+// far the fetch had got, that is the state minus the fields that describe
 // the fetch rather than the data. Deriving it here rather than listing the
 // fields at the call site removes the last place the field list was written
 // out by hand.
@@ -242,14 +242,12 @@ export const toSnapshot = (state: DataState): DataSnapshot => {
   const {
     isInitialized,
     isSecondaryLoaded,
-    isHistoryLoaded,
-    hasHistoryLoadError,
+    historyStatus,
     hasBootLoadError,
     ...data
   } = state;
   void isInitialized;
-  void isHistoryLoaded;
-  void hasHistoryLoadError;
+  void historyStatus;
   void hasBootLoadError;
 
   return { ...data, secondaryLoaded: isSecondaryLoaded };
@@ -292,10 +290,8 @@ export const createSetters = (
     dispatch({ type: 'set', key: 'isInitialized', value }),
   setIsSecondaryLoaded: (value) =>
     dispatch({ type: 'set', key: 'isSecondaryLoaded', value }),
-  setIsHistoryLoaded: (value) =>
-    dispatch({ type: 'set', key: 'isHistoryLoaded', value }),
-  setHasHistoryLoadError: (value) =>
-    dispatch({ type: 'set', key: 'hasHistoryLoadError', value }),
+  setHistoryStatus: (value) =>
+    dispatch({ type: 'set', key: 'historyStatus', value }),
   setHasBootLoadError: (value) =>
     dispatch({ type: 'set', key: 'hasBootLoadError', value }),
 });

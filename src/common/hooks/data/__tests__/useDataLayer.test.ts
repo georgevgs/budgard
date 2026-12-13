@@ -72,7 +72,7 @@ vi.mock('@/common/api/dataService', () => ({ dataService: svc }));
 import { useDataLayer } from '@/common/hooks/data/useDataLayer';
 import { EMPTY_DATA, toSnapshot } from '@/common/hooks/data/dataReducer';
 import { DataProvider } from '@/common/contexts/DataProvider';
-import { useExpensesData } from '@/common/contexts/DataContext';
+import { useDataConfig, useExpensesData } from '@/common/contexts/DataContext';
 import { useOnDemandHistory } from '@/common/hooks/data/useOnDemandHistory';
 import { useOnDemandData } from '@/common/components/onDemandData/hooks/useOnDemandData';
 
@@ -256,7 +256,7 @@ describe('useDataLayer boot fetch', () => {
     expect(result.current.config.monthlyBudget).toBe(1000);
     expect(result.current.config.defaultCurrency).toBe('EUR');
     expect(result.current.expenses.map((e) => e.id)).toContain('e-recent');
-    expect(result.current.config.isHistoryLoaded).toBe(false);
+    expect(result.current.config.historyStatus).toBe('idle');
     expect(stage2Calls(svc.getExpenses)).toHaveLength(0);
   });
 
@@ -354,6 +354,7 @@ describe('useDataLayer boot fetch', () => {
       ]);
     });
     expect(stage2Calls(svc.getExpenses)).toHaveLength(1);
+    expect(result.current.config.historyStatus).toBe('ready');
 
     await act(async () => {
       await result.current.actions.refreshData();
@@ -465,16 +466,48 @@ describe('useDataLayer boot fetch', () => {
       await result.current.actions.loadHistory();
     });
 
-    expect(result.current.config.isHistoryLoaded).toBe(true);
-    expect(result.current.config.hasHistoryLoadError).toBe(true);
+    expect(result.current.config.historyStatus).toBe('error');
+    expect(result.current.expenses.map((row) => row.id)).not.toContain('e-old');
 
     await act(async () => {
       await result.current.actions.loadHistory();
     });
 
-    expect(result.current.config.isHistoryLoaded).toBe(true);
-    expect(result.current.config.hasHistoryLoadError).toBe(false);
+    expect(result.current.config.historyStatus).toBe('ready');
     expect(result.current.expenses.map((row) => row.id)).toContain('e-old');
+  });
+
+  it('leaves a failed history load to an explicit retry or a foreground resume', async () => {
+    svc.getExpenses.mockImplementation(
+      async (
+        _ownerId?: unknown,
+        _signal?: unknown,
+        _since?: unknown,
+        before?: unknown,
+      ) => {
+        if (undefined !== before) {
+          throw new Error('tail down');
+        }
+
+        return [{ id: 'e-recent', date: '2026-08-01' }];
+      },
+    );
+    const { result } = renderHook(
+      () => {
+        useOnDemandHistory(true);
+
+        return useDataConfig();
+      },
+      { wrapper: DataProvider },
+    );
+
+    await waitFor(() => expect(result.current.historyStatus).toBe('error'));
+    await act(async () => {});
+    expect(stage2Calls(svc.getExpenses)).toHaveLength(1);
+
+    setVisibility('hidden');
+    setVisibility('visible');
+    await waitFor(() => expect(stage2Calls(svc.getExpenses)).toHaveLength(2));
   });
 
   it('keeps a routine expense refresh inside the recent window', async () => {
@@ -753,7 +786,7 @@ describe('useDataLayer session lifecycle', () => {
     rerender();
     expect(result.current.expenses).toEqual([]);
     expect(result.current.config.monthlyBudget).toBeNull();
-    expect(result.current.config.isHistoryLoaded).toBe(false);
+    expect(result.current.config.historyStatus).toBe('idle');
     expect(cache.loadDataSnapshot).toHaveBeenLastCalledWith('household-owner');
     expect(svc.getExpenses).toHaveBeenLastCalledWith(
       'household-owner',
@@ -791,7 +824,7 @@ describe('useDataLayer session lifecycle', () => {
     });
     expect(result.current.recurringSlice.recurringIncomes).toEqual([]);
     expect(result.current.config.isSecondaryLoaded).toBe(false);
-    expect(result.current.config.isHistoryLoaded).toBe(false);
+    expect(result.current.config.historyStatus).toBe('idle');
     expect(mockSentry.captureException).not.toHaveBeenCalled();
   });
 
@@ -948,6 +981,7 @@ describe('useDataLayer foreground and snapshots', () => {
       oldTail.resolve([{ id: 'cancelled-tail', date: '2025-03-01' }]);
       await oldLoad;
     });
+    expect(result.current.config.historyStatus).toBe('loading');
     let sameLoad!: Promise<void>;
     await act(async () => {
       sameLoad = result.current.actions.loadHistory();
@@ -957,6 +991,7 @@ describe('useDataLayer foreground and snapshots', () => {
       newTail.resolve(olderExpenses);
       await sameLoad;
     });
+    expect(result.current.config.historyStatus).toBe('ready');
     expect(result.current.expenses.map((row) => row.id)).toEqual([
       'e-recent',
       'e-old',

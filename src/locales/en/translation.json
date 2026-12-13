@@ -784,6 +784,7 @@
     "close": "Close actions menu"
   },
   "analytics": {
+    "historyLoadFailed": "Couldn't load your full history, so Trends would be incomplete. Try again.",
     "selectYear": "Select year",
     "tapMonthHint": "Tap a month to see what went into it.",
     "budgetLabel": "Budget: {{amount}}",

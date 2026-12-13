@@ -148,9 +148,16 @@ The provider boots categories, planning data, and the **last 12 months** of
 transactions. Older transaction history is explicit and on demand: Activity
 requests it for all-time search or an older month, while Pro Trends requests
 it when it mounts. Concurrent requests share one
-keyset-paginated fetch and `isHistoryLoaded` tells consumers whether the tail
-is present. Routine foreground refreshes stay bounded unless the tail was
-already loaded.
+keyset-paginated fetch. `historyStatus` (`idle`, `loading`, `ready`, `error`)
+tells consumers where it stands, and only `ready` means the tail is present.
+It is never written to the snapshot and resets to `idle` with the session.
+Screens start a request only from `idle`, so a failure waits for an explicit
+retry or a foreground resume instead of looping through an effect. A request
+cancelled while the app is hidden stays `loading` and restarts on foreground.
+Pro Trends shows a loading state until `ready` and a retry card on `error`, the
+free tier keeps its recent window. Activity keeps recent rows visible on
+`error` and shows its empty state only when `ready` with no transactions.
+Routine foreground refreshes stay bounded unless the tail was already loaded.
 
 Financial summaries retain a 30-second foreground freshness window. Overlapping
 automatic refreshes share a request; manual refresh supersedes it and refreshes

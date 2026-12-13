@@ -120,7 +120,7 @@ const handleVisibilityChange = (session: DataSession): void => {
   if (session.wasAborted || Date.now() - session.lastFetchAt >= DATA_FRESH_MS) {
     void fetchData(session);
   }
-  if (session.isHistoryRequested && !session.isHistoryLoaded) {
+  if (session.isHistoryRequested && 'ready' !== session.historyStatus) {
     void loadHistory(session);
   }
 };

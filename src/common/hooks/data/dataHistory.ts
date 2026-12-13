@@ -1,6 +1,7 @@
 import { captureException } from '@/config/sentry';
 import { dataService } from '@/common/api/dataService';
 import type { DataSession } from '@/common/hooks/data/dataSession';
+import type { HistoryStatus } from '@/common/hooks/data/dataReducer';
 import {
   mergeUniqueById,
   isAbortError,
@@ -13,16 +14,13 @@ export const loadHistory = async (session: DataSession): Promise<void> => {
     return;
   }
   session.isHistoryRequested = true;
-  if (session.isHistoryLoaded) {
-    session.setters.setIsHistoryLoaded(true);
-
+  if ('ready' === session.historyStatus) {
     return;
   }
   if (session.historyLoad) {
     return session.historyLoad;
   }
-  session.setters.setIsHistoryLoaded(false);
-  session.setters.setHasHistoryLoadError(false);
+  publishHistoryStatus(session, 'loading');
   session.historyController?.abort();
   const controller = new AbortController();
   session.historyController = controller;
@@ -51,19 +49,24 @@ const fetchHistoryTopUp = async (
     if (signal.aborted) {
       return;
     }
-    session.isHistoryLoaded = true;
-    setters.setHasHistoryLoadError(false);
-    setters.setIsHistoryLoaded(true);
     // Concurrent mutations may already have inserted some of these rows.
     setters.setExpenses((prev) => mergeUniqueById(prev, expenses));
     setters.setIncomes((prev) => mergeUniqueById(prev, incomes));
+    publishHistoryStatus(session, 'ready');
   } catch (error) {
     if (signal.aborted || isAbortError(error) || isExpiredJwtError(error)) {
       return;
     }
     // Let screens leave their loading state without claiming the tail is empty.
-    setters.setHasHistoryLoadError(true);
-    setters.setIsHistoryLoaded(true);
+    publishHistoryStatus(session, 'error');
     captureException(error, { tags: { context: 'fetchOlderTransactions' } });
   }
+};
+
+const publishHistoryStatus = (
+  session: DataSession,
+  status: HistoryStatus,
+): void => {
+  session.historyStatus = status;
+  session.setters.setHistoryStatus(status);
 };

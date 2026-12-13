@@ -30,17 +30,13 @@ import { useCurrentDate } from '@/common/hooks/useCurrentDate';
 import { useOnDemandHistory } from '@/common/hooks/data/useOnDemandHistory';
 import { useSeedIncomeCategories } from '@/pages/activity/hooks/useSeedIncomeCategories';
 import { isMonthPendingHistory } from '@/constants/dataCache';
+import type { HistoryStatus } from '@/common/hooks/data/dataReducer';
 import Emoji3D from '@/common/components/common/Emoji3D/Emoji3D';
 
 const ActivityView = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const {
-    isInitialized,
-    isHistoryLoaded,
-    hasHistoryLoadError,
-    defaultCurrency,
-  } = useDataConfig();
+  const { isInitialized, historyStatus, defaultCurrency } = useDataConfig();
   const { loadHistory } = useDataActions();
   const { categories } = useCategoriesData();
   const tags = useTagsData();
@@ -66,9 +62,10 @@ const ActivityView = () => {
     activity.exportScope,
   );
   const isHistoryPending =
-    (!activity.hasTransactions && !isHistoryLoaded) ||
+    (false === activity.hasTransactions &&
+      isHistoryIncomplete(historyStatus)) ||
     isPendingHistory(
-      isHistoryLoaded,
+      historyStatus,
       activity.effectivePeriod,
       activity.selectedMonth,
     );
@@ -88,7 +85,7 @@ const ActivityView = () => {
     return renderLoading(showSkeleton);
   }
 
-  if (hasHistoryLoadError && !activity.hasTransactions) {
+  if ('error' === historyStatus && false === activity.hasTransactions) {
     return (
       <div className="page-shell">
         <PageHeader title={t('activity.title')} action={toolsMenu} />
@@ -102,7 +99,7 @@ const ActivityView = () => {
     );
   }
 
-  if (isHistoryLoaded && !activity.hasTransactions) {
+  if ('ready' === historyStatus && false === activity.hasTransactions) {
     return (
       <div className="page-shell">
         <PageHeader title={t('activity.title')} action={toolsMenu} />
@@ -124,7 +121,10 @@ const ActivityView = () => {
     <div>
       <div className="page-shell">
         <PageHeader title={t('activity.title')} action={toolsMenu} />
-        {renderHistoryError(hasHistoryLoadError, loadHistory)}
+        <HistoryErrorNotice
+          isVisible={'error' === historyStatus}
+          onRetry={() => void loadHistory()}
+        />
         <div className="mt-3">
           <ReviewQueueBanner />
         </div>
@@ -179,19 +179,22 @@ const ActivityView = () => {
 
 export default ActivityView;
 
-const renderHistoryError = (
-  hasHistoryLoadError: boolean,
-  loadHistory: () => Promise<void>,
-) => {
-  if (!hasHistoryLoadError) {
+const HistoryErrorNotice = ({
+  isVisible,
+  onRetry,
+}: {
+  isVisible: boolean;
+  onRetry: () => void;
+}) => {
+  if (isVisible) {
+    return (
+      <div className="mt-3">
+        <ActivityHistoryError onRetry={onRetry} />
+      </div>
+    );
+  } else {
     return null;
   }
-
-  return (
-    <div className="mt-3">
-      <ActivityHistoryError onRetry={() => void loadHistory()} />
-    </div>
-  );
 };
 
 const renderSummary = (
@@ -216,11 +219,11 @@ const renderSummary = (
 // Stage 1 fetches the last 12 months; everything older streams in afterwards.
 // Only the periods that can actually reach past that horizon care.
 const isPendingHistory = (
-  isHistoryLoaded: boolean,
+  historyStatus: HistoryStatus,
   period: ActivityPeriod,
   selectedMonth: string,
 ): boolean => {
-  if (isHistoryLoaded) {
+  if (false === isHistoryIncomplete(historyStatus)) {
     return false;
   }
   if (period === 'all') {
@@ -232,6 +235,10 @@ const isPendingHistory = (
 
   return false;
 };
+
+// A failed request is neither pending nor complete, it waits for a retry.
+const isHistoryIncomplete = (historyStatus: HistoryStatus): boolean =>
+  'idle' === historyStatus || 'loading' === historyStatus;
 
 // YYYY-MM
 const MONTH_PATTERN = /^\d{4}-\d{2}$/;

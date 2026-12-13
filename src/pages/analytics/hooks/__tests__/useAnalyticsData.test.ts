@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import type { Expense } from '@/types/Expense';
+import type { HistoryStatus } from '@/common/hooks/data/dataReducer';
 
 const plan = vi.hoisted(() => ({ isPro: false }));
 vi.mock('@/common/contexts/SubscriptionContext', () => ({
@@ -12,7 +13,7 @@ const data = vi.hoisted(() => ({
   categories: [] as unknown[],
   monthlyBudget: null as number | null,
   isInitialized: true,
-  isHistoryLoaded: false,
+  historyStatus: 'idle' as HistoryStatus,
   loadHistory: vi.fn(async () => undefined),
 }));
 
@@ -22,7 +23,7 @@ vi.mock('@/common/contexts/DataContext', () => ({
   useDataConfig: () => ({
     monthlyBudget: data.monthlyBudget,
     isInitialized: data.isInitialized,
-    isHistoryLoaded: data.isHistoryLoaded,
+    historyStatus: data.historyStatus,
   }),
   useDataActions: () => ({ loadHistory: data.loadHistory }),
 }));
@@ -64,7 +65,7 @@ beforeEach(() => {
   data.categories = [];
   data.monthlyBudget = null;
   data.isInitialized = true;
-  data.isHistoryLoaded = false;
+  data.historyStatus = 'idle';
 });
 
 describe('free-tier window', () => {
@@ -96,6 +97,14 @@ describe('free-tier window', () => {
     expect(r.current.yearExpenses).toHaveLength(4);
     expect(r.current.availableYears).toContain(2025);
     expect(data.loadHistory).toHaveBeenCalledOnce();
+  });
+
+  it('waits for an explicit retry after the history request failed', () => {
+    plan.isPro = true;
+    data.historyStatus = 'error';
+    render();
+
+    expect(data.loadHistory).not.toHaveBeenCalled();
   });
 
   it('does not download older history for the free tier', () => {

@@ -1,23 +1,28 @@
+import type { HistoryStatus } from '@/common/hooks/data/dataReducer';
+
+export type AnalyticsPhase = 'loading' | 'ready' | 'error';
+
 type AnalyticsReadiness = {
   isInitialized: boolean;
-  isHistoryLoaded: boolean;
+  historyStatus: HistoryStatus;
   isPro: boolean;
 };
 
 // Free analytics is deliberately bounded to the primary recent window. Pro
 // charts promise full history, so they may not render a partial answer while
-// older months are still arriving.
-export const isAnalyticsReady = ({
+// older months are arriving or after their request failed.
+export const getAnalyticsPhase = ({
   isInitialized,
-  isHistoryLoaded,
+  historyStatus,
   isPro,
-}: AnalyticsReadiness): boolean => {
-  if (!isInitialized) {
-    return false;
+}: AnalyticsReadiness): AnalyticsPhase => {
+  if (false === isInitialized) {
+    return 'loading';
+  } else if (false === isPro || 'ready' === historyStatus) {
+    return 'ready';
+  } else if ('error' === historyStatus) {
+    return 'error';
+  } else {
+    return 'loading';
   }
-  if (!isPro) {
-    return true;
-  }
-
-  return isHistoryLoaded;
 };

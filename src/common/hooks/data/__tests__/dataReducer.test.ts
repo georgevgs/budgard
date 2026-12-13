@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   dataReducer,
   EMPTY_DATA,
+  toSnapshot,
   type DataState,
 } from '@/common/hooks/data/dataReducer';
 import type { DataSnapshot } from '@/constants/dataCache';
@@ -171,7 +172,7 @@ describe('reset', () => {
       defaultCurrency: 'GBP',
       isInitialized: true,
       isSecondaryLoaded: true,
-      isHistoryLoaded: true,
+      historyStatus: 'ready',
     };
 
     expect(dataReducer(loaded, { type: 'reset' })).toEqual(EMPTY_DATA);
@@ -246,5 +247,22 @@ describe('applyPrimary', () => {
     expect(next).not.toBe(start);
     expect(next.monthlyBudget).toBe(1000);
     expect(next.categories).toBe(start.categories);
+  });
+});
+
+describe('history status', () => {
+  it('stays out of the persisted snapshot', () => {
+    const snapshot = toSnapshot({ ...EMPTY_DATA, historyStatus: 'error' });
+
+    expect('historyStatus' in snapshot).toBe(false);
+  });
+
+  it('does not come back from a hydrated snapshot', () => {
+    const next = dataReducer(
+      { ...EMPTY_DATA, historyStatus: 'error' },
+      { type: 'hydrate', snapshot: toSnapshot(EMPTY_DATA) },
+    );
+
+    expect(next.historyStatus).toBe('error');
   });
 });
