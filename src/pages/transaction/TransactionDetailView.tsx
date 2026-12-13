@@ -59,6 +59,8 @@ const TransactionDetailView = () => {
           description={transaction.description}
           monthTotal={detail.monthTotal}
           monthCount={detail.monthCount}
+          yearTotal={detail.yearTotal}
+          yearCount={detail.yearCount}
           similar={detail.similar}
           currency={detail.currency}
         />

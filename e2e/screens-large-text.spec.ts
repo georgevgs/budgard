@@ -24,6 +24,14 @@ const ROOT_FONT_SIZES = [23, 28];
 // clock. A date in the past keeps the mocked session valid.
 const LONGEST_GREEK_DATE = new Date('2026-09-28T10:00:00');
 const SHEETS_OPENING_ON_TODAY = ['expense-form', 'income-form'];
+// Category budgets are a Pro feature, a free account opens the paywall instead.
+const SHEETS_AS_PRO = ['plan-category-budgets'];
+const PRO_SUBSCRIPTION = {
+  id: 'sub-1',
+  status: 'active',
+  current_period_end: new Date(Date.now() + 86_400_000 * 30).toISOString(),
+  cancel_at_period_end: false,
+};
 // The high-contrast looks only change colours, the panel ring among them, so
 // they are rendered to be looked at as much as checked.
 const LOOKS = [
@@ -140,6 +148,30 @@ const SHEETS: [string, string, (app: Page) => Promise<void>][] = [
     '/activity',
     async (app) => {
       await app.getByRole('button', { name: 'Φίλτρα' }).click();
+    },
+  ],
+  [
+    'activity-filters-picked',
+    '/activity',
+    async (app) => {
+      await app.getByRole('button', { name: 'Φίλτρα' }).click();
+      await app
+        .getByRole('combobox', {
+          name: 'Φιλτράρισμα δραστηριότητας ανά κατηγορία',
+        })
+        .click();
+      await app.getByRole('option', { name: 'Σούπερ μάρκετ' }).click();
+    },
+  ],
+  [
+    'plan-category-budgets',
+    '/plan',
+    async (app) => {
+      await app.getByText('Άλλαξε τον προϋπολογισμό').click();
+      await app
+        .locator('details')
+        .getByRole('button', { name: /^(Διαχείριση|Προσθήκη)$/ })
+        .click();
     },
   ],
   [
@@ -260,6 +292,9 @@ for (const rootFontSize of ROOT_FONT_SIZES) {
           seedInGreek(data);
           if (SHEETS_OPENING_ON_TODAY.includes(name)) {
             await app.clock.setFixedTime(LONGEST_GREEK_DATE);
+          }
+          if (SHEETS_AS_PRO.includes(name)) {
+            data.subscriptions.push(PRO_SUBSCRIPTION);
           }
           await app.goto(path);
           await app.waitForTimeout(2000);

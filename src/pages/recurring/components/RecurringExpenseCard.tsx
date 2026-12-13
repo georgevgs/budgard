@@ -1,6 +1,7 @@
 import { SurfaceCard } from '@/common/components/common/SurfaceCard';
 import { Switch } from '@/common/ui/switch';
 import { Badge } from '@/common/ui/badge';
+import { Button } from '@/common/ui/button';
 import Clock from 'lucide-react/dist/esm/icons/clock';
 import { RecurringExpenseCardActions } from '@/pages/recurring/components/RecurringExpenseCardActions';
 import { CategoryBadge } from '@/pages/recurring/components/CategoryBadge';
@@ -10,6 +11,7 @@ import { cn, formatCurrency } from '@/constants/utils';
 import { startOfToday } from '@/constants/dates';
 import { useDataConfig } from '@/common/contexts/DataContext';
 import { useDateLocale } from '@/common/hooks/useDateLocale';
+import type { PriceChange } from '@/pages/recurring/utils/priceChange';
 import type { RecurringExpense } from '@/types/RecurringExpense';
 import { useTranslation } from 'react-i18next';
 import type { TranslateFunction } from '@/constants/translate';
@@ -18,18 +20,22 @@ type RecurringExpenseCardProps = {
   expense: RecurringExpense;
   nextOccurrence: Date | null;
   isOverdue: boolean;
+  priceChange: PriceChange | null;
   onEdit: (expense: RecurringExpense) => void;
   onDelete: (id: string) => void;
   onToggle: (id: string, active: boolean) => void;
+  onUseAmount: (id: string, amount: number) => void;
 };
 
 export const RecurringExpenseCard = ({
   expense,
   nextOccurrence,
   isOverdue,
+  priceChange,
   onEdit,
   onDelete,
   onToggle,
+  onUseAmount,
 }: RecurringExpenseCardProps) => {
   const { t } = useTranslation();
   const { defaultCurrency } = useDataConfig();
@@ -63,6 +69,12 @@ export const RecurringExpenseCard = ({
               {formatCurrency(expense.amount, defaultCurrency)}
             </p>
             {renderNextOccurrence(expense, nextOccurrence, dateLocale, t)}
+            <PriceChangeNote
+              isVisible={null !== priceChange}
+              priceChange={priceChange}
+              expense={expense}
+              onUseAmount={onUseAmount}
+            />
           </div>
 
           <div className="ml-auto flex shrink-0 items-center gap-2">
@@ -84,6 +96,63 @@ export const RecurringExpenseCard = ({
     </SurfaceCard>
   );
 };
+
+const PriceChangeNote = ({
+  isVisible,
+  priceChange,
+  expense,
+  onUseAmount,
+}: {
+  isVisible: boolean;
+  priceChange: PriceChange | null;
+  expense: RecurringExpense;
+  onUseAmount: (id: string, amount: number) => void;
+}) => {
+  const { t } = useTranslation();
+  const { defaultCurrency } = useDataConfig();
+
+  if (isVisible && null !== priceChange) {
+    const lastAmount = formatCurrency(priceChange.lastAmount, defaultCurrency);
+
+    return (
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <p className="min-w-0 flex-[1_1_6rem] text-xs text-muted-foreground">
+          {t(getPriceChangeKey(priceChange.difference), {
+            last: lastAmount,
+            difference: formatCurrency(
+              Math.abs(priceChange.difference),
+              defaultCurrency,
+            ),
+          })}
+        </p>
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          className="h-auto min-h-11 whitespace-normal"
+          aria-label={t('recurring.priceChange.useAmountLabel', {
+            amount: lastAmount,
+            description: expense.description,
+          })}
+          onClick={() => onUseAmount(expense.id, priceChange.lastAmount)}
+        >
+          {t('recurring.priceChange.useAmount', { amount: lastAmount })}
+        </Button>
+      </div>
+    );
+  } else {
+    return null;
+  }
+};
+
+const getPriceChangeKey = (difference: number): string => {
+  if (0 < difference) {
+    return 'recurring.priceChange.more';
+  } else {
+    return 'recurring.priceChange.less';
+  }
+};
+
 const renderCategoryBadge = (expense: RecurringExpense) => {
   if (!expense.category) {
     return null;

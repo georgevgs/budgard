@@ -16,6 +16,14 @@ export const seed = (data: Record<string, Record<string, unknown>[]>) => {
       created_at: new Date().toISOString(),
     })),
   );
+  // Earlier months give the History card on a transaction and the category
+  // budget fill something to show, and a charge above its plan shows the
+  // recurring price change.
+  data.expenses.push(
+    purchase('seed-history-1', 'Weekly shop', 31.2, -40, 'cat-groceries', null),
+    purchase('seed-history-2', 'Weekly shop', 27.8, -70, 'cat-groceries', null),
+    purchase('seed-charge-1', 'Internet', 42.99, -25, 'cat-transport', 'rec-1'),
+  );
   data.recurring_expenses.push(
     bill('rec-1', 'Internet', 39, 1, 'cat-transport'),
     bill('rec-2', 'Groceries box', 54.9, 3, 'cat-groceries'),
@@ -58,6 +66,25 @@ const bill = (
   start_date: localDay(daysAhead),
   active: true,
   category_id: categoryId,
+  created_at: new Date().toISOString(),
+});
+
+const purchase = (
+  id: string,
+  description: string,
+  amount: number,
+  daysAhead: number,
+  categoryId: string,
+  recurringExpenseId: string | null,
+) => ({
+  id,
+  user_id: E2E_USER_ID,
+  type: 'expense',
+  description,
+  amount,
+  date: localDay(daysAhead),
+  category_id: categoryId,
+  recurring_expense_id: recurringExpenseId,
   created_at: new Date().toISOString(),
 });
 

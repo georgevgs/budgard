@@ -8,6 +8,10 @@ vi.mock('react-router-dom', () => ({ useNavigate: () => mockNavigate }));
 const data = vi.hoisted(() => ({
   expenses: [] as unknown[],
   incomes: [] as unknown[],
+  now: new Date(2026, 7, 20),
+}));
+vi.mock('@/common/hooks/useCurrentDate', () => ({
+  useCurrentDate: () => data.now,
 }));
 vi.mock('@/common/contexts/DataContext', () => ({
   useExpensesData: () => data.expenses,
@@ -53,6 +57,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   data.expenses = [];
   data.incomes = [];
+  data.now = new Date(2026, 7, 20);
   ops.handleExpenseSubmit.mockResolvedValue(undefined);
   ops.handleExpenseDelete.mockResolvedValue(undefined);
   incomeOps.handleIncomeSubmit.mockResolvedValue(null);
@@ -145,6 +150,79 @@ describe('month totals', () => {
 
     expect(r.current.monthTotal).toBe(10);
     expect(r.current.monthCount).toBe(2);
+  });
+});
+
+describe('twelve month history', () => {
+  it('counts and sums the same description over the last 12 months', () => {
+    data.expenses = [
+      row({ id: 'e1', amount: 10, date: '2026-08-10' }),
+      row({ id: 'e2', amount: 15, date: '2026-03-20' }),
+      row({ id: 'e3', amount: 5.1, date: '2025-09-01' }),
+      row({ id: 'other', description: 'Coffee', amount: 99 }),
+    ];
+    const result = render();
+
+    expect(result.current.yearCount).toBe(3);
+    expect(result.current.yearTotal).toBe(30.1);
+  });
+
+  it('starts exactly 12 months before today', () => {
+    data.expenses = [
+      row({ id: 'e1', amount: 10, date: '2026-08-10' }),
+      row({ id: 'on', amount: 1, date: '2025-08-20' }),
+      row({ id: 'before', amount: 100, date: '2025-08-19' }),
+    ];
+    const result = render();
+
+    expect(result.current.yearCount).toBe(2);
+    expect(result.current.yearTotal).toBe(11);
+  });
+
+  it('leaves out rows dated after today', () => {
+    data.expenses = [
+      row({ id: 'e1', amount: 10, date: '2026-08-10' }),
+      row({ id: 'future', amount: 100, date: '2026-08-21' }),
+    ];
+
+    expect(render().current.yearCount).toBe(1);
+  });
+
+  it('counts an excluded row but leaves it out of the total', () => {
+    data.expenses = [
+      row({ id: 'e1', amount: 10 }),
+      row({ id: 'e2', amount: 15, is_excluded: true, date: '2026-05-01' }),
+    ];
+    const result = render();
+
+    expect(result.current.yearCount).toBe(2);
+    expect(result.current.yearTotal).toBe(10);
+  });
+
+  it('reports a single row as one, so the section can hide', () => {
+    data.expenses = [row({ id: 'e1', date: '2026-08-10' })];
+    const result = render();
+
+    expect(result.current.yearCount).toBe(1);
+    expect(result.current.monthCount).toBe(1);
+  });
+
+  it('keeps the month count apart when only one row is this month', () => {
+    data.expenses = [
+      row({ id: 'e1', date: '2026-08-10' }),
+      row({ id: 'e2', date: '2026-06-10' }),
+    ];
+    const result = render();
+
+    expect(result.current.yearCount).toBe(2);
+    expect(result.current.monthCount).toBe(1);
+  });
+
+  it('is zero for an unknown id', () => {
+    const result = render('missing');
+
+    expect(result.current.yearCount).toBe(0);
+    expect(result.current.yearTotal).toBe(0);
   });
 });
 

@@ -13,6 +13,7 @@ import { PageHeader } from '@/common/components/common/PageHeader';
 import { RecurringLoading } from '@/pages/recurring/components/RecurringLoading';
 import { useTranslation } from 'react-i18next';
 import { RecurringSuggestions } from '@/pages/recurring/components/RecurringSuggestions';
+import type { PriceChange } from '@/pages/recurring/utils/priceChange';
 import type { TranslateFunction } from '@/constants/translate';
 import Emoji3D from '@/common/components/common/Emoji3D/Emoji3D';
 
@@ -31,6 +32,7 @@ const RecurringExpensesList = () => {
           list.mode,
           list.activeCount,
           list.monthlyTotal,
+          list.yearlyTotal,
           list.defaultCurrency,
           0 < list.items.length,
           list.handleAddClick,
@@ -53,9 +55,11 @@ const RecurringExpensesList = () => {
         {renderExpensesList(
           list.items,
           list.mode,
+          list.priceChangeById,
           list.handleEdit,
           list.handleDelete,
           list.handleToggle,
+          list.handleUseAmount,
           list.openForm,
           t,
         )}
@@ -93,6 +97,7 @@ const renderHeader = (
   mode: RecurringMode,
   activeCount: number,
   monthlyTotal: number,
+  yearlyTotal: number,
   currency: string,
   hasItems: boolean,
   onAddClick: () => void,
@@ -103,6 +108,7 @@ const renderHeader = (
     subtitle={renderMonthlySummary(
       activeCount,
       monthlyTotal,
+      yearlyTotal,
       mode,
       t,
       currency,
@@ -201,6 +207,7 @@ const renderAddCtaLabel = (
 const renderMonthlySummary = (
   activeCount: number,
   monthlyTotal: number,
+  yearlyTotal: number,
   mode: RecurringMode,
   t: TranslateFunction,
   currency: string,
@@ -216,6 +223,7 @@ const renderMonthlySummary = (
 
   return t(key, {
     amount: formatCurrency(monthlyTotal, currency),
+    yearly: formatCurrency(yearlyTotal, currency),
     count: activeCount,
   });
 };
@@ -223,9 +231,11 @@ const renderMonthlySummary = (
 const renderExpensesList = (
   expenses: RecurringExpense[],
   mode: RecurringMode,
+  priceChangeById: Record<string, PriceChange | null>,
   onEdit: (expense: RecurringExpense) => void,
   onDelete: (id: string) => void,
   onToggle: (id: string, active: boolean) => void,
+  onUseAmount: (id: string, amount: number) => void,
   onOpenForm: (open: boolean) => void,
   t: TranslateFunction,
 ) => {
@@ -243,9 +253,11 @@ const renderExpensesList = (
         expense={expense}
         nextOccurrence={nextOccurrence}
         isOverdue={isOverdue}
+        priceChange={priceChangeById[expense.id]}
         onEdit={onEdit}
         onDelete={onDelete}
         onToggle={onToggle}
+        onUseAmount={onUseAmount}
       />
     );
   });

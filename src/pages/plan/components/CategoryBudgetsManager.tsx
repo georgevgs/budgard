@@ -68,6 +68,12 @@ export const CategoryBudgetsManager = ({
           currency={manager.defaultCurrency}
         />
 
+        <FillFromRecentSpending
+          isVisible={manager.canFillFromRecentSpending}
+          isSaving={manager.isSaving}
+          onFill={manager.fillFromRecentSpending}
+        />
+
         <div
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-2 sm:px-6"
           style={{ touchAction: 'pan-y' }}
@@ -145,6 +151,39 @@ const TotalsBar = ({
           </span>
         </div>
         <OverBudgetWarning isVisible={isOverGlobal} />
+      </div>
+    );
+  } else {
+    return null;
+  }
+};
+
+const FillFromRecentSpending = ({
+  isVisible,
+  isSaving,
+  onFill,
+}: {
+  isVisible: boolean;
+  isSaving: boolean;
+  onFill: () => void;
+}) => {
+  const { t } = useTranslation();
+
+  if (isVisible) {
+    return (
+      <div className="shrink-0 px-5 pb-2 sm:px-6">
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={onFill}
+          disabled={isSaving}
+          className="h-auto min-h-10 w-full whitespace-normal py-2 leading-snug"
+        >
+          {t('budget.categoryBudgets.fillFromRecent')}
+        </Button>
+        <p className="mt-1 text-xs text-muted-foreground">
+          {t('budget.categoryBudgets.fillFromRecentHelp')}
+        </p>
       </div>
     );
   } else {

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
+import { format, subMonths } from 'date-fns';
 
 const mockToast = vi.hoisted(() => vi.fn());
 
@@ -22,11 +23,13 @@ vi.mock('@/common/hooks/dataOps/useBudgetOps', () => ({
 const data = vi.hoisted(() => ({
   expenseCategories: [] as unknown[],
   categoryBudgets: [] as unknown[],
+  expenses: [] as unknown[],
 }));
 
 vi.mock('@/common/contexts/DataContext', () => ({
   useCategoriesData: () => ({ expenseCategories: data.expenseCategories }),
   useCategoryBudgetsData: () => data.categoryBudgets,
+  useExpensesData: () => data.expenses,
   useDataConfig: () => ({ defaultCurrency: 'EUR', monthlyBudget: 2000 }),
 }));
 
@@ -49,6 +52,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   data.expenseCategories = [cat('c1', 'Zebra'), cat('c2', 'Apple')];
   data.categoryBudgets = [];
+  data.expenses = [];
   ops.handleCategoryBudgetUpsert.mockResolvedValue(undefined);
   ops.handleCategoryBudgetDelete.mockResolvedValue(undefined);
 });
@@ -310,5 +314,57 @@ describe('while the sheet is open', () => {
 
     expect(ops.handleCategoryBudgetUpsert).toHaveBeenCalledWith('c1', 100);
     expect(ops.handleCategoryBudgetDelete).not.toHaveBeenCalled();
+  });
+});
+
+describe('filling from recent spending', () => {
+  const monthsAgo = (months: number) =>
+    `${format(subMonths(new Date(), months), 'yyyy-MM')}-05`;
+  const spent = (
+    id: string,
+    categoryId: string,
+    months: number,
+    amount: number,
+  ) => ({
+    id,
+    category_id: categoryId,
+    date: monthsAgo(months),
+    amount,
+  });
+
+  beforeEach(() => {
+    data.expenses = [
+      spent('old', 'c2', 6, 1),
+      spent('a', 'c1', 1, 60),
+      spent('b', 'c1', 2, 60),
+      spent('c', 'c1', 3, 30.5),
+    ];
+  });
+
+  it('fills the rounded up average over an existing cap, nothing is saved', () => {
+    data.categoryBudgets = [budget('c1', 10)];
+    const result = render();
+
+    act(() => result.current.fillFromRecentSpending());
+
+    expect(result.current.drafts.c1).toContain('51');
+    expect(ops.handleCategoryBudgetUpsert).not.toHaveBeenCalled();
+  });
+
+  it('keeps the draft of a category with no recent spending', () => {
+    data.categoryBudgets = [budget('c2', 80)];
+    const result = render();
+
+    act(() => result.current.fillFromRecentSpending());
+
+    expect(result.current.drafts.c2).toContain('80');
+  });
+
+  it('can fill only when an expense category has an average', () => {
+    expect(render().current.canFillFromRecentSpending).toBe(true);
+
+    data.expenses = [];
+
+    expect(render().current.canFillFromRecentSpending).toBe(false);
   });
 });

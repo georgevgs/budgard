@@ -136,6 +136,98 @@ describe('useActivityFeed', () => {
     expect(result.current.filteredRows.map((r) => r.id)).toEqual(['loose']);
   });
 
+  it('leaves out a category', () => {
+    const { result } = renderHook(() =>
+      useActivityFeed([
+        row({ id: 'grocery', category_id: 'cat-1' }),
+        row({ id: 'fuel', category_id: 'cat-2' }),
+        row({ id: 'loose', category_id: null, category: undefined }),
+      ]),
+    );
+
+    act(() => {
+      result.current.setSelectedCategoryId('cat-1');
+      result.current.setCategoryFilterMode('exclude');
+    });
+
+    expect(result.current.filteredRows.map((item) => item.id)).toEqual([
+      'fuel',
+      'loose',
+    ]);
+    expect(result.current.hasActiveFilters).toBe(true);
+  });
+
+  it('leaves out rows with no category', () => {
+    const { result } = renderHook(() =>
+      useActivityFeed([
+        row({ id: 'grocery', category_id: 'cat-1' }),
+        row({ id: 'loose', category_id: null, category: undefined }),
+      ]),
+    );
+
+    act(() => {
+      result.current.setSelectedCategoryId(UNCATEGORIZED_VALUE);
+      result.current.setCategoryFilterMode('exclude');
+    });
+
+    expect(result.current.filteredRows.map((item) => item.id)).toEqual([
+      'grocery',
+    ]);
+  });
+
+  it('leaves out a tag, primary or extra', () => {
+    const extraTag = { id: 'tag-1', name: 'Trip', color: 'blue' };
+    const { result } = renderHook(() =>
+      useActivityFeed([
+        row({ id: 'primary', tag_id: 'tag-1' }),
+        row({ id: 'extra', tag_id: 'tag-2', extra_tags: [extraTag] }),
+        row({ id: 'untagged' }),
+      ]),
+    );
+
+    act(() => {
+      result.current.setSelectedTagId('tag-1');
+      result.current.setTagFilterMode('exclude');
+    });
+
+    expect(result.current.filteredRows.map((item) => item.id)).toEqual([
+      'untagged',
+    ]);
+  });
+
+  it('totals only the rows that are left in', () => {
+    const { result } = renderHook(() =>
+      useActivityFeed([
+        row({ id: 'grocery', amount: 30, category_id: 'cat-1' }),
+        row({ id: 'fuel', amount: 12, category_id: 'cat-2' }),
+      ]),
+    );
+
+    act(() => {
+      result.current.setSelectedCategoryId('cat-1');
+      result.current.setCategoryFilterMode('exclude');
+    });
+
+    expect(result.current.expenseTotal).toBe(12);
+  });
+
+  it('goes back to only-this when everything is cleared', () => {
+    const { result } = renderHook(() =>
+      useActivityFeed([row({ id: 'grocery', category_id: 'cat-1' })]),
+    );
+
+    act(() => {
+      result.current.setSelectedCategoryId('cat-1');
+      result.current.setCategoryFilterMode('exclude');
+      result.current.setSelectedTagId('tag-1');
+      result.current.setTagFilterMode('exclude');
+    });
+    act(() => result.current.showAllActivity());
+
+    expect(result.current.categoryFilterMode).toBe('include');
+    expect(result.current.tagFilterMode).toBe('include');
+  });
+
   it('separates expense and income totals', () => {
     incomesMock = [row({ id: 'salary', amount: 100, date: '2026-08-03' })];
     const { result } = renderHook(() =>

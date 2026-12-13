@@ -32,6 +32,8 @@ import { useSeedIncomeCategories } from '@/pages/activity/hooks/useSeedIncomeCat
 import { isMonthPendingHistory } from '@/constants/dataCache';
 import type { HistoryStatus } from '@/common/hooks/data/dataReducer';
 import Emoji3D from '@/common/components/common/Emoji3D/Emoji3D';
+import type { Category } from '@/types/Category';
+import type { Tag } from '@/types/Tag';
 
 const ActivityView = () => {
   const { t } = useTranslation();
@@ -52,10 +54,19 @@ const ActivityView = () => {
   if (null !== linkedCategoryId && location.key !== appliedLinkKey) {
     setAppliedLinkKey(location.key);
     activity.setSelectedCategoryId(linkedCategoryId);
+    activity.setCategoryFilterMode('include');
     activity.setPeriod('month');
     activity.setSelectedMonth(
       resolveLinkedMonth(searchParams.get('month'), activity.selectedMonth),
     );
+  }
+  const [appliedSearchKey, setAppliedSearchKey] = useState<string | null>(null);
+  const linkedSearch = searchParams.get('search');
+  // A detail view links here with a description to look up, applied once per
+  // navigation like the category link above.
+  if (null !== linkedSearch && location.key !== appliedSearchKey) {
+    setAppliedSearchKey(location.key);
+    activity.setSearch(linkedSearch);
   }
   const csvExport = useActivityCsvExport(
     activity.filteredRows,
@@ -136,15 +147,10 @@ const ActivityView = () => {
           selectedMonth={activity.selectedMonth}
           onMonthChange={activity.setSelectedMonth}
           filterPanel={
-            <ActivityFilterPanel
+            <FeedFilterPanel
+              activity={activity}
               categories={categories}
               tags={tags}
-              period={activity.period}
-              selectedCategoryId={activity.selectedCategoryId}
-              selectedTagId={activity.selectedTagId}
-              onPeriodChange={activity.setPeriod}
-              onCategoryChange={activity.setSelectedCategoryId}
-              onTagChange={activity.setSelectedTagId}
             />
           }
         />
@@ -178,6 +184,33 @@ const ActivityView = () => {
 };
 
 export default ActivityView;
+
+const FeedFilterPanel = ({
+  activity,
+  categories,
+  tags,
+}: {
+  activity: ReturnType<typeof useActivityFeed>;
+  categories: Category[];
+  tags: Tag[];
+}) => {
+  return (
+    <ActivityFilterPanel
+      categories={categories}
+      tags={tags}
+      period={activity.period}
+      selectedCategoryId={activity.selectedCategoryId}
+      selectedTagId={activity.selectedTagId}
+      categoryFilterMode={activity.categoryFilterMode}
+      tagFilterMode={activity.tagFilterMode}
+      onPeriodChange={activity.setPeriod}
+      onCategoryChange={activity.setSelectedCategoryId}
+      onTagChange={activity.setSelectedTagId}
+      onCategoryModeChange={activity.setCategoryFilterMode}
+      onTagModeChange={activity.setTagFilterMode}
+    />
+  );
+};
 
 const HistoryErrorNotice = ({
   isVisible,

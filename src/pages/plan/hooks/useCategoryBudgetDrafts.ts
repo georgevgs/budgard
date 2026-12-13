@@ -10,9 +10,12 @@ import {
   useCategoriesData,
   useCategoryBudgetsData,
   useDataConfig,
+  useExpensesData,
 } from '@/common/contexts/DataContext';
 import { useBudgetOps } from '@/common/hooks/dataOps/useBudgetOps';
+import { useCurrentDate } from '@/common/hooks/useCurrentDate';
 import { useToast } from '@/common/hooks/useToast';
+import { getRecentCategoryAverages } from '@/pages/plan/utils/recentCategoryAverages';
 import type { Category } from '@/types/Category';
 import type { CategoryBudget } from '@/types/CategoryBudget';
 
@@ -36,6 +39,8 @@ export const useCategoryBudgetDrafts = (
   const { handleCategoryBudgetUpsert, handleCategoryBudgetDelete } =
     useBudgetOps();
   const { toast } = useToast();
+  const expenses = useExpensesData();
+  const now = useCurrentDate();
 
   // A hook that mounts already open must still seed, an empty draft against an
   // existing cap reads as cleared and deletes it.
@@ -74,6 +79,25 @@ export const useCategoryBudgetDrafts = (
   const clearDraft = (categoryId: string) => {
     setError(null);
     setDrafts((prev) => ({ ...prev, [categoryId]: '' }));
+  };
+
+  const recentAverages = useMemo(
+    () => getRecentCategoryAverages(expenses, now, defaultCurrency),
+    [expenses, now, defaultCurrency],
+  );
+  const canFillFromRecentSpending = expenseCategories.some((category) =>
+    recentAverages.has(category.id),
+  );
+
+  const fillFromRecentSpending = () => {
+    const suggested = buildSuggestedDrafts(
+      expenseCategories,
+      recentAverages,
+      defaultCurrency,
+    );
+
+    setError(null);
+    setDrafts((previous) => ({ ...previous, ...suggested }));
   };
 
   const handleSave = async () => {
@@ -128,6 +152,8 @@ export const useCategoryBudgetDrafts = (
     error,
     updateDraft,
     clearDraft,
+    canFillFromRecentSpending,
+    fillFromRecentSpending,
     handleSave,
   };
 };
@@ -156,6 +182,24 @@ const buildInitialDrafts = (
   }
 
   return map;
+};
+
+const buildSuggestedDrafts = (
+  categories: Category[],
+  averages: Map<string, number>,
+  currency: string,
+): Record<string, string> => {
+  const suggested: Record<string, string> = {};
+
+  for (const category of categories) {
+    const average = averages.get(category.id);
+
+    if (undefined !== average) {
+      suggested[category.id] = amountToInput(average, currency);
+    }
+  }
+
+  return suggested;
 };
 
 const seedDrafts = (

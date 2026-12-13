@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import {
   useCategoriesData,
   useDataConfig,
+  useExpensesData,
   useRecurringData,
 } from '@/common/contexts/DataContext';
 import { useDelayedLoading } from '@/common/hooks/useDelayedLoading';
@@ -12,6 +13,12 @@ import {
   type RecurringMode,
 } from '@/pages/recurring/hooks/useRecurringActions';
 import { getMonthlyAmount } from '@/constants/recurring';
+import { roundMoney } from '@/constants/money';
+import {
+  findPriceChangeOrNull,
+  type PriceChange,
+} from '@/pages/recurring/utils/priceChange';
+import type { Expense } from '@/types/Expense';
 import type { RecurringExpense } from '@/types/RecurringExpense';
 import { useRecurringSuggestions } from '@/pages/recurring/hooks/useRecurringSuggestions';
 
@@ -40,6 +47,7 @@ export const useRecurringList = () => {
     RecurringExpense | undefined
   >(undefined);
 
+  const expenses = useExpensesData();
   const { recurringExpenses, recurringIncomes } = useRecurringData();
   const { expenseCategories, incomeCategories } = useCategoriesData();
   const { defaultCurrency, isInitialized, isSecondaryLoaded } = useDataConfig();
@@ -76,16 +84,34 @@ export const useRecurringList = () => {
     setIsFormOpen(true);
   };
 
+  const monthlyTotal = activeItems.reduce(
+    (sum, item) => sum + getMonthlyAmount(item),
+    0,
+  );
+
+  const priceChangeById = items.reduce<Record<string, PriceChange | null>>(
+    (changes, item) => ({
+      ...changes,
+      [item.id]: findPriceChangeForItemOrNull(
+        isIncome,
+        item,
+        expenses,
+        defaultCurrency,
+      ),
+    }),
+    {},
+  );
+
   return {
     mode,
     setMode,
     items,
     categories,
     activeCount: activeItems.length,
-    monthlyTotal: activeItems.reduce(
-      (sum, item) => sum + getMonthlyAmount(item),
-      0,
-    ),
+    monthlyTotal,
+    yearlyTotal: roundMoney(monthlyTotal * 12, defaultCurrency),
+    priceChangeById,
+    handleUseAmount: actions.handleUseAmount,
     defaultCurrency,
     isReady,
     showSkeleton,
@@ -107,6 +133,21 @@ export const useRecurringList = () => {
     handleSuggestionAccept: suggestions.accept,
     handleSuggestionDismiss: suggestions.dismiss,
   };
+};
+
+// Only an active recurring expense is still being charged, so only it can
+// have drifted from its plan. Incomes have no price to compare.
+const findPriceChangeForItemOrNull = (
+  isIncome: boolean,
+  item: RecurringExpense,
+  expenses: Expense[],
+  currency: string,
+): PriceChange | null => {
+  if (false === isIncome && item.active) {
+    return findPriceChangeOrNull(item, expenses, currency);
+  } else {
+    return null;
+  }
 };
 
 const pick = <T>(isIncome: boolean, income: T, expense: T): T => {

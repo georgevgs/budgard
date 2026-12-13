@@ -20,8 +20,12 @@ import {
   SelectValue,
 } from '@/common/ui/select';
 import { ActivityCategorySelect } from '@/pages/activity/components/ActivityCategorySelect';
+import ActivityFilterModeToggle from '@/pages/activity/components/ActivityFilterModeToggle/ActivityFilterModeToggle';
 import { ActivityPeriodSelector } from '@/pages/activity/components/ActivityPeriodSelector';
-import type { ActivityPeriod } from '@/pages/activity/hooks/useActivityFeed';
+import type {
+  ActivityPeriod,
+  FilterMode,
+} from '@/pages/activity/hooks/useActivityFeed';
 import type { Category } from '@/types/Category';
 import type { Tag } from '@/types/Tag';
 import { getColorFill } from '@/constants/categoryColor';
@@ -32,9 +36,13 @@ type ActivityFilterPanelProps = {
   period: ActivityPeriod;
   selectedCategoryId: string | null;
   selectedTagId: string | null;
+  categoryFilterMode: FilterMode;
+  tagFilterMode: FilterMode;
   onPeriodChange: (period: ActivityPeriod) => void;
   onCategoryChange: (categoryId: string | null) => void;
   onTagChange: (tagId: string | null) => void;
+  onCategoryModeChange: (mode: FilterMode) => void;
+  onTagModeChange: (mode: FilterMode) => void;
 };
 
 // The rarer refinements live behind one round button, which carries a count
@@ -54,11 +62,21 @@ export const ActivityFilterPanel = (props: ActivityFilterPanelProps) => {
     props.onPeriodChange('month');
     props.onCategoryChange(null);
     props.onTagChange(null);
+    props.onCategoryModeChange('include');
+    props.onTagModeChange('include');
+  };
+
+  const handleCategoryChange = (categoryId: string | null) => {
+    props.onCategoryChange(categoryId);
+    if (null === categoryId) {
+      props.onCategoryModeChange('include');
+    }
   };
 
   const handleTagChange = (value: string) => {
     if (value === 'all') {
       props.onTagChange(null);
+      props.onTagModeChange('include');
 
       return;
     }
@@ -74,6 +92,7 @@ export const ActivityFilterPanel = (props: ActivityFilterPanelProps) => {
           props,
           activeCount,
           handleClear,
+          handleCategoryChange,
           handleTagChange,
           () => setIsOpen(false),
           t,
@@ -102,6 +121,7 @@ const renderPanel = (
   props: ActivityFilterPanelProps,
   activeCount: number,
   onClear: () => void,
+  onCategoryChange: (categoryId: string | null) => void,
   onTagChange: (value: string) => void,
   onClose: () => void,
   t: TranslateFunction,
@@ -113,12 +133,32 @@ const renderPanel = (
     </DialogHeader>
     <div className="space-y-5">
       {renderPeriodControl(props, t)}
-      <ActivityCategorySelect
-        categories={props.categories}
-        selectedCategoryId={props.selectedCategoryId}
-        onChange={props.onCategoryChange}
-      />
-      {renderTagControl(props, onTagChange, t)}
+      <div>
+        <ActivityCategorySelect
+          categories={props.categories}
+          selectedCategoryId={props.selectedCategoryId}
+          onChange={onCategoryChange}
+        />
+        <ActivityFilterModeToggle
+          isVisible={null !== props.selectedCategoryId}
+          mode={props.categoryFilterMode}
+          label={t('activity.filterMode.categoryLabel')}
+          onModeChange={props.onCategoryModeChange}
+        />
+      </div>
+      <div>
+        <ActivityTagSelect
+          tags={props.tags}
+          selectedTagId={props.selectedTagId}
+          onChange={onTagChange}
+        />
+        <ActivityFilterModeToggle
+          isVisible={null !== props.selectedTagId}
+          mode={props.tagFilterMode}
+          label={t('activity.filterMode.tagLabel')}
+          onModeChange={props.onTagModeChange}
+        />
+      </div>
     </div>
     <div className="flex flex-wrap justify-between gap-3 pt-2">
       <Button
@@ -158,29 +198,37 @@ const renderPeriodControl = (
   </section>
 );
 
-const renderTagControl = (
-  props: ActivityFilterPanelProps,
-  onTagChange: (value: string) => void,
-  t: TranslateFunction,
-) => (
-  <Select
-    value={props.selectedTagId ?? 'all'}
-    onValueChange={onTagChange}
-    disabled={props.tags.length === 0}
-  >
-    <SelectTrigger
-      className="h-11 w-full rounded-xl border-input bg-card shadow-none [&>span]:flex-1 [&>span]:text-left"
-      aria-label={t('activity.filterByTag')}
+const ActivityTagSelect = ({
+  tags,
+  selectedTagId,
+  onChange,
+}: {
+  tags: Tag[];
+  selectedTagId: string | null;
+  onChange: (value: string) => void;
+}) => {
+  const { t } = useTranslation();
+
+  return (
+    <Select
+      value={selectedTagId ?? 'all'}
+      onValueChange={onChange}
+      disabled={0 === tags.length}
     >
-      <TagIcon className="mr-2 h-4 w-4 shrink-0 text-primary-ink" />
-      <SelectValue placeholder={t('activity.allTags')} />
-    </SelectTrigger>
-    <SelectContent>
-      <SelectItem value="all">{t('activity.allTags')}</SelectItem>
-      {props.tags.map((tag) => renderTagOption(tag))}
-    </SelectContent>
-  </Select>
-);
+      <SelectTrigger
+        className="h-11 w-full rounded-xl border-input bg-card shadow-none [&>span]:flex-1 [&>span]:text-left"
+        aria-label={t('activity.filterByTag')}
+      >
+        <TagIcon className="mr-2 h-4 w-4 shrink-0 text-primary-ink" />
+        <SelectValue placeholder={t('activity.allTags')} />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="all">{t('activity.allTags')}</SelectItem>
+        {tags.map((tag) => renderTagOption(tag))}
+      </SelectContent>
+    </Select>
+  );
+};
 
 const countActive = (
   period: ActivityPeriod,

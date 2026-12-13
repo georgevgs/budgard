@@ -93,5 +93,13 @@ export const useRecurringActions = ({
     }
   };
 
-  return { handleSubmit, handleDelete, handleToggle };
+  const handleUseAmount = async (id: string, amount: number) => {
+    try {
+      await submitRecurringExpense({ amount }, id);
+    } catch {
+      // Error handling is done in the hook
+    }
+  };
+
+  return { handleSubmit, handleDelete, handleToggle, handleUseAmount };
 };

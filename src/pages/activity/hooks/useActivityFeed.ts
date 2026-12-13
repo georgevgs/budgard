@@ -7,6 +7,8 @@ import type { Expense } from '@/types/Expense';
 
 export type ActivityKind = 'all' | 'expense' | 'income';
 
+export type FilterMode = 'include' | 'exclude';
+
 // One time control, not two. A month stepper sitting next to a separate
 // "last 30 days" preset gives the user two overlapping answers to "when",
 // so the presets live in the same select as the month and win outright —
@@ -29,6 +31,9 @@ export const useActivityFeed = (
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(
     null,
   );
+  const [categoryFilterMode, setCategoryFilterMode] =
+    useState<FilterMode>('include');
+  const [tagFilterMode, setTagFilterMode] = useState<FilterMode>('include');
 
   // Merging the two collections clones every row and sorts the result, and
   // that answer only changes when the rows do. Keeping it out of the filter
@@ -53,8 +58,8 @@ export const useActivityFeed = (
     );
     const matches = (row: Expense) =>
       matchesKind(row, kind) &&
-      matchesTag(row, selectedTagId) &&
-      matchesCategory(row, selectedCategoryId) &&
+      matchesTag(row, selectedTagId, tagFilterMode) &&
+      matchesCategory(row, selectedCategoryId, categoryFilterMode) &&
       matchesSearch(row, normalizedSearch);
     const filteredRows = periodRows.filter(matches);
 
@@ -68,6 +73,7 @@ export const useActivityFeed = (
     };
   }, [
     allRows,
+    categoryFilterMode,
     kind,
     now,
     period,
@@ -75,6 +81,7 @@ export const useActivityFeed = (
     selectedCategoryId,
     selectedMonth,
     selectedTagId,
+    tagFilterMode,
   ]);
 
   const showAllActivity = () => {
@@ -83,6 +90,8 @@ export const useActivityFeed = (
     setKind('all');
     setSelectedCategoryId(null);
     setSelectedTagId(null);
+    setCategoryFilterMode('include');
+    setTagFilterMode('include');
   };
 
   return {
@@ -110,6 +119,10 @@ export const useActivityFeed = (
     setSelectedTagId,
     selectedCategoryId,
     setSelectedCategoryId,
+    categoryFilterMode,
+    setCategoryFilterMode,
+    tagFilterMode,
+    setTagFilterMode,
     showAllActivity,
   };
 };
@@ -188,26 +201,49 @@ const matchesKind = (row: Expense, kind: ActivityKind): boolean => {
   return row.type === kind;
 };
 
-const matchesTag = (row: Expense, selectedTagId: string | null): boolean => {
-  if (!selectedTagId) {
+const matchesTag = (
+  row: Expense,
+  selectedTagId: string | null,
+  mode: FilterMode,
+): boolean => {
+  if (null === selectedTagId || '' === selectedTagId) {
     return true;
   }
 
-  return expenseHasTag(row, selectedTagId);
+  return applyMode(expenseHasTag(row, selectedTagId), mode);
 };
 
 const matchesCategory = (
   row: Expense,
   selectedCategoryId: string | null,
+  mode: FilterMode,
 ): boolean => {
-  if (!selectedCategoryId) {
+  if (null === selectedCategoryId || '' === selectedCategoryId) {
     return true;
   }
-  if (selectedCategoryId === UNCATEGORIZED_VALUE) {
-    return !row.category_id;
-  }
 
-  return row.category_id === selectedCategoryId;
+  return applyMode(isInCategory(row, selectedCategoryId), mode);
+};
+
+const isInCategory = (row: Expense, categoryId: string): boolean => {
+  if (UNCATEGORIZED_VALUE === categoryId) {
+    return (
+      null === row.category_id ||
+      undefined === row.category_id ||
+      '' === row.category_id
+    );
+  } else {
+    return row.category_id === categoryId;
+  }
+};
+
+// Leave out keeps exactly the rows the picked value would have hidden.
+const applyMode = (isPicked: boolean, mode: FilterMode): boolean => {
+  if ('exclude' === mode) {
+    return false === isPicked;
+  } else {
+    return isPicked;
+  }
 };
 
 const matchesSearch = (row: Expense, search: string): boolean => {
