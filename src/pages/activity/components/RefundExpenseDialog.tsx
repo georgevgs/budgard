@@ -71,6 +71,7 @@ export const RefundExpenseDialog = ({
           <div className="space-y-1.5">
             <Label className="text-sm">{t('expenses.refund.dateLabel')}</Label>
             <DatePickerField
+              className="h-auto min-h-12 whitespace-normal"
               value={refund.date}
               onChange={(next) => {
                 if (next) {
