@@ -1,12 +1,52 @@
 // The four bottom-nav tabs, in dock order. Shared because more than one place
 // needs to know exactly which routes are tabs — chiefly the keep-alive layout
 // that mounts them all and hides the inactive ones.
-const MAIN_TAB_PATHS = ['/today', '/activity', '/plan', '/trends'] as const;
+export const MAIN_TAB_PATHS = [
+  '/today',
+  '/activity',
+  '/plan',
+  '/trends',
+] as const;
 
 export type MainTabPath = (typeof MAIN_TAB_PATHS)[number];
 
 export const isMainTabPath = (path: string): path is MainTabPath =>
   (MAIN_TAB_PATHS as readonly string[]).includes(path);
+
+type LegacyTabRedirect = { from: string; to: MainTabPath };
+
+// Pre-redesign paths. Old push notifications and home-screen shortcuts still
+// point at them, so they keep resolving.
+export const LEGACY_TAB_REDIRECTS: readonly LegacyTabRedirect[] = [
+  { from: '/expenses', to: '/today' },
+  { from: '/income', to: '/activity' },
+  { from: '/analytics', to: '/trends' },
+];
+
+export const LEGAL_PATHS: readonly string[] = [
+  '/privacy',
+  '/terms',
+  '/contact',
+];
+
+// Installed PWAs start at `/`, which the signed-in router sends to Today.
+export const getInitialTabPathOrNull = (
+  pathname: string,
+): MainTabPath | null => {
+  const legacy = LEGACY_TAB_REDIRECTS.find(
+    (redirect) => pathname === redirect.from,
+  );
+
+  if ('/' === pathname) {
+    return '/today';
+  } else if (isMainTabPath(pathname)) {
+    return pathname;
+  } else if (undefined !== legacy) {
+    return legacy.to;
+  } else {
+    return null;
+  }
+};
 
 const TAB_OWNED_ROUTES: Record<string, MainTabPath> = {
   '/recurring': '/plan',

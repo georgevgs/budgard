@@ -36,8 +36,16 @@ The app follows a **client-driven architecture** with:
 ## Routing
 
 The signed-out router is defined in `src/App.tsx`; authenticated route objects,
-guards, lazy-module declarations and the keep-alive tab layout live under
-`src/common/components/routing/`.
+guards and the keep-alive tab layout live under `src/common/components/routing/`.
+Every lazy page is declared once. The signed-in pages are in
+`routing/lazyRouteModules.ts`. The tab module loaders and the first-tab preload
+(`loadInitialTab`) are in `routing/tabLoaders.ts`, and the four public pages are
+in `routing/publicPages.ts`. Those two files are small on purpose: `App.tsx`
+imports only them, because importing `lazyRouteModules.ts` would pull the whole
+signed-in page graph into the entry chunk. The tab paths, the legacy redirects
+and the legal paths are listed once in `src/constants/routes.ts`, and both
+routers read them. The two route tables stay separate for the same reason, the
+signed-out shell must not import the signed-in router.
 
 - All routes are **lazy-loaded**
 - Route protection handled via wrappers:
@@ -367,10 +375,12 @@ src/
   │   ├── api/           # dataService, query helpers, shared-module APIs
   │   ├── components/    # shared modules, each with private hooks/ and utils/
   │   │   ├── bento/     # BentoGrid / BentoTile / TileLabel
+  │   │   ├── common/    # small shared pieces: page header, skeletons, 3D objects
   │   │   ├── charts/  categories/  csvImport/  pro/
   │   │   ├── layout/   # dock and shell controls
+  │   │   ├── onDemandData/  # loading and retry wrapper for lazily loaded data
   │   │   ├── routing/  # routes, guards, tab persistence and shell hooks
-  │   │   └── onboarding/  security/  # shell-owned flows, not routes
+  │   │   └── onboarding/  # shell-owned flow, not a route
   │   ├── contexts/     # Provider / Context pairs
   │   ├── hooks/        # shared hooks, data/ and dataOps/
   │   └── ui/           # vendored shadcn primitives

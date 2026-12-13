@@ -5,6 +5,14 @@ import { useI18nReady } from '@/common/hooks/useI18nReady';
 import { usePwaUpdate } from '@/common/hooks/usePwaUpdate';
 import { useTheme } from '@/common/hooks/useTheme';
 import { lazyWithRetry } from '@/constants/lazyWithRetry';
+import {
+  ContactPage,
+  LandingPage,
+  PrivacyPage,
+  TermsPage,
+} from '@/common/components/routing/publicPages';
+import { loadInitialTab } from '@/common/components/routing/tabLoaders';
+import { LEGAL_PATHS } from '@/constants/routes';
 import { ErrorBoundary } from '@/common/ui/error-boundary';
 import { AppLoadingSkeleton } from '@/common/components/common/AppLoadingSkeleton';
 import { LandingLoading } from '@/pages/landing/components/LandingLoading';
@@ -21,10 +29,6 @@ const AuthenticatedApp = lazyWithRetry(() => loadAuthenticatedApp());
 const AppToaster = lazyWithRetry(
   () => import('@/common/components/common/AppToaster'),
 );
-const LandingPage = lazyWithRetry(() => import('@/pages/landing/LandingPage'));
-const PrivacyPage = lazyWithRetry(() => import('@/pages/legal/PrivacyPage'));
-const TermsPage = lazyWithRetry(() => import('@/pages/legal/TermsPage'));
-const ContactPage = lazyWithRetry(() => import('@/pages/legal/ContactPage'));
 
 export const App = () => {
   usePwaUpdate();
@@ -125,24 +129,5 @@ const renderAuthLoading = (pathname: string) => {
 };
 
 const isLegalPath = (pathname: string): boolean => {
-  return ['/privacy', '/terms', '/contact'].includes(pathname);
-};
-
-const loadInitialTab = (pathname: string): Promise<unknown> => {
-  // Installed PWAs start at `/`; the authenticated router immediately sends
-  // that route to Today, so it is the initial tab too.
-  if (pathname === '/' || pathname === '/today' || pathname === '/expenses') {
-    return import('@/pages/today/TodayView');
-  }
-  if (pathname === '/activity' || pathname === '/income') {
-    return import('@/pages/activity/ActivityView');
-  }
-  if (pathname === '/plan') {
-    return import('@/pages/plan/PlanView');
-  }
-  if (pathname === '/trends' || pathname === '/analytics') {
-    return import('@/pages/analytics/AnalyticsView');
-  }
-
-  return Promise.resolve();
+  return LEGAL_PATHS.includes(pathname);
 };

@@ -19,6 +19,7 @@ import {
   TermsPage,
   TransactionDetailView,
 } from '@/common/components/routing/lazyRouteModules';
+import { LEGACY_TAB_REDIRECTS, MAIN_TAB_PATHS } from '@/constants/routes';
 import { SettingsLoading } from '@/pages/settings/components/SettingsLoading';
 
 export const AppRouteTree = () => {
@@ -62,13 +63,11 @@ const buildRoutes = (): RouteObject[] => [
   {
     element: <PrivateRoute />,
     children: [
-      { path: '/today' },
-      { path: '/activity' },
-      { path: '/plan' },
-      { path: '/trends' },
-      { path: '/expenses', element: <LegacyRedirect to="/today" /> },
-      { path: '/income', element: <LegacyRedirect to="/activity" /> },
-      { path: '/analytics', element: <LegacyRedirect to="/trends" /> },
+      ...MAIN_TAB_PATHS.map((path) => ({ path })),
+      ...LEGACY_TAB_REDIRECTS.map((redirect) => ({
+        path: redirect.from,
+        element: <LegacyRedirect to={redirect.to} />,
+      })),
       {
         path: '/t/:id',
         element: withFallback(
