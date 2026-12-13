@@ -11,12 +11,12 @@ The owner decided that half-width bento tiles are not coming back, so 021 delete
 | Plan | Change | Priority | Effort / risk | Depends on | Status |
 | --- | --- | --- | --- | --- | --- |
 | [020](020-remove-feature-cut-leftovers.md) | Boot deletes the removed PIN lock's hash and five other dead localStorage keys. 10 unused i18n keys, unused params and fields, stale comments and four invariant tests that guard dropped SQL are fixed | P1 | M / low | none | DONE (`71fa9c7`) |
-| [021](021-delete-the-unused-bento-columns.md) | Delete the two-column bento grid, `isWide`, the span CSS and the half-tile boot skeleton that makes Today jump | P2 | S / low | none | DONE (`f9c5270`), CLAUDE.md line left to the owner |
-| [022](022-open-the-repo-front-door.md) | Each lazy route declared once, architecture tree fixed, `.env.example`, README "Run locally" and "Architecture at a glance" | P1 | S / low | owner action below, for Part B | Part A DONE (`5e64554`), Part B waits on `.gitignore` |
+| [021](021-delete-the-unused-bento-columns.md) | Delete the two-column bento grid, `isWide`, the span CSS and the half-tile boot skeleton that makes Today jump | P2 | S / low | none | DONE (`f9c5270`), CLAUDE.md line in `0056063` |
+| [022](022-open-the-repo-front-door.md) | Each lazy route declared once, architecture tree fixed, `.env.example`, README "Run locally" and "Architecture at a glance" | P1 | S / low | owner action below, for Part B | DONE (Part A `5e64554`, Part B `0056063`) |
 | [023](023-split-the-csv-import-dialog-into-steps.md) | CSV import dialog becomes step components, and the drop zone owns its drag state | P2 | M / med | none | DONE (`309ac43`) |
 | [024](024-share-the-offline-write-path.md) | One offline write path for expenses and incomes, a `MutationType` union the compiler holds in lock-step, `withStore` for IndexedDB. Claim and replay unchanged | P2 | M / med | none | DONE (`5f6d78e`) |
 | [025](025-one-receipt-ocr-hook.md) | One `useReceiptOcr()` owns the OCR run, both scan flows own their state, no setters passed in | P2 | M / med | none | DONE (`092b4c1`) |
-| [026](026-compute-spending-pace-once.md) | Today computes pace once, with one threshold for the status chip and the pace insight (today +8 and +5 disagree). `useSpendingInsights` moves into `pages/today` | P1 | S / low | 020 | DONE (`7eab129`), threshold +8 by default |
+| [026](026-compute-spending-pace-once.md) | Today computes pace once, with one threshold for the status chip and the pace insight (today +8 and +5 disagree). `useSpendingInsights` moves into `pages/today` | P1 | S / low | 020 | DONE (`7eab129`), threshold +8 kept |
 | [027](027-one-overlay-state-for-card-actions.md) | Card actions get one overlay state and a shared menu handoff (9 copies). Three render-helper components become components | P2 | M / med | 009, run after 028 | DONE (`59bc3e1`) |
 | [028](028-hooks-return-values.md) | Rules hooks own their state, the split, refund and budget dialogs stop wiping typed input on a refetch | P2 | M / med | none | DONE (`aa3992a`) |
 | [029](029-one-list-of-data-state-keys.md) | One `FIELD_GROUPS` record places every `DataState` field, and the snapshot functions are complete by type | P3 | S / low | 007, 020 | DONE (`5c3a847`) |
@@ -41,12 +41,8 @@ Why the dependencies exist:
 
 ### Owner actions (no plan may change these)
 
-- Add `!.env.example` to `.gitignore`. `.gitignore:18` (`.env*`) ignores it today, so 022's README and `.env.example` steps wait on this. `.gitignore` has uncommitted owner edits.
-- After 021: if `CLAUDE.md` still had uncommitted edits when 021 ran, change its "two columns, one full-span slab, half tiles below" line yourself, then run `npm run sync:agents`.
-- After 022: `CLAUDE.md` says "Routes are lazy-loaded in `src/App.tsx`". After 022 every lazy page is declared in `routing/lazyRouteModules.ts`, so update that line too.
 - Decide: rename `package.json` "name" from `expense-tracker` to `budgard`. `bun.lock` line 6 repeats the name, so the change also touches the lockfile.
 - Decide: keep `advisor-plans/` tracked in git, or ignore it. 15 files are tracked today.
-- Decide on 026's threshold: the plan defaults to "ahead" above +8 points, today's status-chip rule. +5 is the insight's rule today. Both come from the same 2026-08-07 commit, and no doc or test chooses between them.
 
 ### New finding (not planned)
 
