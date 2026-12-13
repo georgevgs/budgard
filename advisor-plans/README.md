@@ -10,18 +10,18 @@ The owner decided that half-width bento tiles are not coming back, so 021 delete
 
 | Plan | Change | Priority | Effort / risk | Depends on | Status |
 | --- | --- | --- | --- | --- | --- |
-| [020](020-remove-feature-cut-leftovers.md) | Boot deletes the removed PIN lock's hash and five other dead localStorage keys. 10 unused i18n keys, unused params and fields, stale comments and four invariant tests that guard dropped SQL are fixed | P1 | M / low | none | Planned |
-| [021](021-delete-the-unused-bento-columns.md) | Delete the two-column bento grid, `isWide`, the span CSS and the half-tile boot skeleton that makes Today jump | P2 | S / low | none | Planned |
-| [022](022-open-the-repo-front-door.md) | Each lazy route declared once, architecture tree fixed, `.env.example`, README "Run locally" and "Architecture at a glance" | P1 | S / low | owner action below, for Part B | Planned |
-| [023](023-split-the-csv-import-dialog-into-steps.md) | CSV import dialog becomes step components, and the drop zone owns its drag state | P2 | M / med | none | Planned |
-| [024](024-share-the-offline-write-path.md) | One offline write path for expenses and incomes, a `MutationType` union the compiler holds in lock-step, `withStore` for IndexedDB. Claim and replay unchanged | P2 | M / med | none | Planned |
-| [025](025-one-receipt-ocr-hook.md) | One `useReceiptOcr()` owns the OCR run, both scan flows own their state, no setters passed in | P2 | M / med | none | Planned |
-| [026](026-compute-spending-pace-once.md) | Today computes pace once, with one threshold for the status chip and the pace insight (today +8 and +5 disagree). `useSpendingInsights` moves into `pages/today` | P1 | S / low | 020 | Planned |
-| [027](027-one-overlay-state-for-card-actions.md) | Card actions get one overlay state and a shared menu handoff (9 copies). Three render-helper components become components | P2 | M / med | 009, run after 028 | Planned |
-| [028](028-hooks-return-values.md) | Rules hooks own their state, the split, refund and budget dialogs stop wiping typed input on a refetch | P2 | M / med | none | Planned |
-| [029](029-one-list-of-data-state-keys.md) | One `FIELD_GROUPS` record places every `DataState` field, and the snapshot functions are complete by type | P3 | S / low | 007, 020 | Planned |
-| [030](030-share-the-edge-auth-guard-and-name-amount-ceilings.md) | Shared Edge `authenticateCaller` for three functions, named amount ceilings in place of seven literals | P3 | S / low | 028 | Planned |
-| [031](031-remove-history-comments.md) | Remove about 70 "used to / no longer" comments, keeping the current reason where one exists | P3 | S / low | 020-030 | Planned |
+| [020](020-remove-feature-cut-leftovers.md) | Boot deletes the removed PIN lock's hash and five other dead localStorage keys. 10 unused i18n keys, unused params and fields, stale comments and four invariant tests that guard dropped SQL are fixed | P1 | M / low | none | DONE (`71fa9c7`) |
+| [021](021-delete-the-unused-bento-columns.md) | Delete the two-column bento grid, `isWide`, the span CSS and the half-tile boot skeleton that makes Today jump | P2 | S / low | none | DONE (`f9c5270`), CLAUDE.md line left to the owner |
+| [022](022-open-the-repo-front-door.md) | Each lazy route declared once, architecture tree fixed, `.env.example`, README "Run locally" and "Architecture at a glance" | P1 | S / low | owner action below, for Part B | Part A DONE (`5e64554`), Part B waits on `.gitignore` |
+| [023](023-split-the-csv-import-dialog-into-steps.md) | CSV import dialog becomes step components, and the drop zone owns its drag state | P2 | M / med | none | DONE (`309ac43`) |
+| [024](024-share-the-offline-write-path.md) | One offline write path for expenses and incomes, a `MutationType` union the compiler holds in lock-step, `withStore` for IndexedDB. Claim and replay unchanged | P2 | M / med | none | DONE (`5f6d78e`) |
+| [025](025-one-receipt-ocr-hook.md) | One `useReceiptOcr()` owns the OCR run, both scan flows own their state, no setters passed in | P2 | M / med | none | DONE (`092b4c1`) |
+| [026](026-compute-spending-pace-once.md) | Today computes pace once, with one threshold for the status chip and the pace insight (today +8 and +5 disagree). `useSpendingInsights` moves into `pages/today` | P1 | S / low | 020 | DONE (`7eab129`), threshold +8 by default |
+| [027](027-one-overlay-state-for-card-actions.md) | Card actions get one overlay state and a shared menu handoff (9 copies). Three render-helper components become components | P2 | M / med | 009, run after 028 | DONE (`59bc3e1`) |
+| [028](028-hooks-return-values.md) | Rules hooks own their state, the split, refund and budget dialogs stop wiping typed input on a refetch | P2 | M / med | none | DONE (`aa3992a`) |
+| [029](029-one-list-of-data-state-keys.md) | One `FIELD_GROUPS` record places every `DataState` field, and the snapshot functions are complete by type | P3 | S / low | 007, 020 | DONE (`5c3a847`) |
+| [030](030-share-the-edge-auth-guard-and-name-amount-ceilings.md) | Shared Edge `authenticateCaller` for three functions, named amount ceilings in place of seven literals | P3 | S / low | 028 | DONE (`4096103`), ceilings only, Edge helper dropped (see rejected) |
+| [031](031-remove-history-comments.md) | Remove about 70 "used to / no longer" comments, keeping the current reason where one exists | P3 | S / low | 020-030 | DONE (`11edc41`), the comment inside the boot-guard script stays because it is hashed into the CSP |
 
 ### Order
 
@@ -44,7 +44,7 @@ Why the dependencies exist:
 - Add `!.env.example` to `.gitignore`. `.gitignore:18` (`.env*`) ignores it today, so 022's README and `.env.example` steps wait on this. `.gitignore` has uncommitted owner edits.
 - After 021: if `CLAUDE.md` still had uncommitted edits when 021 ran, change its "two columns, one full-span slab, half tiles below" line yourself, then run `npm run sync:agents`.
 - After 022: `CLAUDE.md` says "Routes are lazy-loaded in `src/App.tsx`". After 022 every lazy page is declared in `routing/lazyRouteModules.ts`, so update that line too.
-- After 030: deploy by hand with `supabase functions deploy delete-account stripe-checkout stripe-portal`.
+- After 010: deploy by hand with `supabase functions deploy send-push-notifications`. Netlify ships only the frontend.
 - Decide: rename `package.json` "name" from `expense-tracker` to `budgard`. `bun.lock` line 6 repeats the name, so the change also touches the lockfile.
 - Decide: keep `advisor-plans/` tracked in git, or ignore it. 15 files are tracked today.
 - Decide on 026's threshold: the plan defaults to "ahead" above +8 points, today's status-chip rule. +5 is the insight's rule today. Both come from the same 2026-08-07 commit, and no doc or test chooses between them.
@@ -54,6 +54,12 @@ Why the dependencies exist:
 | Finding | User impact and next change | Effort / risk | Evidence |
 | --- | --- | --- | --- |
 | An expense deleted offline keeps its receipt image in storage | The online delete removes the receipt file after the row goes. The offline path queues only the row delete, replay calls `deleteExpense`, and no trigger cleans `storage.objects`. The image stays until account deletion. Queue the receipt path with the delete, or delete server-side by trigger. It touches 024's files, so do it after 024 | S–M / low | [offline delete](../src/common/hooks/dataOps/useExpenseOps.ts#L320), [online delete](../src/common/hooks/dataOps/useExpenseOps.ts#L334), [replay](../src/common/hooks/useOfflineSync.ts#L166) |
+
+Found while executing (2026-12-13):
+
+| Finding | User impact and next change | Effort / risk | Evidence |
+| --- | --- | --- | --- |
+| The date field cuts long Greek dates at 28px | `screens-large-text.spec.ts` fails at 28px for `expense-form`, `income-form` and `transaction-edit` in all four looks, on `f94ebfc` before any of these plans and after them. The spec reports `"13 Δεκεμβρίου 2026"` as cut text, so it depends on the date: Greek December is one of the longest month names. Let the date button wrap (`h-auto min-h-* whitespace-normal`, the CLAUDE.md large-text rule for a Button whose label can grow) and pin it with a fixed long date in the spec | S / low | `e2e/screens-large-text.spec.ts`, failing at 28px on 2026-12-13 |
 
 ### Considered and rejected (2026-12-12)
 
@@ -66,6 +72,7 @@ Why the dependencies exist:
 - A typed Supabase client: L effort, worth a spike only.
 - Renaming `src/constants/forecast.ts` (020): it is still live, with five importers including Today's guidance.
 - Rewording "financial space" in SQL and in `useOfflineSync.ts`: the RLS predicate keeps its documented name, and 024 owns the offline file.
+- The shared Edge auth helper (030, first half): every shape that shares the guard needs either an early return the house rules ban (house-lint flags a mid-function null guard too) or re-indented handler bodies, which makes every old line of the payment and account-deletion handlers count as new. Nine duplicated lines are cheaper. 030 kept the new handler tests that pin both session checks.
 - Folding `useAmountPad`'s `MAX_CENTS` into 030's named ceilings: it is the same ceiling in cents, and the house rules want a flat literal there.
 
 Not audited this round: runtime behaviour on a device, SQL suites against a fresh database, and the Swift brand renderer. None of the plans has been executed. The agents that wrote them ran reads and greps only, so every test and type snippet in them is unrun until an executor runs it.
@@ -76,10 +83,10 @@ The [simplification roadmap](simplification-roadmap.md) records the 2026-11-24 s
 
 | Plan | Change | Priority | Effort / risk | Status |
 | --- | --- | --- | --- | --- |
-| [006](006-align-style-checks.md) | Align style guidance and CI checks | P1 | Small / low | Planned |
-| [007](007-make-history-readiness-explicit.md) | Give transaction history one readiness status | P1 | Medium / medium | Planned |
-| [009](009-own-the-receipt-preview-lifetime.md) | Give each receipt preview one URL lifetime | P1 | Small / low | Planned |
-| [010](010-read-push-settings-once.md) | Reuse the push batch's notification settings | P2 | Small / medium | Planned |
+| [006](006-align-style-checks.md) | Align style guidance and CI checks | P1 | Small / low | DONE (`7bc5772`) |
+| [007](007-make-history-readiness-explicit.md) | Give transaction history one readiness status | P1 | Medium / medium | DONE (`1684761`) |
+| [009](009-own-the-receipt-preview-lifetime.md) | Give each receipt preview one URL lifetime | P1 | Small / low | DONE (`ad84998`) |
+| [010](010-read-push-settings-once.md) | Reuse the push batch's notification settings | P2 | Small / medium | DONE (`74ec40e`), deploy `send-push-notifications` by hand |
 
 ## Security plans (2026-12-06 audit of `a7c0d91`)
 
