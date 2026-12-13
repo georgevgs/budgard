@@ -76,17 +76,17 @@ export default tseslint.config(
         {
           selector: 'ConditionalExpression',
           message:
-            'No ternaries — use an if/else block, or a helper that returns early.',
+            'No ternaries — use an explicit if/else block, or a helper that returns a value from complete branches.',
         },
         {
-          // Children position, `&&` only. `disabled={isSubmitting || !isValid}`
-          // is a boolean prop and `{name || '-'}` is a fallback value; both
-          // read fine. `{cond && <Thing />}` is the one that hides a branch
-          // inside the markup.
+          // Children position, `&&` only. A boolean prop such as
+          // `disabled={true === isSubmitting || false === isValid}` reads fine.
+          // `{cond && <Thing />}` is the one that hides a branch inside the
+          // markup.
           selector:
             ":matches(JSXElement, JSXFragment) > JSXExpressionContainer > LogicalExpression[operator='&&']",
           message:
-            'No && in JSX — use a helper render function with an if return.',
+            'No && in JSX — use a component that takes an isVisible boolean and renders its content or returns null.',
         },
       ],
     },
