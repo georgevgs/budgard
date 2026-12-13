@@ -9,7 +9,6 @@ import type { Expense } from '@/types/Expense';
 
 type UseRefundDialogArgs = {
   expense: Expense;
-  open: boolean;
   onOpenChange: (open: boolean) => void;
 };
 
@@ -24,7 +23,6 @@ type UseRefundDialogArgs = {
  */
 export const useRefundDialog = ({
   expense,
-  open,
   onOpenChange,
 }: UseRefundDialogArgs) => {
   const { t } = useTranslation();
@@ -35,19 +33,8 @@ export const useRefundDialog = ({
   const refundable = roundMoney(expense.amount - alreadyRefunded);
 
   const [amount, setAmount] = useState(() => amountToInput(refundable));
-  const [date, setDate] = useState<Date>(new Date());
+  const [date, setDate] = useState<Date>(() => new Date());
   const [isSaving, setIsSaving] = useState(false);
-
-  const [prevInputs, setPrevInputs] = useState({ open, expense });
-  const inputsChanged =
-    prevInputs.open !== open || prevInputs.expense !== expense;
-  if (inputsChanged) {
-    setPrevInputs({ open, expense });
-    if (open) {
-      setAmount(amountToInput(refundable));
-      setDate(new Date());
-    }
-  }
 
   const parsed = parseCurrencyInput(amount);
 

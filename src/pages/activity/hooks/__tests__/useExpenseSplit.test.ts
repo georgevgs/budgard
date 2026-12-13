@@ -1,10 +1,16 @@
-import { describe, it, expect } from 'vitest';
+import { act, renderHook } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
 import {
   buildBalancedParts,
   isSettled,
+  useExpenseSplit,
 } from '@/pages/activity/hooks/useExpenseSplit';
 import { sumAmounts } from '@/constants/money';
 import type { Expense } from '@/types/Expense';
+
+vi.mock('@/common/hooks/dataOps/useExpenseOps', () => ({
+  useExpenseOps: () => ({ handleExpenseSplit: vi.fn() }),
+}));
 
 const expense = (amount: number): Expense =>
   ({ id: 'e1', amount, date: '2026-08-01', description: 'Dinner' }) as Expense;
@@ -84,5 +90,44 @@ describe('buildBalancedParts', () => {
       const rows = buildBalancedParts(expense(total), amounts.map(part));
       expect(sumAmounts(rows.map((row) => row.amount))).toBe(total);
     }
+  });
+});
+
+describe('useExpenseSplit hook', () => {
+  const renderSplit = () =>
+    renderHook(
+      (props: { expense: Expense }) => useExpenseSplit(props.expense, vi.fn()),
+      { initialProps: { expense: expense(30) } },
+    );
+
+  it('keeps what the user typed when the expense arrives as a new object', () => {
+    const { result, rerender } = renderSplit();
+
+    act(() => result.current.updatePart(0, { amount: '10,00' }));
+    rerender({ expense: { ...expense(30) } });
+
+    expect(result.current.parts[0].amount).toBe('10,00');
+  });
+
+  it('starts with two empty parts, the first carrying the category', () => {
+    const { result } = renderHook(() =>
+      useExpenseSplit({ ...expense(30), category_id: 'cat-1' }, vi.fn()),
+    );
+
+    expect(result.current.parts).toEqual([
+      { amount: '', category_id: 'cat-1' },
+      { amount: '', category_id: 'none' },
+    ]);
+  });
+
+  it('adds and removes parts after a rerender with an equal expense', () => {
+    const { result, rerender } = renderSplit();
+
+    rerender({ expense: { ...expense(30) } });
+    act(() => result.current.addPart());
+    expect(result.current.parts).toHaveLength(3);
+
+    act(() => result.current.removePart(2));
+    expect(result.current.parts).toHaveLength(2);
   });
 });

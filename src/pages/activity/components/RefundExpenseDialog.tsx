@@ -35,7 +35,7 @@ export const RefundExpenseDialog = ({
   const { t } = useTranslation();
   const { defaultCurrency } = useDataConfig();
   const dateLocale = useDateLocale();
-  const refund = useRefundDialog({ expense, open, onOpenChange });
+  const refund = useRefundDialog({ expense, onOpenChange });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

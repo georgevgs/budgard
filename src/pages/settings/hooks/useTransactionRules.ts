@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '@/common/contexts/AuthContext';
 import { transactionRuleService } from '@/common/api/transactionRuleService';
+import { removeOptimistic } from '@/common/hooks/dataOps/helpers';
 import type { TransactionRule } from '@/types/TransactionRule';
 
 export const useTransactionRules = () => {
@@ -17,68 +18,58 @@ export const useTransactionRules = () => {
       .getRules(userId, controller.signal)
       .then((rules) => {
         if (!controller.signal.aborted) {
-          setState({
-            ownerId: userId,
-            rules,
-            isLoading: false,
-            hasError: false,
-          });
+          setState({ ownerId: userId, status: 'ready', rules });
         }
       })
       .catch(() => {
         if (!controller.signal.aborted) {
-          setState({
-            ownerId: userId,
-            rules: [],
-            isLoading: false,
-            hasError: true,
-          });
+          setState({ ownerId: userId, status: 'error', rules: [] });
         }
       });
 
     return () => controller.abort();
   }, [userId, revision]);
 
-  const setRules = useCallback(
-    (
-      update:
-        TransactionRule[] | ((current: TransactionRule[]) => TransactionRule[]),
-    ) => {
-      setState((current) => {
-        if (current.ownerId !== userId) {
-          return current;
-        }
-        let rules: TransactionRule[];
-        if (typeof update === 'function') {
-          rules = update(current.rules);
-        } else {
-          rules = update;
-        }
+  const updateRules = (update: RulesUpdate) => {
+    setState((current) => {
+      if (current.ownerId === userId) {
+        return { ...current, rules: resolveRules(update, current.rules) };
+      } else {
+        return current;
+      }
+    });
+  };
 
-        return { ...current, rules };
-      });
-    },
-    [userId],
-  );
+  const removeRule = (ruleId: string): (() => void) =>
+    removeOptimistic(updateRules, ruleId);
 
   const retry = () => {
     setState(initialState(userId));
     setRevision((current) => current + 1);
   };
 
-  return { ...state, setRules, retry };
+  return { ...state, removeRule, retry };
 };
+
+type RulesUpdate =
+  TransactionRule[] | ((current: TransactionRule[]) => TransactionRule[]);
 
 type RulesState = {
   ownerId: string;
+  status: 'loading' | 'ready' | 'error';
   rules: TransactionRule[];
-  isLoading: boolean;
-  hasError: boolean;
 };
 
 const initialState = (ownerId: string): RulesState => ({
   ownerId,
+  status: 'loading',
   rules: [],
-  isLoading: true,
-  hasError: false,
 });
+
+const resolveRules = (update: RulesUpdate, rules: TransactionRule[]) => {
+  if ('function' === typeof update) {
+    return update(rules);
+  } else {
+    return update;
+  }
+};

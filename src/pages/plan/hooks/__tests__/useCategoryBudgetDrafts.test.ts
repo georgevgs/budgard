@@ -238,3 +238,54 @@ describe('saving', () => {
     expect(r.current.drafts.c1).toContain('100');
   });
 });
+
+describe('while the sheet is open', () => {
+  const renderOpen = (isOpen: boolean) =>
+    renderHook(
+      (props: { isOpen: boolean }) =>
+        useCategoryBudgetDrafts(props.isOpen, onClose),
+      { initialProps: { isOpen } },
+    );
+
+  it('keeps a typed draft when the data arrives as new equal arrays', () => {
+    data.categoryBudgets = [budget('c1', 150)];
+    const { result, rerender } = renderOpen(true);
+
+    act(() => result.current.updateDraft('c1', '200'));
+    data.categoryBudgets = [...data.categoryBudgets];
+    data.expenseCategories = [...data.expenseCategories];
+    rerender({ isOpen: true });
+
+    expect(result.current.drafts.c1).toContain('200');
+  });
+
+  it('re-seeds from the saved caps each time it opens', () => {
+    data.categoryBudgets = [budget('c1', 150)];
+    const { result, rerender } = renderOpen(false);
+
+    rerender({ isOpen: true });
+    expect(result.current.drafts.c1).toContain('150');
+
+    act(() => result.current.updateDraft('c1', '999'));
+    rerender({ isOpen: false });
+    rerender({ isOpen: true });
+
+    expect(result.current.drafts.c1).toContain('150');
+    expect(result.current.drafts.c1).not.toContain('999');
+  });
+
+  it('does not delete a cap that appeared for a category mid-edit', async () => {
+    const { result, rerender } = renderOpen(true);
+
+    data.expenseCategories = [...data.expenseCategories, cat('c3', 'Mango')];
+    data.categoryBudgets = [budget('c3', 90)];
+    rerender({ isOpen: true });
+    act(() => result.current.updateDraft('c1', '100'));
+    await act(async () => {
+      await result.current.handleSave();
+    });
+
+    expect(ops.handleCategoryBudgetUpsert).toHaveBeenCalledWith('c1', 100);
+    expect(ops.handleCategoryBudgetDelete).not.toHaveBeenCalled();
+  });
+});

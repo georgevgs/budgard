@@ -46,7 +46,7 @@ export const SplitExpenseDialog = ({
   const { t } = useTranslation();
   const { defaultCurrency } = useDataConfig();
   const { expenseCategories } = useCategoriesData();
-  const split = useExpenseSplit(expense, open, () => onOpenChange(false));
+  const split = useExpenseSplit(expense, () => onOpenChange(false));
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

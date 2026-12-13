@@ -3,16 +3,11 @@ import { useDataConfig } from '@/common/contexts/DataContext';
 import { useAuth } from '@/common/contexts/AuthContext';
 import { transactionRuleService } from '@/common/api/transactionRuleService';
 import { useMutationRunner } from '@/common/hooks/dataOps/useMutationRunner';
-import { removeOptimistic } from '@/common/hooks/dataOps/helpers';
 import { haptics } from '@/constants/haptics';
-import type { TransactionRule } from '@/types/TransactionRule';
 
-type TransactionRuleSetter = (
-  update:
-    TransactionRule[] | ((current: TransactionRule[]) => TransactionRule[]),
-) => void;
-
-export const useTransactionRuleOps = (setRules: TransactionRuleSetter) => {
+export const useTransactionRuleOps = (
+  removeRule: (ruleId: string) => () => void,
+) => {
   const { t } = useTranslation();
   const { isInitialized } = useDataConfig();
   const { userId } = useAuth();
@@ -25,7 +20,7 @@ export const useTransactionRuleOps = (setRules: TransactionRuleSetter) => {
       errorMessage: t('settings.rules.deleteFailed'),
       successMessage: t('settings.rules.deleted'),
       onStart: () => haptics.warning(),
-      optimistic: () => removeOptimistic(setRules, ruleId),
+      optimistic: () => removeRule(ruleId),
       perform: () => transactionRuleService.deleteRule(ruleId, userId),
     });
 

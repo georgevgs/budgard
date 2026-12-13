@@ -36,31 +36,17 @@ export const useCategoryBudgetDrafts = (
     useBudgetOps();
   const { toast } = useToast();
 
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  // A hook that mounts already open must still seed, an empty draft against an
+  // existing cap reads as cleared and deletes it.
+  const [drafts, setDrafts] = useState<Record<string, string>>(() =>
+    seedDrafts(isOpen, expenseCategories, categoryBudgets, defaultCurrency),
+  );
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Reset drafts whenever the dialog opens or the underlying caps change
-  // (e.g. another tab updated them).
-  //
-  // Starts as null rather than as the current inputs, so a hook that mounts
-  // ALREADY open still seeds. Today the manager is always mounted and starts
-  // closed, so the false→true transition does the seeding — but a later switch
-  // to `{isOpen && <Manager/>}` would otherwise leave every draft empty, and an
-  // empty draft against an existing cap reads as "cleared" and deletes it.
-  type Inputs = {
-    isOpen: boolean;
-    expenseCategories: Category[];
-    categoryBudgets: CategoryBudget[];
-  };
-  const [prevInputs, setPrevInputs] = useState<Inputs | null>(null);
-  const inputsChanged =
-    prevInputs === null ||
-    prevInputs.isOpen !== isOpen ||
-    prevInputs.expenseCategories !== expenseCategories ||
-    prevInputs.categoryBudgets !== categoryBudgets;
-  if (inputsChanged) {
-    setPrevInputs({ isOpen, expenseCategories, categoryBudgets });
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (wasOpen !== isOpen) {
+    setWasOpen(isOpen);
     if (isOpen) {
       setDrafts(
         buildInitialDrafts(expenseCategories, categoryBudgets, defaultCurrency),
@@ -171,6 +157,19 @@ const buildInitialDrafts = (
   return map;
 };
 
+const seedDrafts = (
+  isOpen: boolean,
+  categories: Category[],
+  budgets: CategoryBudget[],
+  currency: string,
+): Record<string, string> => {
+  if (isOpen) {
+    return buildInitialDrafts(categories, budgets, currency);
+  } else {
+    return {};
+  }
+};
+
 const computeTotals = (
   categories: Category[],
   drafts: Record<string, string>,
@@ -203,7 +202,11 @@ const computeDiff = (
   const deletes: string[] = [];
   const invalidNames: string[] = [];
 
-  for (const cat of categories) {
+  const draftedCategories = categories.filter(
+    (cat) => undefined !== drafts[cat.id],
+  );
+
+  for (const cat of draftedCategories) {
     const raw = drafts[cat.id] ?? '';
     const existing = byCategoryId.get(cat.id);
 

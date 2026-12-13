@@ -27,7 +27,6 @@ export type UseExpenseSplitReturn = {
 // rather than in the dialog so the dialog is only the shape of the form.
 export const useExpenseSplit = (
   expense: Expense,
-  open: boolean,
   onDone: () => void,
 ): UseExpenseSplitReturn => {
   const { handleExpenseSplit } = useExpenseOps();
@@ -35,19 +34,6 @@ export const useExpenseSplit = (
     buildInitialParts(expense),
   );
   const [isSaving, setIsSaving] = useState(false);
-
-  // Reopening the dialog — or opening it on a different expense — starts over.
-  // Recorded during render rather than in an effect so the first frame after
-  // the change already shows the reset rows instead of the previous split.
-  const [prevInputs, setPrevInputs] = useState({ open, expense });
-  const inputsChanged =
-    prevInputs.open !== open || prevInputs.expense !== expense;
-  if (inputsChanged) {
-    setPrevInputs({ open, expense });
-    if (open) {
-      setParts(buildInitialParts(expense));
-    }
-  }
 
   const remaining = roundMoney(expense.amount - sumParts(parts));
   const arePartsValid = parts.every(

@@ -14,7 +14,7 @@ import type { TranslateFunction } from '@/constants/translate';
 export const TransactionRulesSection = () => {
   const { t } = useTranslation();
   const rules = useTransactionRules();
-  const { deleteRule } = useTransactionRuleOps(rules.setRules);
+  const { deleteRule } = useTransactionRuleOps(rules.removeRule);
   const [selection, setSelection] = useState<{
     ownerId: string;
     rule: TransactionRule;
@@ -75,10 +75,10 @@ const renderRules = (
   onDelete: (rule: TransactionRule) => void,
   t: TranslateFunction,
 ) => {
-  if (state.isLoading) {
+  if ('loading' === state.status) {
     return <Skeleton className="h-16 w-full" />;
   }
-  if (state.hasError) {
+  if ('error' === state.status) {
     return (
       <div className="space-y-3" role="alert">
         <p className="text-sm text-destructive-ink">
