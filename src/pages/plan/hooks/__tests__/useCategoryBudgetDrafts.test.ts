@@ -210,6 +210,29 @@ describe('saving', () => {
     expect(ops.handleCategoryBudgetUpsert).not.toHaveBeenCalled();
   });
 
+  it('saves a cap of exactly 10 million and rejects one over', async () => {
+    const drafts = render();
+
+    act(() => drafts.current.updateDraft('c1', '10000000'));
+    await act(async () => {
+      await drafts.current.handleSave();
+    });
+
+    expect(ops.handleCategoryBudgetUpsert).toHaveBeenCalledWith('c1', 10000000);
+    expect(drafts.current.error).toBeNull();
+
+    ops.handleCategoryBudgetUpsert.mockClear();
+    act(() => drafts.current.updateDraft('c1', '10000001'));
+    await act(async () => {
+      await drafts.current.handleSave();
+    });
+
+    expect(ops.handleCategoryBudgetUpsert).not.toHaveBeenCalled();
+    expect(drafts.current.error).toBe(
+      'budget.categoryBudgets.invalidAmountFor',
+    );
+  });
+
   it('clears the error as soon as the amount is edited', async () => {
     const r = render();
 

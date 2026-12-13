@@ -5,6 +5,7 @@ import {
   formatCurrencyInput,
   parseCurrencyInput,
 } from '@/constants/utils';
+import { MAX_BUDGET_AMOUNT } from '@/constants/validations';
 import {
   useCategoriesData,
   useCategoryBudgetsData,
@@ -218,7 +219,11 @@ const computeDiff = (
     }
 
     const amount = parseCurrencyInput(raw);
-    if (!Number.isFinite(amount) || amount <= 0 || amount > 10000000) {
+    if (
+      false === Number.isFinite(amount) ||
+      0 >= amount ||
+      MAX_BUDGET_AMOUNT < amount
+    ) {
       invalidNames.push(cat.name);
       continue;
     }

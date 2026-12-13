@@ -1,3 +1,4 @@
+import { MAX_TRANSACTION_AMOUNT } from '@/constants/validations';
 import type { Category } from '@/types/Category';
 import {
   BUDGARD_CSV_TYPE_COLUMN,
@@ -218,8 +219,6 @@ const processRow = (options: RowOptions): RowOutcome => {
   }
 };
 
-const MAX_AMOUNT = 1_000_000;
-
 const processTransaction = (
   options: RowOptions,
   date: string,
@@ -266,7 +265,7 @@ const processTransaction = (
           rawValue: rawAmount,
         },
       };
-    } else if (MAX_AMOUNT < amount) {
+    } else if (MAX_TRANSACTION_AMOUNT < amount) {
       return {
         kind: 'error',
         error: {

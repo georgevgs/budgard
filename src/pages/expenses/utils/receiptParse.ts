@@ -6,6 +6,7 @@
 // don't — sharing them would couple two unrelated formats.
 
 import { roundMoney } from '@/constants/money';
+import { MAX_TRANSACTION_AMOUNT } from '@/constants/validations';
 
 export type ParsedReceipt = {
   amount: number | null;
@@ -42,8 +43,6 @@ const AMOUNT_EXCLUSIONS = /ΦΠΑ|VAT|TAX|SUBTOTAL|ΜΕΡΙΚΟ/;
 // Money tokens must have exactly two decimals — bare integers on a receipt
 // (quantities, ΑΦΜ digits, zip codes) are never safe to read as an amount.
 const MONEY_TOKEN = /\d{1,3}(?:[.,]\d{3})+[.,]\d{2}|\d+[.,]\d{2}/g;
-
-const MAX_AMOUNT = 1000000;
 
 const extractAmount = (lines: string[]): number | null => {
   for (const tier of AMOUNT_KEYWORD_TIERS) {
@@ -108,7 +107,7 @@ const parseMoneyToken = (token: string): number | null => {
 
   const value = parseFloat(cleaned);
 
-  if (Number.isNaN(value) || value <= 0 || value > MAX_AMOUNT) {
+  if (Number.isNaN(value) || 0 >= value || MAX_TRANSACTION_AMOUNT < value) {
     return null;
   }
 

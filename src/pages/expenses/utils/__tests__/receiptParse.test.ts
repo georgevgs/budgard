@@ -83,6 +83,11 @@ describe('parseReceiptText', () => {
       expect(result.amount).toBe(1234.56);
     });
 
+    it('accepts exactly the cap and rejects one cent over', () => {
+      expect(parseReceiptText('TOTAL 1000000.00').amount).toBe(1000000);
+      expect(parseReceiptText('TOTAL 1000000.01').amount).toBeNull();
+    });
+
     it('rejects amounts above the schema cap', () => {
       const result = parseReceiptText('TOTAL 2000000.00');
 

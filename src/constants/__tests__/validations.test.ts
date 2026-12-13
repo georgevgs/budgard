@@ -1,10 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import {
+  MAX_BUDGET_AMOUNT,
+  MAX_TRANSACTION_AMOUNT,
   RECEIPT_ALLOWED_TYPES,
   RECEIPT_MAX_FILE_SIZE,
   emailSchema,
 } from '@/constants/validations';
 import { budgetSchema } from '@/pages/plan/validations';
+import { incomeSchema } from '@/pages/income/validations';
+import english from '@/locales/en/translation.json';
+import greek from '@/locales/el/translation.json';
 import { categorySchema } from '@/common/components/categories/validations';
 import { expenseSchema } from '@/pages/expenses/validations';
 import { recurringExpenseSchema } from '@/pages/recurring/validations';
@@ -276,5 +281,71 @@ describe('receipt constants', () => {
 
   it('has 10MB max file size', () => {
     expect(RECEIPT_MAX_FILE_SIZE).toBe(10 * 1024 * 1024);
+  });
+});
+
+describe('transaction amount ceiling', () => {
+  const validExpense = {
+    description: 'Groceries',
+    category_id: 'cat-1',
+    date: new Date('2026-01-15'),
+  };
+  const validRecurring = {
+    description: 'Netflix',
+    category_id: 'cat-1',
+    frequency: 'monthly' as const,
+    start_date: new Date('2026-01-01'),
+  };
+
+  describe.each([
+    ['expenseSchema', expenseSchema, validExpense],
+    ['incomeSchema', incomeSchema, validExpense],
+    ['recurringExpenseSchema', recurringExpenseSchema, validRecurring],
+  ])('%s', (_name, schema, fixture) => {
+    it('accepts exactly the ceiling', () => {
+      expect(
+        schema.safeParse({ ...fixture, amount: '1.000.000' }).success,
+      ).toBe(true);
+    });
+
+    it('rejects one cent over with the 1M message', () => {
+      const result = schema.safeParse({ ...fixture, amount: '1.000.000,01' });
+
+      expect(result.success).toBe(false);
+      if (false === result.success) {
+        expect(result.error.issues[0].message).toBe('validation.amountMax1M');
+      }
+    });
+  });
+});
+
+describe('budget amount ceiling', () => {
+  it('accepts exactly 10 million', () => {
+    expect(budgetSchema.safeParse({ amount: '10.000.000' }).success).toBe(true);
+  });
+
+  it('rejects over it with the 10M message', () => {
+    const result = budgetSchema.safeParse({ amount: '10.000.000,01' });
+
+    expect(result.success).toBe(false);
+    if (false === result.success) {
+      expect(result.error.issues[0].message).toBe('validation.amountMax10M');
+    }
+  });
+});
+
+describe.each([
+  ['english', english],
+  ['greek', greek],
+])('%s amount ceiling copy', (_name, locale) => {
+  it('prints the ceiling the code enforces', () => {
+    const transactionCeiling = MAX_TRANSACTION_AMOUNT.toLocaleString('de-DE');
+    const budgetCeiling = MAX_BUDGET_AMOUNT.toLocaleString('de-DE');
+
+    expect(locale.validation.amountMax1M).toContain(transactionCeiling);
+    expect(locale.import.rowErrors.amountTooLarge).toContain(
+      transactionCeiling,
+    );
+    expect(locale.validation.amountMax10M).toContain(budgetCeiling);
   });
 });

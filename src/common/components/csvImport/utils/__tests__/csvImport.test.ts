@@ -295,6 +295,14 @@ describe('parseExpensesCsv', () => {
     expect(result.errors[0].field).toBe('amount');
   });
 
+  it('accepts an amount of exactly 1 million', () => {
+    const csv =
+      'Date,Description,Category,Amount\n2026-01-15,Coffee,Food,1000000';
+    const result = parseExpensesCsv(csv, categories, mapping);
+    expect(result.errors).toEqual([]);
+    expect(result.validRows[0].amount).toBe(1000000);
+  });
+
   it('reports error for amount over 1 million', () => {
     const csv =
       'Date,Description,Category,Amount\n2026-01-15,Coffee,Food,1000001';

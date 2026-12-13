@@ -12,6 +12,8 @@ export const RECEIPT_MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 export const SAFE_STRING = /^[\p{L}\p{N}\s.,!?'"\-/()@#&%+:;]*$/u; // Unicode letters, numbers, common punctuation
 export const AMOUNT_PATTERN =
   /^\d{1,3}(?:\.\d{3})*(?:,\d{0,2})?$|^\d+(?:,\d{0,2})?$/;
+export const MAX_TRANSACTION_AMOUNT = 1_000_000;
+export const MAX_BUDGET_AMOUNT = 10_000_000;
 export const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
 
 /**

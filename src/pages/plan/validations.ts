@@ -1,6 +1,6 @@
 import * as z from 'zod';
 import { parseCurrencyInput } from '@/constants/utils';
-import { AMOUNT_PATTERN } from '@/constants/validations';
+import { AMOUNT_PATTERN, MAX_BUDGET_AMOUNT } from '@/constants/validations';
 
 // Budget validation schema
 export const budgetSchema = z.object({
@@ -11,7 +11,7 @@ export const budgetSchema = z.object({
     .refine((val) => {
       const amount = parseCurrencyInput(val);
 
-      return amount > 0 && amount <= 10000000;
+      return 0 < amount && MAX_BUDGET_AMOUNT >= amount;
     }, 'validation.amountMax10M'),
 });
 
