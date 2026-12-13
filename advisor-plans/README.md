@@ -44,7 +44,6 @@ Why the dependencies exist:
 - Add `!.env.example` to `.gitignore`. `.gitignore:18` (`.env*`) ignores it today, so 022's README and `.env.example` steps wait on this. `.gitignore` has uncommitted owner edits.
 - After 021: if `CLAUDE.md` still had uncommitted edits when 021 ran, change its "two columns, one full-span slab, half tiles below" line yourself, then run `npm run sync:agents`.
 - After 022: `CLAUDE.md` says "Routes are lazy-loaded in `src/App.tsx`". After 022 every lazy page is declared in `routing/lazyRouteModules.ts`, so update that line too.
-- After 010: deploy by hand with `supabase functions deploy send-push-notifications`. Netlify ships only the frontend.
 - Decide: rename `package.json` "name" from `expense-tracker` to `budgard`. `bun.lock` line 6 repeats the name, so the change also touches the lockfile.
 - Decide: keep `advisor-plans/` tracked in git, or ignore it. 15 files are tracked today.
 - Decide on 026's threshold: the plan defaults to "ahead" above +8 points, today's status-chip rule. +5 is the insight's rule today. Both come from the same 2026-08-07 commit, and no doc or test chooses between them.
@@ -86,7 +85,7 @@ The [simplification roadmap](simplification-roadmap.md) records the 2026-11-24 s
 | [006](006-align-style-checks.md) | Align style guidance and CI checks | P1 | Small / low | DONE (`7bc5772`) |
 | [007](007-make-history-readiness-explicit.md) | Give transaction history one readiness status | P1 | Medium / medium | DONE (`1684761`) |
 | [009](009-own-the-receipt-preview-lifetime.md) | Give each receipt preview one URL lifetime | P1 | Small / low | DONE (`ad84998`) |
-| [010](010-read-push-settings-once.md) | Reuse the push batch's notification settings | P2 | Small / medium | DONE (`74ec40e`), deploy `send-push-notifications` by hand |
+| [010](010-read-push-settings-once.md) | Reuse the push batch's notification settings | P2 | Small / medium | DONE (`74ec40e`), deployed as v27 on 2026-12-13 |
 
 ## Security plans (2026-12-06 audit of `a7c0d91`)
 
