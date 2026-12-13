@@ -17,6 +17,13 @@ import { expect, test } from './fixtures/test';
 // that folder. Gitignored output.
 const SHOTS = '.playwright/screens-large-text';
 const ROOT_FONT_SIZES = [23, 28];
+// The new expense and income forms open on today's date, and
+// "28 Σεπτεμβρίου 2026" is about as long as a Greek date gets. Their clock is
+// pinned to it, so a date field that cannot wrap fails every day of the year,
+// not only in the long months. Only theirs, the seed is dated by the real
+// clock. A date in the past keeps the mocked session valid.
+const LONGEST_GREEK_DATE = new Date('2026-09-28T10:00:00');
+const SHEETS_OPENING_ON_TODAY = ['expense-form', 'income-form'];
 // The high-contrast looks only change colours, the panel ring among them, so
 // they are rendered to be looked at as much as checked.
 const LOOKS = [
@@ -251,6 +258,9 @@ for (const rootFontSize of ROOT_FONT_SIZES) {
       for (const [name, path, open] of SHEETS) {
         test(`screenshot ${name}`, async ({ app, data }) => {
           seedInGreek(data);
+          if (SHEETS_OPENING_ON_TODAY.includes(name)) {
+            await app.clock.setFixedTime(LONGEST_GREEK_DATE);
+          }
           await app.goto(path);
           await app.waitForTimeout(2000);
           await open(app);
