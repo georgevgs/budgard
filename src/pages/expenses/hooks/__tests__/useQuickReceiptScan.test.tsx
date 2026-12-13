@@ -2,7 +2,7 @@ import type { ChangeEvent } from 'react';
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useQuickReceiptScan } from '@/pages/expenses/hooks/useQuickReceiptScan';
-import { todayIso } from '@/constants/dates';
+import type { ParsedReceipt } from '@/pages/expenses/utils/receiptParse';
 
 const mockRunReceiptOcr = vi.fn();
 const mockCancel = vi.fn();
@@ -33,33 +33,21 @@ vi.mock('@/common/hooks/useToast', () => ({
 
 type ScanHarnessProps = {
   isOpen: boolean;
-  isAmountEmpty: boolean;
-  date: string;
-  name: string;
+  onPrefill: (parsed: ParsedReceipt) => number;
 };
 
-const setAmount = vi.fn();
-const setDate = vi.fn();
-const setName = vi.fn();
+const onPrefill = vi.fn((_parsed: ParsedReceipt) => 3);
 const receipt = new File(['receipt'], 'receipt.jpg', { type: 'image/jpeg' });
 
 const renderScan = (initial?: Partial<ScanHarnessProps>) => {
   const props: ScanHarnessProps = {
     isOpen: true,
-    isAmountEmpty: true,
-    date: todayIso(),
-    name: '',
+    onPrefill,
     ...initial,
   };
 
   return renderHook(
-    (current: ScanHarnessProps) =>
-      useQuickReceiptScan({
-        ...current,
-        setAmount,
-        setDate,
-        setName,
-      }),
+    (current: ScanHarnessProps) => useQuickReceiptScan(current),
     { initialProps: props },
   );
 };
@@ -72,6 +60,18 @@ const selectFile = (
   } as unknown as ChangeEvent<HTMLInputElement>;
 
   handler(event);
+};
+
+const mockDeferredRun = () => {
+  const deferred = { resolve: (_text: string | null) => undefined as void };
+  mockRunReceiptOcr.mockReturnValueOnce({
+    promise: new Promise<string | null>((resolve) => {
+      deferred.resolve = resolve;
+    }),
+    cancel: mockCancel,
+  });
+
+  return (text: string | null) => deferred.resolve(text);
 };
 
 beforeEach(() => {
@@ -94,14 +94,18 @@ describe('useQuickReceiptScan', () => {
     expect(mockRunReceiptOcr).not.toHaveBeenCalled();
   });
 
-  it('attaches a valid image and fills empty quick-add fields', async () => {
+  it('attaches a valid image and hands the parsed receipt to onPrefill', async () => {
     const { result } = renderScan();
 
     await act(async () => selectFile(result.current.handleChange));
 
-    expect(setAmount).toHaveBeenCalledWith(12.5);
-    expect(setName).toHaveBeenCalledWith('SHOP');
-    expect(setDate).toHaveBeenCalledWith('2026-02-01');
+    expect(onPrefill).toHaveBeenCalledTimes(1);
+    expect(onPrefill).toHaveBeenCalledWith(
+      expect.objectContaining({ amount: 12.5, merchant: 'SHOP' }),
+    );
+    expect(mockToast).toHaveBeenCalledWith({
+      description: 'receipt.scanSuccess',
+    });
     expect(result.current.receiptOptions).toEqual({
       receiptFile: receipt,
       shouldRemoveExistingReceipt: false,
@@ -109,27 +113,33 @@ describe('useQuickReceiptScan', () => {
     });
   });
 
-  it('does not overwrite a value entered while OCR is running', async () => {
-    let resolveText: (text: string) => void = () => undefined;
-    mockRunReceiptOcr.mockReturnValue({
-      promise: new Promise<string>((resolve) => {
-        resolveText = resolve;
-      }),
-      cancel: mockCancel,
-    });
+  it('calls the latest onPrefill when the scan finishes', async () => {
+    const resolveText = mockDeferredRun();
+    const latestPrefill = vi.fn((_parsed: ParsedReceipt) => 1);
     const { result, rerender } = renderScan();
 
     act(() => selectFile(result.current.handleChange));
-    rerender({
-      isOpen: true,
-      isAmountEmpty: false,
-      date: todayIso(),
-      name: 'Already typed',
-    });
+    rerender({ isOpen: true, onPrefill: latestPrefill });
     await act(async () => resolveText('SHOP\nTOTAL 12,50'));
 
-    expect(setAmount).not.toHaveBeenCalled();
-    expect(setName).not.toHaveBeenCalled();
+    expect(latestPrefill).toHaveBeenCalledTimes(1);
+    expect(onPrefill).not.toHaveBeenCalled();
+  });
+
+  it('stays scanning until the newest of two scans finishes', async () => {
+    const resolveFirst = mockDeferredRun();
+    const resolveSecond = mockDeferredRun();
+    const { result } = renderScan();
+
+    act(() => selectFile(result.current.handleChange));
+    act(() => selectFile(result.current.handleChange));
+    await act(async () => resolveFirst(null));
+
+    expect(result.current.isScanning).toBe(true);
+
+    await act(async () => resolveSecond('SHOP\nTOTAL 12,50'));
+
+    expect(result.current.isScanning).toBe(false);
   });
 
   it('rejects unsupported files before OCR starts', () => {
@@ -149,24 +159,15 @@ describe('useQuickReceiptScan', () => {
   });
 
   it('cancels work and clears the attachment when Quick Add closes', async () => {
-    let resolveText: (text: string | null) => void = () => undefined;
-    mockRunReceiptOcr.mockReturnValue({
-      promise: new Promise<string | null>((resolve) => {
-        resolveText = resolve;
-      }),
-      cancel: mockCancel.mockImplementation(async () => resolveText(null)),
-    });
+    const resolveText = mockDeferredRun();
+    mockCancel.mockImplementation(async () => resolveText(null));
     const { result, rerender } = renderScan();
 
     act(() => selectFile(result.current.handleChange));
-    rerender({
-      isOpen: false,
-      isAmountEmpty: true,
-      date: todayIso(),
-      name: '',
-    });
+    rerender({ isOpen: false, onPrefill });
 
     expect(mockCancel).toHaveBeenCalled();
     expect(result.current.receiptFile).toBeNull();
+    expect(result.current.isScanning).toBe(false);
   });
 });

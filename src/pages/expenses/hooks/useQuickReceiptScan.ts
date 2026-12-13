@@ -1,89 +1,48 @@
-import { trackProductEvent } from '@/common/api/productEventService';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useProGate } from '@/common/hooks/useProGate';
 import { useToast } from '@/common/hooks/useToast';
 import type { ReceiptOptions } from '@/common/hooks/dataOps/useExpenseOps';
-import { toIsoDate, todayIso } from '@/constants/dates';
-import { parseReceiptText } from '@/pages/expenses/utils/receiptParse';
+import { useReceiptOcr } from '@/pages/expenses/hooks/useReceiptOcr';
+import type { ParsedReceipt } from '@/pages/expenses/utils/receiptParse';
 import {
   RECEIPT_ALLOWED_TYPES,
   RECEIPT_MAX_FILE_SIZE,
 } from '@/constants/validations';
 import type { TranslateFunction } from '@/constants/translate';
-import {
-  resolveOcrLanguages,
-  runReceiptOcr,
-  type OcrRunHandle,
-} from '@/pages/expenses/utils/ocr';
 
 type Params = {
   isOpen: boolean;
-  isAmountEmpty: boolean;
-  date: string;
-  name: string;
-  setAmount: (amount: number) => void;
-  setDate: (date: string) => void;
-  setName: (name: string) => void;
+  onPrefill: (parsed: ParsedReceipt) => number;
 };
 
-export const useQuickReceiptScan = ({
-  isOpen,
-  isAmountEmpty,
-  date,
-  name,
-  setAmount,
-  setDate,
-  setName,
-}: Params) => {
-  const { t, i18n } = useTranslation();
+export const useQuickReceiptScan = ({ isOpen, onPrefill }: Params) => {
+  const { t } = useTranslation();
   const { toast } = useToast();
   const { allow } = useProGate();
-  const handleRef = useRef<OcrRunHandle | null>(null);
-  const targetRef = useRef<PrefillTarget>({
-    isAmountEmpty,
-    date,
-    name,
-    setAmount,
-    setDate,
-    setName,
-  });
+  const ocr = useReceiptOcr();
+  const { cancel } = ocr;
+  const prefillRef = useRef(onPrefill);
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
-  const [isScanning, setIsScanning] = useState(false);
-  const [progress, setProgress] = useState(0);
   const [wasOpen, setWasOpen] = useState(isOpen);
   if (wasOpen !== isOpen) {
     setWasOpen(isOpen);
     if (!isOpen) {
       setReceiptFile(null);
-      setIsScanning(false);
-      setProgress(0);
     }
   }
 
+  // The OCR await outlives the render that started it, so the scan reads the
+  // latest callback and sees what the user typed meanwhile.
   useEffect(() => {
-    targetRef.current = {
-      isAmountEmpty,
-      date,
-      name,
-      setAmount,
-      setDate,
-      setName,
-    };
-  }, [isAmountEmpty, date, name, setAmount, setDate, setName]);
+    prefillRef.current = onPrefill;
+  }, [onPrefill]);
 
   useEffect(() => {
-    if (!isOpen) {
-      void handleRef.current?.cancel();
-      handleRef.current = null;
+    if (false === isOpen) {
+      cancel();
     }
-  }, [isOpen]);
-
-  useEffect(() => {
-    return () => {
-      void handleRef.current?.cancel();
-    };
-  }, []);
+  }, [isOpen, cancel]);
 
   const openPicker = (input?: HTMLInputElement | null) => {
     if (!allow('receiptScan')) {
@@ -101,64 +60,30 @@ export const useQuickReceiptScan = ({
     }
 
     setReceiptFile(file);
-    void scan(file);
+    void scanReceipt(file);
   };
 
-  const scan = async (file: File) => {
-    void handleRef.current?.cancel();
-    setIsScanning(true);
-    setProgress(0);
-    const handle = runReceiptOcr(
-      file,
-      resolveOcrLanguages(i18n.language),
-      setProgress,
-    );
-    handleRef.current = handle;
+  const scanReceipt = async (file: File) => {
+    const result = await ocr.scan(file);
 
-    try {
-      const text = await handle.promise;
-      if (text === null) {
-        return;
-      }
-
-      trackProductEvent({ name: 'receipt_scan_completed' });
-      const count = prefill(text, targetRef.current);
-      if (count === 0) {
-        toast({ description: t('receipt.scanNoData') });
-
-        return;
-      }
-
-      toast({ description: t('receipt.scanSuccess', { count }) });
-    } catch {
-      toast({ variant: 'destructive', description: t('receipt.scanFailed') });
-    } finally {
-      if (handleRef.current === handle) {
-        handleRef.current = null;
-        setIsScanning(false);
-        setProgress(0);
-      }
+    if ('success' === result.status) {
+      ocr.announceFilled(prefillRef.current(result.parsed));
     }
-  };
-
-  const cancel = () => {
-    void handleRef.current?.cancel();
   };
 
   return {
     receiptFile,
-    isScanning,
-    progress,
+    isScanning: 'loading' === ocr.status,
+    progress: ocr.progress,
     receiptOptions: buildReceiptOptions(receiptFile),
     openPicker,
     handleChange,
-    cancel,
+    cancel: ocr.cancel,
   };
 };
 
 export type UseQuickReceiptScanReturn = ReturnType<typeof useQuickReceiptScan>;
 
-type PrefillTarget = Omit<Params, 'isOpen'>;
 type Toast = ReturnType<typeof useToast>['toast'];
 
 const validate = (file: File, toast: Toast, t: TranslateFunction): boolean => {
@@ -177,29 +102,6 @@ const validate = (file: File, toast: Toast, t: TranslateFunction): boolean => {
   }
 
   return true;
-};
-
-const prefill = (text: string, target: PrefillTarget): number => {
-  const parsed = parseReceiptText(text);
-  let count = 0;
-
-  if (parsed.amount !== null && target.isAmountEmpty) {
-    target.setAmount(parsed.amount);
-    count += 1;
-  }
-  if (parsed.merchant !== null && target.name.trim() === '') {
-    target.setName(parsed.merchant);
-    count += 1;
-  }
-  if (parsed.date !== null && target.date === todayIso()) {
-    const parsedDate = toIsoDate(parsed.date);
-    if (parsedDate !== target.date) {
-      target.setDate(parsedDate);
-      count += 1;
-    }
-  }
-
-  return count;
 };
 
 const buildReceiptOptions = (

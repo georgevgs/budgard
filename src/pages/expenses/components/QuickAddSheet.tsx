@@ -11,6 +11,8 @@ import { OnDemandData } from '@/common/components/onDemandData/OnDemandData';
 import { QuickReceiptScanAction } from '@/pages/expenses/components/QuickReceiptScanAction';
 import { useQuickAddDraft } from '@/common/hooks/useQuickAddDraft';
 import { useQuickReceiptScan } from '@/pages/expenses/hooks/useQuickReceiptScan';
+import { decideQuickPrefill } from '@/pages/expenses/utils/quickReceiptPrefill';
+import type { ParsedReceipt } from '@/pages/expenses/utils/receiptParse';
 import { cn, formatCurrency } from '@/constants/utils';
 import type { ReceiptOptions } from '@/common/hooks/dataOps/useExpenseOps';
 import type { ExpenseWritePayload } from '@/common/api/dataService';
@@ -42,12 +44,7 @@ export const QuickAddSheet = ({
   const draft = useQuickAddDraft({ isOpen: open, onSubmit, onClose });
   const receiptScan = useQuickReceiptScan({
     isOpen: open,
-    isAmountEmpty: draft.pad.isEmpty,
-    date: draft.date,
-    name: draft.name,
-    setAmount: draft.pad.setAmount,
-    setDate: draft.setDate,
-    setName: draft.setName,
+    onPrefill: (parsed) => fillDraftFromReceipt(parsed, draft),
   });
 
   return (
@@ -142,6 +139,29 @@ export const QuickAddSheet = ({
 };
 
 type Draft = ReturnType<typeof useQuickAddDraft>;
+
+const fillDraftFromReceipt = (parsed: ParsedReceipt, draft: Draft): number => {
+  const fill = decideQuickPrefill(parsed, {
+    isAmountEmpty: draft.pad.isEmpty,
+    name: draft.name,
+    date: draft.date,
+  });
+  const filled = [fill.amount, fill.name, fill.date].filter(
+    (value) => null !== value,
+  );
+
+  if (null !== fill.amount) {
+    draft.pad.setAmount(fill.amount);
+  }
+  if (null !== fill.name) {
+    draft.setName(fill.name);
+  }
+  if (null !== fill.date) {
+    draft.setDate(fill.date);
+  }
+
+  return filled.length;
+};
 
 const renderTemplates = (
   isOpen: boolean,

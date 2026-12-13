@@ -91,6 +91,7 @@ describe('useReceiptScan', () => {
     expect(mockToast).toHaveBeenCalledWith({
       description: 'receipt.scanSuccess',
     });
+    expect(result.current.scan.isScanning).toBe(false);
   });
 
   it('never overwrites fields the user already filled', async () => {

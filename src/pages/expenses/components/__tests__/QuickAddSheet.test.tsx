@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import type { ParsedReceipt } from '@/pages/expenses/utils/receiptParse';
 import type { Category } from '@/types/Category';
 import type { Expense } from '@/types/Expense';
 
@@ -40,6 +41,7 @@ const data = vi.hoisted(() => {
 
 const receiptScan = vi.hoisted(() => ({
   file: null as File | null,
+  onPrefill: null as ((parsed: ParsedReceipt) => number) | null,
   options: undefined as
     | {
         receiptFile: File;
@@ -72,16 +74,22 @@ vi.mock('@/common/components/onDemandData/OnDemandData', () => ({
 }));
 
 vi.mock('@/pages/expenses/hooks/useQuickReceiptScan', () => ({
-  useQuickReceiptScan: () => ({
-    inputRef: { current: null },
-    receiptFile: receiptScan.file,
-    isScanning: false,
-    progress: 0,
-    receiptOptions: receiptScan.options,
-    openPicker: vi.fn(),
-    handleChange: vi.fn(),
-    cancel: vi.fn(),
-  }),
+  useQuickReceiptScan: (params: {
+    onPrefill: (parsed: ParsedReceipt) => number;
+  }) => {
+    receiptScan.onPrefill = params.onPrefill;
+
+    return {
+      inputRef: { current: null },
+      receiptFile: receiptScan.file,
+      isScanning: false,
+      progress: 0,
+      receiptOptions: receiptScan.options,
+      openPicker: vi.fn(),
+      handleChange: vi.fn(),
+      cancel: vi.fn(),
+    };
+  },
 }));
 
 // Radix portals need pointer APIs jsdom does not implement. Both stand-ins
@@ -134,6 +142,7 @@ const nameField = () =>
 
 beforeEach(() => {
   receiptScan.file = null;
+  receiptScan.onPrefill = null;
   receiptScan.options = undefined;
 });
 
@@ -270,5 +279,20 @@ describe('components/expenses/QuickAddSheet', () => {
     expect(
       screen.getByText('validation.descriptionInvalid'),
     ).toBeInTheDocument();
+  });
+
+  it('fills the amount and name from a scanned receipt', () => {
+    renderSheet();
+
+    const onPrefill = receiptScan.onPrefill;
+    expect(onPrefill).not.toBeNull();
+    act(() => {
+      if (null !== onPrefill) {
+        onPrefill({ amount: 12.5, merchant: 'SHOP', date: null });
+      }
+    });
+
+    expect(nameField()).toHaveValue('SHOP');
+    expect(screen.getByText(/12[.,]50/)).toBeInTheDocument();
   });
 });
