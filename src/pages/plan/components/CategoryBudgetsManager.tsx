@@ -5,7 +5,6 @@ import X from 'lucide-react/dist/esm/icons/x';
 import CategoryIcon from '@/common/components/common/CategoryIcon/CategoryIcon';
 import { Button } from '@/common/ui/button';
 import { Input } from '@/common/ui/input';
-import type { TranslateFunction } from '@/constants/translate';
 import {
   Dialog,
   DialogContent,
@@ -32,59 +31,19 @@ export const CategoryBudgetsManager = ({
 }: CategoryBudgetsManagerProps) => {
   const { t } = useTranslation();
   const manager = useCategoryBudgetDrafts(isOpen, onClose);
+  const hasError = null !== manager.error && '' !== manager.error;
 
-  return renderDialog({
-    isOpen,
-    onClose,
-    sortedCategories: manager.sortedCategories,
-    drafts: manager.drafts,
-    totals: manager.totals,
-    monthlyBudget: manager.monthlyBudget,
-    defaultCurrency: manager.defaultCurrency,
-    isSaving: manager.isSaving,
-    error: manager.error,
-    onUpdateDraft: manager.updateDraft,
-    onClearDraft: manager.clearDraft,
-    onSave: manager.handleSave,
-    t,
-  });
-};
-type DialogRenderProps = {
-  isOpen: boolean;
-  onClose: () => void;
-  sortedCategories: Category[];
-  drafts: Record<string, string>;
-  totals: CategoryBudgetTotals;
-  monthlyBudget: number | null;
-  defaultCurrency: string;
-  isSaving: boolean;
-  error: string | null;
-  onUpdateDraft: (categoryId: string, raw: string) => void;
-  onClearDraft: (categoryId: string) => void;
-  onSave: () => void;
-  t: TranslateFunction;
-};
+  const handleOpenChange = (open: boolean) => {
+    if (false === open) {
+      onClose();
+    }
+  };
 
-const renderDialog = ({
-  isOpen,
-  onClose,
-  sortedCategories,
-  drafts,
-  totals,
-  monthlyBudget,
-  defaultCurrency,
-  isSaving,
-  error,
-  onUpdateDraft,
-  onClearDraft,
-  onSave,
-  t,
-}: DialogRenderProps) => {
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogContent
         className="sm:max-w-[480px] p-0 gap-0 max-h-[90dvh] flex flex-col"
-        onOpenChange={(open) => !open && onClose()}
+        onOpenChange={handleOpenChange}
       >
         <div
           className="flex justify-center pt-3 pb-2 sm:hidden shrink-0"
@@ -102,42 +61,46 @@ const renderDialog = ({
           </DialogHeader>
         </div>
 
-        {renderTotalsBar(totals, monthlyBudget, defaultCurrency, t)}
+        <TotalsBar
+          isVisible={0 < manager.totals.total}
+          totals={manager.totals}
+          monthlyBudget={manager.monthlyBudget}
+          currency={manager.defaultCurrency}
+        />
 
         <div
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-2 sm:px-6"
           style={{ touchAction: 'pan-y' }}
         >
-          {renderCategoryRows(
-            sortedCategories,
-            drafts,
-            defaultCurrency,
-            isSaving,
-            onUpdateDraft,
-            onClearDraft,
-            t,
-          )}
+          <CategoryRows
+            categories={manager.sortedCategories}
+            drafts={manager.drafts}
+            currency={manager.defaultCurrency}
+            isSaving={manager.isSaving}
+            onUpdateDraft={manager.updateDraft}
+            onClearDraft={manager.clearDraft}
+          />
         </div>
 
-        {renderError(error)}
+        <ErrorMessage isVisible={hasError} message={manager.error} />
 
         <div className="flex shrink-0 flex-wrap gap-3 border-t border-border/50 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:justify-end sm:px-6 sm:pb-4">
           <Button
             type="button"
             variant="secondary"
             onClick={onClose}
-            disabled={isSaving}
+            disabled={manager.isSaving}
             className={SHEET_BUTTON}
           >
             {t('common.cancel')}
           </Button>
           <Button
             type="button"
-            onClick={onSave}
-            disabled={isSaving}
+            onClick={manager.handleSave}
+            disabled={manager.isSaving}
             className={SHEET_BUTTON}
           >
-            {renderSaveContent(isSaving, t)}
+            <SaveContent isSaving={manager.isSaving} />
           </Button>
         </div>
       </DialogContent>
@@ -148,106 +111,135 @@ const renderDialog = ({
 const SHEET_BUTTON =
   'h-auto min-h-12 min-w-fit flex-[1_1_8rem] rounded-[1.5rem] py-2 leading-snug whitespace-normal sm:min-h-10 sm:flex-none';
 
-const renderTotalsBar = (
-  totals: CategoryBudgetTotals,
-  monthlyBudget: number | null,
-  currency: string,
-  t: TranslateFunction,
-) => {
-  if (totals.total === 0) {
-    return null;
-  }
-
+const TotalsBar = ({
+  isVisible,
+  totals,
+  monthlyBudget,
+  currency,
+}: {
+  isVisible: boolean;
+  totals: CategoryBudgetTotals;
+  monthlyBudget: number | null;
+  currency: string;
+}) => {
+  const { t } = useTranslation();
   const isOverGlobal =
-    monthlyBudget !== null && totals.allocated > monthlyBudget;
+    null !== monthlyBudget && monthlyBudget < totals.allocated;
 
-  return (
-    <div className="shrink-0 px-5 pb-2 sm:px-6">
-      <div className="flex items-center justify-between text-xs text-muted-foreground">
-        <span>
-          {t('budget.categoryBudgets.allocated', {
-            count: totals.withCap,
-            total: totals.total,
-          })}
-        </span>
-        <span className={pickAllocatedClass(isOverGlobal)}>
-          {formatCurrency(totals.allocated, currency)}
-          {renderGlobalRef(monthlyBudget, currency)}
-        </span>
+  if (isVisible) {
+    return (
+      <div className="shrink-0 px-5 pb-2 sm:px-6">
+        <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <span>
+            {t('budget.categoryBudgets.allocated', {
+              count: totals.withCap,
+              total: totals.total,
+            })}
+          </span>
+          <span className={pickAllocatedClass(isOverGlobal)}>
+            {formatCurrency(totals.allocated, currency)}
+            <GlobalBudgetReference
+              monthlyBudget={monthlyBudget}
+              currency={currency}
+            />
+          </span>
+        </div>
+        <OverBudgetWarning isVisible={isOverGlobal} />
       </div>
-      {renderOverWarning(isOverGlobal, t)}
-    </div>
-  );
-};
-
-const renderGlobalRef = (monthlyBudget: number | null, currency: string) => {
-  if (monthlyBudget === null) {
+    );
+  } else {
     return null;
   }
-
-  return (
-    <span className="text-muted-foreground">
-      {' '}
-      / {formatCurrency(monthlyBudget, currency)}
-    </span>
-  );
 };
 
-const renderOverWarning = (isOverGlobal: boolean, t: TranslateFunction) => {
-  if (!isOverGlobal) {
+const GlobalBudgetReference = ({
+  monthlyBudget,
+  currency,
+}: {
+  monthlyBudget: number | null;
+  currency: string;
+}) => {
+  if (null !== monthlyBudget) {
+    return (
+      <span className="text-muted-foreground">
+        {' '}
+        / {formatCurrency(monthlyBudget, currency)}
+      </span>
+    );
+  } else {
     return null;
   }
-
-  return (
-    <p className="text-xs text-destructive-ink mt-1">
-      {t('budget.categoryBudgets.overGlobal')}
-    </p>
-  );
 };
 
-const renderCategoryRows = (
-  categories: Category[],
-  drafts: Record<string, string>,
-  currency: string,
-  isSaving: boolean,
-  updateDraft: (categoryId: string, raw: string) => void,
-  clearDraft: (categoryId: string) => void,
-  t: TranslateFunction,
-) => {
-  if (categories.length === 0) {
-    return renderEmptyState(t);
+const OverBudgetWarning = ({ isVisible }: { isVisible: boolean }) => {
+  const { t } = useTranslation();
+
+  if (isVisible) {
+    return (
+      <p className="text-xs text-destructive-ink mt-1">
+        {t('budget.categoryBudgets.overGlobal')}
+      </p>
+    );
+  } else {
+    return null;
   }
-
-  return (
-    <div className="divide-y divide-border/30">
-      {categories.map((category) =>
-        renderCategoryRow(
-          category,
-          drafts[category.id] ?? '',
-          currency,
-          isSaving,
-          updateDraft,
-          clearDraft,
-          t,
-        ),
-      )}
-    </div>
-  );
 };
 
-const renderCategoryRow = (
-  category: Category,
-  draft: string,
-  currency: string,
-  isSaving: boolean,
-  updateDraft: (categoryId: string, raw: string) => void,
-  clearDraft: (categoryId: string) => void,
-  t: TranslateFunction,
-) => {
-  const hasDraft = draft.length > 0;
+const CategoryRows = ({
+  categories,
+  drafts,
+  currency,
+  isSaving,
+  onUpdateDraft,
+  onClearDraft,
+}: {
+  categories: Category[];
+  drafts: Record<string, string>;
+  currency: string;
+  isSaving: boolean;
+  onUpdateDraft: (categoryId: string, raw: string) => void;
+  onClearDraft: (categoryId: string) => void;
+}) => {
+  if (0 === categories.length) {
+    return <EmptyState />;
+  } else {
+    return (
+      <div className="divide-y divide-border/30">
+        {categories.map((category) => (
+          <CategoryRow
+            key={category.id}
+            category={category}
+            draft={drafts[category.id] ?? ''}
+            currency={currency}
+            isSaving={isSaving}
+            onUpdateDraft={onUpdateDraft}
+            onClearDraft={onClearDraft}
+          />
+        ))}
+      </div>
+    );
+  }
+};
+
+const CategoryRow = ({
+  category,
+  draft,
+  currency,
+  isSaving,
+  onUpdateDraft,
+  onClearDraft,
+}: {
+  category: Category;
+  draft: string;
+  currency: string;
+  isSaving: boolean;
+  onUpdateDraft: (categoryId: string, raw: string) => void;
+  onClearDraft: (categoryId: string) => void;
+}) => {
+  const { t } = useTranslation();
 
   return (
-    <div key={category.id} className="flex items-center gap-3 py-2.5">
+    <div className="flex items-center gap-3 py-2.5">
       <span className="object-tile flex h-7 w-7 shrink-0 items-center justify-center rounded-[32%]">
         <CategoryIcon category={category} className="h-[68%] w-[68%]" />
       </span>
@@ -260,7 +252,7 @@ const renderCategoryRow = (
         </span>
         <Input
           value={draft}
-          onChange={(e) => updateDraft(category.id, e.target.value)}
+          onChange={(event) => onUpdateDraft(category.id, event.target.value)}
           placeholder={t('budget.categoryBudgets.noCap')}
           aria-label={t('budget.categoryBudgets.amountAriaLabel', {
             category: category.name,
@@ -270,36 +262,47 @@ const renderCategoryRow = (
           autoComplete="off"
           className="h-9 pl-6 pr-7 text-right text-base tabular-nums sm:text-sm"
         />
-        {renderClearButton(hasDraft, isSaving, category, clearDraft, t)}
+        <ClearButton
+          isVisible={0 < draft.length}
+          category={category}
+          isSaving={isSaving}
+          onClear={onClearDraft}
+        />
       </div>
     </div>
   );
 };
 
-const renderClearButton = (
-  hasDraft: boolean,
-  isSaving: boolean,
-  category: Category,
-  clearDraft: (categoryId: string) => void,
-  t: TranslateFunction,
-) => {
-  if (!hasDraft) {
+const ClearButton = ({
+  isVisible,
+  category,
+  isSaving,
+  onClear,
+}: {
+  isVisible: boolean;
+  category: Category;
+  isSaving: boolean;
+  onClear: (categoryId: string) => void;
+}) => {
+  const { t } = useTranslation();
+
+  if (isVisible) {
+    return (
+      <button
+        type="button"
+        onClick={() => onClear(category.id)}
+        disabled={isSaving}
+        aria-label={t('budget.categoryBudgets.clearAriaLabel', {
+          category: category.name,
+        })}
+        className="absolute right-1.5 top-1/2 -translate-y-1/2 h-6 w-6 inline-flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-50 after:absolute after:-inset-2.5 after:content-['']"
+      >
+        <X className="h-3.5 w-3.5" />
+      </button>
+    );
+  } else {
     return null;
   }
-
-  return (
-    <button
-      type="button"
-      onClick={() => clearDraft(category.id)}
-      disabled={isSaving}
-      aria-label={t('budget.categoryBudgets.clearAriaLabel', {
-        category: category.name,
-      })}
-      className="absolute right-1.5 top-1/2 -translate-y-1/2 h-6 w-6 inline-flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-50 after:absolute after:-inset-2.5 after:content-['']"
-    >
-      <X className="h-3.5 w-3.5" />
-    </button>
-  );
 };
 
 const pickAllocatedClass = (isOverGlobal: boolean) => {
@@ -310,7 +313,9 @@ const pickAllocatedClass = (isOverGlobal: boolean) => {
   return '';
 };
 
-const renderEmptyState = (t: TranslateFunction) => {
+const EmptyState = () => {
+  const { t } = useTranslation();
+
   return (
     <div className="flex flex-col items-center text-center py-12 px-4">
       <FolderOpen
@@ -327,19 +332,30 @@ const renderEmptyState = (t: TranslateFunction) => {
   );
 };
 
-const renderError = (error: string | null) => {
-  if (!error) {
+const ErrorMessage = ({
+  isVisible,
+  message,
+}: {
+  isVisible: boolean;
+  message: string | null;
+}) => {
+  if (isVisible) {
+    return (
+      <p
+        role="alert"
+        className="text-xs text-destructive-ink px-6 pb-2 shrink-0"
+      >
+        {message}
+      </p>
+    );
+  } else {
     return null;
   }
-
-  return (
-    <p role="alert" className="text-xs text-destructive-ink px-6 pb-2 shrink-0">
-      {error}
-    </p>
-  );
 };
 
-const renderSaveContent = (isSaving: boolean, t: TranslateFunction) => {
+const SaveContent = ({ isSaving }: { isSaving: boolean }) => {
+  const { t } = useTranslation();
+
   if (isSaving) {
     return (
       <>
@@ -347,7 +363,7 @@ const renderSaveContent = (isSaving: boolean, t: TranslateFunction) => {
         {t('common.saving')}
       </>
     );
+  } else {
+    return <>{t('common.save')}</>;
   }
-
-  return t('common.save');
 };

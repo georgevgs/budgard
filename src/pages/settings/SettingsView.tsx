@@ -47,7 +47,10 @@ const SettingsView = () => {
     <div className="page-shell pb-12">
       <PageHeader title={header.title} subtitle={header.subtitle} />
       <div className="mt-8">
-        {renderContent(section, { auth, config, push, handlers, t })}
+        <SettingsContent
+          section={section}
+          data={{ auth, config, push, handlers }}
+        />
       </div>
     </div>
   );
@@ -60,7 +63,6 @@ type SettingsData = {
   config: ReturnType<typeof useDataConfig>;
   push: ReturnType<typeof usePushNotifications>;
   handlers: ReturnType<typeof useSettingsHandlers>;
-  t: TranslateFunction;
 };
 
 type Group = {
@@ -105,42 +107,51 @@ const resolveHeader = (
   };
 };
 
-const renderContent = (section: SettingsSection | null, data: SettingsData) => {
-  if (!section) {
-    return renderIndex(data.t);
-  }
-  if (section === 'account') {
-    return renderAccount(data);
-  }
-  if (section === 'preferences') {
-    return renderPreferences(data);
-  }
-  if (section === 'notifications') {
-    return renderNotifications(data);
-  }
-  if (section === 'imports') {
+const SettingsContent = ({
+  section,
+  data,
+}: {
+  section: SettingsSection | null;
+  data: SettingsData;
+}) => {
+  if (null === section) {
+    return <SettingsIndex />;
+  } else if ('account' === section) {
+    return <AccountSettings data={data} />;
+  } else if ('preferences' === section) {
+    return <PreferencesSettings data={data} />;
+  } else if ('notifications' === section) {
+    return <NotificationsSettings data={data} />;
+  } else if ('imports' === section) {
     return <ImportsSection />;
+  } else {
+    return <DataSettings data={data} />;
   }
-
-  return renderData(data);
 };
 
-const renderIndex = (t: TranslateFunction) => (
-  <div className="space-y-8">
-    <nav
-      className="surface-card-flush divide-y divide-border/40"
-      aria-label={t('settings.title')}
-    >
-      {GROUPS.map((group) => renderGroupLink(group, t))}
-    </nav>
-    <AboutSection />
-  </div>
-);
+const SettingsIndex = () => {
+  const { t } = useTranslation();
 
-const renderGroupLink = (group: Group, t: TranslateFunction) => {
+  return (
+    <div className="space-y-8">
+      <nav
+        className="surface-card-flush divide-y divide-border/40"
+        aria-label={t('settings.title')}
+      >
+        {GROUPS.map((group) => (
+          <GroupLink key={group.section} group={group} />
+        ))}
+      </nav>
+      <AboutSection />
+    </div>
+  );
+};
+
+const GroupLink = ({ group }: { group: Group }) => {
+  const { t } = useTranslation();
+
   return (
     <Link
-      key={group.section}
       to={`/settings/${group.section}`}
       viewTransition
       className="group flex min-h-20 items-center gap-[min(0.875rem,16px)] px-4 py-3.5 transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
@@ -165,59 +176,87 @@ const renderGroupLink = (group: Group, t: TranslateFunction) => {
   );
 };
 
-const renderAccount = (data: SettingsData) => (
-  <div className="space-y-8">
-    <ProfileSection
-      email={data.auth.session?.user?.email}
-      onSignOut={data.handlers.handleSignOut}
-      t={data.t}
-    />
-    <BillingSection />
-  </div>
-);
+const AccountSettings = ({ data }: { data: SettingsData }) => {
+  const { t } = useTranslation();
 
-const renderPreferences = (data: SettingsData) => (
-  <div className="space-y-8">
-    <AppearanceSection
-      theme={data.handlers.theme}
-      accent={data.handlers.accent}
-      isHapticsSupported={data.handlers.isHapticsSupported}
-      areHapticsEnabled={data.handlers.areHapticsEnabled}
-      onThemeSelect={data.handlers.handleThemeSelect}
-      onAccentSelect={data.handlers.handleAccentSelect}
-      onHapticsToggle={data.handlers.handleHapticsToggle}
-      t={data.t}
-    />
-    <LanguageSection />
-    <CurrencySection />
-  </div>
-);
-
-const renderNotifications = (data: SettingsData) => (
-  <div className="space-y-8">
-    <OnDemandData domain="notifications">
-      <NotificationsSection
-        pushState={data.push.state}
-        dailyReminderHour={data.config.dailyReminderHour}
-        notificationPreferences={data.config.notificationPreferences}
-        onPushSubscribe={data.push.subscribe}
-        onPushUnsubscribe={data.push.unsubscribe}
-        onDailyReminderToggle={data.handlers.handleDailyReminderToggle}
-        onDailyReminderTimeChange={data.handlers.handleDailyReminderTimeChange}
-        onPreferenceToggle={data.handlers.handlePreferenceToggle}
-        t={data.t}
+  return (
+    <div className="space-y-8">
+      <ProfileSection
+        email={getEmailOrUndefined(data.auth.session)}
+        onSignOut={data.handlers.handleSignOut}
+        t={t}
       />
-    </OnDemandData>
-    <SecuritySection />
-  </div>
-);
+      <BillingSection />
+    </div>
+  );
+};
 
-const renderData = (data: SettingsData) => (
-  <div className="space-y-8">
-    <DataManagementSection
-      onConfirmDelete={data.handlers.handleConfirmDelete}
-      isDeleting={data.handlers.isDeleting}
-      t={data.t}
-    />
-  </div>
-);
+const PreferencesSettings = ({ data }: { data: SettingsData }) => {
+  const { t } = useTranslation();
+
+  return (
+    <div className="space-y-8">
+      <AppearanceSection
+        theme={data.handlers.theme}
+        accent={data.handlers.accent}
+        isHapticsSupported={data.handlers.isHapticsSupported}
+        areHapticsEnabled={data.handlers.areHapticsEnabled}
+        onThemeSelect={data.handlers.handleThemeSelect}
+        onAccentSelect={data.handlers.handleAccentSelect}
+        onHapticsToggle={data.handlers.handleHapticsToggle}
+        t={t}
+      />
+      <LanguageSection />
+      <CurrencySection />
+    </div>
+  );
+};
+
+const NotificationsSettings = ({ data }: { data: SettingsData }) => {
+  const { t } = useTranslation();
+
+  return (
+    <div className="space-y-8">
+      <OnDemandData domain="notifications">
+        <NotificationsSection
+          pushState={data.push.state}
+          dailyReminderHour={data.config.dailyReminderHour}
+          notificationPreferences={data.config.notificationPreferences}
+          onPushSubscribe={data.push.subscribe}
+          onPushUnsubscribe={data.push.unsubscribe}
+          onDailyReminderToggle={data.handlers.handleDailyReminderToggle}
+          onDailyReminderTimeChange={
+            data.handlers.handleDailyReminderTimeChange
+          }
+          onPreferenceToggle={data.handlers.handlePreferenceToggle}
+          t={t}
+        />
+      </OnDemandData>
+      <SecuritySection />
+    </div>
+  );
+};
+
+const DataSettings = ({ data }: { data: SettingsData }) => {
+  const { t } = useTranslation();
+
+  return (
+    <div className="space-y-8">
+      <DataManagementSection
+        onConfirmDelete={data.handlers.handleConfirmDelete}
+        isDeleting={data.handlers.isDeleting}
+        t={t}
+      />
+    </div>
+  );
+};
+
+const getEmailOrUndefined = (
+  session: SettingsData['auth']['session'],
+): string | undefined => {
+  if (null === session) {
+    return undefined;
+  } else {
+    return session.user.email;
+  }
+};

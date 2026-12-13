@@ -2,9 +2,9 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 // The style guide caps a component at ~150 lines. That is the component
-// function itself, not the file: helpers live below `export default`, so a
-// file holding one component and six render helpers is compliant while a
-// single 160-line component is not.
+// function itself, not the file: small helper components live below the
+// default export, so a file holding one component and six helper components
+// is compliant while a single 160-line component is not.
 export const COMPONENT_LINE_CAP = 150;
 
 export type ComponentSize = {

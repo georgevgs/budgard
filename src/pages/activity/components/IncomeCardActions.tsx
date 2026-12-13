@@ -1,9 +1,7 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/common/ui/button';
 import { ScrollSafeDropdownMenuTrigger } from '@/common/components/common/ScrollSafeDropdownMenuTrigger';
 import { ConfirmDestructiveDialog } from '@/common/components/common/ConfirmDestructiveDialog';
-import type { TranslateFunction } from '@/constants/translate';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,6 +11,7 @@ import {
 import MoreVertical from 'lucide-react/dist/esm/icons/more-vertical';
 import Pencil from 'lucide-react/dist/esm/icons/pencil';
 import Trash2 from 'lucide-react/dist/esm/icons/trash-2';
+import { useMenuOverlay } from '@/common/hooks/useMenuOverlay';
 import type { Expense } from '@/types/Expense';
 
 type IncomeCardActionsProps = {
@@ -27,33 +26,23 @@ export const IncomeCardActions = ({
   onDelete,
 }: IncomeCardActionsProps) => {
   const { t } = useTranslation();
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-
-  const handleDeleteClick = () => {
-    blurActiveElement();
-    setIsMenuOpen(false);
-    setTimeout(() => setIsDeleteDialogOpen(true), 0);
-  };
-
-  const handleEditClick = () => {
-    blurActiveElement();
-    setIsMenuOpen(false);
-    setTimeout(() => onEdit(income), 0);
-  };
+  const menu = useMenuOverlay<'delete'>();
 
   const handleConfirmDelete = () => {
     onDelete(income.id);
-    setIsDeleteDialogOpen(false);
+    menu.closeOverlay();
   };
 
   return (
     <>
-      <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
+      <DropdownMenu
+        open={'menu' === menu.overlay}
+        onOpenChange={menu.handleMenuOpenChange}
+      >
         <ScrollSafeDropdownMenuTrigger
           asChild
-          isOpen={isMenuOpen}
-          onOpenChange={setIsMenuOpen}
+          isOpen={'menu' === menu.overlay}
+          onOpenChange={menu.handleMenuOpenChange}
         >
           <Button
             variant="ghost"
@@ -65,10 +54,13 @@ export const IncomeCardActions = ({
           </Button>
         </ScrollSafeDropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          {renderEditMenuItem(income, t, handleEditClick)}
+          <EditMenuItem
+            isVisible={false === isFilled(income.recurring_expense_id)}
+            onClick={() => menu.handOffToAction(() => onEdit(income))}
+          />
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            onClick={handleDeleteClick}
+            onClick={() => menu.handOffToOverlay('delete')}
             className="text-destructive-ink focus:text-destructive-ink"
           >
             <Trash2 className="h-4 w-4" />
@@ -78,35 +70,37 @@ export const IncomeCardActions = ({
       </DropdownMenu>
 
       <ConfirmDestructiveDialog
-        open={isDeleteDialogOpen}
+        open={'delete' === menu.overlay}
         title={t('income.deleteTitle')}
         description={t('income.deleteConfirmation') + t('common.actionUndone')}
         confirmLabel={t('common.delete')}
-        onOpenChange={setIsDeleteDialogOpen}
+        onOpenChange={menu.closeOverlay}
         onConfirm={handleConfirmDelete}
       />
     </>
   );
 };
-const blurActiveElement = () => {
-  if (document.activeElement instanceof HTMLElement) {
-    document.activeElement.blur();
-  }
-};
 
-const renderEditMenuItem = (
-  income: Expense,
-  t: TranslateFunction,
-  onClick: () => void,
-) => {
-  if (income.recurring_expense_id) {
+const isFilled = (value: string | null | undefined): boolean =>
+  undefined !== value && null !== value && '' !== value;
+
+const EditMenuItem = ({
+  isVisible,
+  onClick,
+}: {
+  isVisible: boolean;
+  onClick: () => void;
+}) => {
+  const { t } = useTranslation();
+
+  if (isVisible) {
+    return (
+      <DropdownMenuItem onClick={onClick}>
+        <Pencil className="h-4 w-4" />
+        {t('common.edit')}
+      </DropdownMenuItem>
+    );
+  } else {
     return null;
   }
-
-  return (
-    <DropdownMenuItem onClick={onClick}>
-      <Pencil className="h-4 w-4" />
-      {t('common.edit')}
-    </DropdownMenuItem>
-  );
 };

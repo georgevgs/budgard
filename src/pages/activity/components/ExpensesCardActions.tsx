@@ -1,8 +1,6 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/common/ui/button';
 import { ScrollSafeDropdownMenuTrigger } from '@/common/components/common/ScrollSafeDropdownMenuTrigger';
-import type { TranslateFunction } from '@/constants/translate';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,6 +14,7 @@ import Receipt from 'lucide-react/dist/esm/icons/receipt';
 import Split from 'lucide-react/dist/esm/icons/split';
 import Trash2 from 'lucide-react/dist/esm/icons/trash-2';
 import Undo2 from 'lucide-react/dist/esm/icons/undo-2';
+import { useMenuOverlay } from '@/common/hooks/useMenuOverlay';
 import { ExpenseDeleteDialog } from '@/pages/activity/components/ExpenseDeleteDialog';
 import ReceiptViewer from '@/pages/activity/components/ReceiptViewer/ReceiptViewer';
 import { SplitExpenseDialog } from '@/pages/activity/components/SplitExpenseDialog';
@@ -23,11 +22,13 @@ import { RefundExpenseDialog } from '@/pages/activity/components/RefundExpenseDi
 import type { Expense } from '@/types/Expense';
 import { canSplit } from '@/pages/activity/utils/splitEligibility';
 
+type ExpenseOverlay = 'delete' | 'split' | 'refund' | 'receipt';
+
 type ExpensesCardActionsProps = {
   expense: Expense;
   onEdit: (expense: Expense) => void;
   onDelete: (id: string) => void;
-  onSaveAsTemplate?: (expense: Expense) => void;
+  onSaveAsTemplate: (expense: Expense) => void;
 };
 
 export const ExpensesCardActions = ({
@@ -37,56 +38,24 @@ export const ExpensesCardActions = ({
   onSaveAsTemplate,
 }: ExpensesCardActionsProps) => {
   const { t } = useTranslation();
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isReceiptVisible, setIsReceiptVisible] = useState(false);
-  const [isSplitVisible, setIsSplitVisible] = useState(false);
-  const [isRefundVisible, setIsRefundVisible] = useState(false);
-
-  const handleDeleteClick = () => {
-    blurActiveElement();
-    setIsMenuOpen(false);
-    setTimeout(() => setIsDeleteDialogOpen(true), 0);
-  };
-
-  const handleSplitClick = () => {
-    blurActiveElement();
-    setIsMenuOpen(false);
-    setTimeout(() => setIsSplitVisible(true), 0);
-  };
-
-  const handleRefundClick = () => {
-    blurActiveElement();
-    setIsMenuOpen(false);
-    setTimeout(() => setIsRefundVisible(true), 0);
-  };
-
-  const handleEditClick = () => {
-    blurActiveElement();
-    setIsMenuOpen(false);
-    setTimeout(() => onEdit(expense), 0);
-  };
+  const menu = useMenuOverlay<ExpenseOverlay>();
+  const receiptPath = getReceiptPathOrNull(expense);
 
   const handleConfirmDelete = () => {
     onDelete(expense.id);
-    setIsDeleteDialogOpen(false);
-  };
-
-  const handleSaveAsTemplate = () => {
-    blurActiveElement();
-    setIsMenuOpen(false);
-    if (onSaveAsTemplate) {
-      setTimeout(() => onSaveAsTemplate(expense), 0);
-    }
+    menu.closeOverlay();
   };
 
   return (
     <>
-      <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
+      <DropdownMenu
+        open={'menu' === menu.overlay}
+        onOpenChange={menu.handleMenuOpenChange}
+      >
         <ScrollSafeDropdownMenuTrigger
           asChild
-          isOpen={isMenuOpen}
-          onOpenChange={setIsMenuOpen}
+          isOpen={'menu' === menu.overlay}
+          onOpenChange={menu.handleMenuOpenChange}
         >
           <Button
             variant="ghost"
@@ -98,14 +67,33 @@ export const ExpensesCardActions = ({
           </Button>
         </ScrollSafeDropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          {renderEditMenuItem(expense, t, handleEditClick)}
-          {renderTemplateMenuItem(onSaveAsTemplate, t, handleSaveAsTemplate)}
-          {renderSplitMenuItem(expense, t, handleSplitClick)}
-          {renderRefundMenuItem(expense, t, handleRefundClick)}
-          {renderReceiptMenuItem(expense, t, () => setIsReceiptVisible(true))}
+          <EditMenuItem
+            isVisible={false === isFilled(expense.recurring_expense_id)}
+            onClick={() => menu.handOffToAction(() => onEdit(expense))}
+          />
+          <DropdownMenuItem
+            onClick={() =>
+              menu.handOffToAction(() => onSaveAsTemplate(expense))
+            }
+          >
+            <Bookmark className="h-4 w-4" />
+            {t('templates.saveAsTemplate')}
+          </DropdownMenuItem>
+          <SplitMenuItem
+            isVisible={canSplit(expense)}
+            onClick={() => menu.handOffToOverlay('split')}
+          />
+          <RefundMenuItem
+            isVisible={canRefund(expense)}
+            onClick={() => menu.handOffToOverlay('refund')}
+          />
+          <ReceiptMenuItem
+            isVisible={null !== receiptPath}
+            onClick={() => menu.showOverlay('receipt')}
+          />
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            onClick={handleDeleteClick}
+            onClick={() => menu.handOffToOverlay('delete')}
             className="text-destructive-ink focus:text-destructive-ink"
           >
             <Trash2 className="h-4 w-4" />
@@ -116,162 +104,181 @@ export const ExpensesCardActions = ({
 
       <ExpenseDeleteDialog
         expense={expense}
-        open={isDeleteDialogOpen}
-        onOpenChange={setIsDeleteDialogOpen}
+        open={'delete' === menu.overlay}
+        onOpenChange={menu.closeOverlay}
         onConfirm={handleConfirmDelete}
       />
 
-      {renderReceiptViewer(expense, isReceiptVisible, () =>
-        setIsReceiptVisible(false),
-      )}
-      {renderSplitDialog(expense, isSplitVisible, setIsSplitVisible)}
-      {renderRefundDialog(expense, isRefundVisible, setIsRefundVisible)}
+      <ReceiptViewerSlot
+        receiptPath={receiptPath}
+        isOpen={'receipt' === menu.overlay}
+        onClose={menu.closeOverlay}
+      />
+      <SplitDialogSlot
+        isVisible={'split' === menu.overlay}
+        expense={expense}
+        onClose={menu.closeOverlay}
+      />
+      <RefundDialogSlot
+        isVisible={'refund' === menu.overlay}
+        expense={expense}
+        onClose={menu.closeOverlay}
+      />
     </>
   );
 };
-const blurActiveElement = () => {
-  if (document.activeElement instanceof HTMLElement) {
-    document.activeElement.blur();
-  }
-};
 
-const renderEditMenuItem = (
-  expense: Expense,
-  t: TranslateFunction,
-  onClick: () => void,
-) => {
-  if (expense.recurring_expense_id) {
+const isFilled = (value: string | null | undefined): boolean =>
+  undefined !== value && null !== value && '' !== value;
+
+const getReceiptPathOrNull = (expense: Expense): string | null => {
+  const receiptPath = expense.receipt_path;
+
+  if (undefined !== receiptPath && null !== receiptPath && '' !== receiptPath) {
+    return receiptPath;
+  } else {
     return null;
   }
-
-  return (
-    <DropdownMenuItem onClick={onClick}>
-      <Pencil className="h-4 w-4" />
-      {t('common.edit')}
-    </DropdownMenuItem>
-  );
-};
-
-const renderTemplateMenuItem = (
-  onSaveAsTemplate: ((expense: Expense) => void) | undefined,
-  t: TranslateFunction,
-  onClick: () => void,
-) => {
-  if (!onSaveAsTemplate) {
-    return null;
-  }
-
-  return (
-    <DropdownMenuItem onClick={onClick}>
-      <Bookmark className="h-4 w-4" />
-      {t('templates.saveAsTemplate')}
-    </DropdownMenuItem>
-  );
 };
 
 const canRefund = (expense: Expense): boolean => 0 < expense.amount;
 
-const renderSplitMenuItem = (
-  expense: Expense,
-  t: TranslateFunction,
-  onClick: () => void,
-) => {
-  if (!canSplit(expense)) {
+const EditMenuItem = ({
+  isVisible,
+  onClick,
+}: {
+  isVisible: boolean;
+  onClick: () => void;
+}) => {
+  const { t } = useTranslation();
+
+  if (isVisible) {
+    return (
+      <DropdownMenuItem onClick={onClick}>
+        <Pencil className="h-4 w-4" />
+        {t('common.edit')}
+      </DropdownMenuItem>
+    );
+  } else {
     return null;
   }
-
-  return (
-    <DropdownMenuItem onClick={onClick}>
-      <Split className="h-4 w-4" />
-      {t('expenses.split.action')}
-    </DropdownMenuItem>
-  );
 };
 
-const renderRefundMenuItem = (
-  expense: Expense,
-  t: TranslateFunction,
-  onClick: () => void,
-) => {
-  if (!canRefund(expense)) {
+const SplitMenuItem = ({
+  isVisible,
+  onClick,
+}: {
+  isVisible: boolean;
+  onClick: () => void;
+}) => {
+  const { t } = useTranslation();
+
+  if (isVisible) {
+    return (
+      <DropdownMenuItem onClick={onClick}>
+        <Split className="h-4 w-4" />
+        {t('expenses.split.action')}
+      </DropdownMenuItem>
+    );
+  } else {
     return null;
   }
-
-  return (
-    <DropdownMenuItem onClick={onClick}>
-      <Undo2 className="h-4 w-4" />
-      {t('expenses.refund.action')}
-    </DropdownMenuItem>
-  );
 };
 
-const renderSplitDialog = (
-  expense: Expense,
-  isOpen: boolean,
-  setOpen: (open: boolean) => void,
-) => {
-  if (!isOpen) {
+const RefundMenuItem = ({
+  isVisible,
+  onClick,
+}: {
+  isVisible: boolean;
+  onClick: () => void;
+}) => {
+  const { t } = useTranslation();
+
+  if (isVisible) {
+    return (
+      <DropdownMenuItem onClick={onClick}>
+        <Undo2 className="h-4 w-4" />
+        {t('expenses.refund.action')}
+      </DropdownMenuItem>
+    );
+  } else {
     return null;
   }
-
-  return (
-    <SplitExpenseDialog
-      expense={expense}
-      open={isOpen}
-      onOpenChange={setOpen}
-    />
-  );
 };
 
-const renderRefundDialog = (
-  expense: Expense,
-  isOpen: boolean,
-  setOpen: (open: boolean) => void,
-) => {
-  if (!isOpen) {
+const ReceiptMenuItem = ({
+  isVisible,
+  onClick,
+}: {
+  isVisible: boolean;
+  onClick: () => void;
+}) => {
+  const { t } = useTranslation();
+
+  if (isVisible) {
+    return (
+      <DropdownMenuItem onClick={onClick}>
+        <Receipt className="h-4 w-4" />
+        {t('receipt.receipt')}
+      </DropdownMenuItem>
+    );
+  } else {
     return null;
   }
-
-  return (
-    <RefundExpenseDialog
-      expense={expense}
-      open={isOpen}
-      onOpenChange={setOpen}
-    />
-  );
 };
 
-const renderReceiptMenuItem = (
-  expense: Expense,
-  t: TranslateFunction,
-  onClick: () => void,
-) => {
-  if (!expense.receipt_path) {
+const SplitDialogSlot = ({
+  isVisible,
+  expense,
+  onClose,
+}: {
+  isVisible: boolean;
+  expense: Expense;
+  onClose: () => void;
+}) => {
+  if (isVisible) {
+    return <SplitExpenseDialog expense={expense} open onOpenChange={onClose} />;
+  } else {
     return null;
   }
-
-  return (
-    <DropdownMenuItem onClick={onClick}>
-      <Receipt className="h-4 w-4" />
-      {t('receipt.receipt')}
-    </DropdownMenuItem>
-  );
 };
 
-const renderReceiptViewer = (
-  expense: Expense,
-  isOpen: boolean,
-  onClose: () => void,
-) => {
-  if (!expense.receipt_path) {
+const RefundDialogSlot = ({
+  isVisible,
+  expense,
+  onClose,
+}: {
+  isVisible: boolean;
+  expense: Expense;
+  onClose: () => void;
+}) => {
+  if (isVisible) {
+    return (
+      <RefundExpenseDialog expense={expense} open onOpenChange={onClose} />
+    );
+  } else {
     return null;
   }
+};
 
-  return (
-    <ReceiptViewer
-      receiptPath={expense.receipt_path}
-      open={isOpen}
-      onClose={onClose}
-    />
-  );
+const ReceiptViewerSlot = ({
+  receiptPath,
+  isOpen,
+  onClose,
+}: {
+  receiptPath: string | null;
+  isOpen: boolean;
+  onClose: () => void;
+}) => {
+  if (null !== receiptPath) {
+    return (
+      <ReceiptViewer
+        receiptPath={receiptPath}
+        open={isOpen}
+        onClose={onClose}
+      />
+    );
+  } else {
+    return null;
+  }
 };

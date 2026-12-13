@@ -7,7 +7,6 @@ import { Progress } from '@/common/ui/progress';
 import { formatCurrency, cn } from '@/constants/utils';
 import { BudgetForm } from '@/pages/plan/components/BudgetForm';
 import { CategoryBudgetsManager } from '@/pages/plan/components/CategoryBudgetsManager';
-import type { TranslateFunction } from '@/constants/translate';
 import {
   BudgetCategorySection,
   WARNING_THRESHOLD,
@@ -41,7 +40,6 @@ const BudgetProgressComponent = ({
   onBudgetUpdate,
   currencyCode = 'EUR',
 }: BudgetProgressProps) => {
-  const { t } = useTranslation();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isManagerOpen, setIsManagerOpen] = useState(false);
   const { allow } = useProGate();
@@ -68,53 +66,55 @@ const BudgetProgressComponent = ({
   };
 
   if (null === monthlyBudget || null === monthlyLeft) {
-    return renderNoBudgetState({
-      isFormOpen,
-      onOpen: openForm,
-      onClose: closeForm,
-      onSubmit: onBudgetUpdate,
-      currencyCode,
-      t,
-    });
+    return (
+      <NoBudgetState
+        isFormOpen={isFormOpen}
+        currencyCode={currencyCode}
+        onOpen={openForm}
+        onClose={closeForm}
+        onSubmit={onBudgetUpdate}
+      />
+    );
+  } else {
+    return (
+      <BudgetState
+        monthlyBudget={monthlyBudget}
+        monthlySpent={monthlySpent}
+        monthlyLeft={monthlyLeft}
+        currencyCode={currencyCode}
+        isFormOpen={isFormOpen}
+        isManagerOpen={isManagerOpen}
+        expenseCategoryCount={expenseCategories.length}
+        categoryRows={categoryRows}
+        onBudgetUpdate={onBudgetUpdate}
+        onFormOpen={openForm}
+        onFormClose={closeForm}
+        onManagerOpen={openManager}
+        onManagerClose={closeManager}
+      />
+    );
   }
-
-  return renderBudgetState({
-    monthlyBudget,
-    monthlySpent,
-    monthlyLeft,
-    currencyCode,
-    onBudgetUpdate,
-    isFormOpen,
-    isManagerOpen,
-    onFormOpen: openForm,
-    onFormClose: closeForm,
-    onManagerOpen: openManager,
-    onManagerClose: closeManager,
-    expenseCategoryCount: expenseCategories.length,
-    categoryRows,
-    t,
-  });
 };
 
 // Memoised: the parent re-renders on every data mutation, this subtree does not.
 export const BudgetProgress = memo(BudgetProgressComponent);
-type NoBudgetProps = {
+type NoBudgetStateProps = {
   isFormOpen: boolean;
+  currencyCode: string;
   onOpen: () => void;
   onClose: () => void;
   onSubmit: (amount: number) => Promise<void>;
-  currencyCode: string;
-  t: TranslateFunction;
 };
 
-const renderNoBudgetState = ({
+const NoBudgetState = ({
   isFormOpen,
+  currencyCode,
   onOpen,
   onClose,
   onSubmit,
-  currencyCode,
-  t,
-}: NoBudgetProps) => {
+}: NoBudgetStateProps) => {
+  const { t } = useTranslation();
+
   return (
     <>
       <Button
@@ -143,34 +143,33 @@ type BudgetStateProps = {
   monthlySpent: number;
   monthlyLeft: number;
   currencyCode: string;
-  onBudgetUpdate: (amount: number) => Promise<void>;
   isFormOpen: boolean;
   isManagerOpen: boolean;
+  expenseCategoryCount: number;
+  categoryRows: BudgetCategoryRow[];
+  onBudgetUpdate: (amount: number) => Promise<void>;
   onFormOpen: () => void;
   onFormClose: () => void;
   onManagerOpen: () => void;
   onManagerClose: () => void;
-  expenseCategoryCount: number;
-  categoryRows: BudgetCategoryRow[];
-  t: TranslateFunction;
 };
 
-const renderBudgetState = ({
+const BudgetState = ({
   monthlyBudget,
   monthlySpent,
   monthlyLeft,
   currencyCode,
-  onBudgetUpdate,
   isFormOpen,
   isManagerOpen,
+  expenseCategoryCount,
+  categoryRows,
+  onBudgetUpdate,
   onFormOpen,
   onFormClose,
   onManagerOpen,
   onManagerClose,
-  expenseCategoryCount,
-  categoryRows,
-  t,
 }: BudgetStateProps) => {
+  const { t } = useTranslation();
   const percentage = Math.min((monthlySpent / monthlyBudget) * 100, 100);
   // Left and over come from the same position as the gauge above, so bills
   // still due cannot read as money left here while the gauge says over.
@@ -178,8 +177,8 @@ const renderBudgetState = ({
   const isOverBudget = monthlyLeft < 0;
   const isWarning =
     false === isOverBudget &&
-    percentage >= WARNING_THRESHOLD &&
-    percentage < EXCEEDED_THRESHOLD;
+    WARNING_THRESHOLD <= percentage &&
+    EXCEEDED_THRESHOLD > percentage;
   const progressColor = pickProgressColor(isOverBudget, isWarning);
 
   return (
@@ -219,11 +218,14 @@ const renderBudgetState = ({
           <span
             className={cn(
               'font-medium',
-              isOverBudget && 'text-destructive-ink',
-              isWarning && 'text-warning-ink',
+              getRemainingClassName(isOverBudget, isWarning),
             )}
           >
-            {renderRemainingLabel(isOverBudget, remaining, t, currencyCode)}
+            <RemainingLabel
+              isOverBudget={isOverBudget}
+              remaining={remaining}
+              currency={currencyCode}
+            />
           </span>
         </div>
 
@@ -259,17 +261,36 @@ const pickProgressColor = (isOverBudget: boolean, isWarning: boolean) => {
   return 'bg-primary';
 };
 
-const renderRemainingLabel = (
-  isOverBudget: boolean,
-  remaining: number,
-  t: TranslateFunction,
-  currency: string,
-) => {
+const getRemainingClassName = (isOverBudget: boolean, isWarning: boolean) => {
   if (isOverBudget) {
-    return t('budget.overBudget');
+    return 'text-destructive-ink';
+  } else if (isWarning) {
+    return 'text-warning-ink';
+  } else {
+    return '';
   }
+};
 
-  return `${formatCurrency(remaining, currency)} ${t('budget.remaining')}`;
+const RemainingLabel = ({
+  isOverBudget,
+  remaining,
+  currency,
+}: {
+  isOverBudget: boolean;
+  remaining: number;
+  currency: string;
+}) => {
+  const { t } = useTranslation();
+
+  if (isOverBudget) {
+    return <>{t('budget.overBudget')}</>;
+  } else {
+    return (
+      <>
+        {formatCurrency(remaining, currency)} {t('budget.remaining')}
+      </>
+    );
+  }
 };
 
 const buildCategoryRows = (

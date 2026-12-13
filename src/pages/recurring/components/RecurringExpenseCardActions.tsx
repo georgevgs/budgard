@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/common/ui/button';
 import { ScrollSafeDropdownMenuTrigger } from '@/common/components/common/ScrollSafeDropdownMenuTrigger';
@@ -9,6 +8,7 @@ import {
 } from '@/common/ui/dropdown-menu';
 import MoreVertical from 'lucide-react/dist/esm/icons/more-vertical';
 import { ConfirmDestructiveDialog } from '@/common/components/common/ConfirmDestructiveDialog';
+import { useMenuOverlay } from '@/common/hooks/useMenuOverlay';
 import type { RecurringExpense } from '@/types/RecurringExpense';
 
 type RecurringExpenseCardActionsProps = {
@@ -23,33 +23,23 @@ export const RecurringExpenseCardActions = ({
   onDelete,
 }: RecurringExpenseCardActionsProps) => {
   const { t } = useTranslation();
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-
-  const handleEditClick = () => {
-    blurActiveElement();
-    setIsDropdownOpen(false);
-    setTimeout(() => onEdit(expense), 0);
-  };
-
-  const handleDeleteClick = () => {
-    blurActiveElement();
-    setIsDropdownOpen(false);
-    setTimeout(() => setIsDeleteDialogOpen(true), 0);
-  };
+  const menu = useMenuOverlay<'delete'>();
 
   const handleConfirmDelete = () => {
     onDelete(expense.id);
-    setIsDeleteDialogOpen(false);
+    menu.closeOverlay();
   };
 
   return (
     <>
-      <DropdownMenu open={isDropdownOpen} onOpenChange={setIsDropdownOpen}>
+      <DropdownMenu
+        open={'menu' === menu.overlay}
+        onOpenChange={menu.handleMenuOpenChange}
+      >
         <ScrollSafeDropdownMenuTrigger
           asChild
-          isOpen={isDropdownOpen}
-          onOpenChange={setIsDropdownOpen}
+          isOpen={'menu' === menu.overlay}
+          onOpenChange={menu.handleMenuOpenChange}
         >
           <Button
             variant="ghost"
@@ -61,11 +51,13 @@ export const RecurringExpenseCardActions = ({
           </Button>
         </ScrollSafeDropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-32">
-          <DropdownMenuItem onClick={handleEditClick}>
+          <DropdownMenuItem
+            onClick={() => menu.handOffToAction(() => onEdit(expense))}
+          >
             {t('common.edit')}
           </DropdownMenuItem>
           <DropdownMenuItem
-            onClick={handleDeleteClick}
+            onClick={() => menu.handOffToOverlay('delete')}
             className="text-destructive-ink focus:text-destructive-ink"
           >
             {t('common.delete')}
@@ -74,19 +66,13 @@ export const RecurringExpenseCardActions = ({
       </DropdownMenu>
 
       <ConfirmDestructiveDialog
-        open={isDeleteDialogOpen}
+        open={'delete' === menu.overlay}
         title={t('recurring.deleteTitle')}
         description={t('recurring.deleteConfirmation')}
         confirmLabel={t('common.delete')}
-        onOpenChange={setIsDeleteDialogOpen}
+        onOpenChange={menu.closeOverlay}
         onConfirm={handleConfirmDelete}
       />
     </>
   );
-};
-
-const blurActiveElement = () => {
-  if (document.activeElement instanceof HTMLElement) {
-    document.activeElement.blur();
-  }
 };
