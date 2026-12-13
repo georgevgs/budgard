@@ -13,12 +13,9 @@ const ROOT = path.resolve(__dirname, '../../..');
 // and bans ternaries: one shape for every function in the file, so adding a
 // line of logic later is not also a reformat.
 //
-// Pinned because this was the last house rule that was only written down, and
-// it had drifted to sixteen implicit bodies against roughly as many braced ones
-// — the same way `curly` drifted to ~530 brace-less guards while it was a
-// convention rather than a rule. Nine of the sixteen were not exported, and one
-// sat at the src/ root, so the walk starts from `src` rather than the
-// pages/common pair `componentSize.test.ts` measures.
+// The walk starts from `src`, not the pages and common pair
+// `componentSize.test.ts` measures, so a component at the src root is covered
+// too.
 describe('component bodies', () => {
   it('keep their return rather than taking the implicit form', () => {
     const offenders = collectSourceFiles(['src'])

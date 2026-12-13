@@ -20,8 +20,8 @@ export type ToastParams = {
 };
 
 // How long a toast stays when the caller does not say. The floor is reading
-// time for one line in a second language — the old 3s global default cleared
-// a toast with a second line before it could be read. A description adds a
+// time for one line in a second language, since a 3s default clears a toast
+// with a second line before it can be read. A description adds a
 // line to read; anything the user can act on, and every error, stays long
 // enough to reach for.
 const DURATION_TITLE_ONLY = 4000;

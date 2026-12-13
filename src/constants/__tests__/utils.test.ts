@@ -106,7 +106,7 @@ describe('parseCurrencyInput', () => {
 
 describe('formatCurrencyInput — separator conventions', () => {
   it('reads a dotted decimal as a decimal, not as thousands', () => {
-    // The 100x bug: "250.5" used to mask to "2.505" and parse back as 2505.
+    // "250.5" masks to "250,5" and parses back as 250.5, not 2505.
     expect(formatCurrencyInput('250.5')).toBe('250,5');
     expect(formatCurrencyInput('1234.56')).toBe('1.234,56');
     expect(formatCurrencyInput('0.99')).toBe('0,99');

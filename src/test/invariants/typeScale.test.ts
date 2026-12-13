@@ -31,15 +31,10 @@ const linesMatching = (pattern: RegExp): string[] =>
       .map((entry) => `${path.relative(ROOT, file)}:${entry.number}`),
   );
 
-// The display face used to be summoned by hand at every heading and every
-// amount in the app — `font-display text-… font-semibold tracking-[-0.0Xem]`,
-// thirty-nine times, with the tracking guessed per call site and the weight
-// at 600 in all of them. That is why a 3.5rem headline figure and a 1rem
-// section heading were set in the same weight.
-//
-// The `.type-*` scale in index.css is now the only thing that names the face,
-// so weight and optical tracking come from one place and a new screen cannot
-// quietly reintroduce a fortieth variant.
+// Every heading and amount takes its weight and optical tracking from the
+// `.type-*` scale in index.css, and that scale is the only thing that names
+// the display face. A hand-written `font-display` at a call site lets weight
+// and tracking drift per screen.
 describe('the type scale', () => {
   it('is the only thing that names the display face', () => {
     const offenders = linesMatching(/\bfont-display\b/);

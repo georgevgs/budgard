@@ -34,8 +34,8 @@ export const calculateNextOccurrence = (
   const today = startOfToday(now);
 
   // Both sides of this comparison are local midnight. Mixing a UTC-parsed
-  // date with a local one used to drop the final occurrence on its end date,
-  // and to skip a schedule's first occurrence when it started today.
+  // date with a local one drops the final occurrence on its end date, and
+  // skips a schedule's first occurrence when it started today.
   if (expense.end_date && parseIsoDate(expense.end_date) < today) {
     return null;
   }
@@ -124,13 +124,10 @@ const advanceByFrequency = (
 /**
  * Every charge a schedule makes inside a window, in calendar order.
  *
- * Three screens used to walk a schedule themselves — Today's seven-day bills,
- * Plan's timeline, and safe-to-spend's "still due this month" — and the three
- * walks disagreed. Two read a stale `last_generated_date` as "nothing is
- * coming" where the third caught the schedule up to the present, so a cron
- * that lagged removed a bill from the list while leaving it in the figure. A
- * list and the total that links to it cannot describe different months. This
- * is that walk, once.
+ * One walk shared by Today's seven-day bills, Plan's timeline and
+ * safe-to-spend's "still due this month", so a list and the total that links
+ * to it cannot describe different months. A stale `last_generated_date` is
+ * caught up to the present, not read as "nothing is coming".
  */
 export type OccurrenceWindow = {
   /** Local midnight of the first day the window covers. */

@@ -47,9 +47,8 @@ const linesMatching = (
 // two parsers in the same file — earns its place. `Helpers` does not: the blank
 // line below the component already says it.
 //
-// This is pinned because the sweep has drifted once. The Sep 2026 pass matched
-// only the ASCII `// --- Helpers ---` and left 35 box-drawing `// ─── Helpers
-// ───` behind, which read identically and were invisible to the same grep.
+// The pattern matches both the ASCII `// --- Helpers ---` and the box-drawing
+// `// ─── Helpers ───` forms, which read identically.
 describe('section dividers', () => {
   it('never restate what the blank line below the component says', () => {
     const offenders = linesMatching(

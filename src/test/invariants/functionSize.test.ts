@@ -4,8 +4,7 @@ import {
   measureFunctions,
 } from '@/test/invariants/componentSize';
 
-// Hooks and utilities follow the same cap as components. The last exception
-// was removed when useDataLayer's request state gained one lifecycle owner.
+// Hooks and utilities follow the same cap as components.
 
 const ROOTS = [
   'src/common/hooks',

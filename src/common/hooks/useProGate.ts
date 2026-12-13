@@ -11,9 +11,8 @@ type AllowOptions = {
   onBlock?: () => void;
 };
 
-// The one way to ask "can this user do X?". Every gated action used to spell
-// out the same three steps — check the plan, toast the limit, open the
-// upgrade flow — at its own call site.
+// The one way to ask "can this user do X?". It checks the plan, toasts the
+// limit and opens the upgrade flow in one place.
 export const useProGate = () => {
   const { isPro } = useSubscription();
   const { openUpgradeWithReason } = useUpgradeDialog();

@@ -34,10 +34,9 @@ const loadTranslation = async (
 const initialLang = detectInitialLanguage();
 
 // init() runs here, synchronously and with no bundle yet. That is the point:
-// main.tsx used to hold createRoot() until the translations had downloaded and
-// parsed, which put a whole round trip in front of the mount and left the auth
-// check, the shell chunk and the boot fetch queued behind a JSON file. Now the
-// tree mounts immediately and the locale arrives alongside them.
+// the tree mounts immediately and the locale arrives alongside the auth check,
+// the shell chunk and the boot fetch, instead of those queueing behind a JSON
+// file.
 //
 // Nothing renders a raw key in the meantime: App holds its loading skeleton
 // until i18nReady resolves. useSuspense is off for the same reason — this

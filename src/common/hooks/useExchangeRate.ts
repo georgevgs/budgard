@@ -58,10 +58,10 @@ export const useExchangeRate = (
 
   // `rate` is deliberately stale-while-refetching so the preview does not
   // blank between keystrokes. That is right for a preview and wrong for a
-  // write: switching USD → JPY and submitting inside the fetch window used to
-  // stamp the row with original_currency JPY and the USD rate — an amount
-  // wrong by two orders of magnitude, carrying a rate that was never true for
-  // that pair, so the error could not be spotted afterwards from the row.
+  // write: switching USD → JPY and submitting inside the fetch window would
+  // stamp the row with original_currency JPY and the USD rate, an amount wrong
+  // by two orders of magnitude, carrying a rate that was never true for that
+  // pair, so the error could not be spotted afterwards from the row.
   // Only a rate fetched for THIS key can be returned; anything else refetches.
   const ensureRate = useCallback(async (): Promise<number> => {
     if (fromCurrency === toCurrency) {

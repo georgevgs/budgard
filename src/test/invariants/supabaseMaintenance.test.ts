@@ -29,9 +29,8 @@ const PINNED_CLI_MAJOR = Number(
 
 describe('Supabase maintenance configuration', () => {
   // The local email section's name depends on the CLI reading it, and the two
-  // have broken each other both ways. On 4 Sep a rename to [local_smtp] made
-  // every command fail under a CLI that predated the key; CLI v3 refuses
-  // [inbucket] outright. So the section and the repo's pinned CLI major are
+  // have broken each other both ways. A [local_smtp] section fails under a CLI
+  // that predates the key, and CLI v3 refuses [inbucket] outright. So the section and the repo's pinned CLI major are
   // asserted together: bump one without the other and this fails. Run the CLI
   // through `npx supabase` — a global install on another version is exactly
   // the drift this cannot see.

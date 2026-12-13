@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { RootProvider } from '@/common/contexts/RootProvider';
 import { App } from '@/App';
 // Side-effect import: evaluating this module initialises i18next
-// synchronously, before anything below renders. It no longer gates the mount —
+// synchronously, before anything below renders. It does not gate the mount,
 // see the comment in that file.
 import '@/config/i18n';
 import { captureException, loadSentry } from '@/config/sentry';

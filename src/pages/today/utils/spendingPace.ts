@@ -26,10 +26,10 @@ type PaceInput = {
 };
 
 // Pace is measured on everyday spending only. Recurring bills land as real
-// expenses on their due date, so rent hitting on the 1st used to read as
-// "60% of the budget gone on day 1" and the hero cried "watch the pace"
-// for a fortnight while the user spent nothing. Fixed costs were always
-// planned; they say nothing about how fast you are going.
+// expenses on their due date, so rent hitting on the 1st would read as "60% of
+// the budget gone on day 1" and the hero would cry "watch the pace" for a
+// fortnight while the user spent nothing. Fixed costs are planned, they say
+// nothing about how fast you are going.
 //
 // Money moved into a savings category is left out for the same reason: it
 // is not consumed, and setting some aside must not read as a fast month.

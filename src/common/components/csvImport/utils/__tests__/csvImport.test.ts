@@ -167,7 +167,7 @@ describe('getCsvPreviewData', () => {
   });
 
   it('ignores negatives that live in other columns', () => {
-    // A running-balance column, or a "-5%" in a description, used to flip the
+    // A running-balance column, or a "-5%" in a description, must not flip the
     // sign convention for the entire file.
     const csv = [
       'Date,Description,Amount,Balance',
@@ -544,7 +544,7 @@ describe('amount parsing', () => {
   };
 
   it('reads thousands separators instead of truncating them', () => {
-    // "1,234" used to parseFloat to 1 and "1.234" to 1.23.
+    // "1,234" and "1.234" are thousands separators, not 1 and 1.23.
     expect(parseOne('1,234').validRows[0].amount).toBe(1234);
     expect(parseOne('1.234').validRows[0].amount).toBe(1234);
     expect(parseOne('1,234.56').validRows[0].amount).toBe(1234.56);
@@ -557,7 +557,7 @@ describe('amount parsing', () => {
   });
 
   it('handles trailing-minus notation', () => {
-    // Some bank exports write "1234.56-" and it used to parse as positive.
+    // Some bank exports write "1234.56-" for a negative amount.
     const result = parseOne('1234.56-', true);
     expect(result.validRows[0].amount).toBe(1234.56);
     expect(result.skippedIncomeCount).toBe(0);

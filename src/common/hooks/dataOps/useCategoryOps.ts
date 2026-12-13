@@ -150,7 +150,7 @@ export const useCategoryOps = () => {
 // edit has to sweep those slices too. Each of these applies the optimistic
 // change and returns the rollback that reverses exactly that change, inside
 // updaters — an expense logged while the write was in flight survives a
-// failure here, where restoring whole-list snapshots used to undo it too.
+// failure here, because each rollback reverses only its own change.
 type CategorySlices = {
   setCategories: Dispatch<SetStateAction<Category[]>>;
   setExpenses: Dispatch<SetStateAction<Expense[]>>;

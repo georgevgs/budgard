@@ -6,9 +6,8 @@ type TodayHeaderProps = {
   dateLabel: string;
 };
 
-// Today's own header. There is no app bar behind it any more, so this is also
-// where the account lives — the avatar is the way into Settings from the tab
-// people land on.
+// Today's own header, which is also where the account lives: the avatar is the
+// way into Settings from the tab people land on.
 export const TodayHeader = (props: TodayHeaderProps) => {
   const { t } = useTranslation();
 

@@ -61,8 +61,8 @@ export const useTagOps = () => {
     //
     // What to reverse is read inside the updaters, when they run: the data
     // layer is a reducer and React runs its updaters lazily at render time.
-    // Capturing the previous list up front captured the empty placeholder,
-    // and a failed rename or delete wiped every tag. Reversing only this tag,
+    // Capturing the previous list up front would capture the empty placeholder,
+    // and a failed rename or delete would wipe every tag. Reversing only this tag,
     // rather than restoring a snapshot, keeps an overlapping edit to another
     // tag from being undone with it.
     const handleTagUpdate = (tagId: string, name: string) =>

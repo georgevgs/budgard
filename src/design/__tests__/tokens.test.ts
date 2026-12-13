@@ -174,7 +174,7 @@ describe('contrast', () => {
     },
   );
 
-  // Decision 2 in design/glass/README.md: Increase Contrast no longer deepens
+  // Decision 2 in design/glass/README.md: Increase Contrast does not deepen
   // the orange. The greys, rules and glass still strengthen.
   it.each(['light', 'dark'] as const)(
     '%s: Increase Contrast leaves the brand fill alone',

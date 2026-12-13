@@ -42,11 +42,10 @@ export const pickByEdit = <T>(
 // --- Optimistic shapes ---
 //
 // The three ways an optimistic list write can go, each returning its own undo.
-// Every dataOps hook was hand-rolling these. Each undo reverses only its own
-// change, and does it inside an updater so it lands after whatever else has
-// happened to the list since. Restoring a snapshot of the whole list — what
-// these used to do — also rolled back every other write that overlapped:
-// delete two rows, have the first fail, and the second came back.
+// Each undo reverses only its own change, and does it inside an updater so it
+// lands after whatever else has happened to the list since. Restoring a
+// snapshot of the whole list would also roll back every other write that
+// overlapped: delete two rows, have the first fail, and the second comes back.
 
 type SetItems<T> = (updater: T[] | ((prev: T[]) => T[])) => void;
 

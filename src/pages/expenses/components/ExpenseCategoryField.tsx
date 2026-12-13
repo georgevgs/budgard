@@ -35,10 +35,8 @@ export const ExpenseCategoryField = ({
 }: ExpenseCategoryFieldProps) => {
   const { t } = useTranslation();
 
-  // Categories used to be created from the floating action button, ranked
-  // alongside "Add expense" as if it were an equally common thing to do. The
-  // moment you actually need a new one is while filing an expense that has no
-  // home — so the door is here, at the bottom of the picker.
+  // New categories are created here, at the bottom of the picker, because the
+  // moment you need one is while filing an expense that has no home.
   const handleChange = (value: string, onChange: (next: string) => void) => {
     if (value === MANAGE_VALUE) {
       onManageCategories();

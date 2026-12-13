@@ -15,8 +15,8 @@ export const AppLoadingSkeleton = () => {
       label={t('common.loadingApp')}
       className="min-h-dvh bg-background flex flex-col"
     >
-      {/* No app bar to stand in for any more: every screen draws its own
-          header, and the body below already opens with one. */}
+      {/* Every screen draws its own header, and the body below already opens
+          with one. */}
       <main className="flex-1 pb-(--dock-inset)">
         <TransactionsSkeletonBody />
       </main>

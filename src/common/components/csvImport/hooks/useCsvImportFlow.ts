@@ -345,8 +345,8 @@ const buildImportWriters = (
 // what the success toast reports.
 //
 // A half that landed on an earlier attempt is not sent again. The two halves
-// are separate inserts, so a failed income insert left the expenses written;
-// retrying used to send both and duplicate every one of them.
+// are separate inserts, so a failed income insert leaves the expenses written,
+// and retrying both would duplicate every one of them.
 const writeImportedRows = async (
   validRows: ParsedExpenseRow[],
   writers: ImportWriters,

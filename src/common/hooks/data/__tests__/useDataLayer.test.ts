@@ -288,8 +288,8 @@ describe('useDataLayer boot fetch', () => {
   });
 
   it('initialises the dashboard even when a deferred read is slow', async () => {
-    // A settings read that never lands used to hold back every expense on
-    // screen, because it shared one Promise.all with them.
+    // A settings read that never lands must not hold back every expense on
+    // screen, it is not part of the same Promise.all.
     svc.getNotificationSettings.mockImplementation(
       () => deferred<never>().promise,
     );

@@ -43,8 +43,8 @@ const getInitialKey = (): AccentColorKey => {
 
 // The accent owns four properties, not one: the neon fill, the ink that rides
 // on it, the readable-on-canvas variant behind every `text-primary-ink`, and
-// the focus ring. Writing only the fill is what used to leave orange links on
-// a blue theme. `accentValues` returns them in ACCENT_PROPERTIES order so the
+// the focus ring. Writing only the fill would leave orange links on a
+// blue theme. `accentValues` returns them in ACCENT_PROPERTIES order so the
 // pre-paint script in index.html and this hook can never disagree.
 const applyAccentToDocument = (key: AccentColorKey): void => {
   const root = document.documentElement;

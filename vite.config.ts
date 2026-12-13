@@ -19,11 +19,10 @@ const BROWSER_GLOBAL_TEST_FILES = [
   'src/test/invariants/stripeWebhookHandler.test.ts',
 ];
 
-// Function-form manualChunks: the previous array form only captured each
-// package's entry module, so secondary entry points (e.g. react-dom/client's
-// actual implementation, ~170 KB min) leaked into the app entry chunk and got
-// cache-busted on every deploy. Matching on the package directory captures
-// every module of the package. Anything unmatched returns undefined so
+// Function-form manualChunks matches on the package directory, so every module
+// of a package is captured, including secondary entry points (for example
+// react-dom/client's implementation, ~170 KB min) that an array form leaves in
+// the entry chunk and cache-busts on every deploy. Anything unmatched returns undefined so
 // dynamic-import-only packages (browser-image-compression, ...)
 // keep their natural lazy chunks.
 //
@@ -74,9 +73,9 @@ const chunkForModule = (id: string): string | undefined => {
 
   // supabase-js is needed at boot but is large, so the whole scope gets its
   // own chunk: the entry shrinks and supabase parses in parallel. The
-  // realtime stack is no longer part of that weight — the alias below swaps
-  // @supabase/realtime-js for src/config/realtimeStub.ts — but the rest of the
-  // client still is.
+  // realtime stack is not part of that weight, the alias below swaps
+  // @supabase/realtime-js for src/config/realtimeStub.ts, but the rest of the
+  // client is.
   if (matchesPackage(id, ["@supabase"])) {
     return "supabase-vendor";
   }

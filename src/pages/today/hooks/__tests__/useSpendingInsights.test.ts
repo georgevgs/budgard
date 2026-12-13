@@ -175,7 +175,7 @@ describe('useSpendingInsights', () => {
     ).toBeUndefined();
   });
 
-  // Six points ahead used to warn here while the status chip said on track.
+  // Six points ahead must not warn while the status chip says on track.
   it('stays quiet when pace is ahead by less than the status threshold', () => {
     vi.setSystemTime(new Date('2026-06-15T12:00:00'));
     const { result } = render({

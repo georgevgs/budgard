@@ -14,10 +14,10 @@ type QuickAddNameProps = {
   onSelect: (suggestion: Expense) => void;
 };
 
-// The keypad screen used to name every expense after its category, which is
-// fine for a coffee and useless for the row you go looking for later. The
-// field is still optional — but the recent names are one tap, so the common
-// case never needs the keyboard at all.
+// A blank name falls back to the category, which is fine for a coffee and
+// useless for the row you go looking for later. The field is optional, but the
+// recent names are one tap, so the common case never needs the keyboard at
+// all.
 export const QuickAddName = ({
   value,
   suggestions,

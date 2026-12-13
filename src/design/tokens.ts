@@ -29,13 +29,9 @@
  * always a bug — it paints neon on the page background — and `tokens.test.ts`
  * greps for it so it cannot reach main.
  *
- * There were four. `--x-deep` held a darkened hue for the bento slab alone,
- * so a 3.5rem amount could clear 4.5:1 on its own fill; on the app's own
- * orange that resolved to a near-black caption stamped on a coloured box,
- * which reads as a mistake rather than as a brand. The slab now carries
- * `--x-foreground` like every other filled thing — white on the orange, the
- * drinks-can read the whole palette is built around — and buys back its
- * legibility with weight and size rather than with depth. See `.tile-slab`
+ * The slab carries `--x-foreground` like every other filled thing, white on
+ * the orange, the drinks-can read the whole palette is built around, and earns
+ * its legibility with weight and size rather than with depth. See `.tile-slab`
  * and the `.type-*` scale in index.css.
  */
 

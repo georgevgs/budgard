@@ -8,10 +8,9 @@ import type { Expense } from '@/types/Expense';
  * There are three cases, not two. Income is money in and expense is money
  * out — but an expense is allowed to be NEGATIVE here: a refund is stored as
  * `amount: -x` against the original charge (see `useRefundDialog`), and a
- * split works the same way. That third case used to fall through the
- * expense branch, which prefixed a minus onto a number that already had one
- * and produced `−-24,50€` — or, if the caller reached for `Math.abs` to tidy
- * that up, the far worse `−24,50€`: money that came BACK, reported as spent.
+ * split works the same way. A negative expense must not get a second minus
+ * prefix, and must not go through `Math.abs`, which would report money that
+ * came BACK as spent.
  *
  * So the sign is decided by the direction the money actually moved, and the
  * magnitude is always written unsigned.

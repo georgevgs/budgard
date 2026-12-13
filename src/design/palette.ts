@@ -46,14 +46,9 @@ export type Swatch = {
    * gold, lime and mint carry the app's own near-black instead, which is
    * also what makes those three able to go full neon.
    *
-   * This is the label AT EVERY SIZE, the bento slab included. There used to be
-   * a fourth role, `deep`, holding a darkened hue at 4.5:1 for the slab alone,
-   * on the reasoning that a 3.5rem amount is read rather than glanced. It was
-   * dropped: on the app's own orange it produced a near-black caption stamped
-   * on a coloured box, which reads as a mistake rather than as a brand. White
-   * on the orange is what the brand looks like, so the slab carries white and
-   * earns its legibility with weight and size instead of with depth — see
-   * `.tile-slab` and `.type-slab` in index.css.
+   * This is the label AT EVERY SIZE, the bento slab included. White on the
+   * orange is what the brand looks like, so the slab earns its legibility with
+   * weight and size, see `.tile-slab` and `.type-slab` in index.css.
    */
   on: Hsl;
   /**
@@ -68,11 +63,9 @@ export type Swatch = {
  * Greys, with the hue and the saturation taken out. The light theme's
  * canvas, surfaces and rules.
  *
- * Dead neutral on purpose. These used to be warm greys sitting under a cream
- * canvas, which made the whole app read as tinted before a single piece of
- * content had loaded. Any hue left in this ramp would show up as a cast across
- * every screen rather than as warmth. Colour in this app is a signal, the
- * ground it sits on is not allowed to be one.
+ * Dead neutral on purpose. Any hue left in this ramp would show up as a cast
+ * across every screen rather than as warmth. Colour in this app is a signal,
+ * the ground it sits on is not allowed to be one.
  *
  *   0    every panel: tiles, cards, sheets, the dock's glass
  *   25   the object tile inside a white panel, one step off it
@@ -179,7 +172,7 @@ export const ink = {
  * is, at every mode, on the condition that white text on the orange is
  * 16px / 650 or larger and a figure on it is 24px or larger. Holding white to
  * 4.5:1 instead forces any hue down to the muddy mid-tone band this palette
- * exists to escape, the reason an earlier orange came out `#e67700`.
+ * exists to escape.
  *
  * WHY THE INK BAR IS APCA. One hue per colour: green and red are a single
  * value for fill and text, with white on the fill, rather than a fill plus a
@@ -350,10 +343,9 @@ export const barbie = {
  * How far a raised control reads off the page. Multiplied into the alpha of
  * the plain black drop shadow behind the FAB and the pricing card.
  *
- * There is no coloured bloom any more. A bloom is lighting, and lighting a
- * white page in the accent hue is exactly the tint this palette exists to
- * avoid — so depth is carried by grey and the hue is spent only on the shape
- * throwing it. Dark carries more alpha because a black shadow on a near-black
+ * No coloured bloom. A bloom is lighting, and lighting a white page in the
+ * accent hue is exactly the tint this palette exists to avoid, so depth is
+ * carried by grey and the hue is spent only on the shape throwing it. Dark carries more alpha because a black shadow on a near-black
  * page has to work much harder to be seen at all.
  */
 export const lift = {

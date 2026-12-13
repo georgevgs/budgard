@@ -161,9 +161,8 @@ describe('hydrate', () => {
 });
 
 describe('reset', () => {
-  // The reason the reducer exists. The sign-out reset used to be a hand-written
-  // list of twenty setter calls that had to be audited against the state shape
-  // every time a field was added. Now it cannot drift, because it is the shape.
+  // The reducer exists so the sign-out reset cannot drift: it is the state
+  // shape, not a list of setters to audit whenever a field is added.
   it('leaves nothing of the previous account behind', () => {
     const loaded: DataState = {
       ...EMPTY_DATA,

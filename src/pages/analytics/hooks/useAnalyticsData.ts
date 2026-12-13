@@ -69,10 +69,8 @@ export const useAnalyticsData = (now: Date = new Date()) => {
   // Free tier sees the last 3 months only; everything downstream (year list,
   // charts, breakdowns, month comparison) derives from this window.
   //
-  // The exclusion is applied HERE, once, rather than per-memo. It used to be
-  // applied in monthlyData only, so the bar chart, the headline sitting above
-  // it and the year totals were computed on different populations and
-  // contradicted each other on screen.
+  // The exclusion is applied HERE, once, rather than per-memo, so the bar
+  // chart, the headline above it and the year totals share one population.
   const expenses = useMemo(() => {
     if (isPro) {
       return countedExpenses;
@@ -333,8 +331,8 @@ const toCategoryRow = (
 
 const ROLLING_MONTHS = 12;
 
-// Callers pass the already-filtered `expenses` population, so this no longer
-// re-applies the exclusion.
+// Callers pass the already-filtered `expenses` population, so this does not
+// re-apply the exclusion.
 const buildRollingMonths = (
   expenses: Expense[],
   dateLocale: Locale,

@@ -13,10 +13,9 @@ type YearPillProps = {
   onYearChange: (year: number) => void;
 };
 
-// The year the whole screen is about, in the header's trailing slot. It used
-// to sit halfway down beside the chart, which made it look like the chart's
-// control rather than the screen's — every figure on Trends moves when this
-// changes, so it belongs where the screen names itself.
+// The year the whole screen is about, in the header's trailing slot. Every
+// figure on Trends moves when this changes, so it belongs where the screen
+// names itself.
 export const YearPill = ({
   selectedYear,
   availableYears,

@@ -308,7 +308,7 @@ describe('retrying a partly saved import', () => {
   };
 
   // The halves are two inserts. When the income insert fails the expenses are
-  // already saved, and importing again used to send them a second time.
+  // already saved, and importing again must not send them a second time.
   it('does not send the expenses again once they are saved', async () => {
     incomeOps.handleBulkIncomeImport.mockRejectedValueOnce(new Error('down'));
     const r = await reachMixedPreview();

@@ -69,8 +69,7 @@ export const getRecentCutoff = (): string => {
   // days in the user's timezone, so a cutoff derived from the UTC day compares
   // against them off by one for part of every day. It is only a horizon, and
   // the cache and the fetch both call this so they never disagree with each
-  // other, but constants/dates.ts is the single answer to "which day is it" and
-  // this was the one place still answering it separately.
+  // other, and constants/dates.ts is the single answer to "which day is it".
   return toIsoDate(cutoff);
 };
 
@@ -172,10 +171,9 @@ const ARRAY_FIELDS = [
   'categoryBudgets',
 ] as const;
 
-// Releases before this cache stopped following package.json wrote versions as
-// "<schema>:<app-version>". Accept that legacy spelling for the current schema
-// so the first release containing this fix can reuse the snapshot already on
-// the device instead of causing one last cold boot.
+// Accept the legacy "<schema>:<app-version>" spelling for the current schema,
+// so a snapshot already on the device is reused instead of causing one cold
+// boot.
 const isCompatibleVersion = (version: unknown): boolean => {
   if (version === CACHE_VERSION) {
     return true;

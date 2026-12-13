@@ -100,17 +100,15 @@ type AmountParseResult = {
 /**
  * Parses an amount from a CSV cell.
  *
- * Two things this has to get right that it previously did not:
+ * Two things this has to get right:
  *
- * Thousands separators. Three regexes covered the common shapes and anything
- * else fell through to a bare parseFloat, where "1,234" became 1 and "1.234"
- * became 1.23 — both ordinary whole-euro bank exports, both silently wrong by
- * three orders of magnitude. The separator is now resolved the same way the
- * amount inputs resolve it: whichever of . or , appears last is the decimal
- * point, and a lone separator is a decimal only when 1–2 digits follow it.
+ * Thousands separators. The separator is resolved the same way the amount
+ * inputs resolve it: whichever of . or , appears last is the decimal point,
+ * and a lone separator is a decimal only when 1 to 2 digits follow it, so
+ * "1,234" is 1234 and "1.234" is 1234, never 1 or 1.23.
  *
- * Sign. Negative expenses are legal now (refunds, adjustments), so a minus no
- * longer just means "expense, take the magnitude". In a bank statement the
+ * Sign. Negative expenses are legal (refunds, adjustments), so a minus does
+ * not just mean "expense, take the magnitude". In a bank statement the
  * sign encodes direction, and a magnitude is what should be stored. In any
  * other file the sign is part of the amount. Budgard exports additionally
  * use an explicit Type column and encode expense amounts with inverted sign.

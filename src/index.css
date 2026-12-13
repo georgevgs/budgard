@@ -173,11 +173,11 @@
 }
 
 @utility lift {
-  /* Elevation from grey alone. This was a coloured bloom drawn from --primary,
-     which is what made the FAB read as lit — but a bloom is light thrown onto
-     the page, and on a white page the accent's light IS a tint. So the hue now
-     stops at the edge of the shape and depth is carried by a plain black
-     shadow: one tight contact shadow, one wide soft one.
+  /* Elevation from grey alone. A coloured bloom drawn from --primary would
+     make the FAB read as lit, but a bloom is light thrown onto the page, and
+     on a white page the accent's light IS a tint. So the hue stops at the edge
+     of the shape and depth is carried by a plain black shadow: one tight
+     contact shadow, one wide soft one.
 
      --lift-strength is per-theme (see tokens.ts); dark carries far more alpha
      because a black shadow on a near-black page barely registers. */
@@ -294,14 +294,9 @@
     overflow-wrap: break-word;
   }
 
-  /* Light and dark carry NO wash. There were two fixed accent blooms off
-     opposite corners here, meant to make the page read as lit rather than
-     papered; on a cream canvas they were warmth, and on a white one they are
-     simply a tint on every screen of a tool people open several times a day.
-     The app is white and the colour is in the content. The landing page had a
-     louder version of the same wash in an `.aurora` utility and a three-stop
-     gradient headline in `.neon-ink`; both went with it, so nothing in the
-     codebase paints coloured light any more.
+  /* Light and dark carry NO wash. Coloured blooms behind the page would be a
+     tint on every screen of a tool people open several times a day. The app is
+     white and the colour is in the content.
 
      Barbie is a themed skin rather than a palette, so it is exempt: its whole
      point is to be a colour. */
@@ -438,16 +433,15 @@
     }
   }
 
-  /* The content column every screen sits in. Previously each screen picked its
-     own — max-w-lg on Settings, max-w-3xl on the tabs — so the column visibly jogged as you navigated between
-     them. One class, one width, one gutter. */
+  /* The content column every screen sits in. One class, one width, one
+     gutter, so the column does not jog as you navigate between screens. */
   .page-shell {
     width: 100%;
     max-width: 48rem;
     margin-inline: auto;
     padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
     padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
-    /* Clears the status bar itself now that no app bar does it. iOS 26 web
+    /* Clears the status bar itself, no app bar does it. iOS 26 web
        apps blur and fade content about 15px past the status bar, so the
        screen's title starts 1.5rem down, clear of that edge. */
     padding-top: calc(env(safe-area-inset-top) + 1.5rem);

@@ -3,9 +3,7 @@ import Crown from 'lucide-react/dist/esm/icons/crown';
 import { DialogTitle, DialogDescription } from '@/common/ui/dialog';
 
 // Top of the paywall sheet: a crown tile, the Pro wordmark, and the one-line
-// pitch. There was an accent haze blurred behind the tile; it was the last
-// coloured wash left inside the app, and on a white sheet it read as a stain
-// rather than as light. The solid tile carries the brand on its own.
+// pitch. The solid tile carries the brand on its own.
 export const PaywallHero = ({ reason }: { reason: string | null }) => {
   const { t } = useTranslation();
 

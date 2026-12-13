@@ -16,12 +16,9 @@ import { haptics } from '@/constants/haptics';
 import type { TranslateFunction } from '@/constants/translate';
 import { SpeedDialAction } from '@/common/components/layout/SpeedDialAction';
 
-// The two things a money app is for. Both are always present: this used to
-// hand out different actions per screen — income only on Activity, plus a
-// "New category" entry ranked as a peer of the daily ones — so the same
-// button did different things depending on where you tapped it, and most
-// people never found income at all. Category management now lives inside the
-// expense form's category picker, where you actually need it.
+// The two things a money app is for. Both are always present, so the button
+// does the same thing wherever you tap it. Category management lives inside
+// the expense form's category picker, where you actually need it.
 type SpeedDialProps = {
   onAddExpense: () => void;
   onAddIncome: () => void;
@@ -189,10 +186,10 @@ const getActionsClass = (isOpen: boolean): string => {
 };
 
 const getToggleClass = (isOpen: boolean): string => {
-  // `dock-action` is a grey drop under a lit glass rim. This used to be a
-  // coloured bloom drawn from --primary; on the page that bloom spread the hue
-  // around it, which is the one thing the palette will not do. The orange
-  // stops at the circle and the depth is grey.
+  // `dock-action` is a grey drop under a lit glass rim. A coloured bloom
+  // drawn from --primary would spread the hue around the button, which is the
+  // one thing the palette will not do. The orange stops at the circle and the
+  // depth is grey.
   const base =
     'size-(--dock-height) rounded-full dock-action [&_svg]:size-[26px] transition-transform duration-200 pointer-events-auto';
   if (isOpen) {

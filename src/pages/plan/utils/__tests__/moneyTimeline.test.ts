@@ -162,9 +162,9 @@ describe('buildMoneyTimeline, rest of the month', () => {
 
   it('still lists a schedule whose cron run is behind', () => {
     // last_generated_date three months stale means the cron has not run, not
-    // that the charge stopped coming. Safe-to-spend has always caught these
-    // up; the list used to drop them, so the figure quoted money the list
-    // could not account for.
+    // that the charge stopped coming. Safe-to-spend catches these up, so the
+    // list lists them too, or the figure quotes money the list cannot account
+    // for.
     const lagging = schedule({
       id: 'lagging',
       amount: 30,

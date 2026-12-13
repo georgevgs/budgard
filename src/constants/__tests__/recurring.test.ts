@@ -99,8 +99,9 @@ describe('calculateNextOccurrence', () => {
   });
 
   it('still returns the final occurrence on the end date itself', () => {
-    // end_date parsed as UTC midnight used to compare as "already past" for
-    // most of the day in a positive-offset timezone.
+    // end_date is read as local midnight, not UTC midnight, so it does not
+    // compare as "already past" for most of the day in a positive-offset
+    // timezone.
     const r = buildRecurring({
       frequency: 'monthly',
       start_date: '2026-01-07',

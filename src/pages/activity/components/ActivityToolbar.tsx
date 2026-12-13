@@ -14,9 +14,8 @@ type ActivityToolbarProps = {
   filterPanel: ReactNode;
 };
 
-// Search, the filter drawer and the month stepper used to be three rows a
-// scroll would carry away one at a time. Pinning them together keeps every
-// way to narrow the list reachable without a trip back to the top.
+// Search, the filter drawer and the month stepper are pinned together, so
+// every way to narrow the list stays reachable without a trip back to the top.
 // `adaptive-material` makes the toolbar opaque when reduced transparency is enabled.
 export const ActivityToolbar = ({
   search,

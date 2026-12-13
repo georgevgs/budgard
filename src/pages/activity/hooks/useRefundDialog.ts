@@ -16,10 +16,11 @@ type UseRefundDialogArgs = {
  * State and limits for refunding a charge.
  *
  * The limit is what is still refundable, not what was originally charged.
- * Capping each refund against the original amount let the same €50 charge be
- * refunded €50 five times and net to −€200, because nothing tied a refund to
- * the row it reversed. `refunded_expense_id` does, so the remaining balance is
- * now answerable and the credit carries an audit trail back to its charge.
+ * Capping each refund against the original amount would let the same €50
+ * charge be refunded €50 five times and net to −€200, because nothing ties a
+ * refund to the row it reverses. `refunded_expense_id` does, so the remaining
+ * balance is answerable and the credit carries an audit trail back to its
+ * charge.
  */
 export const useRefundDialog = ({
   expense,

@@ -30,9 +30,9 @@ type QuickAddSheetProps = {
   onUseTemplate: (template: ExpenseTemplate) => void;
 };
 
-// An amount, a name and a category. The full form is still there behind "More
-// details" for the expense that needs a date, a tag or a receipt — but it is
-// no longer the toll every coffee has to pay.
+// An amount, a name and a category. The full form is behind "More details" for
+// the expense that needs a date, a tag or a receipt, so it is not the toll
+// every coffee has to pay.
 export const QuickAddSheet = ({
   open,
   onClose,

@@ -92,8 +92,8 @@ describe('toast', () => {
     );
   });
 
-  // Both refreshes failing on one bad connection used to stack two identical
-  // "Could not refresh" toasts. The same failure now updates one.
+  // Both refreshes failing on one bad connection show one "Could not refresh"
+  // toast, not two identical ones.
   it('files a repeated error under one id', () => {
     toast({ variant: 'destructive', title: 'Error', description: 'Refresh' });
     toast({ variant: 'destructive', title: 'Error', description: 'Refresh' });

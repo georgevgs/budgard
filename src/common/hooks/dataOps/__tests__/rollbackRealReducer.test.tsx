@@ -156,9 +156,8 @@ describe('rollback against the real reducer', () => {
     expect(currentState().tags).toEqual(TAGS);
   });
 
-  // Undo used to restore a snapshot of the whole list, which also undid every
-  // write that overlapped: delete two tags, have the first fail, and the
-  // second, deleted on the server, came back.
+  // Undo reverses only its own change: delete two tags, have the first fail,
+  // and the second, deleted on the server, stays gone.
   it('undoes only its own delete when two overlap', async () => {
     svc.deleteTag.mockImplementation((id: string) => {
       if ('t1' === id) {
@@ -183,8 +182,8 @@ describe('rollback against the real reducer', () => {
     expect(currentState().tags).toEqual([TAGS[0]]);
   });
 
-  // A failed merge used to restore snapshots of every slice it touched, so an
-  // expense logged while it was in flight vanished with the undo.
+  // A failed merge is undone without losing an expense logged while it was in
+  // flight.
   it('undoes a failed merge without losing an expense logged meanwhile', async () => {
     svc.mergeCategory.mockImplementation(failSoon);
     const { result } = renderOps();

@@ -13,8 +13,8 @@ import { DEFAULT_DECIMALS, getCurrencyDecimals } from '@/constants/currencies';
  *
  *   2. Round half away from zero. `Math.round` breaks ties toward +Infinity,
  *      so it turns -2.675 into -2.67 while turning 2.675 into 2.68 — the same
- *      refund netting differently depending on its sign. Now that negative
- *      amounts are legal (refunds, split adjustments) that asymmetry is a real
+ *      refund netting differently depending on its sign. Negative amounts are
+ *      legal (refunds, split adjustments), so that asymmetry is a real
  *      reconciliation break, not a curiosity.
  *
  *   3. Scale by shifting the exponent, not by multiplying. `1.005 * 100` is

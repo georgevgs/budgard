@@ -55,9 +55,8 @@ describe('compareToBaseline', () => {
     expect(compareToBaseline(2, steady).verdict).toBe('lower');
   });
 
-  // The failure the mean-based model had: a history containing one huge week
-  // should still flag a merely-large week, because the median ignores the
-  // outlier when setting the bar.
+  // A history containing one huge week still flags a merely-large week,
+  // because the median ignores the outlier when setting the bar.
   it('still flags a large week in a history that contains a spike', () => {
     const spiky = buildBaseline([40, 42, 38, 41, 39, 900, 40]);
 

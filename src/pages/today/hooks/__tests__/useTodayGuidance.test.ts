@@ -55,8 +55,8 @@ describe('useTodayGuidance pace', () => {
     vi.useRealTimers();
   });
 
-  // The regression this model exists to kill: rent generated on the 1st used
-  // to read as "60% of budget gone on day 1" and warned for over a fortnight.
+  // Rent generated on the 1st must not read as "60% of budget gone on day 1"
+  // or warn for over a fortnight.
   it.each([1, 5, 10, 16, 20])(
     'stays comfortable on day %i when only a recurring bill has landed',
     (day) => {

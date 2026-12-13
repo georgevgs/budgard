@@ -40,14 +40,11 @@ export const getCsvPreviewData = (csvContent: string): CsvPreviewData => {
     );
   const totalRows = dataRows.length;
 
-  // Which columns contain negative numbers. Previously this was a single flag
-  // set by ANY cell in ANY column — a running-balance column, a "-5%" in a
-  // description, one refund row — and that flag decided, for the whole file,
-  // whether an unsigned amount was an expense or an income. One stray minus
-  // sign turned five hundred expenses into five hundred incomes.
-  //
-  // Recording it per column lets the decision follow the column the user
-  // actually maps as the amount, and lets the UI show which way it resolved.
+  // Which columns contain negative numbers, recorded per column so the
+  // decision follows the column the user maps as the amount, and the UI can
+  // show which way it resolved. A running-balance column, a "-5%" in a
+  // description or one refund row must not decide, for the whole file, whether
+  // an unsigned amount is an expense or an income.
   const negativeColumns = new Set<number>();
   for (const row of dataRows) {
     row.forEach((cell, index) => {

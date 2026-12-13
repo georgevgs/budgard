@@ -1,9 +1,8 @@
-// Regression coverage for a real bug: deleteImpact used to be a useMemo over
-// the live expenses/incomes arrays. A merge reassigns the affected rows'
-// category_id as its very first (optimistic) step, so the live count dropped
-// to zero mid-confirm — flipping which delete dialog was "open" right under
-// the user and flashing the plain confirm dialog before the mutation even
-// finished. The fix snapshots the impact once, when delete is requested.
+// deleteImpact is snapshotted once, when delete is requested. A merge
+// reassigns the affected rows' category_id as its very first (optimistic)
+// step, so a live count would drop to zero mid-confirm, flip which delete
+// dialog is open and flash the plain confirm dialog before the mutation
+// finishes.
 import { describe, it, expect, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useCategoryManager } from '@/common/components/categories/hooks/useCategoryManager';

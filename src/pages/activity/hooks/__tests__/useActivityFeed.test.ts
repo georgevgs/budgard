@@ -170,7 +170,7 @@ describe('useActivityFeed', () => {
     expect(result.current.exportScope).toBe('all');
   });
 
-  // Search reaches a note now that transactions carry one.
+  // Search reaches a note.
   it('finds a transaction by its note', () => {
     const { result } = renderHook(() =>
       useActivityFeed([

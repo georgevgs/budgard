@@ -22,7 +22,7 @@ const MAX_FRAME_SECONDS = 1 / 30;
  * A spring rather than a fixed-duration ease because it is interruptible: when
  * a second change lands mid-flight — two expenses added in quick succession —
  * the motion carries its current velocity into the new target instead of
- * restarting from a standstill, which is what made the old easing stutter.
+ * restarting from a standstill.
  */
 export const useAnimatedNumber = (target: number): number => {
   const [display, setDisplay] = useState(target);

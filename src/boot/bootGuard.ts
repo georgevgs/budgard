@@ -3,10 +3,10 @@
  *
  * The chunk-load retry in src/main.tsx cannot help when the ENTRY module is
  * the thing that fails, because the handler lives inside that module. A stale
- * client asking for a chunk the current deploy no longer ships used to receive
- * index.html at status 200 under the immutable /assets/* cache header — HTML
+ * client asking for a chunk the current deploy does not ship can receive
+ * index.html at status 200 under the immutable /assets/* cache header, HTML
  * parsed as a module, nothing mounts, and a blank page a reload cannot clear
- * because the bad response is cached for a year. netlify.toml now 404s those
+ * because the bad response is cached for a year. netlify.toml 404s those
  * paths, but any future variant leaves the same symptom, and the entry is
  * exactly the case with no in-app recovery.
  *

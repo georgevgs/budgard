@@ -20,12 +20,11 @@ type CategoryGlyphProps = {
 // them. It would also compete with the amount, which is the one thing in the
 // row that legitimately changes colour. Tinting the disc gives the list the
 // same scannable left rail Monzo and Revolut have while every piece of text
-// stays ink. The disc used to be a 22% tint, which read as a pastel wash.
+// stays ink.
 //
 // The size is the only thing that changes between here and the transaction
 // screen: `TransactionHero` draws the same disc at 64px and shares this
 // element's `viewTransitionName`, so tapping a row morphs one into the other.
-// While this was a bare glyph that transition had nothing to morph from.
 export const CategoryGlyph = ({
   transaction,
   className,
