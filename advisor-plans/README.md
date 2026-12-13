@@ -59,7 +59,7 @@ Found while executing (2026-12-13):
 
 | Finding | User impact and next change | Effort / risk | Evidence |
 | --- | --- | --- | --- |
-| The date field cuts long Greek dates at 28px | `screens-large-text.spec.ts` fails at 28px for `expense-form`, `income-form` and `transaction-edit` in all four looks, on `f94ebfc` before any of these plans and after them. The spec reports `"13 Δεκεμβρίου 2026"` as cut text, so it depends on the date: Greek December is one of the longest month names. Let the date button wrap (`h-auto min-h-* whitespace-normal`, the CLAUDE.md large-text rule for a Button whose label can grow) and pin it with a fixed long date in the spec | S / low | `e2e/screens-large-text.spec.ts`, failing at 28px on 2026-12-13 |
+| FIXED (`51ea520`): the date field cut long Greek dates at 28px | `screens-large-text.spec.ts` fails at 28px for `expense-form`, `income-form` and `transaction-edit` in all four looks, on `f94ebfc` before any of these plans and after them. The spec reports `"13 Δεκεμβρίου 2026"` as cut text, so it depends on the date: Greek December is one of the longest month names. Let the date button wrap (`h-auto min-h-* whitespace-normal`, the CLAUDE.md large-text rule for a Button whose label can grow) and pin it with a fixed long date in the spec | S / low | `e2e/screens-large-text.spec.ts`, failing at 28px on 2026-12-13 |
 
 ### Considered and rejected (2026-12-12)
 
