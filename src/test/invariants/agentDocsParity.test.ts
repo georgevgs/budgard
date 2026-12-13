@@ -10,7 +10,7 @@ const read = (file: string): string => {
 };
 
 // CLAUDE.md and AGENTS.md are the same rulebook read by different agents:
-// Claude Code loads CLAUDE.md, Codex and friends load AGENTS.md. They drifted
+// Claude Code loads CLAUDE.md, other agents load AGENTS.md. They drifted
 // once — AGENTS.md was left at the revision before the design-system sections
 // landed, so an agent reading it had no rule against tinting a surface. The
 // generated copy plus this test makes that silent divergence impossible.

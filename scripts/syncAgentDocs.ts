@@ -1,7 +1,7 @@
-// CLAUDE.md is the source of truth for the repo rules. Codex and other agents
-// read AGENTS.md instead, and the two drifted once already — AGENTS.md was
-// left behind at the point the design-system sections were added, so Codex was
-// working without the rules that keep the palette achromatic.
+// CLAUDE.md is the source of truth for the repo rules. Other agents read
+// AGENTS.md instead, and the two drifted once already. AGENTS.md was left
+// behind at the point the design-system sections were added, so those agents
+// worked without the rules that keep the palette achromatic.
 //
 // AGENTS.md is now generated from CLAUDE.md. Run this after editing CLAUDE.md;
 // src/test/invariants/agentDocsParity.test.ts fails the build if you forget.

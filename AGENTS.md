@@ -113,8 +113,8 @@ src/design/              tokens and palette
 - Never hand-edit `src/design/tokens.generated.css`, the theme script in
   `index.html`, or the CSP sha256 in `netlify.toml`. Change `src/design/tokens.ts`
   and run `npm run build`; commit what it rewrites.
-- Never hand-edit `AGENTS.md`. It is this file, generated for Codex and other
-  agents that do not read `CLAUDE.md`. Change **this** file and run
+- Never hand-edit `AGENTS.md`. It is this file, generated for agents
+  that do not read `CLAUDE.md`. Change **this** file and run
   `npm run sync:agents`; `src/test/invariants/agentDocsParity.test.ts` fails the
   build if the two drift.
 - Do not edit `.env*` files unless the user explicitly requests an environment
