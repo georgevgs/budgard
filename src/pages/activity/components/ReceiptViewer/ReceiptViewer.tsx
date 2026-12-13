@@ -1,6 +1,4 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { TranslateFunction } from '@/constants/translate';
 import {
   Dialog,
   DialogContent,
@@ -8,8 +6,12 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/common/ui/dialog';
+import { Button } from '@/common/ui/button';
 import { Skeleton } from '@/common/ui/skeleton';
-import { useReceiptUrl } from '@/pages/activity/hooks/useReceiptUrl';
+import {
+  useReceiptUrl,
+  type ReceiptPreview,
+} from '@/pages/activity/hooks/useReceiptUrl';
 
 type ReceiptViewerProps = {
   receiptPath: string;
@@ -17,25 +19,21 @@ type ReceiptViewerProps = {
   onClose: () => void;
 };
 
-export const ReceiptViewer = ({
-  receiptPath,
-  open,
-  onClose,
-}: ReceiptViewerProps) => {
+const ReceiptViewer = ({ receiptPath, open, onClose }: ReceiptViewerProps) => {
   const { t } = useTranslation();
-  const {
-    url,
-    isLoading,
-    hasError: hasUrlError,
-  } = useReceiptUrl(receiptPath, open);
-  const [hasImageFailed, setHasImageFailed] = useState(false);
-  const hasError = hasUrlError || hasImageFailed;
+  const { preview, onRetry, onImageError } = useReceiptUrl(receiptPath, open);
+
+  const handleOpenChange = (isOpen: boolean) => {
+    if (false === isOpen) {
+      onClose();
+    }
+  };
 
   return (
-    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         className="sm:max-w-[600px] p-0 gap-0"
-        onOpenChange={(v) => !v && onClose()}
+        onOpenChange={handleOpenChange}
       >
         {/* Mobile drag handle */}
         <div
@@ -54,27 +52,45 @@ export const ReceiptViewer = ({
           </DialogHeader>
 
           <div className="flex items-center justify-center min-h-[200px] mt-4">
-            {renderLoadingState(isLoading, t)}
-            {renderErrorState(hasError, t)}
-            {renderReceiptImage(
-              url,
-              hasError,
-              () => setHasImageFailed(true),
-              t,
-            )}
+            <ReceiptPreviewBody
+              preview={preview}
+              onRetry={onRetry}
+              onImageError={onImageError}
+            />
           </div>
         </div>
       </DialogContent>
     </Dialog>
   );
 };
+
+export default ReceiptViewer;
+
+const ReceiptPreviewBody = ({
+  preview,
+  onRetry,
+  onImageError,
+}: {
+  preview: ReceiptPreview;
+  onRetry: () => void;
+  onImageError: () => void;
+}) => {
+  if ('LOADING' === preview.status) {
+    return <ReceiptLoading />;
+  } else if ('ERROR' === preview.status) {
+    return <ReceiptError onRetry={onRetry} />;
+  } else if ('SUCCESS' === preview.status) {
+    return <ReceiptImage url={preview.url} onError={onImageError} />;
+  } else {
+    return null;
+  }
+};
+
 // An image arriving is content loading, not a system operation, so it gets a
 // placeholder in the receipt's own shape rather than a spinner. Portrait
 // aspect, because that is what a photographed till receipt looks like.
-const renderLoadingState = (isLoading: boolean, t: TranslateFunction) => {
-  if (!isLoading) {
-    return null;
-  }
+const ReceiptLoading = () => {
+  const { t } = useTranslation();
 
   return (
     <>
@@ -86,25 +102,27 @@ const renderLoadingState = (isLoading: boolean, t: TranslateFunction) => {
   );
 };
 
-const renderErrorState = (hasError: boolean, t: TranslateFunction) => {
-  if (!hasError) {
-    return null;
-  }
+const ReceiptError = ({ onRetry }: { onRetry: () => void }) => {
+  const { t } = useTranslation();
 
   return (
-    <p className="text-sm text-destructive-ink">{t('receipt.loadError')}</p>
+    <div className="flex flex-col items-center gap-3">
+      <p className="text-sm text-destructive-ink">{t('receipt.loadError')}</p>
+      <Button type="button" variant="secondary" onClick={onRetry}>
+        {t('common.tryAgain')}
+      </Button>
+    </div>
   );
 };
 
-const renderReceiptImage = (
-  url: string | null,
-  hasError: boolean,
-  onError: () => void,
-  t: TranslateFunction,
-) => {
-  if (!url || hasError) {
-    return null;
-  }
+const ReceiptImage = ({
+  url,
+  onError,
+}: {
+  url: string;
+  onError: () => void;
+}) => {
+  const { t } = useTranslation();
 
   return (
     <img

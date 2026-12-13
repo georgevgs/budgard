@@ -17,7 +17,7 @@ import Split from 'lucide-react/dist/esm/icons/split';
 import Trash2 from 'lucide-react/dist/esm/icons/trash-2';
 import Undo2 from 'lucide-react/dist/esm/icons/undo-2';
 import { ExpenseDeleteDialog } from '@/pages/activity/components/ExpenseDeleteDialog';
-import { ReceiptViewer } from '@/pages/activity/components/ReceiptViewer';
+import ReceiptViewer from '@/pages/activity/components/ReceiptViewer/ReceiptViewer';
 import { SplitExpenseDialog } from '@/pages/activity/components/SplitExpenseDialog';
 import { RefundExpenseDialog } from '@/pages/activity/components/RefundExpenseDialog';
 import type { Expense } from '@/types/Expense';

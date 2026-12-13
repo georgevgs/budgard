@@ -55,7 +55,7 @@ export const uploadReceipt = async (
   return path;
 };
 
-export const getReceiptUrl = async (path: string): Promise<string> => {
+export const downloadReceipt = async (path: string): Promise<Blob> => {
   const { data, error } = await supabase.storage
     .from('receipts')
     .download(path);
@@ -64,7 +64,7 @@ export const getReceiptUrl = async (path: string): Promise<string> => {
     throw error;
   }
 
-  return URL.createObjectURL(data);
+  return data;
 };
 
 export const deleteReceipt = async (path: string): Promise<void> => {

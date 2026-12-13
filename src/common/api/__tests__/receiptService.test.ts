@@ -3,7 +3,7 @@ import { supabase } from '@/config/supabase';
 import {
   compressImage,
   uploadReceipt,
-  getReceiptUrl,
+  downloadReceipt,
   deleteReceipt,
 } from '@/common/api/receiptService';
 
@@ -62,17 +62,21 @@ describe('uploadReceipt', () => {
   });
 });
 
-describe('getReceiptUrl', () => {
-  it('downloads blob and creates object URL', async () => {
+describe('downloadReceipt', () => {
+  it('returns the downloaded blob without allocating an object URL', async () => {
     const blob = new Blob(['image data']);
+    const mockDownload = vi.fn().mockResolvedValue({ data: blob, error: null });
     vi.mocked(supabase.storage.from).mockReturnValue({
-      download: vi.fn().mockResolvedValue({ data: blob, error: null }),
+      download: mockDownload,
     } as never);
-    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:url');
+    const createUrlSpy = vi.spyOn(URL, 'createObjectURL');
 
-    const url = await getReceiptUrl('user-1/receipt.webp');
-    expect(url).toBe('blob:url');
-    expect(URL.createObjectURL).toHaveBeenCalledWith(blob);
+    const result = await downloadReceipt('user-1/receipt.webp');
+
+    expect(result).toBe(blob);
+    expect(supabase.storage.from).toHaveBeenCalledWith('receipts');
+    expect(mockDownload).toHaveBeenCalledWith('user-1/receipt.webp');
+    expect(createUrlSpy).not.toHaveBeenCalled();
   });
 
   it('throws on download error', async () => {
@@ -82,7 +86,7 @@ describe('getReceiptUrl', () => {
         .mockResolvedValue({ data: null, error: { message: 'not found' } }),
     } as never);
 
-    await expect(getReceiptUrl('bad-path')).rejects.toEqual({
+    await expect(downloadReceipt('bad-path')).rejects.toEqual({
       message: 'not found',
     });
   });
