@@ -44,7 +44,7 @@ export const ActivityCategorySelect = ({
           a full-width trigger would strand the label in the middle. Letting the
           value grow keeps it beside its icon, where it reads as a label. */}
       <SelectTrigger
-        className="h-11 w-full rounded-xl border-input bg-card shadow-none [&>span]:flex-1 [&>span]:text-left"
+        className="h-auto min-h-11 w-full rounded-xl border-input bg-card shadow-none [&>span]:flex-1 [&>span]:text-left [&>span]:!whitespace-normal"
         aria-label={t('activity.filterByCategory')}
       >
         <Shapes className="mr-2 h-4 w-4 shrink-0 text-primary-ink" />
