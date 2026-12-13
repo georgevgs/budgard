@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "expense-tracker",
+      "name": "budgard",
       "dependencies": {
         "@hookform/resolvers": "^7.0.9",
         "@marsidev/react-turnstile": "^1.6.3",

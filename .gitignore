@@ -77,6 +77,7 @@ supabase/.temp/
 # Claude Code
 .agents
 .claude
+advisor-plans/
 .codex
 skills-lock.json
 
