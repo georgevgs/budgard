@@ -16,10 +16,6 @@ type RecurringDue = {
   default_currency: string;
 };
 
-type DailyReminderUser = {
-  user_id: string;
-};
-
 type BudgetCrossedUser = {
   user_id: string;
   monthly_amount: number;
@@ -489,27 +485,15 @@ Deno.serve(async (req) => {
     // ── Daily reminder (user-selected hour) ──────────────────────────────
     // Only fires if no other notification is already queued for this user
     // this run — keeps the engagement nudge from layering on top of bills.
+    // Needs an explicit matching hour, the 08:00 fallback does not apply.
 
-    const { data: reminderUsers, error: reminderError } = await readAllPages(
-      'daily reminder users',
-      (from, to) =>
-        adminClient
-          .from('user_notification_settings')
-          .select('user_id')
-          .eq('daily_reminder_hour', currentUtcHour)
-          .order('user_id')
-          .range(from, to),
+    const queuedUserIds = new Set(
+      notifications.map((notification) => notification.user_id),
     );
-
-    if (!reminderError && reminderUsers) {
-      const queuedUserIds = new Set(
-        notifications.map((notification) => notification.user_id),
-      );
-      for (const user of reminderUsers as DailyReminderUser[]) {
-        if (queuedUserIds.has(user.user_id)) continue;
-
+    for (const [userId, hour] of preferredHourByUser) {
+      if (hour === currentUtcHour && false === queuedUserIds.has(userId)) {
         notifications.push({
-          user_id: user.user_id,
+          user_id: userId,
           payload: {
             title: 'Log today',
             body: 'A minute now keeps your numbers honest. Tap to add an expense.',
