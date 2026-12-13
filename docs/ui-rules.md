@@ -151,8 +151,8 @@ title broken in the middle of a word.
   remains visible on desktop, where drag dismissal is disabled. A committed
   swipe continues from the finger's release position; the sheet stays opaque
   while it exits and the backdrop owns the fade.
-- Today and Trends are bento grids: `BentoGrid` + `BentoTile`, two columns,
-  one full-span slab, half tiles under it. Tones are `plain` / `slab` / `bare`,
+- Today and Trends are bento grids: `BentoGrid` + `BentoTile`, one column
+  of full-width modules, the slab first. Tones are `plain` / `slab` / `bare`,
   at most one `slab` per screen. `.tile-ink` is the one ink panel.
 - Today's grid is fixed: the slab with its actions, upcoming bills, one
   insight, recent activity. A tile with nothing to say returns `null` and

@@ -33,7 +33,7 @@ const TodayPreview = () => {
       </div>
 
       <BentoGrid>
-        <BentoTile tone="slab" isWide className="relative p-5">
+        <BentoTile tone="slab" className="relative p-5">
           <Emoji3D
             emoji="💰"
             className="pointer-events-none absolute top-4 right-4 size-14 rotate-8 drop-shadow-[0_8px_14px_hsl(0_0%_0%/0.22)]"

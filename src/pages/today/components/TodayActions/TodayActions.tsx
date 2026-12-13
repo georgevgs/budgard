@@ -16,7 +16,7 @@ const TodayActions = () => {
     <div
       role="group"
       aria-label={t('today.actions.ariaLabel')}
-      className="bento-wide grid grid-cols-3 gap-2 pt-3 pb-5 [&+*]:mt-0"
+      className="grid grid-cols-3 gap-2 pt-3 pb-5 [&+*]:mt-0"
     >
       <ActionButton
         emoji="🧾"

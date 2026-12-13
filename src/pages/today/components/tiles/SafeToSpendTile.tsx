@@ -33,7 +33,6 @@ export const SafeToSpendTile = (props: SafeToSpendTileProps) => {
   return (
     <BentoTile
       tone="slab"
-      isWide
       to="/plan"
       onClick={() => trackProductEvent({ name: 'monthly_position_opened' })}
     >

@@ -8,8 +8,6 @@ type BentoTone = 'plain' | 'slab' | 'bare';
 type BentoTileProps = {
   children: ReactNode;
   tone?: BentoTone;
-  /** Full width of the grid rather than half. */
-  isWide?: boolean;
   /** Makes the module a doorway into its own screen. */
   to?: string;
   onClick?: () => void;
@@ -25,7 +23,6 @@ type BentoTileProps = {
 export const BentoTile = ({
   children,
   tone = 'plain',
-  isWide = false,
   to,
   onClick,
   ariaLabel,
@@ -36,12 +33,7 @@ export const BentoTile = ({
   // let its `block` beat a tile that asked for `flex` — which is exactly what
   // it did, silently, on every tappable module in the grid.
   const shell = (interactive: string) =>
-    cn(
-      getToneClassName(tone),
-      getSpanClassName(isWide),
-      interactive,
-      className,
-    );
+    cn(getToneClassName(tone), interactive, className);
 
   if (undefined !== to) {
     return renderLink(to, shell(INTERACTIVE), ariaLabel, onClick, children);
@@ -93,14 +85,6 @@ const renderButton = (
       {children}
     </button>
   );
-};
-
-const getSpanClassName = (isWide: boolean): string => {
-  if (isWide) {
-    return 'bento-wide';
-  }
-
-  return '';
 };
 
 const getToneClassName = (tone: BentoTone): string => {

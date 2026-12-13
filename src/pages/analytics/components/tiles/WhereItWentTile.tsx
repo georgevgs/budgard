@@ -52,7 +52,7 @@ export const WhereItWentTile = ({
 
   if (0 < leaders.length) {
     return (
-      <BentoTile tone="bare" isWide>
+      <BentoTile tone="bare">
         <h2 className="type-heading mb-3.5">
           {t('analytics.tile.whereItWent', { year })}
         </h2>

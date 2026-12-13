@@ -28,7 +28,7 @@ export const RecentActivityTile = ({
   }
 
   return (
-    <BentoTile tone="bare" isWide className="mt-5">
+    <BentoTile tone="bare" className="mt-5">
       <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h2 className="type-heading">{t('today.recent.title')}</h2>
         <Link

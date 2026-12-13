@@ -714,12 +714,11 @@
   }
 
   /* ─── Bento ──────────────────────────────────────────────────────────────
-     The Today/Trends grid. Two columns of modules the user can reorder and
-     hide, sized by importance: one full-span slab, then half tiles.
+     The Today/Trends grid. One column of full-width modules, the slab first.
 
      A tile carries a fill (`--tile`) as well as a rim, which is the one place
      in the app a surface differs from the page. The reasoning is in the note
-     on `neutral[25]` in palette.ts: at six or seven modules across two widths,
+     on `neutral[25]` in palette.ts: with several modules stacked on one page,
      a hairline alone reads as a wireframe rather than as objects you can pick
      up. Everywhere a single panel stands alone, `.surface-card` is still the
      right thing and page and card are still the same white.
@@ -730,25 +729,10 @@
      and on a white page the accent's light IS a tint. Depth here is `.lift`,
      grey, same as every other raised thing. See the note on `.lift` above. */
   .bento {
-    container-type: inline-size;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
     align-content: start;
-  }
-
-  /* A module that needs the full width — the slab, a bill list, a legend. */
-  .bento-wide {
-    grid-column: 1 / -1;
-  }
-
-  /* One column once two 9rem tiles and the gap no longer fit. The rem follows
-     iOS Dynamic Type, so at large text sizes the tiles stack instead of
-     crushing their labels. */
-  @container (width < 18.625rem) {
-    .bento > * {
-      grid-column: 1 / -1;
-    }
   }
 
   .tile {

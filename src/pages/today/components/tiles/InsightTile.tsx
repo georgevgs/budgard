@@ -15,7 +15,6 @@ export const InsightTile = ({ insight }: InsightTileProps) => {
 
   return (
     <BentoTile
-      isWide
       to="/trends"
       ariaLabel={insight.text}
       className="flex items-center gap-3 p-4"
