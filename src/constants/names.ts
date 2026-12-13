@@ -1,4 +1,4 @@
-// Tag and category names are unique per financial space in the database
+// Tag and category names are unique per user in the database
 // (tags_user_id_name_key, categories_user_id_name_key). A create the client
 // offers but the database refuses surfaces as a bare "couldn't add" with a
 // retry that can never succeed, so the client compares names the way a person

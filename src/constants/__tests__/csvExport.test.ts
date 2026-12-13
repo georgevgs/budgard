@@ -233,7 +233,7 @@ describe('buildTransactionsCsv', () => {
 
     expect(lines).toHaveLength(4);
     expect(lines[0]).toBe(
-      'annualExport.csv.date,annualExport.csv.type,annualExport.csv.amount,annualExport.csv.category,annualExport.csv.description,annualExport.csv.tag',
+      'csvExport.date,csvExport.type,csvExport.amount,csvExport.category,csvExport.description,csvExport.tag',
     );
   });
 

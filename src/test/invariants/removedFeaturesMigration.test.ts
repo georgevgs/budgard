@@ -30,15 +30,18 @@ const DROPPED_TABLES = [
   'household_shares',
 ];
 
-// Old PWA bundles still send and select these, and a missing column turns a
-// write into a PGRST204 error. Only their foreign keys are dropped.
-const KEPT_COLUMNS = [
+// The first migration drops foreign keys only. These plain columns went with
+// the dead objects migration.
+const DROPPED_COLUMNS = [
   'debt_id',
   'goal_id',
   'financial_connection_id',
   'external_transaction_id',
-  'linked_account_id',
 ];
+
+// Old PWA bundles still select this column, and a missing column turns a
+// write into a PGRST204 error. Drop it once those bundles age out.
+const KEPT_COLUMNS = ['linked_account_id'];
 
 describe('removed features migration', () => {
   it.each(DROPPED_TABLES)('drops %s', (table) => {
@@ -55,8 +58,20 @@ describe('removed features migration', () => {
     expect(sql).not.toContain('DROP TABLE IF EXISTS public.recurring_expenses');
   });
 
+  it.each(DROPPED_COLUMNS)(
+    'drops the plain column %s with the dead objects',
+    (column) => {
+      expect(deadObjectsSql).toMatch(
+        new RegExp(`DROP COLUMN IF EXISTS ${column}\\b`),
+      );
+    },
+  );
+
   it.each(KEPT_COLUMNS)('keeps the plain column %s', (column) => {
-    expect(sql).not.toMatch(new RegExp(`DROP COLUMN[^;]*${column}`));
+    const dropPattern = new RegExp(`DROP COLUMN[^;]*${column}`);
+
+    expect(sql).not.toMatch(dropPattern);
+    expect(deadObjectsSql).not.toMatch(dropPattern);
   });
 
   it('removes the debt and account branches from the expense policies', () => {

@@ -1,13 +1,13 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const ROOT = path.resolve(__dirname, '../../..');
 const CONFIG = readFileSync(path.join(ROOT, 'supabase/config.toml'), 'utf8');
-const MIGRATION = readFileSync(
+const CHECKOUT_MIGRATION = readFileSync(
   path.join(
     ROOT,
-    'supabase/migrations/20260904120958_optimize_household_policy_and_checkout_window.sql',
+    'supabase/migrations/20261121100000_canonical_receipt_folders.sql',
   ),
   'utf8',
 );
@@ -43,11 +43,25 @@ describe('Supabase maintenance configuration', () => {
   });
 
   it('serializes checkout limits with an explicitly typed window', () => {
-    expect(MIGRATION).toContain(
+    expect(CHECKOUT_MIGRATION).toContain(
       "v_window CONSTANT INTERVAL := INTERVAL '10 minutes'",
     );
-    expect(MIGRATION).toContain('pg_catalog.pg_advisory_xact_lock');
-    expect(MIGRATION).toContain("SET search_path = ''");
+    expect(CHECKOUT_MIGRATION).toContain('pg_catalog.pg_advisory_xact_lock');
+    expect(CHECKOUT_MIGRATION).toContain("SET search_path = ''");
+  });
+
+  it('reads the newest definition of the checkout counter', () => {
+    const migrations = path.join(ROOT, 'supabase/migrations');
+    const definitions = readdirSync(migrations)
+      .filter((file) => file.endsWith('.sql'))
+      .filter((file) =>
+        readFileSync(path.join(migrations, file), 'utf8').includes(
+          'CREATE OR REPLACE FUNCTION public.consume_checkout_attempt()',
+        ),
+      );
+    const newest = [...definitions].sort().pop();
+
+    expect(newest).toBe('20261121100000_canonical_receipt_folders.sql');
   });
 
   it('hardens legacy database functions without changing their signatures', () => {

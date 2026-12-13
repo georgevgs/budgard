@@ -60,12 +60,10 @@ const parseExport = (csv: string, skipIncome: boolean) => {
 };
 
 describe.each([english, greek])('Budgard transaction export', (locale) => {
-  const labels = locale.annualExport.csv;
+  const labels = locale.csvExport;
   const makeCsv = (transactions: Expense[]) =>
     buildTransactionsCsv(transactions, [], [], (key) => {
-      const label = key.slice(
-        'annualExport.csv.'.length,
-      ) as keyof typeof labels;
+      const label = key.slice('csvExport.'.length) as keyof typeof labels;
 
       return labels[label];
     });

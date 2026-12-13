@@ -19,13 +19,13 @@ export const AuthenticatedProviders = ({
   return (
     <SubscriptionProvider>
       <UpgradeDialogProvider>
-        <SpaceDataProvider>{children}</SpaceDataProvider>
+        <SignedInDataProvider>{children}</SignedInDataProvider>
       </UpgradeDialogProvider>
     </SubscriptionProvider>
   );
 };
 
-const SpaceDataProvider = ({ children }: AuthenticatedProvidersProps) => {
+const SignedInDataProvider = ({ children }: AuthenticatedProvidersProps) => {
   const { userId } = useAuth();
 
   return (

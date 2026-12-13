@@ -15,27 +15,22 @@ export const getDateLabel = (
   dateString: string,
   dateLocale: Locale,
   t: TranslateFunction,
-  shouldShowFullDate?: boolean,
 ): string => {
   const parsed = parseISO(dateString);
 
-  if (!shouldShowFullDate) {
-    if (isToday(parsed)) {
-      return t('dateGroup.today');
-    }
-    if (isYesterday(parsed)) {
-      return t('dateGroup.yesterday');
-    }
+  if (isToday(parsed)) {
+    return t('dateGroup.today');
+  } else if (isYesterday(parsed)) {
+    return t('dateGroup.yesterday');
+  } else {
+    return format(parsed, 'EEEE, d MMM', { locale: dateLocale });
   }
-
-  return format(parsed, 'EEEE, d MMM', { locale: dateLocale });
 };
 
 export const groupExpensesByDate = (
   expenses: Expense[],
   dateLocale: Locale,
   t: TranslateFunction,
-  shouldShowFullDate?: boolean,
 ): DateGroup[] => {
   const groups = new Map<string, Expense[]>();
 
@@ -50,7 +45,7 @@ export const groupExpensesByDate = (
   }
 
   return Array.from(groups.entries()).map(([date, groupExpenses]) => ({
-    label: getDateLabel(date, dateLocale, t, shouldShowFullDate),
+    label: getDateLabel(date, dateLocale, t),
     date,
     expenses: groupExpenses,
   }));

@@ -302,11 +302,8 @@ export default defineConfig({
         // The OCR runtime (worker + ~4 MB wasm cores + traineddata) must NOT
         // be precached for every user at SW install — it's fetched on demand
         // and kept via the ocr-assets runtime cache below.
-        // PDF generation and telemetry are optional, user-initiated or
-        // best-effort features. Preloading their ~2.3 MB of JavaScript during
-        // service-worker install slows every update, including for users who
-        // never export a PDF. PDF chunks move into a first-use runtime cache;
-        // telemetry stays network-only.
+        // Telemetry is best-effort. Preloading its JavaScript during
+        // service-worker install slows every update, so it stays network-only.
         globIgnores: [
           "**/ocr/**",
           // Social-preview image: fetched by crawlers off our CDN, never by
@@ -320,7 +317,7 @@ export default defineConfig({
           "**/assets/sentry-*.js",
           "**/assets/sentryHeavy-*.js",
           "**/assets/sentryClient-*.js",
-          // Same rule as the PDF and OCR runtimes above: optional and
+          // Same rule as the OCR runtime above: optional and
           // user-initiated. Image compression only runs when someone attaches
           // a receipt photo, and the landing page is never reached by an
           // installed, signed-in user — who is precisely whose service worker

@@ -46,7 +46,7 @@ export const pickByEdit = <T>(
 // change, and does it inside an updater so it lands after whatever else has
 // happened to the list since. Restoring a snapshot of the whole list — what
 // these used to do — also rolled back every other write that overlapped:
-// delete two goals, have the first fail, and the second came back.
+// delete two rows, have the first fail, and the second came back.
 
 type SetItems<T> = (updater: T[] | ((prev: T[]) => T[])) => void;
 

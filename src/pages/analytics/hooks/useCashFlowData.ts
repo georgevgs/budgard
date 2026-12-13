@@ -88,7 +88,5 @@ export const useCashFlowData = (selectedYear: number) => {
     };
   }, [expenses, incomes, monthlyData, now, selectedYear]);
 
-  const noData = yearTotals.totalIncome === 0 && yearTotals.totalExpense === 0;
-
-  return { monthlyData, yearTotals, noData };
+  return { monthlyData, yearTotals };
 };

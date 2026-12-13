@@ -38,14 +38,6 @@ describe('getDateLabel', () => {
     expect(label).toBe('Tuesday, 10 Mar');
   });
 
-  it('skips today/yesterday labels when showFullDate is true', () => {
-    const todayLabel = getDateLabel('2026-03-15', enUS, t, true);
-    expect(todayLabel).toBe('Sunday, 15 Mar');
-
-    const yesterdayLabel = getDateLabel('2026-03-14', enUS, t, true);
-    expect(yesterdayLabel).toBe('Saturday, 14 Mar');
-  });
-
   it('formats with Greek locale', () => {
     const label = getDateLabel('2026-03-10', el, t);
     // Greek locale returns Greek day/month names
@@ -108,13 +100,5 @@ describe('groupExpensesByDate', () => {
 
     const groups = groupExpensesByDate(expenses, enUS, t);
     expect(groups).toHaveLength(3);
-  });
-
-  it('uses full date format when showFullDate is true', () => {
-    const expenses = [makeExpense('1', '2026-03-15')];
-
-    const groups = groupExpensesByDate(expenses, enUS, t, true);
-
-    expect(groups[0].label).toBe('Sunday, 15 Mar');
   });
 });

@@ -36,7 +36,7 @@ export const TransactionMeta = ({
 };
 
 // Primary tag first, then the Pro-only extras, matching the ordering rule in
-// lib/expenseTags. Extras arrive flattened from the expense_tags join and can
+// constants/expenseTags. Extras arrive flattened from the expense_tags join and can
 // repeat the primary, so it is de-duped here rather than trusted.
 const collectTags = (transaction: Expense): EmbeddedTag[] => {
   const tags: EmbeddedTag[] = [];

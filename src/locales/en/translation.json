@@ -87,17 +87,13 @@
     "recovery_other": "Your usual day is about {{amount}}, and there are {{count}} days left.",
     "tiles": {
       "safeToSpend": "Safe to spend",
-      "overBudget": "Over budget",
-      "budgetUsed": "Left for today",
-      "monthPace": "Under allowance"
+      "overBudget": "Over budget"
     },
     "tile": {
       "spentOfBudget": "{{spent}} of {{budget}}",
       "slabCaption": "Left this month after planned bills",
       "daysLeft_one": "{{count}} day left",
-      "daysLeft_other": "{{count}} days left",
-      "ofDaily": "of {{amount}} a day",
-      "underAllowanceDays": "{{count}} of {{total}} days"
+      "daysLeft_other": "{{count}} days left"
     },
     "actions": {
       "ariaLabel": "Quick actions",
@@ -378,17 +374,15 @@
       "savingsRateUpdateFailed": "Failed to update savings rate"
     }
   },
-  "annualExport": {
-    "csv": {
-      "date": "Date",
-      "type": "Type",
-      "amount": "Amount",
-      "category": "Category",
-      "description": "Description",
-      "tag": "Tags",
-      "income": "Income",
-      "expense": "Expense"
-    }
+  "csvExport": {
+    "date": "Date",
+    "type": "Type",
+    "amount": "Amount",
+    "category": "Category",
+    "description": "Description",
+    "tag": "Tags",
+    "income": "Income",
+    "expense": "Expense"
   },
   "cashFlow": {
     "title": "Cash flow",
@@ -1244,25 +1238,19 @@
       "body": "Today answers now. Activity remembers. Plan looks ahead. Trends shows the pattern. Every feature has a clear home, so the app never turns into a dashboard maze.",
       "today": {
         "title": "Know what today can hold",
-        "body": "Safe-to-spend, upcoming bills and budget pace, all on one screen.",
-        "figure": "€742 safe",
-        "caption": "after this month's spending and planned bills"
+        "body": "Safe-to-spend, upcoming bills and budget pace, all on one screen."
       },
       "activity": {
         "title": "Everything that moved",
-        "body": "Expenses and income share one searchable timeline, with filters, tags and quick edits when you need them.",
-        "income": "Salary",
-        "expense": "Corner Market"
+        "body": "Expenses and income share one searchable timeline, with filters, tags and quick edits when you need them."
       },
       "plan": {
         "title": "Decide before the month does",
-        "body": "Your budget and recurring bills stay together, so the month ahead has a number before it starts.",
-        "progress": "Monthly plan"
+        "body": "Your budget and recurring bills stay together, so the month ahead has a number before it starts."
       },
       "trends": {
         "title": "See the pattern, not the noise",
-        "body": "Category movement and cash flow turn history into a useful next step.",
-        "caption": "Your year, with the unusual month made obvious"
+        "body": "Category movement and cash flow turn history into a useful next step."
       },
       "capability1": {
         "eyebrow": "Capture",

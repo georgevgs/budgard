@@ -41,7 +41,7 @@ export const getCurrencySymbol = (code: string): string => {
 };
 
 // Decimal places for a currency, defaulting to 2 for anything unlisted. Every
-// rounding and formatting decision in lib/money.ts routes through this, so a
+// rounding and formatting decision in constants/money.ts routes through this, so a
 // currency's minor unit is defined in exactly one place.
 export const getCurrencyDecimals = (code: string): number => {
   const currency = SUPPORTED_CURRENCIES.find((c) => c.code === code);

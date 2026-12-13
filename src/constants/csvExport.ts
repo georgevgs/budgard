@@ -37,12 +37,12 @@ export const buildTransactionsCsv = (
   const tagById = new Map(tags.map((tag) => [tag.id, tag.name]));
 
   const headers = [
-    t('annualExport.csv.date'),
-    t('annualExport.csv.type'),
-    t('annualExport.csv.amount'),
-    t('annualExport.csv.category'),
-    t('annualExport.csv.description'),
-    t('annualExport.csv.tag'),
+    t('csvExport.date'),
+    t('csvExport.type'),
+    t('csvExport.amount'),
+    t('csvExport.category'),
+    t('csvExport.description'),
+    t('csvExport.tag'),
   ];
 
   const rows = transactions.map((tx) => {
@@ -105,10 +105,10 @@ const typeLabel = (
   t: TranslateFunction,
 ): string => {
   if (type === 'income') {
-    return t('annualExport.csv.income');
+    return t('csvExport.income');
+  } else {
+    return t('csvExport.expense');
   }
-
-  return t('annualExport.csv.expense');
 };
 
 const signedAmount = (tx: Expense): number => {

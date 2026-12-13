@@ -188,7 +188,7 @@ export const parseAmount = (
  *                     1–2 digits after; "1,234" and "1.234" group thousands,
  *                     "1,23" and "1.5" are decimals
  *
- * Deliberately stricter than lib/utils.ts, which leaves a lone comma alone
+ * Deliberately stricter than constants/utils.ts, which leaves a lone comma alone
  * because the amount inputs are de-DE and a typed comma is always a decimal
  * point. A file has no such guarantee.
  */

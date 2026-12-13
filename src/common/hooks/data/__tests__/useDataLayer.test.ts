@@ -567,7 +567,7 @@ describe('on-demand data freshness', () => {
     expect(svc.getTemplates).toHaveBeenCalledTimes(2);
   });
 
-  it('discards optional data after switching financial spaces', async () => {
+  it('discards optional data after switching accounts', async () => {
     const pending = deferred<never[]>();
     svc.getTemplates.mockImplementationOnce(() => pending.promise);
     const { result, rerender } = renderHook(() => useDataLayer());

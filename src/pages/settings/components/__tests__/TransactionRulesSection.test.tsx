@@ -125,7 +125,7 @@ describe('TransactionRulesSection', () => {
     expect(service.getRules).toHaveBeenCalledTimes(2);
   });
 
-  it('ignores a late load from the previous financial space', async () => {
+  it('ignores a late load from the previous account', async () => {
     let resolveOld: (rules: TransactionRule[]) => void = () => undefined;
     service.getRules.mockImplementationOnce(
       () =>
@@ -145,7 +145,7 @@ describe('TransactionRulesSection', () => {
     expect(screen.getByText('new owner')).toBeInTheDocument();
   });
 
-  it('keeps a failed deletion rollback out of the next financial space', async () => {
+  it('keeps a failed deletion rollback out of the next account', async () => {
     let rejectWrite: (error: Error) => void = () => undefined;
     service.deleteRule.mockImplementation(
       () =>

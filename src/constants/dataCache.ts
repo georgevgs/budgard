@@ -57,9 +57,8 @@ const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 // Mirror the fetch pipeline's stage-1 window so a hydrated boot looks exactly
 // like a fresh stage-1 result; older history still streams in via stage 2.
-// Exported so DataContext's fetch pipeline uses the identical window — a
-// single source of truth prevents the cache and the network fetch from
-// trimming to different horizons (which would make rows flicker on boot).
+// The fetch code shares getRecentCutoff below, so the cache and the network
+// trim to the same horizon (a mismatch would make rows flicker on boot).
 const RECENT_MONTHS = 12;
 
 export const getRecentCutoff = (): string => {
@@ -70,7 +69,7 @@ export const getRecentCutoff = (): string => {
   // days in the user's timezone, so a cutoff derived from the UTC day compares
   // against them off by one for part of every day. It is only a horizon, and
   // the cache and the fetch both call this so they never disagree with each
-  // other — but lib/dates.ts is the single answer to "which day is it" and
+  // other, but constants/dates.ts is the single answer to "which day is it" and
   // this was the one place still answering it separately.
   return toIsoDate(cutoff);
 };

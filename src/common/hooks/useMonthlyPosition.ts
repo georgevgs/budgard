@@ -23,7 +23,7 @@ export const useMonthlyPosition = (
   const { expenseCategories } = useCategoriesData();
   const monthKey = format(now, 'yyyy-MM');
 
-  const { position, upcomingBills } = useMemo(() => {
+  const position = useMemo(() => {
     const monthRows = expenses.filter(
       (expense) => expense.date.slice(0, 7) === monthKey,
     );
@@ -42,16 +42,13 @@ export const useMonthlyPosition = (
       monthRows,
     );
 
-    return {
-      upcomingBills,
-      position: buildMonthlyPosition({
-        monthlyBudget,
-        spent: sumSpending(monthRows) + savedOutsideSpending,
-        committed: upcomingBills,
-        savingsTargetPct: defaultSavingsPct,
-        saved: sumAmountsOf(savedRows),
-      }),
-    };
+    return buildMonthlyPosition({
+      monthlyBudget,
+      spent: sumSpending(monthRows) + savedOutsideSpending,
+      committed: upcomingBills,
+      savingsTargetPct: defaultSavingsPct,
+      saved: sumAmountsOf(savedRows),
+    });
   }, [
     defaultSavingsPct,
     expenseCategories,
@@ -62,7 +59,7 @@ export const useMonthlyPosition = (
     recurringExpenses,
   ]);
 
-  return { position, upcomingBills, monthKey };
+  return { position };
 };
 
 const sumAmountsOf = (rows: Expense[]): number =>
