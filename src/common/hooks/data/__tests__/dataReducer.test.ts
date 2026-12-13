@@ -266,3 +266,57 @@ describe('history status', () => {
     expect(next.historyStatus).toBe('error');
   });
 });
+
+describe('persisted snapshot', () => {
+  // Changing this list changes the stored format, read the CACHE_SCHEMA rules
+  // in dataCache.ts first.
+  it('persists exactly the documented snapshot keys', () => {
+    expect(Object.keys(toSnapshot(EMPTY_DATA)).sort()).toEqual([
+      'categories',
+      'categoryBudgets',
+      'dailyReminderHour',
+      'defaultCurrency',
+      'defaultSavingsPct',
+      'expenses',
+      'incomes',
+      'loadedOptionalDomains',
+      'monthlyBudget',
+      'notificationPreferences',
+      'recurringExpenses',
+      'recurringIncomes',
+      'secondaryLoaded',
+      'tags',
+      'templates',
+    ]);
+  });
+
+  it('restores every persisted field it saved', () => {
+    const state: DataState = {
+      categories: [{ id: 'c1', name: 'Food', color: '#fff' } as Category],
+      expenses: [expense('e1')],
+      incomes: [expense('i1')],
+      recurringExpenses: [{ id: 'r1' } as DataState['recurringExpenses'][0]],
+      recurringIncomes: [{ id: 'r2' } as DataState['recurringIncomes'][0]],
+      tags: [{ id: 't1' } as DataState['tags'][0]],
+      templates: [{ id: 'm1' } as DataState['templates'][0]],
+      categoryBudgets: [{ id: 'b1' } as DataState['categoryBudgets'][0]],
+      monthlyBudget: 1200,
+      defaultCurrency: 'GBP',
+      defaultSavingsPct: 15,
+      dailyReminderHour: 9,
+      notificationPreferences: { bill_reminders: true },
+      loadedOptionalDomains: ['templates'],
+      isInitialized: true,
+      isSecondaryLoaded: true,
+      historyStatus: 'idle',
+      hasBootLoadError: false,
+    };
+
+    const restored = dataReducer(EMPTY_DATA, {
+      type: 'hydrate',
+      snapshot: toSnapshot(state),
+    });
+
+    expect(restored).toEqual(state);
+  });
+});

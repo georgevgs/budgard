@@ -72,6 +72,40 @@ export const EMPTY_DATA: DataState = {
   hasBootLoadError: false,
 };
 
+// Where each field belongs. `rows` and `values` are persisted in the local
+// snapshot, `status` describes the session or the fetch and is never stored.
+// A new DataState field fails typecheck until it is placed here.
+type FieldGroup = 'rows' | 'values' | 'status';
+
+const FIELD_GROUPS = {
+  categories: 'rows',
+  expenses: 'rows',
+  incomes: 'rows',
+  recurringExpenses: 'rows',
+  recurringIncomes: 'rows',
+  tags: 'rows',
+  templates: 'rows',
+  categoryBudgets: 'rows',
+  monthlyBudget: 'values',
+  defaultCurrency: 'values',
+  defaultSavingsPct: 'values',
+  dailyReminderHour: 'values',
+  notificationPreferences: 'values',
+  loadedOptionalDomains: 'values',
+  isInitialized: 'status',
+  isSecondaryLoaded: 'status',
+  historyStatus: 'status',
+  hasBootLoadError: 'status',
+} satisfies Record<keyof DataState, FieldGroup>;
+
+type KeysInGroup<Group extends FieldGroup> = {
+  [Key in keyof DataState]: (typeof FIELD_GROUPS)[Key] extends Group
+    ? Key
+    : never;
+}[keyof DataState];
+
+type PersistedKey = KeysInGroup<'rows' | 'values'>;
+
 // A value or an updater, matching what a useState setter accepts — the
 // dataOps hooks pass functional updates for optimistic writes and must keep
 // being able to.
@@ -151,16 +185,14 @@ const applySet = (state: DataState, action: SetAction): DataState => {
   }
 };
 
-const ROW_KEYS: ReadonlyArray<keyof DataState> = [
-  'categories',
-  'expenses',
-  'incomes',
-  'recurringExpenses',
-  'recurringIncomes',
-  'tags',
-  'templates',
-  'categoryBudgets',
-];
+const keysInGroups = (
+  groups: ReadonlyArray<FieldGroup>,
+): Array<keyof DataState> =>
+  (Object.keys(FIELD_GROUPS) as Array<keyof DataState>).filter((key) =>
+    groups.includes(FIELD_GROUPS[key]),
+  );
+
+const ROW_KEYS = keysInGroups(['rows']);
 
 const keepUnchangedRows = (
   key: keyof DataState,
@@ -207,7 +239,9 @@ const resolve = <T>(value: Updater<T>, previous: T): T => {
 // The snapshot carries a `secondaryLoaded` flag alongside the data, so it is
 // not spread wholesale — that flag is state, not a collection, and belongs to
 // the transition rather than to the payload.
-const pickSnapshotFields = (snapshot: DataSnapshot): Partial<DataState> => ({
+const pickSnapshotFields = (
+  snapshot: DataSnapshot,
+): Pick<DataState, PersistedKey> => ({
   categories: snapshot.categories,
   expenses: snapshot.expenses,
   incomes: snapshot.incomes,
@@ -233,25 +267,34 @@ const legacyOptionalDomains = (snapshot: DataSnapshot): string[] => {
   }
 };
 
-// The locally cached snapshot is every data field plus a flag describing how
-// far the fetch had got, that is the state minus the fields that describe
-// the fetch rather than the data. Deriving it here rather than listing the
-// fields at the call site removes the last place the field list was written
-// out by hand.
+// The locally cached snapshot is the fields FIELD_GROUPS marks `rows` or
+// `values`, plus a flag describing how far the fetch had got. The `status`
+// fields describe the fetch rather than the data and are not stored.
 export const toSnapshot = (state: DataState): DataSnapshot => {
-  const {
-    isInitialized,
-    isSecondaryLoaded,
-    historyStatus,
-    hasBootLoadError,
-    ...data
-  } = state;
-  void isInitialized;
-  void historyStatus;
-  void hasBootLoadError;
-
-  return { ...data, secondaryLoaded: isSecondaryLoaded };
+  return {
+    ...pickPersistedFields(state),
+    secondaryLoaded: state.isSecondaryLoaded,
+  };
 };
+
+const pickPersistedFields = (
+  state: DataState,
+): Pick<DataState, PersistedKey> => ({
+  categories: state.categories,
+  expenses: state.expenses,
+  incomes: state.incomes,
+  recurringExpenses: state.recurringExpenses,
+  recurringIncomes: state.recurringIncomes,
+  tags: state.tags,
+  templates: state.templates,
+  categoryBudgets: state.categoryBudgets,
+  monthlyBudget: state.monthlyBudget,
+  defaultCurrency: state.defaultCurrency,
+  defaultSavingsPct: state.defaultSavingsPct,
+  dailyReminderHour: state.dailyReminderHour,
+  notificationPreferences: state.notificationPreferences,
+  loadedOptionalDomains: state.loadedOptionalDomains,
+});
 
 // Builds the per-field setter surface over a dispatch. Written out rather than
 // generated from the state keys: a loop would be a third of the lines, but
