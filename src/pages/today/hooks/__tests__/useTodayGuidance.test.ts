@@ -20,7 +20,7 @@ vi.mock('@/common/contexts/DataContext', () => ({
   }),
 }));
 
-vi.mock('@/common/hooks/useSpendingInsights', () => ({
+vi.mock('@/pages/today/hooks/useSpendingInsights', () => ({
   useSpendingInsights: () => [],
 }));
 

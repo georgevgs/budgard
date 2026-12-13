@@ -4,7 +4,7 @@ import { SafeToSpendTile } from '@/pages/today/components/tiles/SafeToSpendTile'
 import { UpcomingTile } from '@/pages/today/components/tiles/UpcomingTile';
 import TodayActions from '@/pages/today/components/TodayActions/TodayActions';
 import type { useTodayGuidance } from '@/pages/today/hooks/useTodayGuidance';
-import type { Insight } from '@/common/hooks/useSpendingInsights';
+import type { Insight } from '@/pages/today/hooks/useSpendingInsights';
 import { BentoGrid } from '@/common/components/bento';
 
 type TodayGridProps = {

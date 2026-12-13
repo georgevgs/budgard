@@ -1,8 +1,8 @@
 import { cn } from '@/constants/utils';
-import type { Insight } from '@/common/hooks/useSpendingInsights';
+import type { LucideIcon } from 'lucide-react';
 
 type InsightIconProps = {
-  icon: Insight['icon'];
+  icon: LucideIcon;
   className?: string;
 };
 

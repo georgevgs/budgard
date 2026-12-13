@@ -6,17 +6,20 @@ import {
   useIncomesData,
   useRecurringData,
 } from '@/common/contexts/DataContext';
-import { useSpendingInsights } from '@/common/hooks/useSpendingInsights';
+import { useSpendingInsights } from '@/pages/today/hooks/useSpendingInsights';
 import { useMonthlyPosition } from '@/common/hooks/useMonthlyPosition';
 import { computeUpcomingRecurringThisMonth } from '@/constants/forecast';
 import { buildUpcomingBills } from '@/pages/today/utils/upcomingBills';
+import {
+  computeSpendingPace,
+  type SpendingPace,
+} from '@/pages/today/utils/spendingPace';
 import type { Expense } from '@/types/Expense';
 import {
   buildSavingsCategoryIds,
   countsAsEverydaySpending,
   sumSpending,
 } from '@/constants/spending';
-import { sumAmounts } from '@/constants/money';
 import { buildBaseline } from '@/constants/baseline';
 
 export type TodayStatus = 'comfortable' | 'watchful' | 'tight' | 'noBudget';
@@ -55,37 +58,14 @@ export const useTodayGuidance = (
       savingsCategoryIds,
       now,
     );
-    const timeProgress = (now.getDate() / getDaysInMonth(now)) * 100;
-    // Pace is measured on everyday spending only. Recurring bills land as real
-    // expenses on their due date, so rent hitting on the 1st used to read as
-    // "60% of the budget gone on day 1" and the hero cried "watch the pace"
-    // for a fortnight while the user spent nothing. Fixed costs were always
-    // planned; they say nothing about how fast you are going.
-    //
-    // Money moved into a savings category is left out for the same reason: it
-    // is not consumed, and setting some aside must not read as a fast month.
-    const recurringSpentThisMonth = sumTransactions(
-      monthExpenses.filter((expense) => expense.recurring_expense_id),
-    );
-    const everydaySpent = sumEverydaySpending(
+    const pace = computeSpendingPace({
       monthExpenses,
       savingsCategoryIds,
-    );
-    const everydayBudget = computeEverydayBudget(
       monthlyBudget,
-      recurringSpentThisMonth + upcomingThisMonth,
-    );
-    const everydayProgress = computeBudgetProgress(
-      everydaySpent,
-      everydayBudget,
-    );
-    const status = resolveStatus({
-      monthlyBudget,
-      everydayBudget,
-      safeToSpend,
-      timeProgress,
-      everydayProgress,
+      upcomingThisMonth,
+      now,
     });
+    const status = resolveStatus({ monthlyBudget, safeToSpend, pace });
 
     return {
       spentThisMonth,
@@ -98,7 +78,8 @@ export const useTodayGuidance = (
       safeToSpend,
       typicalDay,
       daysRemaining,
-      timeProgress,
+      timeProgress: pace.timeProgress,
+      pace,
       status,
       upcomingWeek: buildUpcomingBills(recurringExpenses, now, {
         withinDays: 7,
@@ -118,10 +99,10 @@ export const useTodayGuidance = (
     recurringExpenses,
   ]);
 
-  const { upcomingThisMonth, ...today } = model;
+  const { upcomingThisMonth, pace, ...today } = model;
   const insights = useSpendingInsights({
     expenses,
-    monthlyBudget,
+    pace,
     safeToSpend: model.safeToSpend,
     monthComparison: {
       thisMonthAmount: model.spentThisMonth,
@@ -141,18 +122,6 @@ export const useTodayGuidance = (
 
 const sumTransactions = (transactions: Expense[]): number =>
   sumSpending(transactions);
-
-const sumEverydaySpending = (
-  expenses: Expense[],
-  savingsCategoryIds: ReadonlySet<string>,
-): number =>
-  sumAmounts(
-    expenses
-      .filter((expense) =>
-        countsAsEverydaySpending(expense, savingsCategoryIds),
-      )
-      .map((expense) => expense.amount),
-  );
 
 const TYPICAL_DAY_WINDOW = 60;
 
@@ -193,53 +162,20 @@ const computeTypicalDayOrNull = (
   return baseline.median;
 };
 
-const computeBudgetProgress = (
-  spentThisMonth: number,
-  monthlyBudget: number | null,
-): number => {
-  if (!monthlyBudget || monthlyBudget <= 0) {
-    return 0;
-  }
-
-  return (spentThisMonth / monthlyBudget) * 100;
-};
-
-// What is left to spend freely once every bill due this month is set aside.
-// Null when there is no budget; can legitimately be <= 0 when fixed costs eat
-// the whole budget, in which case there is no everyday pace to speak of.
-const computeEverydayBudget = (
-  monthlyBudget: number | null,
-  recurringDueThisMonth: number,
-): number | null => {
-  if (monthlyBudget === null) {
-    return null;
-  }
-
-  return monthlyBudget - recurringDueThisMonth;
-};
-
 type StatusInput = {
   monthlyBudget: number | null;
-  everydayBudget: number | null;
   safeToSpend: number | null;
-  timeProgress: number;
-  everydayProgress: number;
+  pace: SpendingPace;
 };
 
 const resolveStatus = (input: StatusInput): TodayStatus => {
-  if (input.monthlyBudget === null) {
+  if (null === input.monthlyBudget) {
     return 'noBudget';
   }
-  if (input.safeToSpend !== null && input.safeToSpend < 0) {
+  if (null !== input.safeToSpend && input.safeToSpend < 0) {
     return 'tight';
   }
-  // Fixed costs already consume the budget, so there is no everyday allowance
-  // whose pace could run ahead. safeToSpend >= 0 got us here, so say so calmly
-  // rather than inventing a warning from a divide-by-nothing.
-  if (input.everydayBudget === null || input.everydayBudget <= 0) {
-    return 'comfortable';
-  }
-  if (input.everydayProgress > input.timeProgress + 8) {
+  if ('ahead' === input.pace.band) {
     return 'watchful';
   }
 

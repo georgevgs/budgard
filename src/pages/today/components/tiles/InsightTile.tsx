@@ -1,5 +1,5 @@
 import { InsightIcon } from '@/common/components/common/InsightIcon';
-import type { Insight } from '@/common/hooks/useSpendingInsights';
+import type { Insight } from '@/pages/today/hooks/useSpendingInsights';
 import { BentoTile } from '@/common/components/bento';
 
 type InsightTileProps = {

@@ -1,9 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { format, subDays } from 'date-fns';
-import { useSpendingInsights } from '@/common/hooks/useSpendingInsights';
+import { useSpendingInsights } from '@/pages/today/hooks/useSpendingInsights';
 import type { Expense } from '@/types/Expense';
 import type { Category } from '@/types/Category';
+import { computeSpendingPace } from '@/pages/today/utils/spendingPace';
+import { buildSavingsCategoryIds } from '@/constants/spending';
 
 // The shared mock returns the bare key, the figures only show up when the
 // params ride along.
@@ -54,20 +56,33 @@ describe('useSpendingInsights', () => {
   });
 
   const render = (
-    overrides: Partial<Parameters<typeof useSpendingInsights>[0]> = {},
-  ) =>
-    renderHook(() =>
-      useSpendingInsights({
-        expenses: [],
-        monthlyBudget: null,
-        safeToSpend: null,
-        monthComparison: { thisMonthAmount: 0 },
-        upcomingThisMonth: 0,
-        categories,
-        defaultCurrency: 'EUR',
-        ...overrides,
-      }),
-    );
+    overrides: Partial<Parameters<typeof useSpendingInsights>[0]> & {
+      monthlyBudget?: number | null;
+    } = {},
+  ) => {
+    const { monthlyBudget = null, ...params } = overrides;
+    const base = {
+      expenses: [],
+      safeToSpend: null,
+      monthComparison: { thisMonthAmount: 0 },
+      upcomingThisMonth: 0,
+      categories,
+      defaultCurrency: 'EUR',
+      ...params,
+    };
+    const now = new Date();
+    const pace = computeSpendingPace({
+      monthExpenses: base.expenses.filter(
+        (expense) => format(now, 'yyyy-MM') === expense.date.slice(0, 7),
+      ),
+      savingsCategoryIds: buildSavingsCategoryIds(base.categories),
+      monthlyBudget,
+      upcomingThisMonth: base.upcomingThisMonth,
+      now,
+    });
+
+    return renderHook(() => useSpendingInsights({ ...base, pace }));
+  };
 
   it('returns empty array when no expenses', () => {
     const { result } = render();
@@ -160,6 +175,31 @@ describe('useSpendingInsights', () => {
     ).toBeUndefined();
   });
 
+  // Six points ahead used to warn here while the status chip said on track.
+  it('stays quiet when pace is ahead by less than the status threshold', () => {
+    vi.setSystemTime(new Date('2026-06-15T12:00:00'));
+    const { result } = render({
+      expenses: [makeExpense('2026-06-10', 560)],
+      monthlyBudget: 1000,
+    });
+
+    expect(
+      result.current.find((insight) => 'spendingPace' === insight.id),
+    ).toBeUndefined();
+  });
+
+  it('warns when pace is ahead by more than the status threshold', () => {
+    vi.setSystemTime(new Date('2026-06-15T12:00:00'));
+    const { result } = render({
+      expenses: [makeExpense('2026-06-10', 590)],
+      monthlyBudget: 1000,
+    });
+
+    expect(
+      result.current.find((insight) => 'spendingPace' === insight.id),
+    ).toMatchObject({ variant: 'warning' });
+  });
+
   // Rent is 60% of the budget and lands on the 1st. Held against the whole
   // budget that read as "ahead of pace" all month with nothing else spent.
   it('does not read a recurring bill as running ahead of pace', () => {
@@ -236,9 +276,16 @@ describe('useSpendingInsights', () => {
 
   it('keeps the same insights while only the comparison object changes', () => {
     const expenses = [makeExpense('2026-03-01', 100)];
+    const pace = computeSpendingPace({
+      monthExpenses: expenses,
+      savingsCategoryIds: buildSavingsCategoryIds(categories),
+      monthlyBudget: 500,
+      upcomingThisMonth: 0,
+      now: new Date(),
+    });
     const initialProps: Parameters<typeof useSpendingInsights>[0] = {
       expenses,
-      monthlyBudget: 500,
+      pace,
       safeToSpend: 340,
       monthComparison: { thisMonthAmount: 100 },
       upcomingThisMonth: 0,
