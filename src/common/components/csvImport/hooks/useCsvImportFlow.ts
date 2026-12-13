@@ -1,5 +1,5 @@
 import { trackProductEvent } from '@/common/api/productEventService';
-import { useState, useCallback, useReducer } from 'react';
+import { useCallback, useReducer } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCategoriesData } from '@/common/contexts/DataContext';
 import { useToast } from '@/common/hooks/useToast';
@@ -47,9 +47,6 @@ export const useCsvImportFlow = (onClose: () => void) => {
   const { handleBulkIncomeImport } = useIncomeOps();
 
   const [state, dispatch] = useReducer(importReducer, INITIAL_IMPORT_STATE);
-  // Not import state: a drag hovering the drop zone says nothing about the
-  // file being imported, and it must survive a reset.
-  const [isDragging, setIsDragging] = useState(false);
 
   const resetState = useCallback(() => dispatch({ type: 'reset' }), []);
 
@@ -83,29 +80,6 @@ export const useCsvImportFlow = (onClose: () => void) => {
       }
     },
     [toast, t, categories],
-  );
-
-  const handleDrop = useCallback(
-    (e: React.DragEvent) => {
-      e.preventDefault();
-      setIsDragging(false);
-
-      const file = e.dataTransfer.files[0];
-      if (file) {
-        handleFile(file);
-      }
-    },
-    [handleFile],
-  );
-
-  const handleFileInput = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
-      if (file) {
-        handleFile(file);
-      }
-    },
-    [handleFile],
   );
 
   const handleProceedToPreview = useCallback(() => {
@@ -173,13 +147,10 @@ export const useCsvImportFlow = (onClose: () => void) => {
   return {
     ...state,
     categories,
-    isDragging,
-    setIsDragging,
     setShouldSkipIncome,
     resetState,
     handleClose,
-    handleDrop,
-    handleFileInput,
+    handleFile,
     handleProceedToPreview,
     handleCategoryMapping,
     handleImport,

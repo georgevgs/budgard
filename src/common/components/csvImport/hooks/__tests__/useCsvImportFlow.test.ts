@@ -42,7 +42,7 @@ const QIF = [
   '^',
 ].join('\n');
 
-// Drives the flow the way the component does: through a file input event.
+// Drives the flow the way the dialog does: by handing it a file.
 const dropFile = async (
   result: ReturnType<typeof render>,
   name: string,
@@ -50,9 +50,7 @@ const dropFile = async (
 ) => {
   const file = new File([content], name, { type: 'text/plain' });
   await act(async () => {
-    result.current.handleFileInput({
-      target: { files: [file] },
-    } as never);
+    result.current.handleFile(file);
   });
 };
 
@@ -92,7 +90,7 @@ describe('accepting a file', () => {
     const readAsText = vi.spyOn(FileReader.prototype, 'readAsText');
 
     await act(async () => {
-      flow.current.handleFileInput({ target: { files: [file] } } as never);
+      flow.current.handleFile(file);
     });
 
     expect(flow.current.step).toBe('upload');
