@@ -33,11 +33,17 @@ vi.mock('@/constants/offlineQueue', () => ({
 const mockCreateExpense = vi.fn();
 const mockUpdateExpense = vi.fn();
 const mockDeleteExpense = vi.fn();
+const mockCreateIncome = vi.fn();
+const mockUpdateIncome = vi.fn();
+const mockDeleteIncome = vi.fn();
 vi.mock('@/common/api/dataService', () => ({
   dataService: {
     createExpense: (...args: unknown[]) => mockCreateExpense(...args),
     updateExpense: (...args: unknown[]) => mockUpdateExpense(...args),
     deleteExpense: (...args: unknown[]) => mockDeleteExpense(...args),
+    createIncome: (...args: unknown[]) => mockCreateIncome(...args),
+    updateIncome: (...args: unknown[]) => mockUpdateIncome(...args),
+    deleteIncome: (...args: unknown[]) => mockDeleteIncome(...args),
   },
 }));
 
@@ -287,5 +293,108 @@ describe('useOfflineSync', () => {
     });
 
     expect(mockCreateExpense).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ['a client id', { id: 'u-1', __tempId: 'u-1' }],
+    ['an older temp id', { __tempId: 'temp-1760000000000-ab12cd' }],
+  ])(
+    'strips __tempId from a create queued with %s',
+    async (_label, idFields) => {
+      mockGetAll.mockResolvedValue([
+        {
+          id: 20,
+          type: 'createExpense',
+          payload: { amount: 10, user_id: 'owner-1', ...idFields },
+          createdAt: '',
+        },
+      ]);
+      mockCreateExpense.mockReset();
+      mockCreateExpense.mockResolvedValue({});
+
+      renderHook(() => useOfflineSync());
+      await act(async () => {});
+
+      const { __tempId: _tempId, ...sent } = idFields as Record<string, string>;
+      expect(mockCreateExpense).toHaveBeenCalledExactlyOnceWith(
+        { amount: 10, user_id: 'owner-1', ...sent },
+        'owner-1',
+      );
+    },
+  );
+
+  it('replays createIncome with its owner', async () => {
+    mockGetAll.mockResolvedValue([
+      {
+        id: 21,
+        type: 'createIncome',
+        payload: { amount: 5, user_id: 'owner-1', id: 'i0', __tempId: 'i0' },
+        createdAt: '',
+      },
+    ]);
+    mockCreateIncome.mockResolvedValue({});
+
+    renderHook(() => useOfflineSync());
+    await act(async () => {});
+
+    expect(mockCreateIncome).toHaveBeenCalledExactlyOnceWith(
+      { amount: 5, user_id: 'owner-1', id: 'i0' },
+      'owner-1',
+    );
+  });
+
+  it('replays updateIncome by id', async () => {
+    mockGetAll.mockResolvedValue([
+      {
+        id: 22,
+        type: 'updateIncome',
+        payload: { id: 'i1', amount: 5, user_id: 'owner-1' },
+        createdAt: '',
+      },
+    ]);
+    mockUpdateIncome.mockResolvedValue({});
+
+    renderHook(() => useOfflineSync());
+    await act(async () => {});
+
+    expect(mockUpdateIncome).toHaveBeenCalledExactlyOnceWith(
+      { id: 'i1', amount: 5, user_id: 'owner-1' },
+      'i1',
+    );
+  });
+
+  it('replays deleteIncome by id', async () => {
+    mockGetAll.mockResolvedValue([
+      { id: 23, type: 'deleteIncome', payload: { id: 'i2' }, createdAt: '' },
+    ]);
+    mockDeleteIncome.mockResolvedValue(undefined);
+
+    renderHook(() => useOfflineSync());
+    await act(async () => {});
+
+    expect(mockDeleteIncome).toHaveBeenCalledExactlyOnceWith('i2');
+  });
+
+  it('counts a create with no owner as a failed attempt', async () => {
+    mockGetAll.mockResolvedValue([
+      {
+        id: 24,
+        type: 'createExpense',
+        payload: { amount: 10, id: 'u-2', __tempId: 'u-2' },
+        createdAt: '',
+      },
+    ]);
+    mockCreateExpense.mockReset();
+    mockToast.mockClear();
+    mockUpdate.mockClear();
+
+    renderHook(() => useOfflineSync());
+    await act(async () => {});
+
+    expect(mockCreateExpense).not.toHaveBeenCalled();
+    expect(mockToast).toHaveBeenCalledWith(
+      expect.objectContaining({ variant: 'destructive' }),
+    );
+    expect(mockUpdate).toHaveBeenCalledWith(24, { retries: 1 });
   });
 });

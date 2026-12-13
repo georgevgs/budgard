@@ -6,8 +6,6 @@ import { dataService } from '@/common/api/dataService';
 import { useDataActions } from '@/common/contexts/DataContext';
 import { toast } from '@/common/hooks/useToast';
 import { isOfflineError } from '@/constants/offlineError';
-import type { ExpenseWritePayload } from '@/common/api/dataService';
-import type { Expense } from '@/types/Expense';
 
 // A permanently-failing mutation (validation, RLS, unknown type) is retried a
 // few times to ride out a misclassified blip, then dropped so it can't block
@@ -142,58 +140,48 @@ const drainQueue = async (): Promise<SyncOutcome> => {
 };
 
 const applyMutation = async (mutation: QueuedMutation): Promise<void> => {
-  // __tempId is local-only metadata used to coalesce offline create+edit/delete
-  // chains; the server doesn't know about it.
-  const { __tempId: _tempId, ...payload } = mutation.payload as Record<
-    string,
-    unknown
-  >;
+  const queuedType: string = mutation.type;
   switch (mutation.type) {
-    // Expense payloads replay as ExpenseWritePayload so queued extra_tag_ids
-    // (Pro multi-tag) survive the offline round-trip.
-    case 'createExpense':
-      await dataService.createExpense(
-        payload as ExpenseWritePayload,
-        readOwnerId(payload),
-      );
+    case 'createExpense': {
+      // __tempId is local-only metadata used to coalesce offline create+edit/delete
+      // chains; the server does not know about it.
+      const { __tempId: _tempId, ...fields } = mutation.payload;
+      await dataService.createExpense(fields, readOwnerId(fields));
       break;
+    }
     case 'updateExpense':
-      await dataService.updateExpense(
-        payload as ExpenseWritePayload,
-        payload.id as string,
-      );
+      await dataService.updateExpense(mutation.payload, mutation.payload.id);
       break;
     case 'deleteExpense':
-      await dataService.deleteExpense(payload.id as string);
+      await dataService.deleteExpense(mutation.payload.id);
       break;
-    case 'createIncome':
-      await dataService.createIncome(
-        payload as Partial<Expense>,
-        readOwnerId(payload),
-      );
+    case 'createIncome': {
+      const { __tempId: _tempId, ...fields } = mutation.payload;
+      await dataService.createIncome(fields, readOwnerId(fields));
       break;
+    }
     case 'updateIncome':
-      await dataService.updateIncome(
-        payload as Partial<Expense>,
-        payload.id as string,
-      );
+      await dataService.updateIncome(mutation.payload, mutation.payload.id);
       break;
     case 'deleteIncome':
-      await dataService.deleteIncome(payload.id as string);
+      await dataService.deleteIncome(mutation.payload.id);
       break;
     default: {
       // Exhaustiveness guard: a stale entry of an unknown type must fail loudly
       // (then be retried/dropped), never be silently treated as synced.
-      const unknownType: never = mutation.type;
-      throw new Error(`Unknown offline mutation type: ${String(unknownType)}`);
+      throwUnknownMutation(mutation, queuedType);
     }
   }
 };
 
-const readOwnerId = (payload: Record<string, unknown>): string => {
+const readOwnerId = (payload: { user_id?: string }): string => {
   if (typeof payload.user_id !== 'string' || payload.user_id === '') {
     throw new Error('Offline mutation is missing its financial space');
   }
 
   return payload.user_id;
+};
+
+const throwUnknownMutation = (_mutation: never, queuedType: string): never => {
+  throw new Error(`Unknown offline mutation type: ${queuedType}`);
 };

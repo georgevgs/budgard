@@ -30,12 +30,15 @@ describe('offlineQueue v1 → v2 upgrade', () => {
   });
 
   it('still accepts writes after the upgrade', async () => {
-    await offlineQueue.enqueue('createExpense', { amount: 3 });
+    await offlineQueue.enqueue('createExpense', {
+      user_id: 'user-b',
+      amount: 3,
+    });
 
     const mine = await offlineQueue.getAll();
     expect(mine).toHaveLength(1);
     expect(mine[0].userId).toBe('user-b');
-    expect(mine[0].payload).toEqual({ amount: 3 });
+    expect(mine[0].payload).toEqual({ user_id: 'user-b', amount: 3 });
   });
 });
 

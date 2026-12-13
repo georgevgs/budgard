@@ -14,6 +14,11 @@ vi.mock('@/constants/authStore', () => ({
   getCurrentUserId: () => auth.userId,
 }));
 
+const createFields = <Fields extends object>(fields: Fields) => ({
+  user_id: 'user-a',
+  ...fields,
+});
+
 describe('offlineQueue', () => {
   beforeEach(async () => {
     auth.userId = 'user-a';
@@ -26,22 +31,29 @@ describe('offlineQueue', () => {
   });
 
   it('enqueues a mutation and retrieves it', async () => {
-    await offlineQueue.enqueue('createExpense', {
-      amount: 10,
-      description: 'Test',
-    });
+    await offlineQueue.enqueue(
+      'createExpense',
+      createFields({
+        amount: 10,
+        description: 'Test',
+      }),
+    );
 
     const all = await offlineQueue.getAll();
     expect(all).toHaveLength(1);
     expect(all[0].type).toBe('createExpense');
-    expect(all[0].payload).toEqual({ amount: 10, description: 'Test' });
+    expect(all[0].payload).toEqual({
+      user_id: 'user-a',
+      amount: 10,
+      description: 'Test',
+    });
     expect(all[0].createdAt).toBeDefined();
   });
 
   it('enqueues multiple mutations in order', async () => {
-    await offlineQueue.enqueue('createExpense', { id: 1 });
-    await offlineQueue.enqueue('updateExpense', { id: 2 });
-    await offlineQueue.enqueue('deleteExpense', { id: 3 });
+    await offlineQueue.enqueue('createExpense', createFields({ id: '1' }));
+    await offlineQueue.enqueue('updateExpense', { id: '2' });
+    await offlineQueue.enqueue('deleteExpense', { id: '3' });
 
     const all = await offlineQueue.getAll();
     expect(all).toHaveLength(3);
@@ -51,8 +63,8 @@ describe('offlineQueue', () => {
   });
 
   it('removes a specific mutation by id', async () => {
-    await offlineQueue.enqueue('createExpense', { id: 1 });
-    await offlineQueue.enqueue('updateExpense', { id: 2 });
+    await offlineQueue.enqueue('createExpense', createFields({ id: '1' }));
+    await offlineQueue.enqueue('updateExpense', { id: '2' });
 
     const all = await offlineQueue.getAll();
     await offlineQueue.remove(all[0].id);
@@ -63,8 +75,8 @@ describe('offlineQueue', () => {
   });
 
   it('clears all mutations', async () => {
-    await offlineQueue.enqueue('createExpense', { id: 1 });
-    await offlineQueue.enqueue('deleteExpense', { id: 2 });
+    await offlineQueue.enqueue('createExpense', createFields({ id: '1' }));
+    await offlineQueue.enqueue('deleteExpense', { id: '2' });
 
     await offlineQueue.clear();
 
@@ -73,9 +85,9 @@ describe('offlineQueue', () => {
   });
 
   it('counts mutations correctly', async () => {
-    await offlineQueue.enqueue('createExpense', {});
-    await offlineQueue.enqueue('createExpense', {});
-    await offlineQueue.enqueue('createExpense', {});
+    await offlineQueue.enqueue('createExpense', createFields({}));
+    await offlineQueue.enqueue('createExpense', createFields({}));
+    await offlineQueue.enqueue('createExpense', createFields({}));
 
     expect(await offlineQueue.count()).toBe(3);
   });
@@ -94,11 +106,14 @@ describe('offlineQueue', () => {
 
   describe('enqueueWithReconcile', () => {
     it('folds an offline edit into a not-yet-synced create', async () => {
-      await offlineQueue.enqueue('createExpense', {
-        __tempId: 'temp-1',
-        amount: 10,
-        description: 'A',
-      });
+      await offlineQueue.enqueue(
+        'createExpense',
+        createFields({
+          __tempId: 'temp-1',
+          amount: 10,
+          description: 'A',
+        }),
+      );
 
       await offlineQueue.enqueueWithReconcile('updateExpense', {
         id: 'temp-1',
@@ -121,11 +136,14 @@ describe('offlineQueue', () => {
     // row keeps its id on the server. Coalescing must not depend on a prefix.
     it('folds an edit into a pending create filed under a real UUID', async () => {
       const id = '6f1c2d3e-4b5a-4c6d-8e7f-9a0b1c2d3e4f';
-      await offlineQueue.enqueueWithReconcile('createExpense', {
-        id,
-        __tempId: id,
-        amount: 5,
-      });
+      await offlineQueue.enqueueWithReconcile(
+        'createExpense',
+        createFields({
+          id,
+          __tempId: id,
+          amount: 5,
+        }),
+      );
       await offlineQueue.enqueueWithReconcile('updateExpense', {
         id,
         amount: 6,
@@ -133,14 +151,22 @@ describe('offlineQueue', () => {
 
       const all = await offlineQueue.getAll();
       expect(all).toHaveLength(1);
-      expect(all[0].payload).toEqual({ id, __tempId: id, amount: 6 });
+      expect(all[0].payload).toEqual({
+        user_id: 'user-a',
+        id,
+        __tempId: id,
+        amount: 6,
+      });
     });
 
     it('cancels out a create+delete done entirely offline', async () => {
-      await offlineQueue.enqueue('createIncome', {
-        __tempId: 'temp-2',
-        amount: 5,
-      });
+      await offlineQueue.enqueue(
+        'createIncome',
+        createFields({
+          __tempId: 'temp-2',
+          amount: 5,
+        }),
+      );
 
       await offlineQueue.enqueueWithReconcile('deleteIncome', { id: 'temp-2' });
 
@@ -163,11 +189,14 @@ describe('offlineQueue', () => {
     // transactions. Two edits that overlap at the await both read the same
     // pending create, and the second write lands on top of the first.
     it('does not lose an edit when two land at once', async () => {
-      await offlineQueue.enqueue('createExpense', {
-        __tempId: 'temp-race',
-        amount: 10,
-        description: 'A',
-      });
+      await offlineQueue.enqueue(
+        'createExpense',
+        createFields({
+          __tempId: 'temp-race',
+          amount: 10,
+          description: 'A',
+        }),
+      );
 
       await Promise.all([
         offlineQueue.enqueueWithReconcile('updateExpense', {
@@ -186,10 +215,13 @@ describe('offlineQueue', () => {
     });
 
     it('does not cross expense/income when reconciling temp ids', async () => {
-      await offlineQueue.enqueue('createExpense', {
-        __tempId: 'temp-3',
-        amount: 1,
-      });
+      await offlineQueue.enqueue(
+        'createExpense',
+        createFields({
+          __tempId: 'temp-3',
+          amount: 1,
+        }),
+      );
 
       await offlineQueue.enqueueWithReconcile('deleteIncome', { id: 'temp-3' });
 
@@ -203,10 +235,13 @@ describe('offlineQueue', () => {
   // unscoped queue files one user's spending under the next user's account.
   describe('user scoping', () => {
     it('keeps another user’s queued writes out of this user’s sync set', async () => {
-      await offlineQueue.enqueue('createExpense', {
-        amount: 42,
-        description: 'A groceries',
-      });
+      await offlineQueue.enqueue(
+        'createExpense',
+        createFields({
+          amount: 42,
+          description: 'A groceries',
+        }),
+      );
 
       auth.userId = 'user-b';
 
@@ -214,18 +249,18 @@ describe('offlineQueue', () => {
     });
 
     it('hides another user’s backlog from the pending count', async () => {
-      await offlineQueue.enqueue('createExpense', { amount: 1 });
-      await offlineQueue.enqueue('createExpense', { amount: 2 });
+      await offlineQueue.enqueue('createExpense', createFields({ amount: 1 }));
+      await offlineQueue.enqueue('createExpense', createFields({ amount: 2 }));
 
       auth.userId = 'user-b';
       expect(await offlineQueue.count()).toBe(0);
 
-      await offlineQueue.enqueue('createExpense', { amount: 3 });
+      await offlineQueue.enqueue('createExpense', createFields({ amount: 3 }));
       expect(await offlineQueue.count()).toBe(1);
     });
 
     it('surfaces nothing at all while signed out', async () => {
-      await offlineQueue.enqueue('createExpense', { amount: 7 });
+      await offlineQueue.enqueue('createExpense', createFields({ amount: 7 }));
 
       auth.userId = null;
 
@@ -234,7 +269,7 @@ describe('offlineQueue', () => {
     });
 
     it('preserves the author’s writes for when they sign back in', async () => {
-      await offlineQueue.enqueue('createExpense', { amount: 15 });
+      await offlineQueue.enqueue('createExpense', createFields({ amount: 15 }));
 
       auth.userId = 'user-b';
       expect(await offlineQueue.count()).toBe(0);
@@ -242,23 +277,26 @@ describe('offlineQueue', () => {
       auth.userId = 'user-a';
       const mine = await offlineQueue.getAll();
       expect(mine).toHaveLength(1);
-      expect(mine[0].payload).toEqual({ amount: 15 });
+      expect(mine[0].payload).toEqual({ user_id: 'user-a', amount: 15 });
     });
 
     it('stamps the author on every entry', async () => {
-      await offlineQueue.enqueue('createExpense', { amount: 1 });
+      await offlineQueue.enqueue('createExpense', createFields({ amount: 1 }));
       auth.userId = 'user-b';
-      await offlineQueue.enqueue('createIncome', { amount: 2 });
+      await offlineQueue.enqueue('createIncome', createFields({ amount: 2 }));
 
       const everyone = await offlineQueue.getAllForAnyUser();
       expect(everyone.map((m) => m.userId)).toEqual(['user-a', 'user-b']);
     });
 
     it('does not coalesce a temp id across users', async () => {
-      await offlineQueue.enqueue('createExpense', {
-        __tempId: 'temp-9',
-        amount: 10,
-      });
+      await offlineQueue.enqueue(
+        'createExpense',
+        createFields({
+          __tempId: 'temp-9',
+          amount: 10,
+        }),
+      );
 
       // Same temp id, different account: this must not fold into — or delete —
       // the other user's pending create.
@@ -279,7 +317,7 @@ describe('offlineQueue', () => {
       const handler = vi.fn();
       window.addEventListener(OFFLINE_QUEUE_CHANGED_EVENT, handler);
 
-      await offlineQueue.enqueue('createExpense', {});
+      await offlineQueue.enqueue('createExpense', createFields({}));
       const [m] = await offlineQueue.getAll();
       await offlineQueue.remove(m.id);
 
@@ -289,7 +327,10 @@ describe('offlineQueue', () => {
   });
 
   it('reports which rows are still owed to the server', async () => {
-    await offlineQueue.enqueue('createExpense', { id: 'new', __tempId: 'new' });
+    await offlineQueue.enqueue(
+      'createExpense',
+      createFields({ id: 'new', __tempId: 'new' }),
+    );
     await offlineQueue.enqueue('updateIncome', { id: 'edited' });
     await offlineQueue.enqueue('deleteExpense', { id: 'gone' });
 

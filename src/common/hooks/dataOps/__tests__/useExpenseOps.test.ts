@@ -37,6 +37,9 @@ const mockDataService = vi.hoisted(() => ({
   deleteExpense: vi.fn(),
   createExpensesBulk: vi.fn(),
   createIncomesBulk: vi.fn(),
+  createIncome: vi.fn(),
+  updateIncome: vi.fn(),
+  deleteIncome: vi.fn(),
 }));
 vi.mock('@/common/api/dataService', () => ({
   dataService: mockDataService,
@@ -106,6 +109,8 @@ const applyLastSetExpenses = (prev: Expense[]): Expense[] => {
 };
 
 const renderOps = () => renderHook(() => useExpenseOps()).result;
+
+const renderIncomeOps = () => renderHook(() => useIncomeOps()).result;
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -405,6 +410,44 @@ describe('handleExpenseSubmit offline', () => {
     );
   });
 
+  it('queues a create with exactly the stored payload shape', async () => {
+    offline = true;
+    mockDataService.createExpense.mockRejectedValue(new Error('offline'));
+    mockEnqueue.mockResolvedValue(undefined);
+
+    const ops = renderOps();
+    await act(async () => {
+      await ops.current.handleExpenseSubmit({
+        amount: 9,
+        extra_tag_ids: ['t1'],
+      } as never);
+    });
+
+    expect(mockEnqueue).toHaveBeenCalledWith('createExpense', {
+      amount: 9,
+      extra_tag_ids: ['t1'],
+      id: 'client-123',
+      user_id: 'u1',
+      __tempId: 'client-123',
+    });
+  });
+
+  it('treats an empty edit id as a create', async () => {
+    offline = true;
+    mockDataService.createExpense.mockRejectedValue(new Error('offline'));
+    mockEnqueue.mockResolvedValue(undefined);
+
+    const ops = renderOps();
+    await act(async () => {
+      await ops.current.handleExpenseSubmit({ amount: 9 } as never, '');
+    });
+
+    expect(mockEnqueue).toHaveBeenCalledWith(
+      'createExpense',
+      expect.objectContaining({ id: 'client-123', __tempId: 'client-123' }),
+    );
+  });
+
   // A create the server saved but never answered (the 15s client timeout)
   // is retried from the toast. The retry has to name the same row, so the
   // create can answer with it rather than inserting a second one.
@@ -444,6 +487,100 @@ describe('handleExpenseSubmit offline', () => {
       expect.any(String),
       expect.any(Function),
     );
+  });
+});
+
+// --- handleIncomeSubmit / handleIncomeDelete: offline ---
+
+describe('handleIncomeSubmit offline', () => {
+  it('queues a create and shows the row under its own id', async () => {
+    offline = true;
+    mockDataService.createIncome.mockRejectedValue(new Error('offline'));
+    mockEnqueue.mockResolvedValue(undefined);
+
+    const ops = renderIncomeOps();
+    const saved = await act(async () =>
+      ops.current.handleIncomeSubmit({ amount: 40 } as never),
+    );
+
+    expect(mockEnqueue).toHaveBeenCalledWith('createIncome', {
+      amount: 40,
+      id: 'client-123',
+      user_id: 'u1',
+      __tempId: 'client-123',
+    });
+    expect(applyLastSetExpenses([])).toEqual([
+      {
+        amount: 40,
+        id: 'client-123',
+        user_id: 'u1',
+        created_at: expect.any(String),
+      },
+    ]);
+    expect(mockHaptics.success).toHaveBeenCalledTimes(1);
+    expect(mockToast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'offline.savedOffline',
+        description: 'offline.willSync',
+      }),
+    );
+    expect(saved).toBeNull();
+  });
+
+  it('queues an edit by id and patches the existing row', async () => {
+    offline = true;
+    mockDataService.updateIncome.mockRejectedValue(new Error('offline'));
+    mockEnqueue.mockResolvedValue(undefined);
+
+    const ops = renderIncomeOps();
+    await act(async () => {
+      await ops.current.handleIncomeSubmit({ amount: 41 } as never, 'i1');
+    });
+
+    expect(mockEnqueue).toHaveBeenCalledWith('updateIncome', {
+      amount: 41,
+      user_id: 'u1',
+      id: 'i1',
+    });
+    const rows = applyLastSetExpenses([
+      makeExpense({ id: 'i1', amount: 1 }),
+      makeExpense({ id: 'i2', amount: 2 }),
+    ]);
+    expect(rows.map((row) => row.amount)).toEqual([41, 2]);
+  });
+
+  it('queues a delete and removes the row', async () => {
+    offline = true;
+    mockDataService.deleteIncome.mockRejectedValue(new Error('offline'));
+    mockEnqueue.mockResolvedValue(undefined);
+
+    const ops = renderIncomeOps();
+    await act(async () => {
+      await ops.current.handleIncomeDelete('i1');
+    });
+
+    expect(mockEnqueue).toHaveBeenCalledWith('deleteIncome', { id: 'i1' });
+    expect(applyLastSetExpenses([makeExpense({ id: 'i1' })])).toEqual([]);
+    expect(mockToast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'offline.deleteSavedOffline',
+        description: 'offline.willSync',
+      }),
+    );
+  });
+
+  it('queues nothing when the failure is not a connectivity one', async () => {
+    mockDataService.createIncome.mockRejectedValue(new Error('denied'));
+
+    const ops = renderIncomeOps();
+    await act(async () => {
+      await expect(
+        ops.current.handleIncomeSubmit({ amount: 40 } as never),
+      ).rejects.toThrow('denied');
+    });
+
+    expect(mockEnqueue).not.toHaveBeenCalled();
+    expect(mockHaptics.success).not.toHaveBeenCalled();
   });
 });
 

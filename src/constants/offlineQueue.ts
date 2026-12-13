@@ -1,4 +1,6 @@
+import type { ExpenseWritePayload } from '@/common/api/dataAccess';
 import { getCurrentUserId } from '@/constants/authStore';
+import type { Expense } from '@/types/Expense';
 
 /**
  * Queue of writes made while offline, replayed once the server is reachable.
@@ -27,28 +29,59 @@ const STORE_NAME = 'mutations';
 // "pending sync" pill) can re-read the count without polling.
 export const OFFLINE_QUEUE_CHANGED_EVENT = 'budgard-offline-queue-changed';
 
-// Only the mutation types that are actually enqueued + handled by useOfflineSync
-// live here. Adding a type without a matching sync `case` would let it be
-// silently dropped, so the two must stay in lock-step.
-export type MutationType =
-  | 'createExpense'
-  | 'updateExpense'
-  | 'deleteExpense'
-  | 'createIncome'
-  | 'updateIncome'
-  | 'deleteIncome';
+type CreatePayload<Fields> = Fields & { user_id: string; __tempId?: string };
+type UpdatePayload<Fields> = Fields & { id: string };
+type DeletePayload = { id: string };
 
-export type QueuedMutation = {
+// One entry per queued write. Adding a type here fails the build in
+// useOfflineSync's switch and in MUTATION_KINDS until both handle it.
+type MutationPayloads = {
+  createExpense: CreatePayload<ExpenseWritePayload>;
+  updateExpense: UpdatePayload<ExpenseWritePayload>;
+  deleteExpense: DeletePayload;
+  createIncome: CreatePayload<Partial<Expense>>;
+  updateIncome: UpdatePayload<Partial<Expense>>;
+  deleteIncome: DeletePayload;
+};
+
+type MutationType = keyof MutationPayloads;
+
+type QueuedWrite = {
+  [Type in MutationType]: { type: Type; payload: MutationPayloads[Type] };
+}[MutationType];
+
+export type QueuedMutation = QueuedWrite & {
   id: number;
-  type: MutationType;
   // Who wrote this. Null only for an entry queued with no session, which
   // cannot be attributed and is therefore never replayed for anyone.
   userId: string | null;
-  payload: Record<string, unknown>;
   createdAt: string;
   // Number of failed sync attempts due to a *permanent* (non-connectivity)
   // error. Lets useOfflineSync drop a poison message instead of deadlocking.
   retries?: number;
+};
+
+const MUTATION_KINDS = {
+  createExpense: { op: 'create', entity: 'expense' },
+  updateExpense: { op: 'update', entity: 'expense' },
+  deleteExpense: { op: 'delete', entity: 'expense' },
+  createIncome: { op: 'create', entity: 'income' },
+  updateIncome: { op: 'update', entity: 'income' },
+  deleteIncome: { op: 'delete', entity: 'income' },
+} satisfies Record<
+  MutationType,
+  { op: 'create' | 'update' | 'delete'; entity: 'expense' | 'income' }
+>;
+
+type PendingCreate = Extract<
+  QueuedMutation,
+  { type: 'createExpense' | 'createIncome' }
+>;
+
+const isQueuedCreate = (
+  mutation: QueuedMutation,
+): mutation is PendingCreate => {
+  return 'create' === MUTATION_KINDS[mutation.type].op;
 };
 
 // The id an offline-created row is written with — a real UUID, not a
@@ -91,42 +124,53 @@ const openDb = (): Promise<IDBDatabase> => {
   });
 };
 
+// Opens the database for one transaction and closes it when the transaction
+// settles. `run` queues the requests and returns how to read the result.
+const withStore = async <Result>(
+  mode: IDBTransactionMode,
+  run: (store: IDBObjectStore) => () => Result,
+): Promise<Result> => {
+  const db = await openDb();
+  const transaction = db.transaction(STORE_NAME, mode);
+  const readResult = run(transaction.objectStore(STORE_NAME));
+
+  return new Promise((resolve, reject) => {
+    transaction.oncomplete = () => {
+      db.close();
+      resolve(readResult());
+    };
+    transaction.onerror = () => {
+      db.close();
+      reject(transaction.error);
+    };
+  });
+};
+
 export const offlineQueue = {
-  async enqueue(
-    type: MutationType,
-    payload: Record<string, unknown>,
+  async enqueue<Type extends MutationType>(
+    type: Type,
+    payload: MutationPayloads[Type],
   ): Promise<void> {
-    const db = await openDb();
-    const transaction = db.transaction(STORE_NAME, 'readwrite');
-    const store = transaction.objectStore(STORE_NAME);
+    await withStore('readwrite', (store) => {
+      store.add({
+        type,
+        userId: getCurrentUserId(),
+        payload,
+        createdAt: new Date().toISOString(),
+      });
 
-    store.add({
-      type,
-      userId: getCurrentUserId(),
-      payload,
-      createdAt: new Date().toISOString(),
+      return () => undefined;
     });
-
-    return new Promise((resolve, reject) => {
-      transaction.oncomplete = () => {
-        db.close();
-        notifyChanged();
-        resolve();
-      };
-      transaction.onerror = () => {
-        db.close();
-        reject(transaction.error);
-      };
-    });
+    notifyChanged();
   },
 
   // Enqueue, but first collapse chains that act on a not-yet-synced offline
   // create (identified by its temp id). An edit folds into the pending create;
   // a delete cancels it out entirely — so the server never sees an op for an id
   // it was never told about.
-  async enqueueWithReconcile(
-    type: MutationType,
-    payload: Record<string, unknown>,
+  async enqueueWithReconcile<Type extends MutationType>(
+    type: Type,
+    payload: MutationPayloads[Type],
   ): Promise<void> {
     return serialized(() => reconcileThenEnqueue(type, payload));
   },
@@ -147,88 +191,48 @@ export const offlineQueue = {
   // Ownership-blind read. Only for maintenance that must see the whole store
   // (tests, diagnostics) — never for replay.
   async getAllForAnyUser(): Promise<QueuedMutation[]> {
-    const db = await openDb();
-    const transaction = db.transaction(STORE_NAME, 'readonly');
-    const store = transaction.objectStore(STORE_NAME);
-    const request = store.getAll();
+    return withStore('readonly', (store) => {
+      const request = store.getAll();
 
-    return new Promise((resolve, reject) => {
-      request.onsuccess = () => {
-        db.close();
-        resolve(request.result as QueuedMutation[]);
-      };
-      request.onerror = () => {
-        db.close();
-        reject(request.error);
-      };
+      return () => request.result as QueuedMutation[];
     });
   },
 
   // Read-modify-write a single queued mutation (payload merge / retry count).
   async update(
     id: number,
-    patch: { payload?: Record<string, unknown>; retries?: number },
+    patch: { payload?: QueuedMutation['payload']; retries?: number },
   ): Promise<void> {
-    const db = await openDb();
-    const transaction = db.transaction(STORE_NAME, 'readwrite');
-    const store = transaction.objectStore(STORE_NAME);
-    const getRequest = store.get(id);
+    await withStore('readwrite', (store) => {
+      const getRequest = store.get(id);
 
-    getRequest.onsuccess = () => {
-      const existing = getRequest.result as QueuedMutation | undefined;
-      if (existing) {
-        store.put({ ...existing, ...patch });
-      }
-    };
+      getRequest.onsuccess = () => {
+        const existing = getRequest.result as QueuedMutation | undefined;
+        if (undefined !== existing) {
+          store.put({ ...existing, ...patch });
+        }
+      };
 
-    return new Promise((resolve, reject) => {
-      transaction.oncomplete = () => {
-        db.close();
-        resolve();
-      };
-      transaction.onerror = () => {
-        db.close();
-        reject(transaction.error);
-      };
+      return () => undefined;
     });
   },
 
   async remove(id: number): Promise<void> {
-    const db = await openDb();
-    const transaction = db.transaction(STORE_NAME, 'readwrite');
-    const store = transaction.objectStore(STORE_NAME);
-    store.delete(id);
+    await withStore('readwrite', (store) => {
+      store.delete(id);
 
-    return new Promise((resolve, reject) => {
-      transaction.oncomplete = () => {
-        db.close();
-        notifyChanged();
-        resolve();
-      };
-      transaction.onerror = () => {
-        db.close();
-        reject(transaction.error);
-      };
+      return () => undefined;
     });
+    notifyChanged();
   },
 
   async clear(): Promise<void> {
-    const db = await openDb();
-    const transaction = db.transaction(STORE_NAME, 'readwrite');
-    const store = transaction.objectStore(STORE_NAME);
-    store.clear();
+    await withStore('readwrite', (store) => {
+      store.clear();
 
-    return new Promise((resolve, reject) => {
-      transaction.oncomplete = () => {
-        db.close();
-        notifyChanged();
-        resolve();
-      };
-      transaction.onerror = () => {
-        db.close();
-        reject(transaction.error);
-      };
+      return () => undefined;
     });
+    notifyChanged();
   },
 
   // Drives the "pending sync" pill, so it counts what this user would actually
@@ -264,29 +268,16 @@ const serialized = <T>(operation: () => Promise<T>): Promise<T> => {
 // Collapses a chain acting on a not-yet-synced offline create (identified by
 // the id it was queued under): an edit folds into the pending create, a delete cancels it out
 // entirely — so the server never sees an op for an id it was never told about.
-const reconcileThenEnqueue = async (
-  type: MutationType,
-  payload: Record<string, unknown>,
+const reconcileThenEnqueue = async <Type extends MutationType>(
+  type: Type,
+  payload: MutationPayloads[Type],
 ): Promise<void> => {
-  const op = mutationOp(type);
-  const targetId = payload.id;
+  const pendingCreate = await findPendingCreate(type, payload);
 
-  if ((op === 'update' || op === 'delete') && typeof targetId === 'string') {
-    const all = await offlineQueue.getAll();
-    const pendingCreate = all.find(
-      (m) =>
-        mutationOp(m.type) === 'create' &&
-        mutationEntity(m.type) === mutationEntity(type) &&
-        m.payload.__tempId === targetId,
-    );
-
-    if (pendingCreate) {
-      if (op === 'delete') {
-        await offlineQueue.remove(pendingCreate.id);
-
-        return;
-      }
-
+  if (undefined !== pendingCreate) {
+    if ('delete' === MUTATION_KINDS[type].op) {
+      await offlineQueue.remove(pendingCreate.id);
+    } else {
       // Merge the edit into the queued create. The edit's `id` is dropped: the
       // queued create already carries the row's id (or, from an older build,
       // a "temp-…" one that must never reach the server as a column).
@@ -294,13 +285,32 @@ const reconcileThenEnqueue = async (
       await offlineQueue.update(pendingCreate.id, {
         payload: { ...pendingCreate.payload, ...edit },
       });
-
-      return;
     }
-    // No pending create (it already synced) — fall through to a normal enqueue.
+  } else {
+    // No pending create (it already synced): a normal enqueue.
+    await offlineQueue.enqueue(type, payload);
   }
+};
 
-  await offlineQueue.enqueue(type, payload);
+const findPendingCreate = async <Type extends MutationType>(
+  type: Type,
+  payload: MutationPayloads[Type],
+): Promise<PendingCreate | undefined> => {
+  const { op, entity } = MUTATION_KINDS[type];
+  const targetId = payload.id;
+
+  if (('update' === op || 'delete' === op) && 'string' === typeof targetId) {
+    const all = await offlineQueue.getAll();
+
+    return all.find(
+      (mutation): mutation is PendingCreate =>
+        isQueuedCreate(mutation) &&
+        entity === MUTATION_KINDS[mutation.type].entity &&
+        targetId === mutation.payload.__tempId,
+    );
+  } else {
+    return undefined;
+  }
 };
 
 /**
@@ -337,14 +347,13 @@ export const readPendingWrites = async (): Promise<PendingWrites> => {
   const kept = new Set<string>();
   const deleted = new Set<string>();
   for (const mutation of mutations) {
-    const id = mutation.payload.id ?? mutation.payload.__tempId;
-    if (typeof id !== 'string') {
-      continue;
-    }
-    if (mutationOp(mutation.type) === 'delete') {
-      deleted.add(id);
-    } else {
-      kept.add(id);
+    const id = readRowIdOrNull(mutation);
+    if ('string' === typeof id) {
+      if ('delete' === MUTATION_KINDS[mutation.type].op) {
+        deleted.add(id);
+      } else {
+        kept.add(id);
+      }
     }
   }
 
@@ -357,21 +366,10 @@ const notifyChanged = (): void => {
   }
 };
 
-const mutationOp = (type: MutationType): 'create' | 'update' | 'delete' => {
-  if (type.startsWith('create')) {
-    return 'create';
+const readRowIdOrNull = (mutation: QueuedMutation): string | null => {
+  if (isQueuedCreate(mutation)) {
+    return mutation.payload.id ?? mutation.payload.__tempId ?? null;
+  } else {
+    return mutation.payload.id;
   }
-  if (type.startsWith('update')) {
-    return 'update';
-  }
-
-  return 'delete';
-};
-
-const mutationEntity = (type: MutationType): 'expense' | 'income' => {
-  if (type.endsWith('Income')) {
-    return 'income';
-  }
-
-  return 'expense';
 };

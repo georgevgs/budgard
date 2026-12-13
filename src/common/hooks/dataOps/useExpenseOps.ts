@@ -7,17 +7,24 @@ import { dataService } from '@/common/api/dataService';
 import type { ExpenseWritePayload } from '@/common/api/dataService';
 import { uploadReceipt, deleteReceipt } from '@/common/api/receiptService';
 import { haptics } from '@/constants/haptics';
-import { offlineQueue, createClientId } from '@/constants/offlineQueue';
 import { isOfflineError } from '@/constants/offlineError';
 import { describeAmount } from '@/constants/transactionAmount';
 import type { TranslateFunction } from '@/constants/translate';
 import type { Expense } from '@/types/Expense';
 import {
   replaceById,
-  patchById,
   pickByEdit,
   reconcileImportedRows,
 } from '@/common/hooks/dataOps/helpers';
+import {
+  announceOfflineDelete,
+  announceOfflineSave,
+  applyOfflineSave,
+  queueDeleteOffline,
+  queueSaveOffline,
+  withClientId,
+  type OfflineSave,
+} from '@/common/hooks/dataOps/offlineWrites';
 import { mergeUniqueById } from '@/common/contexts/dataContextHelpers';
 import { useMutationRunner } from '@/common/hooks/dataOps/useMutationRunner';
 import { useAuth } from '@/common/contexts/AuthContext';
@@ -189,24 +196,21 @@ const saveExpenseOffline = async (
   receiptOptions: ReceiptOptions | undefined,
   error: unknown,
 ): Promise<boolean> => {
-  if (!isOfflineError(error)) {
+  if (isOfflineError(error)) {
+    const save: OfflineSave = {
+      entity: 'expense',
+      fields: expenseData,
+      editedId: expenseId,
+      ownerId: deps.userId,
+    };
+    await queueSaveOffline(save);
+    deps.setExpenses((previous) => applyOfflineSave(previous, save));
+    announceOfflineSave(deps, describeOfflineSave(deps.t, receiptOptions));
+
+    return true;
+  } else {
     return false;
   }
-
-  await queueExpenseOffline(
-    expenseData,
-    expenseId,
-    deps.userId,
-    deps.setExpenses,
-  );
-  haptics.success();
-  deps.toast({
-    variant: 'success',
-    title: deps.t('offline.savedOffline'),
-    description: describeOfflineSave(deps.t, receiptOptions),
-  });
-
-  return true;
 };
 
 const describeOfflineSave = (
@@ -321,14 +325,9 @@ const deleteExpenseOffline = async (
   deps: ExpenseOpDeps,
   expenseId: string,
 ): Promise<void> => {
-  await offlineQueue.enqueueWithReconcile('deleteExpense', { id: expenseId });
+  await queueDeleteOffline('expense', expenseId);
   deps.setExpenses((prev) => prev.filter((e) => e.id !== expenseId));
-  haptics.success();
-  deps.toast({
-    variant: 'success',
-    title: deps.t('offline.deleteSavedOffline'),
-    description: deps.t('offline.willSync'),
-  });
+  announceOfflineDelete(deps);
 };
 
 const commitExpenseDelete = (
@@ -516,61 +515,4 @@ const settleReceipt = async (
 
     throw err;
   }
-};
-
-// Queues the write for replay and applies the same row change locally, so the
-// list looks saved while the device is offline.
-const queueExpenseOffline = async (
-  expenseData: ExpenseWritePayload,
-  expenseId: string | undefined,
-  ownerId: string,
-  setExpenses: (updater: (prev: Expense[]) => Expense[]) => void,
-): Promise<void> => {
-  const mutationType = pickByEdit(expenseId, 'updateExpense', 'createExpense');
-  // A create arrives with the id withClientId chose for it; the queue files
-  // the create under that id so later edits of the row coalesce into it.
-  const idPayload = pickByEdit<Record<string, unknown>>(
-    expenseId,
-    { id: expenseId },
-    { __tempId: expenseData.id },
-  );
-
-  await offlineQueue.enqueueWithReconcile(mutationType, {
-    ...expenseData,
-    user_id: ownerId,
-    ...idPayload,
-  } as Record<string, unknown>);
-
-  // The queued payload keeps extra_tag_ids for replay; the local
-  // optimistic row must not carry the write-only field.
-  const { extra_tag_ids: _extras, ...expenseRow } = expenseData;
-  const offlineRow = { ...expenseRow, user_id: ownerId };
-
-  setExpenses((prev) => {
-    if (expenseId) {
-      return patchById(prev, expenseId, offlineRow);
-    }
-
-    const optimistic = {
-      ...offlineRow,
-      created_at: new Date().toISOString(),
-    } as Expense;
-
-    return [optimistic, ...prev];
-  });
-};
-
-// A new row gets its id on the device rather than from the database default.
-// The "Try again" re-run, the offline replay and a request that outlived its
-// timeout then all name the same row, and the create answers with it instead
-// of inserting a duplicate. Edits keep their id.
-const withClientId = (
-  expenseData: ExpenseWritePayload,
-  expenseId: string | undefined,
-): ExpenseWritePayload => {
-  if (expenseId) {
-    return expenseData;
-  }
-
-  return { ...expenseData, id: createClientId() };
 };

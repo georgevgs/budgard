@@ -4,16 +4,22 @@ import { useToast } from '@/common/hooks/useToast';
 import { useDataActions, useDataConfig } from '@/common/contexts/DataContext';
 import { dataService } from '@/common/api/dataService';
 import { haptics } from '@/constants/haptics';
-import { offlineQueue, createClientId } from '@/constants/offlineQueue';
 import { isOfflineError } from '@/constants/offlineError';
-import type { TranslateFunction } from '@/constants/translate';
 import type { Expense } from '@/types/Expense';
 import {
   replaceById,
-  patchById,
   pickByEdit,
   reconcileImportedRows,
 } from '@/common/hooks/dataOps/helpers';
+import {
+  announceOfflineDelete,
+  announceOfflineSave,
+  applyOfflineSave,
+  queueDeleteOffline,
+  queueSaveOffline,
+  withClientId,
+  type OfflineSave,
+} from '@/common/hooks/dataOps/offlineWrites';
 import { mergeUniqueById } from '@/common/contexts/dataContextHelpers';
 import { useMutationRunner } from '@/common/hooks/dataOps/useMutationRunner';
 import { useAuth } from '@/common/contexts/AuthContext';
@@ -36,17 +42,46 @@ export const useIncomeOps = () => {
   return useMemo(() => {
     const shouldSkip = !isInitialized;
 
-    const queueOffline = (
+    // Queues the write and applies it locally, so the row looks saved while
+    // the device is offline. Returns true to tell the runner it is handled.
+    const saveIncomeOffline = async (
+      error: unknown,
       incomeData: Partial<Expense>,
       incomeId: string | undefined,
+    ): Promise<boolean> => {
+      if (isOfflineError(error)) {
+        const save: OfflineSave = {
+          entity: 'income',
+          fields: incomeData,
+          editedId: incomeId,
+          ownerId: userId,
+        };
+        await queueSaveOffline(save);
+        setIncomes((previous) => applyOfflineSave(previous, save));
+        announceOfflineSave({ toast, t }, t('offline.willSync'));
+
+        return true;
+      } else {
+        return false;
+      }
+    };
+
+    const deleteIncomeOffline = async (
       error: unknown,
-    ): Promise<boolean> =>
-      queueIncomeOffline(incomeData, incomeId, error, {
-        ownerId: userId,
-        setIncomes,
-        toast,
-        t,
-      });
+      incomeId: string,
+    ): Promise<boolean> => {
+      if (isOfflineError(error)) {
+        await queueDeleteOffline('income', incomeId);
+        setIncomes((previous) =>
+          previous.filter((income) => income.id !== incomeId),
+        );
+        announceOfflineDelete({ toast, t });
+
+        return true;
+      } else {
+        return false;
+      }
+    };
 
     // Server-first: an income row carries server-derived columns, so it is
     // shown only once the write lands (or once it is safely queued).
@@ -70,7 +105,8 @@ export const useIncomeOps = () => {
           t('income.toasts.updated'),
           t('income.toasts.added'),
         ),
-        offlineFallback: (error) => queueOffline(writeData, incomeId, error),
+        offlineFallback: (error) =>
+          saveIncomeOffline(error, writeData, incomeId),
         perform: () => {
           if (incomeId) {
             return dataService.updateIncome(writeData, incomeId);
@@ -100,24 +136,7 @@ export const useIncomeOps = () => {
         errorMessage: t('income.toasts.deleteFailed'),
         onStart: () => haptics.warning(),
         successHaptic: 'none',
-        offlineFallback: async (error) => {
-          if (!isOfflineError(error)) {
-            return false;
-          }
-
-          await offlineQueue.enqueueWithReconcile('deleteIncome', {
-            id: incomeId,
-          });
-          setIncomes((prev) => prev.filter((e) => e.id !== incomeId));
-          haptics.success();
-          toast({
-            variant: 'success',
-            title: t('offline.deleteSavedOffline'),
-            description: t('offline.willSync'),
-          });
-
-          return true;
-        },
+        offlineFallback: (error) => deleteIncomeOffline(error, incomeId),
         perform: () => dataService.deleteIncome(incomeId),
         commit: () =>
           setIncomes((prev) => prev.filter((e) => e.id !== incomeId)),
@@ -153,71 +172,4 @@ export const useIncomeOps = () => {
     toast,
     t,
   ]);
-};
-
-type OfflineDeps = {
-  ownerId: string;
-  setIncomes: (updater: (prev: Expense[]) => Expense[]) => void;
-  toast: ReturnType<typeof useToast>['toast'];
-  t: TranslateFunction;
-};
-
-// Queues the write and applies it locally, so the row looks saved while the
-// device is offline. Returns true to tell the runner it is handled.
-const queueIncomeOffline = async (
-  incomeData: Partial<Expense>,
-  incomeId: string | undefined,
-  error: unknown,
-  { ownerId, setIncomes, toast, t }: OfflineDeps,
-): Promise<boolean> => {
-  if (!isOfflineError(error)) {
-    return false;
-  }
-
-  const scopedIncome = { ...incomeData, user_id: ownerId };
-  await offlineQueue.enqueueWithReconcile(
-    pickByEdit(incomeId, 'updateIncome', 'createIncome'),
-    {
-      ...scopedIncome,
-      ...pickByEdit<Record<string, unknown>>(
-        incomeId,
-        { id: incomeId },
-        { __tempId: incomeData.id },
-      ),
-    } as Record<string, unknown>,
-  );
-
-  setIncomes((prev) => {
-    if (incomeId) {
-      return patchById(prev, incomeId, scopedIncome);
-    }
-
-    const optimistic = {
-      ...scopedIncome,
-      created_at: new Date().toISOString(),
-    } as Expense;
-
-    return [optimistic, ...prev];
-  });
-  haptics.success();
-  toast({
-    variant: 'success',
-    title: t('offline.savedOffline'),
-    description: t('offline.willSync'),
-  });
-
-  return true;
-};
-
-// A new income gets its id on the device rather than from the database
-// default, so every attempt at writing it names the same row.
-const withClientId = (
-  incomeData: Partial<Expense>,
-  incomeId: string | undefined,
-): Partial<Expense> => {
-  if (incomeId) {
-    return incomeData;
-  }
-
-  return { ...incomeData, id: createClientId() };
 };
