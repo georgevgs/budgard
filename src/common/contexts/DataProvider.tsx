@@ -10,9 +10,10 @@ import {
   TemplatesDataContext,
   RecurringDataContext,
   CategoryBudgetsDataContext,
+  PlanBooksContext,
 } from '@/common/contexts/DataContext';
 
-// Nine contexts rather than one: a mutation to expenses must not re-render
+// Ten contexts rather than one: a mutation to expenses must not re-render
 // every consumer of the category list. All of the logic behind them lives in
 // useDataLayer — this file is the tree that distributes it.
 export const DataProvider = ({ children }: { children: ReactNode }) => {
@@ -26,6 +27,7 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
     tags,
     templates,
     categoryBudgets,
+    planBooks,
   } = useDataLayer();
 
   return (
@@ -40,7 +42,9 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
                     <CategoryBudgetsDataContext.Provider
                       value={categoryBudgets}
                     >
-                      {children}
+                      <PlanBooksContext.Provider value={planBooks}>
+                        {children}
+                      </PlanBooksContext.Provider>
                     </CategoryBudgetsDataContext.Provider>
                   </RecurringDataContext.Provider>
                 </TemplatesDataContext.Provider>

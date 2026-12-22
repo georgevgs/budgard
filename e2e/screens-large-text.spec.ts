@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { seedPlan } from './fixtures/planSeed';
 import { seed } from './fixtures/screensSeed';
 import { expect, test } from './fixtures/test';
 
@@ -55,6 +56,15 @@ const ROUTES = [
   ['settings-notifications', '/settings/notifications'],
   ['settings-data', '/settings/data'],
 ] as const;
+
+// The same tabs with the full plan switched on, and the screen only it has.
+const FULL_PLAN_ROUTES = [
+  ['full-plan-today', '/today'],
+  ['full-plan', '/plan'],
+  ['full-plan-payday', '/plan/payday'],
+  ['full-plan-trends', '/trends'],
+] as const;
+const FULL_PLAN_SHEETS = ['full-plan-allocation', 'full-plan-expense'];
 
 // The sheets and dialogs, each opened the way a person would open it.
 const SHEETS: [string, string, (app: Page) => Promise<void>][] = [
@@ -189,6 +199,21 @@ const SHEETS: [string, string, (app: Page) => Promise<void>][] = [
     },
   ],
   [
+    'full-plan-allocation',
+    '/plan',
+    async (app) => {
+      await app.getByRole('button', { name: /Summer trip/ }).click();
+    },
+  ],
+  [
+    'full-plan-expense',
+    '/today',
+    async (app) => {
+      await openQuickAdd(app);
+      await app.getByRole('button', { name: 'Περισσότερα' }).click();
+    },
+  ],
+  [
     'trends-category',
     '/trends',
     async (app) => {
@@ -275,6 +300,22 @@ for (const rootFontSize of ROOT_FONT_SIZES) {
         });
       }
 
+      for (const [name, path] of FULL_PLAN_ROUTES) {
+        test(`screenshot ${name}`, async ({ app, data }) => {
+          seedInGreek(data);
+          seedPlan(data, 'weekly');
+          await app.goto(path);
+          await app.waitForTimeout(2500);
+          await app.screenshot({
+            path: `${shots}/${name}.png`,
+            fullPage: true,
+          });
+          expect(await app.evaluate(listSpillingPastTheirBox)).toEqual([]);
+          expect(await app.evaluate(listOverlappingText)).toEqual([]);
+          expect(await app.evaluate(listCutOrEscapedText)).toEqual([]);
+        });
+      }
+
       test('screenshot landing', async ({ page }) => {
         await page.goto('/');
         await page.waitForTimeout(2000);
@@ -295,6 +336,9 @@ for (const rootFontSize of ROOT_FONT_SIZES) {
           }
           if (SHEETS_AS_PRO.includes(name)) {
             data.subscriptions.push(PRO_SUBSCRIPTION);
+          }
+          if (FULL_PLAN_SHEETS.includes(name)) {
+            seedPlan(data, 'monthly');
           }
           await app.goto(path);
           await app.waitForTimeout(2000);

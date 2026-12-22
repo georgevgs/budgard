@@ -571,7 +571,13 @@
       "incomeAddFailed": "Failed to add recurring income",
       "incomeDeleteFailed": "Failed to delete recurring income",
       "incomeToggleFailed": "Failed to update recurring income status"
-    }
+    },
+    "once": "One time",
+    "onceDescription": "A bonus or a single payment",
+    "repeatsEvery": "Repeats every",
+    "years_one": "{{count}} year",
+    "years_other": "{{count}} years",
+    "everyYears": "Every {{count}} years"
   },
   "settings": {
     "title": "Settings",
@@ -1030,7 +1036,8 @@
       "tagLimit": "The free plan includes one tag per expense. Upgrade for multiple tags.",
       "receiptScan": "Scanning receipts is a Pro feature. Upgrade to fill in an expense from a photo.",
       "csvExport": "CSV export is a Pro feature. Upgrade to take your transactions anywhere.",
-      "categoryBudgets": "Per-category budgets are a Pro feature. Upgrade to cap each category."
+      "categoryBudgets": "Per-category budgets are a Pro feature. Upgrade to cap each category.",
+      "fullPlan": "The full plan is a Pro feature. Upgrade to give every euro of your income a job."
     },
     "successTitle": "Welcome to Pro!",
     "successBody": "Your subscription is active. Enjoy the full picture.",
@@ -1507,6 +1514,122 @@
       "signOutEverywhere": "Sign out everywhere",
       "signOutConfirm": "You will be signed out on every device, including this one. Your data is untouched.",
       "signOutEverywhereFailed": "Could not sign out of your other devices. Check your connection and try again."
+    }
+  },
+  "fullPlan": {
+    "setup": {
+      "title": "Plan your whole income",
+      "description": "Bills, savings and spending money, set up from what is already here"
+    },
+    "simple": {
+      "title": "Use the simple budget",
+      "description": "Your plan is kept, you can switch back any time"
+    },
+    "unallocated": {
+      "left": "Left to assign",
+      "over": "Assigned more than you earn",
+      "done": "Every euro has a job"
+    },
+    "assigned": "Assigned",
+    "income": {
+      "received": "Received",
+      "expected": "Expected",
+      "receivedOn": "Received {{date}}",
+      "expectedOn": "Expected {{date}}"
+    },
+    "kinds": {
+      "flexible": "Spending",
+      "fixed": "Bills",
+      "reserve": "Saving up for bills",
+      "investment": "Investments",
+      "goal": "Savings"
+    },
+    "row": {
+      "left": "{{amount}} left",
+      "over": "{{amount}} over",
+      "saved": "{{amount}} saved",
+      "savedOf": "{{amount}} of {{target}}",
+      "onTrack": "{{name}}, {{date}}",
+      "behind": "{{name}}, {{date}}. Needs {{amount}} a month"
+    },
+    "unassigned": "{{amount}} spent outside the plan this month",
+    "add": "Add to plan",
+    "allowance": "Safe to spend per",
+    "period": {
+      "weekly": "Week",
+      "monthly": "Month"
+    },
+    "payday": {
+      "title": "Payday",
+      "progress": "{{done}} of {{count}} done this month",
+      "toMove": "Left to move",
+      "income": "Income",
+      "addIncome": "Add your income",
+      "noSource": "Main account",
+      "confirmAll": "Mark all as moved"
+    },
+    "starter": {
+      "everyday": "Everyday",
+      "bills": "Monthly bills",
+      "reserve": "Yearly bills",
+      "savings": "Savings"
+    },
+    "toasts": {
+      "startFailed": "Your plan could not be created",
+      "saveFailed": "Your plan could not be saved",
+      "fundFailed": "The transfer could not be marked"
+    },
+    "form": {
+      "title": {
+        "add": "Add to plan",
+        "edit": "Edit"
+      },
+      "unallocated": "{{amount}} left to assign",
+      "kind": "Type",
+      "name": "Name",
+      "nameRequired": "Give it a name",
+      "nameTooLong": "Keep it under 60 characters",
+      "icon": "Icon",
+      "amount": "Amount",
+      "cadence": "Per week or month",
+      "bills": "Bills it pays",
+      "useShare": "Set to {{amount}} a month to cover them",
+      "categories": "Categories it covers",
+      "source": "Where the money sits",
+      "noSource": "Main account",
+      "newSource": "New account",
+      "newSourceName": "Account name",
+      "opening": "Already saved",
+      "target": "Target",
+      "targetDate": "Target date",
+      "noDate": "No date",
+      "remove": "Remove from plan",
+      "removeHint": "Past months keep it. Its expenses count as outside the plan."
+    },
+    "links": {
+      "allocation": "Paid from",
+      "byCategory": "By category",
+      "source": "Account"
+    },
+    "slab": {
+      "weekly": "Left this week",
+      "monthly": "Left this month"
+    },
+    "report": {
+      "title": "Planned and actual",
+      "previous": "Previous month",
+      "next": "Next month",
+      "of": "{{actual}} of {{planned}}",
+      "balance": "{{amount}} saved so far",
+      "planned": "Planned",
+      "actual": "Actual",
+      "balanceColumn": "Balance",
+      "income": "Income",
+      "total": "Total",
+      "unassigned": "Outside the plan",
+      "export": "Save as PDF",
+      "exportFailed": "The PDF could not be created",
+      "ofPlanned": "of {{planned}} planned"
     }
   }
 }

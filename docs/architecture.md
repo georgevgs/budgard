@@ -80,6 +80,7 @@ and the Back button's fallback when a secondary screen is opened directly.
 | `/t/:id`                         | TransactionDetailView | Protected       |
 | `/review`                        | ReviewQueueView       | Protected       |
 | `/recurring`                     | RecurringExpensesList | Protected       |
+| `/plan/payday`                   | PaydayView            | Protected       |
 | `/settings`                      | SettingsView          | Protected       |
 
 `/expenses`, `/income` and `/analytics` are the pre-redesign paths. They stay
@@ -313,6 +314,7 @@ writes is one file:
 - `pages/<feature>/<feature>Api.ts` — expenses, income, recurring, review,
   settings
 - `pages/plan/budgetApi.ts` — overall and per-category budgets
+- `pages/plan/planApi.ts` — the optional full plan, see `docs/full-plan.md`
 - `pages/settings/settingsApi.ts` also owns push-subscription persistence
 - `pages/expenses/utils/ocr.ts` — Tesseract receipt scanning (Pro)
 
@@ -532,6 +534,8 @@ Supabase PostgreSQL. Every table is RLS-protected and owner-scoped.
 - Transactions: `expenses` (income and expenses share the table, discriminated
   by `type`), `expense_tags`, `tags`, `categories`, `expense_templates`
 - Planning: `user_budgets`, `category_budgets`, `recurring_expenses`
+- Full plan: `budget_plans`, `payment_sources`, `plan_allocations`,
+  `plan_fundings`, `plan_snapshots`
 - Platform: `subscriptions`, `checkout_attempts`, `push_subscriptions`,
   `feedback_reports`, `product_events`
 - Dropped on 2026-11-29 by `20261129100000_drop_removed_features.sql`:

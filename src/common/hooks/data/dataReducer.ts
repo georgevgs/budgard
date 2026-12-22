@@ -4,6 +4,7 @@ import type { RecurringExpense } from '@/types/RecurringExpense';
 import type { Tag } from '@/types/Tag';
 import type { ExpenseTemplate } from '@/types/ExpenseTemplate';
 import type { CategoryBudget } from '@/types/CategoryBudget';
+import type { PlanBooks } from '@/types/BudgetPlan';
 import type { NotificationPreferences } from '@/types/Budget';
 import type { DataSnapshot } from '@/constants/dataCache';
 import { reuseUnchangedRows } from '@/common/contexts/dataContextHelpers';
@@ -31,6 +32,7 @@ export type DataState = {
   tags: Tag[];
   templates: ExpenseTemplate[];
   categoryBudgets: CategoryBudget[];
+  planBooks: PlanBooks | null;
   monthlyBudget: number | null;
   defaultCurrency: string;
   defaultSavingsPct: number | null;
@@ -60,6 +62,7 @@ export const EMPTY_DATA: DataState = {
   tags: [],
   templates: [],
   categoryBudgets: [],
+  planBooks: null,
   monthlyBudget: null,
   defaultCurrency: 'EUR',
   defaultSavingsPct: null,
@@ -86,6 +89,7 @@ const FIELD_GROUPS = {
   tags: 'rows',
   templates: 'rows',
   categoryBudgets: 'rows',
+  planBooks: 'values',
   monthlyBudget: 'values',
   defaultCurrency: 'values',
   defaultSavingsPct: 'values',
@@ -204,6 +208,16 @@ const keepUnchangedRows = (
       previous as Array<{ id: string }>,
       next as Array<{ id: string }>,
     );
+  } else if ('planBooks' === key) {
+    return keepEqualBooks(previous, next);
+  } else {
+    return next;
+  }
+};
+
+const keepEqualBooks = (previous: unknown, next: unknown): unknown => {
+  if (JSON.stringify(previous) === JSON.stringify(next)) {
+    return previous;
   } else {
     return next;
   }
@@ -250,6 +264,7 @@ const pickSnapshotFields = (
   tags: snapshot.tags,
   templates: snapshot.templates,
   categoryBudgets: snapshot.categoryBudgets,
+  planBooks: snapshot.planBooks ?? null,
   monthlyBudget: snapshot.monthlyBudget,
   defaultCurrency: snapshot.defaultCurrency,
   defaultSavingsPct: snapshot.defaultSavingsPct,
@@ -288,6 +303,7 @@ const pickPersistedFields = (
   tags: state.tags,
   templates: state.templates,
   categoryBudgets: state.categoryBudgets,
+  planBooks: state.planBooks,
   monthlyBudget: state.monthlyBudget,
   defaultCurrency: state.defaultCurrency,
   defaultSavingsPct: state.defaultSavingsPct,
@@ -319,6 +335,7 @@ export const createSetters = (
   setTemplates: (value) => dispatch({ type: 'set', key: 'templates', value }),
   setCategoryBudgets: (value) =>
     dispatch({ type: 'set', key: 'categoryBudgets', value }),
+  setPlanBooks: (value) => dispatch({ type: 'set', key: 'planBooks', value }),
   setMonthlyBudget: (value) =>
     dispatch({ type: 'set', key: 'monthlyBudget', value }),
   setDefaultCurrency: (value) =>

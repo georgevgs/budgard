@@ -21,6 +21,8 @@ export const expenseSchema = z.object({
   // Left blank, the category name is saved instead, see describeExpense.
   description: z.union([z.literal(''), expenseDescriptionSchema]),
   category_id: z.string(),
+  allocation_id: z.string().nullish(),
+  payment_source_id: z.string().nullish(),
   tag_id: z.string().optional(),
   // Additional tags beyond the primary (Pro). The form enforces the free
   // tier's single-tag limit; the expense_tags table enforces it server-side.

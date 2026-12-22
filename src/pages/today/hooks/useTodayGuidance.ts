@@ -8,6 +8,15 @@ import {
 } from '@/common/contexts/DataContext';
 import { useSpendingInsights } from '@/pages/today/hooks/useSpendingInsights';
 import { useMonthlyPosition } from '@/common/hooks/useMonthlyPosition';
+import {
+  usePlanMonthOrNull,
+  type ActivePlan,
+} from '@/common/hooks/usePlanMonth';
+import {
+  isAheadOfPlan,
+  spendableOfPlan,
+  type Spendable,
+} from '@/pages/today/utils/planSpending';
 import { computeUpcomingRecurringThisMonth } from '@/constants/forecast';
 import { buildUpcomingBills } from '@/pages/today/utils/upcomingBills';
 import {
@@ -38,6 +47,7 @@ export const useTodayGuidance = (
   const { recurringExpenses } = useRecurringData();
   const { monthlyBudget, defaultCurrency } = useDataConfig();
   const { position } = useMonthlyPosition(expenses, now);
+  const active = usePlanMonthOrNull(expenses, now);
   const monthKey = format(now, 'yyyy-MM');
 
   const model = useMemo(() => {
@@ -50,8 +60,8 @@ export const useTodayGuidance = (
       now,
       monthExpenses,
     );
-    const safeToSpend = position.available;
-    const daysRemaining = getDaysInMonth(now) - now.getDate() + 1;
+    // Pace is measured against the simple budget only, the plan has its own.
+    const simpleBudget = simpleBudgetOrNull(active, monthlyBudget);
     const savingsCategoryIds = buildSavingsCategoryIds(expenseCategories);
     const typicalDay = computeTypicalDayOrNull(
       expenses,
@@ -61,11 +71,17 @@ export const useTodayGuidance = (
     const pace = computeSpendingPace({
       monthExpenses,
       savingsCategoryIds,
-      monthlyBudget,
+      monthlyBudget: simpleBudget,
       upcomingThisMonth,
       now,
     });
-    const status = resolveStatus({ monthlyBudget, safeToSpend, pace });
+    const spendable = spendableOf(active, now, {
+      safeToSpend: position.available,
+      budget: monthlyBudget,
+      timeProgress: pace.timeProgress,
+      daysRemaining: getDaysInMonth(now) - now.getDate() + 1,
+      period: null,
+    });
 
     return {
       spentThisMonth,
@@ -75,12 +91,10 @@ export const useTodayGuidance = (
       // month could take it negative — which drew a ring of negative length.
       budgetSpent: position.spent,
       upcomingThisMonth,
-      safeToSpend,
+      ...spendable,
       typicalDay,
-      daysRemaining,
-      timeProgress: pace.timeProgress,
       pace,
-      status,
+      status: resolveStatus(spendable, pace),
       upcomingWeek: buildUpcomingBills(recurringExpenses, now, {
         withinDays: 7,
         limit: 3,
@@ -88,6 +102,7 @@ export const useTodayGuidance = (
       recentActivity: buildRecentActivity(expenses, incomes),
     };
   }, [
+    active,
     expenseCategories,
     expenses,
     incomes,
@@ -162,24 +177,50 @@ const computeTypicalDayOrNull = (
   return baseline.median;
 };
 
-type StatusInput = {
-  monthlyBudget: number | null;
-  safeToSpend: number | null;
-  pace: SpendingPace;
+const spendableOf = (
+  active: ActivePlan | null,
+  now: Date,
+  simple: Spendable,
+): Spendable => {
+  if (null === active) {
+    return simple;
+  } else {
+    return spendableOfPlan(active, now);
+  }
 };
 
-const resolveStatus = (input: StatusInput): TodayStatus => {
-  if (null === input.monthlyBudget) {
-    return 'noBudget';
+const simpleBudgetOrNull = (
+  active: ActivePlan | null,
+  monthlyBudget: number | null,
+): number | null => {
+  if (null === active) {
+    return monthlyBudget;
+  } else {
+    return null;
   }
-  if (null !== input.safeToSpend && input.safeToSpend < 0) {
-    return 'tight';
-  }
-  if ('ahead' === input.pace.band) {
-    return 'watchful';
-  }
+};
 
-  return 'comfortable';
+const resolveStatus = (
+  spendable: Spendable,
+  pace: SpendingPace,
+): TodayStatus => {
+  if (null === spendable.budget) {
+    return 'noBudget';
+  } else if (null !== spendable.safeToSpend && 0 > spendable.safeToSpend) {
+    return 'tight';
+  } else if (isAhead(spendable, pace)) {
+    return 'watchful';
+  } else {
+    return 'comfortable';
+  }
+};
+
+const isAhead = (spendable: Spendable, pace: SpendingPace): boolean => {
+  if (null === spendable.period) {
+    return 'ahead' === pace.band;
+  } else {
+    return isAheadOfPlan(spendable);
+  }
 };
 
 const buildRecentActivity = (

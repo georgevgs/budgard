@@ -33,6 +33,7 @@ const renderTile = (overrides: Overrides = {}) => {
         typicalDay={24}
         daysRemaining={12}
         currency="EUR"
+        period={null}
         {...overrides}
       />
     </MemoryRouter>,

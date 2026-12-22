@@ -6,6 +6,7 @@ import type { Expense } from '@/types/Expense';
 let monthlyBudget: number | null = 1000;
 
 vi.mock('@/common/contexts/DataContext', () => ({
+  usePlanBooksOrNull: () => null,
   useIncomesData: () => [],
   useCategoriesData: () => ({
     expenseCategories: [

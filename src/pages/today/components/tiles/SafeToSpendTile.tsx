@@ -4,6 +4,7 @@ import Emoji3D from '@/common/components/common/Emoji3D/Emoji3D';
 import { formatCurrency } from '@/constants/utils';
 import { splitAmount } from '@/constants/splitAmount';
 import type { TodayStatus } from '@/pages/today/hooks/useTodayGuidance';
+import type { AllowancePeriod } from '@/types/BudgetPlan';
 import { BentoTile } from '@/common/components/bento';
 import type { TranslateFunction } from '@/constants/translate';
 import { trackProductEvent } from '@/common/api/productEventService';
@@ -20,6 +21,8 @@ type SafeToSpendTileProps = {
   typicalDay: number | null;
   daysRemaining: number;
   currency: string;
+  /** Set by the full plan, null for the simple monthly budget. */
+  period: AllowancePeriod | null;
 };
 
 // The one number the screen exists to answer, on the one slab of colour on
@@ -145,7 +148,15 @@ const SlabCaption = (props: SafeToSpendTileProps) => {
   } else if (props.safeToSpend <= 0) {
     return <CaptionText text={describeRecovery(props, t)} />;
   } else {
-    return <CaptionText text={t('today.tile.slabCaption')} />;
+    return <CaptionText text={t(captionKey(props.period))} />;
+  }
+};
+
+const captionKey = (period: AllowancePeriod | null): string => {
+  if (null === period) {
+    return 'today.tile.slabCaption';
+  } else {
+    return `fullPlan.slab.${period}`;
   }
 };
 

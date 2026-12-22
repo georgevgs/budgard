@@ -7,6 +7,7 @@ import { RecurringExpenseCardActions } from '@/pages/recurring/components/Recurr
 import { CategoryBadge } from '@/pages/recurring/components/CategoryBadge';
 import { format } from 'date-fns';
 import type { Locale } from 'date-fns';
+import { isOneOff } from '@/constants/recurring';
 import { cn, formatCurrency } from '@/constants/utils';
 import { startOfToday } from '@/constants/dates';
 import { useDataConfig } from '@/common/contexts/DataContext';
@@ -56,9 +57,7 @@ export const RecurringExpenseCard = ({
             <div className="flex items-center gap-2 mt-1 flex-wrap">
               {renderCategoryBadge(expense)}
               <Badge variant="secondary" className="text-xs">
-                {t(`recurring.frequencies.${expense.frequency}`, {
-                  defaultValue: expense.frequency,
-                })}
+                {describeFrequency(expense, t)}
               </Badge>
               <DueBadge
                 isVisible={isDueBadgeVisible}
@@ -217,4 +216,21 @@ const renderNextOccurrence = (
       </span>
     </div>
   );
+};
+
+const describeFrequency = (
+  expense: RecurringExpense,
+  t: TranslateFunction,
+): string => {
+  const interval = expense.interval_count ?? 1;
+
+  if (isOneOff(expense)) {
+    return t('recurring.once');
+  } else if (1 < interval) {
+    return t('recurring.everyYears', { count: interval });
+  } else {
+    return t(`recurring.frequencies.${expense.frequency}`, {
+      defaultValue: expense.frequency,
+    });
+  }
 };

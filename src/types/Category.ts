@@ -12,6 +12,7 @@ export type Category = {
   created_at: string;
   type?: CategoryType;
   kind?: CategoryKind | null;
+  allocation_id?: string | null;
 };
 
 // Shape of a category embedded on a transaction row. Fetches select only the

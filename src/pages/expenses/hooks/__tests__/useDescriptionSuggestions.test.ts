@@ -19,6 +19,7 @@ const expenses: Expense[] = [
 ];
 
 vi.mock('@/common/contexts/DataContext', () => ({
+  usePlanBooksOrNull: () => null,
   useExpensesData: () => expenses,
 }));
 

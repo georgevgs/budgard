@@ -3,7 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { format } from 'date-fns';
 import { parseCurrencyInput } from '@/constants/utils';
 import { useAuth } from '@/common/contexts/AuthContext';
-import { useCategoriesData } from '@/common/contexts/DataContext';
+import {
+  useCategoriesData,
+  usePlanBooksOrNull,
+} from '@/common/contexts/DataContext';
+import { linksOf, linksToWrite } from '@/constants/planLinks';
 import { describeExpense } from '@/constants/expenseDescription';
 import { collectExpenseTagIds } from '@/constants/expenseTags';
 import { prepareStoredTransactionAmount } from '@/constants/transactionAmount';
@@ -37,6 +41,7 @@ export const useExpenseSubmit = ({
   const { session } = useAuth();
   const { t } = useTranslation();
   const { categories } = useCategoriesData();
+  const books = usePlanBooksOrNull();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (values: ExpenseFormData) => {
@@ -63,6 +68,7 @@ export const useExpenseSubmit = ({
 
       const expenseData: ExpenseWritePayload = {
         ...amount,
+        ...linksToWrite(books, linksOf(values)),
         description: describeExpense(
           values.description,
           normalizeCategoryId(values.category_id),

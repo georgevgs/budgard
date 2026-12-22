@@ -1,5 +1,6 @@
 import { captureException } from '@/config/sentry';
 import { recurringSuggestionService } from '@/common/api/recurringSuggestionService';
+import type { PlanBooks } from '@/types/BudgetPlan';
 
 export const replaceById = <T extends { id: string }>(
   list: T[],
@@ -128,5 +129,18 @@ export const reconcileImportedRows = async (
     }
   } catch (error) {
     captureException(error, { tags: { operation: 'reconcileImport' } });
+  }
+};
+
+// Without a plan there is nothing to change, the write that raced a sign-out
+// is dropped.
+export const updateBooksOrNull = (
+  books: PlanBooks | null,
+  update: (present: PlanBooks) => PlanBooks,
+): PlanBooks | null => {
+  if (null === books) {
+    return null;
+  } else {
+    return update(books);
   }
 };

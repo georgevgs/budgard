@@ -12,6 +12,7 @@ import { readPendingWrites } from '@/constants/offlineQueue';
 import { getRecentCutoff } from '@/constants/dataCache';
 import { fetchDeferredData } from '@/common/hooks/data/dataDeferred';
 import { refreshOptionalData } from '@/common/hooks/data/dataOptional';
+import { syncPlanSnapshots } from '@/common/hooks/data/dataPlanSnapshots';
 import { fetchSupportingData } from '@/common/hooks/data/dataSupporting';
 
 export const fetchData = (
@@ -52,6 +53,8 @@ const performFetch = async (
       if (false === controller.signal.aborted) {
         handleFetchError(error, session);
       }
+
+      return null;
     },
   );
   const supporting = fetchSupportingData(session, controller.signal).catch(
@@ -134,6 +137,16 @@ const performFetch = async (
     session.isHydratedFromCache = false;
     session.lastFetchAt = Date.now();
     session.wasAborted = false;
+    const recurringIncomes = await deferred;
+    if (null !== recurringIncomes && false === controller.signal.aborted) {
+      await syncPlanSnapshots(session, values.planBooks, {
+        expenses,
+        incomes,
+        recurringIncomes,
+        recurringExpenses: values.recurringExpenses,
+        categories: values.categories,
+      });
+    }
   } catch (error) {
     if (controller.signal.aborted) {
       return;
@@ -167,13 +180,14 @@ const fetchEssentialData = async (
   signal: AbortSignal,
   recentCutoff: string | undefined,
 ) => {
-  const [categories, expenses, incomes, recurringExpenses, budget] =
+  const [categories, expenses, incomes, recurringExpenses, budget, planBooks] =
     await Promise.all([
       dataService.getCategories(userId, signal),
       dataService.getExpenses(userId, signal, recentCutoff),
       dataService.getIncomes(userId, signal, recentCutoff),
       dataService.getRecurringExpenses(userId, signal),
       dataService.getBudget(userId, signal),
+      dataService.getPlanBooksOrNull(userId, signal),
     ]);
 
   return {
@@ -181,6 +195,7 @@ const fetchEssentialData = async (
     expenses,
     incomes,
     recurringExpenses,
+    planBooks,
     monthlyBudget: budget?.monthly_amount ?? null,
     defaultCurrency: budget?.default_currency ?? 'EUR',
     defaultSavingsPct: budget?.default_savings_pct ?? null,

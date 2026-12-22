@@ -8,6 +8,7 @@ import type { ExpenseWritePayload } from '@/common/api/dataService';
 import { uploadReceipt, deleteReceipt } from '@/common/api/receiptService';
 import { haptics } from '@/constants/haptics';
 import { isOfflineError } from '@/constants/offlineError';
+import { linksOf } from '@/constants/planLinks';
 import { describeAmount } from '@/constants/transactionAmount';
 import type { TranslateFunction } from '@/constants/translate';
 import type { Expense } from '@/types/Expense';
@@ -367,6 +368,7 @@ const performSplit = async (
       tag_id: expense.tag_id ?? null,
       note: expense.note ?? null,
       is_excluded: expense.is_excluded ?? false,
+      ...splitLinks(expense, part.category_id),
     })),
     userId,
   );
@@ -374,6 +376,7 @@ const performSplit = async (
     {
       amount: firstPart.amount,
       category_id: firstPart.category_id,
+      ...splitLinks(expense, firstPart.category_id),
       // The parts are amounts in the default currency. Leaving the original's
       // foreign pairing on the row made the detail screen claim the full
       // foreign figure, and re-opening the edit form pre-filled it and
@@ -386,6 +389,23 @@ const performSplit = async (
   );
 
   return { created, updated };
+};
+
+// A part keeps the hand-picked allocation only while it keeps the category it
+// was picked for. A part filed elsewhere is paid from its own category's.
+const splitLinks = (
+  expense: Expense,
+  categoryId: string | null,
+): Partial<Expense> => {
+  const { allocation_id: allocationId, payment_source_id: sourceId } =
+    linksOf(expense);
+  if (null === allocationId && null === sourceId) {
+    return {};
+  } else if (categoryId === (expense.category_id ?? null)) {
+    return { allocation_id: allocationId, payment_source_id: sourceId };
+  } else {
+    return { allocation_id: null, payment_source_id: sourceId };
+  }
 };
 
 type ReceiptResult = {

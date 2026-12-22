@@ -50,6 +50,11 @@ is **bun**.
   `anonymous`. It is a denylist on purpose: an allowlist that missed one of
   GoTrue's email methods would lock every user out. `sessionAssurance.test.ts`
   pins the two lists together.
+- **Every figure of the full plan comes from `buildPlanMonth`**
+  (`src/constants/budgetPlan.ts`), in integer minor units. Plan, Payday, Today,
+  Trends and the PDF read its result and never add rows up themselves. The plan
+  is optional: no enabled `budget_plans` row means the simple budget. The rules
+  are in `docs/full-plan.md`.
 - **Supabase queries** live at the feature root (`<feature>Api.ts`) and are
   composed into one `dataService` object by `src/common/api/dataService.ts`.
   A shared module has no feature root, so its queries sit beside `dataService`
@@ -270,6 +275,7 @@ accessibility size), and Greek runs long single words. The long form is in
 - `docs/style-guide.md` — the code style authority, condensed.
 - `docs/architecture.md` — routes, provider tree, `dataOps`, services, schema,
   edge functions. Read before touching data flow.
+- `docs/full-plan.md` — the optional full plan: rules, tables, edge cases.
 - `docs/ui-rules.md` — the long form of the UI rules, including colour.
 - `docs/ux-principles.md` — conceptual reference (Gestalt, heuristics).
 - `docs/household-sharing-design.md` — household sharing was removed on

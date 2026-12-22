@@ -1,9 +1,17 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/common/components/common/PageHeader';
 import { TransactionsLoading } from '@/common/components/common/TransactionsLoading';
 import { PlanOverviewCard } from '@/pages/plan/components/PlanOverviewCard';
 import { MonthlyDecisionCard } from '@/pages/plan/components/MonthlyDecisionCard';
+import FullPlan from '@/pages/plan/components/FullPlan/FullPlan';
+import FullPlanSetup from '@/pages/plan/components/FullPlanSetup/FullPlanSetup';
+import PlanActionRow from '@/pages/plan/components/PlanActionRow/PlanActionRow';
+import { usePlanOps } from '@/common/hooks/dataOps/usePlanOps';
+import {
+  usePlanMonthOrNull,
+  type ActivePlan,
+} from '@/common/hooks/usePlanMonth';
 import { PlanDetails } from '@/pages/plan/components/PlanDetails';
 import { PlanTimeline } from '@/pages/plan/components/PlanTimeline';
 import {
@@ -35,6 +43,7 @@ const PlanView = () => {
   const [timelineRange, setTimelineRange] = useState<TimelineRange>('month');
   const now = useCurrentDate();
   const monthly = useMonthlyPosition(optimisticExpenses, now);
+  const active = usePlanMonthOrNull(optimisticExpenses, now);
   const transactions = useMemo(
     () => [...optimisticExpenses, ...incomes],
     [optimisticExpenses, incomes],
@@ -57,29 +66,33 @@ const PlanView = () => {
   return (
     <div className="page-shell">
       <PageHeader title={t('plan.title')} />
-      <MonthlyDecisionCard
-        decision={monthly.position}
-        monthlyBudget={config.monthlyBudget}
-        currency={config.defaultCurrency}
-        onOpenDetails={() => setDetailsOpen(true)}
-        onShowCommitted={() => setTimelineRange('month')}
-      />
+      <PlanLead active={active} now={now}>
+        <MonthlyDecisionCard
+          decision={monthly.position}
+          monthlyBudget={config.monthlyBudget}
+          currency={config.defaultCurrency}
+          onOpenDetails={() => setDetailsOpen(true)}
+          onShowCommitted={() => setTimelineRange('month')}
+        />
+      </PlanLead>
       <PlanTimeline
         timeline={timeline}
         hasSchedules={hasSchedules}
         currency={config.defaultCurrency}
         onRangeChange={setTimelineRange}
       />
-      <PlanDetails
-        isOpen={areDetailsOpen}
-        monthlyBudget={config.monthlyBudget}
-        monthlySpent={monthly.position.spent}
-        monthlyLeft={monthly.position.available}
-        currency={config.defaultCurrency}
-        onOpenChange={setDetailsOpen}
-        onBudgetUpdate={handleBudgetUpdate}
-      />
-      <div className="surface-card-flush mt-8">
+      <SimpleOnly isVisible={null === active}>
+        <PlanDetails
+          isOpen={areDetailsOpen}
+          monthlyBudget={config.monthlyBudget}
+          monthlySpent={monthly.position.spent}
+          monthlyLeft={monthly.position.available}
+          currency={config.defaultCurrency}
+          onOpenChange={setDetailsOpen}
+          onBudgetUpdate={handleBudgetUpdate}
+        />
+      </SimpleOnly>
+      <div className="surface-card-flush mt-8 divide-y divide-border/40">
         <PlanOverviewCard
           title={t('plan.recurring.title')}
           value={resolveValueOrNull(
@@ -93,12 +106,67 @@ const PlanView = () => {
           path="/recurring"
           emoji="🗓️"
         />
+        <PlanModeRow active={active} />
       </div>
     </div>
   );
 };
 
 export default PlanView;
+
+// The full plan answers for the whole income, the simple budget for one
+// monthly figure. Only one of them leads the screen.
+const PlanLead = ({
+  active,
+  now,
+  children,
+}: {
+  active: ActivePlan | null;
+  now: Date;
+  children: ReactNode;
+}) => {
+  if (null === active) {
+    return children;
+  } else {
+    return <FullPlan active={active} now={now} />;
+  }
+};
+
+// The monthly figure and the category caps belong to the simple budget.
+const SimpleOnly = ({
+  isVisible,
+  children,
+}: {
+  isVisible: boolean;
+  children: ReactNode;
+}) => {
+  if (isVisible) {
+    return children;
+  } else {
+    return null;
+  }
+};
+
+const PlanModeRow = ({ active }: { active: ActivePlan | null }) => {
+  const { t } = useTranslation();
+  const { handlePlanUpdate } = usePlanOps();
+
+  if (null === active) {
+    return <FullPlanSetup />;
+  } else {
+    return (
+      <PlanActionRow
+        title={t('fullPlan.simple.title')}
+        description={t('fullPlan.simple.description')}
+        emoji="🧾"
+        isDisabled={false}
+        onSelect={() =>
+          void handlePlanUpdate({ is_enabled: false }).catch(() => undefined)
+        }
+      />
+    );
+  }
+};
 
 const resolveValueOrNull = (count: number, value: string): string | null => {
   if (0 === count) {

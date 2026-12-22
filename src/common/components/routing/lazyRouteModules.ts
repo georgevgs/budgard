@@ -19,6 +19,9 @@ export const ActivityView = lazyWithRetry(loadActivityView);
 export const PlanView = lazyWithRetry(loadPlanView);
 export const AnalyticsView = lazyWithRetry(loadAnalyticsView);
 export const RecurringExpensesList = lazyWithRetry(loadRecurringExpensesList);
+export const PaydayView = lazyWithRetry(
+  () => import('@/pages/plan/PaydayView'),
+);
 export const TransactionDetailView = lazyWithRetry(
   () => import('@/pages/transaction/TransactionDetailView'),
 );

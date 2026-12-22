@@ -53,6 +53,7 @@ const svc = vi.hoisted(() => {
     ),
     getRecurringExpenses: fn([]),
     getRecurringIncomes: fn([{ id: 'ri1' }]),
+    getPlanBooksOrNull: fn(null),
     getBudget: fn({
       monthly_amount: 1000,
       default_currency: 'EUR',

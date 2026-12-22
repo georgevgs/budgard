@@ -14,6 +14,9 @@ import { Button } from '@/common/ui/button';
 import { Form } from '@/common/ui/form';
 import { RecurringExpenseFields } from '@/pages/recurring/components/RecurringExpenseFields';
 import { RecurringScheduleFields } from '@/pages/recurring/components/RecurringScheduleFields';
+import RecurringPlanFields from '@/pages/recurring/components/RecurringPlanFields/RecurringPlanFields';
+import { linksOf } from '@/constants/planLinks';
+import { isOneOff } from '@/constants/recurring';
 import { useAuth } from '@/common/contexts/AuthContext';
 import { amountToInput } from '@/constants/utils';
 import {
@@ -49,7 +52,9 @@ export const RecurringExpenseForm = ({
       amount: resolveAmountDefault(expense),
       description: expense?.description ?? '',
       category_id: expense?.category_id ?? 'none',
-      frequency: expense?.frequency ?? 'monthly',
+      frequency: resolveFrequency(expense),
+      interval_count: resolveInterval(expense),
+      ...linksOf(expense),
       start_date: resolveStartDate(expense),
       end_date: resolveEndDate(expense),
     },
@@ -98,7 +103,9 @@ export const RecurringExpenseForm = ({
               <RecurringScheduleFields
                 form={form}
                 isEditing={Boolean(expense)}
+                isIncome={isIncome}
               />
+              <RecurringPlanFields form={form} isVisible={false === isIncome} />
             </div>
           </div>
 
@@ -167,6 +174,26 @@ const resolveAmountDefault = (
   }
 
   return '';
+};
+
+const resolveFrequency = (
+  expense: RecurringExpense | undefined,
+): RecurringExpenseFormData['frequency'] => {
+  if (undefined === expense) {
+    return 'monthly';
+  } else if (isOneOff(expense)) {
+    return 'once';
+  } else {
+    return expense.frequency;
+  }
+};
+
+const resolveInterval = (expense: RecurringExpense | undefined): number => {
+  if (undefined === expense) {
+    return 1;
+  } else {
+    return expense.interval_count ?? 1;
+  }
 };
 
 const resolveStartDate = (expense: RecurringExpense | undefined): Date => {

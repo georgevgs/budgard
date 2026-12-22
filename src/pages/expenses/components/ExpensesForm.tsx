@@ -27,6 +27,8 @@ import type { Category } from '@/types/Category';
 import { ExpenseAmountField } from '@/pages/expenses/components/ExpenseAmountField';
 import { ExpenseDescriptionField } from '@/pages/expenses/components/ExpenseDescriptionField';
 import { ExpenseCategoryField } from '@/pages/expenses/components/ExpenseCategoryField';
+import ExpensePlanFields from '@/pages/expenses/components/ExpensePlanFields/ExpensePlanFields';
+import { linksOf } from '@/constants/planLinks';
 import { ExpenseDateField } from '@/pages/expenses/components/ExpenseDateField';
 import { ExpenseFormDetails } from '@/pages/expenses/components/ExpenseFormDetails';
 import { ExpenseFormActions } from '@/pages/expenses/components/ExpenseFormActions';
@@ -74,6 +76,7 @@ export const ExpensesForm = ({
       amount: getInitialAmount(expense, defaultCurrency, draft),
       description: expense?.description || draft?.description || '',
       category_id: expense?.category_id || draft?.category_id || 'none',
+      ...linksOf(expense ?? draft),
       tag_id: expense?.tag_id || undefined,
       extra_tag_ids: getInitialExtraTagIds(expense),
       date: getInitialDate(expense, draft),
@@ -137,6 +140,7 @@ export const ExpensesForm = ({
                 categories={categories}
                 onManageCategories={() => setIsCategoryManagerOpen(true)}
               />
+              <ExpensePlanFields form={form} />
               <ExpenseDateField form={form} dateLocale={dateLocale} />
               <ExpenseFormDetails
                 form={form}

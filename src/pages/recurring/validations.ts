@@ -32,7 +32,11 @@ export const recurringExpenseSchema = z
       'monthly',
       'quarterly',
       'yearly',
+      'once',
     ] as const),
+    interval_count: z.number().int().min(1).max(10).optional(),
+    allocation_id: z.string().nullish(),
+    payment_source_id: z.string().nullish(),
     start_date: z
       .date({
         error: 'validation.startDateRequired',

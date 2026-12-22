@@ -67,20 +67,41 @@ export const calculateNextOccurrence = (
 
 // The next occurrence of a schedule after `fromDate`, anchored on the
 // schedule's own start day. Mirrors calculate_next_occurrence in
-// 20260822000000_fix_recurring_anchor_and_exclusions.sql — the two must agree,
+// 20261222100000_add_full_plan.sql, the two must agree,
 // because the DB generates the rows and the client previews them.
 export const advanceOccurrence = (
-  expense: Pick<RecurringExpense, 'frequency' | 'start_date'>,
+  expense: Pick<
+    RecurringExpense,
+    'frequency' | 'start_date' | 'interval_count'
+  >,
   fromDate: Date,
 ): Date => {
   return advanceByFrequency(
     fromDate,
     expense.frequency,
+    intervalOf(expense),
     anchorDayOf(expense.start_date),
   );
 };
 
+const intervalOf = (
+  expense: Pick<RecurringExpense, 'interval_count'>,
+): number => expense.interval_count ?? 1;
+
+// A bonus or a single payment is a schedule that ends the day it starts.
+export const isOneOff = (
+  expense: Pick<RecurringExpense, 'start_date' | 'end_date'>,
+): boolean => expense.start_date === expense.end_date;
+
 export const getMonthlyAmount = (expense: RecurringExpense): number => {
+  if (isOneOff(expense)) {
+    return 0;
+  } else {
+    return getMonthlyAmountOfOne(expense) / intervalOf(expense);
+  }
+};
+
+const getMonthlyAmountOfOne = (expense: RecurringExpense): number => {
   switch (expense.frequency) {
     case 'weekly':
       return expense.amount * WEEKS_PER_MONTH;
@@ -98,26 +119,20 @@ export const getMonthlyAmount = (expense: RecurringExpense): number => {
 const advanceByFrequency = (
   fromDate: Date,
   frequency: RecurringExpense['frequency'],
-  anchorDay?: number,
+  interval: number,
+  anchor: number,
 ): Date => {
-  // Without an anchor the previous occurrence's own day is used, which is the
-  // behaviour that drifts. Callers that have the schedule should pass its
-  // start day — advanceOccurrence does that for them.
-  const anchor = anchorDay ?? fromDate.getDate();
-
   switch (frequency) {
     case 'weekly':
-      return addWeeks(fromDate, 1);
+      return addWeeks(fromDate, interval);
     case 'biweekly':
-      return addWeeks(fromDate, 2);
-    case 'monthly':
-      return addMonthsAnchored(fromDate, 1, anchor);
+      return addWeeks(fromDate, 2 * interval);
     case 'quarterly':
-      return addMonthsAnchored(fromDate, 3, anchor);
+      return addMonthsAnchored(fromDate, 3 * interval, anchor);
     case 'yearly':
-      return addMonthsAnchored(fromDate, 12, anchor);
+      return addMonthsAnchored(fromDate, 12 * interval, anchor);
     default:
-      return addMonthsAnchored(fromDate, 1, anchor);
+      return addMonthsAnchored(fromDate, interval, anchor);
   }
 };
 

@@ -13,7 +13,7 @@ import { useTodayGuidance } from '@/pages/today/hooks/useTodayGuidance';
 // The home screen: what is safe to spend, what is about to leave the account,
 // then what already happened.
 const TodayView = () => {
-  const { isInitialized, monthlyBudget } = useDataConfig();
+  const { isInitialized } = useDataConfig();
   const { optimisticExpenses } = useQuickAdd();
   const dateLocale = useDateLocale();
   const now = useCurrentDate();
@@ -41,7 +41,7 @@ const TodayView = () => {
         greeting={guidance.greeting}
         dateLabel={format(now, 'EEEE, d LLLL', { locale: dateLocale })}
       />
-      <TodayGrid guidance={guidance} monthlyBudget={monthlyBudget} />
+      <TodayGrid guidance={guidance} />
     </div>
   );
 };

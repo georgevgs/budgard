@@ -52,6 +52,7 @@ const receiptScan = vi.hoisted(() => ({
 }));
 
 vi.mock('@/common/contexts/DataContext', () => ({
+  usePlanBooksOrNull: () => null,
   useCategoriesData: () => ({ expenseCategories: data.categories }),
   useDataConfig: () => ({ defaultCurrency: 'EUR' }),
   useExpensesData: () => data.expenses,

@@ -18,6 +18,7 @@ vi.mock('@/common/contexts/AuthContext', () => ({
 }));
 
 vi.mock('@/common/contexts/DataContext', () => ({
+  usePlanBooksOrNull: () => null,
   useCategoriesData: () => ({ expenseCategories: [] }),
   useExpensesData: () => [],
   useDataConfig: () => ({

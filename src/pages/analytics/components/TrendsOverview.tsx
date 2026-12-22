@@ -2,7 +2,10 @@ import { CashFlowSection } from '@/pages/analytics/components/CashFlowSection';
 import { WhereItWentTile } from '@/pages/analytics/components/tiles/WhereItWentTile';
 import type { useAnalyticsData } from '@/pages/analytics/hooks/useAnalyticsData';
 import { BentoGrid } from '@/common/components/bento';
-import { useDataConfig } from '@/common/contexts/DataContext';
+import { useDataConfig, useExpensesData } from '@/common/contexts/DataContext';
+import { useCurrentDate } from '@/common/hooks/useCurrentDate';
+import { usePlanMonthOrNull } from '@/common/hooks/usePlanMonth';
+import PlanReportCard from '@/pages/analytics/components/PlanReportCard/PlanReportCard';
 import TrendsHeadline from '@/pages/analytics/components/TrendsHeadline/TrendsHeadline';
 import SixMonthsCard from '@/pages/analytics/components/SixMonthsCard/SixMonthsCard';
 
@@ -33,6 +36,7 @@ export const TrendsOverview = (props: TrendsOverviewProps) => {
         months={props.analytics.rhythmMonths}
         currency={defaultCurrency}
       />
+      <PlanReportSection />
       <BentoGrid className="mt-8">
         <WhereItWentTile
           breakdown={stats.categoryBreakdown}
@@ -57,6 +61,17 @@ export const TrendsOverview = (props: TrendsOverviewProps) => {
       </div>
     </div>
   );
+};
+
+const PlanReportSection = () => {
+  const now = useCurrentDate();
+  const active = usePlanMonthOrNull(useExpensesData(), now);
+
+  if (null === active) {
+    return null;
+  } else {
+    return <PlanReportCard active={active} />;
+  }
 };
 
 const currentMonthIndexOrNull = (selectedYear: number): number | null => {

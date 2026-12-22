@@ -4,6 +4,7 @@ import { useTodayGuidance } from '@/pages/today/hooks/useTodayGuidance';
 import type { Expense } from '@/types/Expense';
 
 vi.mock('@/common/contexts/DataContext', () => ({
+  usePlanBooksOrNull: () => null,
   useIncomesData: () => [],
   useCategoriesData: () => ({ expenseCategories: [] }),
   useRecurringData: () => ({ recurringExpenses: [] }),

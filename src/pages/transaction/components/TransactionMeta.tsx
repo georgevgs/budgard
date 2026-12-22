@@ -1,6 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import EyeOff from 'lucide-react/dist/esm/icons/eye-off';
+import {
+  useCategoriesData,
+  usePlanBooksOrNull,
+  useRecurringData,
+} from '@/common/contexts/DataContext';
+import { resolveAllocationIdOrNull } from '@/constants/budgetPlan';
+import { isPlanActive } from '@/constants/planLinks';
 import { getColorDiscStyle } from '@/constants/categoryColor';
 import type { Expense } from '@/types/Expense';
 import type { EmbeddedTag } from '@/types/Tag';
@@ -30,9 +37,40 @@ export const TransactionMeta = ({
           {tag.name}
         </span>
       ))}
+      <AllocationChip transaction={transaction} />
       {renderExcludedBadge(isExcluded, t)}
     </div>
   );
+};
+
+// Which part of the full plan paid for it.
+const AllocationChip = ({ transaction }: { transaction: Expense }) => {
+  const books = usePlanBooksOrNull();
+  const { categories } = useCategoriesData();
+  const { recurringExpenses } = useRecurringData();
+
+  if (isPlanActive(books) && 'income' !== transaction.type) {
+    const allocationId = resolveAllocationIdOrNull(
+      transaction,
+      recurringExpenses,
+      categories,
+    );
+
+    return books.allocations
+      .filter((allocation) => allocationId === allocation.id)
+      .map((allocation) => (
+        <Link
+          key={allocation.id}
+          to="/plan"
+          viewTransition
+          className="rounded-[0.875rem] bg-muted px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {allocation.name}
+        </Link>
+      ));
+  } else {
+    return null;
+  }
 };
 
 // Primary tag first, then the Pro-only extras, matching the ordering rule in

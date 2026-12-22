@@ -9,17 +9,17 @@ import { BentoGrid } from '@/common/components/bento';
 
 type TodayGridProps = {
   guidance: ReturnType<typeof useTodayGuidance>;
-  monthlyBudget: number | null;
 };
 
-export const TodayGrid = ({ guidance, monthlyBudget }: TodayGridProps) => {
+export const TodayGrid = ({ guidance }: TodayGridProps) => {
   return (
     <BentoGrid className="bento-enter mt-6">
       <SafeToSpendTile
         status={guidance.status}
         safeToSpend={guidance.safeToSpend}
         spentThisMonth={guidance.spentThisMonth}
-        monthlyBudget={monthlyBudget}
+        monthlyBudget={guidance.budget}
+        period={guidance.period}
         timeProgress={guidance.timeProgress}
         typicalDay={guidance.typicalDay}
         daysRemaining={guidance.daysRemaining}

@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { format } from 'date-fns';
-import { useExpensesData } from '@/common/contexts/DataContext';
+import {
+  useExpensesData,
+  usePlanBooksOrNull,
+  useRecurringData,
+} from '@/common/contexts/DataContext';
+import { refundLinks } from '@/constants/planLinks';
 import { useExpenseOps } from '@/common/hooks/dataOps/useExpenseOps';
 import { parseCurrencyInput, amountToInput } from '@/constants/utils';
 import { roundMoney, sumAmounts } from '@/constants/money';
@@ -33,6 +38,8 @@ export const useRefundDialog = ({
   const alreadyRefunded = sumRefundsFor(allExpenses, expense.id);
   const refundable = roundMoney(expense.amount - alreadyRefunded);
 
+  const { recurringExpenses } = useRecurringData();
+  const books = usePlanBooksOrNull();
   const [amount, setAmount] = useState(() => amountToInput(refundable));
   const [date, setDate] = useState<Date>(() => new Date());
   const [isSaving, setIsSaving] = useState(false);
@@ -49,6 +56,7 @@ export const useRefundDialog = ({
         }),
         category_id: expense.category_id ?? null,
         refunded_expense_id: expense.id,
+        ...refundLinks(expense, recurringExpenses, books),
         // The local calendar day the user picked, not a UTC instant.
         date: format(date, 'yyyy-MM-dd'),
         type: 'expense',

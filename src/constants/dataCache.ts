@@ -4,6 +4,7 @@ import type { RecurringExpense } from '@/types/RecurringExpense';
 import type { Tag } from '@/types/Tag';
 import type { ExpenseTemplate } from '@/types/ExpenseTemplate';
 import type { CategoryBudget } from '@/types/CategoryBudget';
+import type { PlanBooks } from '@/types/BudgetPlan';
 import type { NotificationPreferences } from '@/types/Budget';
 import { toIsoDate } from '@/constants/dates';
 import { DATA_SNAPSHOT_KEY } from '@/constants/signedInSnapshots';
@@ -20,6 +21,8 @@ export type DataSnapshot = {
   tags: Tag[];
   templates: ExpenseTemplate[];
   categoryBudgets: CategoryBudget[];
+  // Absent in snapshots written before the full plan existed.
+  planBooks?: PlanBooks | null;
   monthlyBudget: number | null;
   defaultCurrency: string;
   defaultSavingsPct: number | null;

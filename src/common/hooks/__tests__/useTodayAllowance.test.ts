@@ -11,6 +11,9 @@ vi.mock('@/common/hooks/useMonthlyPosition', () => ({
 }));
 
 vi.mock('@/common/contexts/DataContext', () => ({
+  usePlanBooksOrNull: () => null,
+  useIncomesData: () => [],
+  useRecurringData: () => ({ recurringExpenses: [], recurringIncomes: [] }),
   useCategoriesData: () => ({
     expenseCategories: [{ id: 'savings', kind: 'savings' }],
   }),

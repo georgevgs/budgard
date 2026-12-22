@@ -4,7 +4,11 @@ import {
   useCategoriesData,
   useDataConfig,
 } from '@/common/contexts/DataContext';
-import { useExpensesData } from '@/common/contexts/DataContext';
+import {
+  useExpensesData,
+  usePlanBooksOrNull,
+} from '@/common/contexts/DataContext';
+import { linksToWrite, rememberedLinks } from '@/constants/planLinks';
 import { useAmountPad } from '@/common/hooks/useAmountPad';
 import { toIsoDate, todayIso } from '@/constants/dates';
 import { expenseDescriptionSchema } from '@/constants/validations';
@@ -34,6 +38,7 @@ export const useQuickAddDraft = ({ isOpen, onSubmit, onClose }: Params) => {
   const { expenseCategories } = useCategoriesData();
   const { defaultCurrency } = useDataConfig();
   const expenses = useExpensesData();
+  const books = usePlanBooksOrNull();
   const pad = useAmountPad();
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [name, setName] = useState('');
@@ -73,6 +78,9 @@ export const useQuickAddDraft = ({ isOpen, onSubmit, onClose }: Params) => {
       'validation.descriptionInvalid';
   }
 
+  // The keypad has no field for it, so the merchant's last choice is reused.
+  const planLinks = linksToWrite(books, rememberedLinks(name, expenses, books));
+
   const submit = (receiptOptions?: ReceiptOptions) => {
     if (pad.isEmpty || !descriptionResult.success) {
       return;
@@ -83,6 +91,7 @@ export const useQuickAddDraft = ({ isOpen, onSubmit, onClose }: Params) => {
       description: descriptionResult.data,
       category_id: categoryId,
       date,
+      ...planLinks,
     };
     if (receiptOptions) {
       onSubmit(payload, undefined, receiptOptions);
@@ -124,6 +133,7 @@ export const useQuickAddDraft = ({ isOpen, onSubmit, onClose }: Params) => {
       description: name.trim(),
       category_id: categoryId,
       date,
+      ...planLinks,
     }),
   };
 };

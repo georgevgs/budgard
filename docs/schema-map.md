@@ -4,7 +4,7 @@
      Regenerate with `npm run docs:schema`. -->
 
 An index from each database object to the migrations that touch it, built by
-scanning `supabase/migrations`. Covers 106 migrations: 56 functions, 30 triggers, 28 tables, 88 policies, 59 indexes.
+scanning `supabase/migrations`. Covers 110 migrations: 58 functions, 39 triggers, 33 tables, 93 policies, 69 indexes.
 
 This is a **map, not a schema definition**. Migrations are append-only history
 and the live schema is what you get by replaying them, so nothing here states
@@ -36,6 +36,13 @@ Removed by `20261129100000_drop_removed_features.sql`; listed so the name is fin
 - alters — `20260502000000_add_accounts.sql`
 - drops — `20261129100000_drop_removed_features.sql`
 
+### `budget_plans`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- creates — `20261222100000_add_full_plan.sql`
+- alters — `20261222100000_add_full_plan.sql`
+
 ### `budgets` — dropped
 
 Removed by `20260504200000_drop_legacy_budget_tables.sql`; listed so the name is findable.
@@ -51,6 +58,7 @@ First defined in `20250104165613_remote_schema.sql`.
 - alters — `20260328000000_add_category_icon.sql`
 - alters — `20260426181145_income_tracking_foundation.sql`
 - alters — `20260504100000_align_user_fk_cascade.sql`
+- alters — `20261222100000_add_full_plan.sql`
 
 ### `category_budgets`
 
@@ -114,6 +122,7 @@ First defined in `20250104165613_remote_schema.sql`.
 - alters — `20260831163506_add_account_funded_goals_and_investable_surplus.sql`
 - alters — `20260831171142_add_financial_connection_boundary.sql`
 - alters — `20261129200000_drop_dead_objects.sql`
+- alters — `20261222100000_add_full_plan.sql`
 
 ### `feedback_reports`
 
@@ -178,6 +187,34 @@ First defined in `20261121110000_track_open_checkout_session.sql`.
 - creates — `20261121110000_track_open_checkout_session.sql`
 - alters — `20261121110000_track_open_checkout_session.sql`
 
+### `payment_sources`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- creates — `20261222100000_add_full_plan.sql`
+- alters — `20261222100000_add_full_plan.sql`
+
+### `plan_allocations`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- creates — `20261222100000_add_full_plan.sql`
+- alters — `20261222100000_add_full_plan.sql`
+
+### `plan_fundings`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- creates — `20261222100000_add_full_plan.sql`
+- alters — `20261222100000_add_full_plan.sql`
+
+### `plan_snapshots`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- creates — `20261222100000_add_full_plan.sql`
+- alters — `20261222100000_add_full_plan.sql`
+
 ### `product_events`
 
 First defined in `20260913165741_add_product_events.sql`.
@@ -209,6 +246,7 @@ First defined in `20250104165613_remote_schema.sql`.
 - alters — `20260612152230_cap_recurring_trigger_tighten_grants.sql`
 - alters — `20260831162712_add_recurring_reconciliation.sql`
 - alters — `20261129200000_drop_dead_objects.sql`
+- alters — `20261222100000_add_full_plan.sql`
 
 ### `recurring_suggestion_dismissals`
 
@@ -294,6 +332,9 @@ First defined in `20260720000000_guard_subscription_event_ordering.sql`.
 - defines — `20260925120000_guard_second_subscription_events.sql`
 - grants on — `20260925120000_guard_second_subscription_events.sql`
 - revokes on — `20260925120000_guard_second_subscription_events.sql`
+- defines — `20261206110000_keep_terminal_subscription_status.sql`
+- grants on — `20261206110000_keep_terminal_subscription_status.sql`
+- revokes on — `20261206110000_keep_terminal_subscription_status.sql`
 
 ### `apply_transaction_rule_to_existing`
 
@@ -303,9 +344,9 @@ First defined in `20260831161403_add_transaction_review_and_rules.sql`.
 - grants on — `20260831161403_add_transaction_review_and_rules.sql`
 - revokes on — `20260831161403_add_transaction_review_and_rules.sql`
 
-### `calculate_next_occurrence`
+### `calculate_next_occurrence` — dropped
 
-First defined in `20250104165613_remote_schema.sql`.
+Removed by `20261222100000_add_full_plan.sql`; listed so the name is findable.
 
 - defines — `20250104165613_remote_schema.sql`
 - revokes on — `20250104165613_remote_schema.sql`
@@ -315,6 +356,10 @@ First defined in `20250104165613_remote_schema.sql`.
 - revokes on — `20260822000000_fix_recurring_anchor_and_exclusions.sql`
 - grants on — `20260825082007_allow_recurring_trigger_date_helper.sql`
 - revokes on — `20260825082007_allow_recurring_trigger_date_helper.sql`
+- defines — `20261222100000_add_full_plan.sql`
+- drops — `20261222100000_add_full_plan.sql`
+- grants on — `20261222100000_add_full_plan.sql`
+- revokes on — `20261222100000_add_full_plan.sql`
 
 ### `check_recurring_expenses`
 
@@ -326,6 +371,8 @@ First defined in `20250104165613_remote_schema.sql`.
 - revokes on — `20260612152230_cap_recurring_trigger_tighten_grants.sql`
 - defines — `20260822000000_fix_recurring_anchor_and_exclusions.sql`
 - revokes on — `20260822000000_fix_recurring_anchor_and_exclusions.sql`
+- defines — `20261222100000_add_full_plan.sql`
+- revokes on — `20261222100000_add_full_plan.sql`
 
 ### `consume_checkout_attempt`
 
@@ -379,6 +426,8 @@ First defined in `20260727000002_enforce_free_category_cap.sql`.
 - defines — `20260727000002_enforce_free_category_cap.sql`
 - revokes on — `20260727000002_enforce_free_category_cap.sql`
 - revokes on — `20260825084054_restrict_trigger_function_execution.sql`
+- defines — `20261206100000_harden_owner_triggers.sql`
+- revokes on — `20261206100000_harden_owner_triggers.sql`
 
 ### `enforce_free_recurring_expense_cap`
 
@@ -448,6 +497,9 @@ First defined in `20250104165613_remote_schema.sql`.
 - defines — `20260430000000_revoke_cron_helpers_from_public.sql`
 - grants on — `20260430000000_revoke_cron_helpers_from_public.sql`
 - revokes on — `20260430000000_revoke_cron_helpers_from_public.sql`
+- defines — `20261222100000_add_full_plan.sql`
+- grants on — `20261222100000_add_full_plan.sql`
+- revokes on — `20261222100000_add_full_plan.sql`
 
 ### `get_upcoming_recurring_expenses` — dropped
 
@@ -476,6 +528,9 @@ First defined in `20260516164859_add_budget_80pct_and_debt_due_helpers.sql`.
 - defines — `20261129100000_drop_removed_features.sql`
 - grants on — `20261129100000_drop_removed_features.sql`
 - revokes on — `20261129100000_drop_removed_features.sql`
+- defines — `20261222100000_add_full_plan.sql`
+- grants on — `20261222100000_add_full_plan.sql`
+- revokes on — `20261222100000_add_full_plan.sql`
 
 ### `get_users_approaching_category_budget`
 
@@ -504,6 +559,9 @@ First defined in `20260517000001_add_budget_alert_helpers.sql`.
 - defines — `20261129100000_drop_removed_features.sql`
 - grants on — `20261129100000_drop_removed_features.sql`
 - revokes on — `20261129100000_drop_removed_features.sql`
+- defines — `20261222100000_add_full_plan.sql`
+- grants on — `20261222100000_add_full_plan.sql`
+- revokes on — `20261222100000_add_full_plan.sql`
 
 ### `get_users_crossed_category_budget`
 
@@ -615,6 +673,13 @@ First defined in `20260925100000_reject_password_sessions.sql`.
 - grants on — `20260925100000_reject_password_sessions.sql`
 - revokes on — `20260925100000_reject_password_sessions.sql`
 
+### `private.keep_snapshot_plan`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- defines — `20261222100000_add_full_plan.sql`
+- revokes on — `20261222100000_add_full_plan.sql`
+
 ### `private.limit_feedback_reports`
 
 First defined in `20260925110000_bound_client_writes.sql`.
@@ -660,6 +725,13 @@ First defined in `20260925110000_bound_client_writes.sql`.
 - defines — `20260925110000_bound_client_writes.sql`
 - grants on — `20260925110000_bound_client_writes.sql`
 - revokes on — `20260925110000_bound_client_writes.sql`
+
+### `private.refuse_foreign_owner`
+
+First defined in `20261206100000_harden_owner_triggers.sql`.
+
+- defines — `20261206100000_harden_owner_triggers.sql`
+- revokes on — `20261206100000_harden_owner_triggers.sql`
 
 ### `private.validate_connection_account_space` — dropped
 
@@ -717,6 +789,9 @@ First defined in `20250104165613_remote_schema.sql`.
 - defines — `20260822000000_fix_recurring_anchor_and_exclusions.sql`
 - grants on — `20260822000000_fix_recurring_anchor_and_exclusions.sql`
 - revokes on — `20260822000000_fix_recurring_anchor_and_exclusions.sql`
+- defines — `20261222100000_add_full_plan.sql`
+- grants on — `20261222100000_add_full_plan.sql`
+- revokes on — `20261222100000_add_full_plan.sql`
 
 ### `process_recurring_expenses` — dropped
 
@@ -867,6 +942,13 @@ Removed by `20261129100000_drop_removed_features.sql`; listed so the name is fin
 
 Row-level automation.
 
+### `a0_refuse_foreign_owner`
+
+First defined in `20261206100000_harden_owner_triggers.sql`.
+
+- defines — `20261206100000_harden_owner_triggers.sql`
+- defines — `20261222100000_add_full_plan.sql`
+
 ### `account_balances_sync` — dropped
 
 Removed by `20261129100000_drop_removed_features.sql`; listed so the name is findable.
@@ -894,11 +976,25 @@ Removed by `20261129100000_drop_removed_features.sql`; listed so the name is fin
 - drops — `20260502000000_add_accounts.sql`
 - drops — `20261129100000_drop_removed_features.sql`
 
+### `budget_plans_pro_only`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- defines — `20261222100000_add_full_plan.sql`
+
+### `budget_plans_set_updated_at`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- defines — `20261222100000_add_full_plan.sql`
+
 ### `categories_free_cap`
 
 First defined in `20260727000002_enforce_free_category_cap.sql`.
 
 - defines — `20260727000002_enforce_free_category_cap.sql`
+- defines — `20261206100000_harden_owner_triggers.sql`
+- drops — `20261206100000_harden_owner_triggers.sql`
 
 ### `category_budgets_pro_only`
 
@@ -1049,6 +1145,42 @@ Removed by `20261129100000_drop_removed_features.sql`; listed so the name is fin
 - defines — `20260831163506_add_account_funded_goals_and_investable_surplus.sql`
 - drops — `20261129100000_drop_removed_features.sql`
 
+### `payment_sources_set_updated_at`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- defines — `20261222100000_add_full_plan.sql`
+
+### `plan_allocations_pro_only`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- defines — `20261222100000_add_full_plan.sql`
+
+### `plan_allocations_set_updated_at`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- defines — `20261222100000_add_full_plan.sql`
+
+### `plan_fundings_set_updated_at`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- defines — `20261222100000_add_full_plan.sql`
+
+### `plan_snapshots_keep_plan`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- defines — `20261222100000_add_full_plan.sql`
+
+### `plan_snapshots_set_updated_at`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- defines — `20261222100000_add_full_plan.sql`
+
 ### `product_events_limit`
 
 First defined in `20260925110000_bound_client_writes.sql`.
@@ -1126,6 +1258,12 @@ First defined in `20250104165613_remote_schema.sql`.
 - defines — `20250104165613_remote_schema.sql`
 - defines — `20260502000000_add_accounts.sql`
 
+### `categories_allocation_idx`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- defines — `20261222100000_add_full_plan.sql`
+
 ### `categories_user_type_idx`
 
 First defined in `20250104165613_remote_schema.sql`.
@@ -1180,6 +1318,12 @@ First defined in `20260727000003_add_expense_tags.sql`.
 
 - defines — `20260727000003_add_expense_tags.sql`
 
+### `expenses_allocation_idx`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- defines — `20261222100000_add_full_plan.sql`
+
 ### `expenses_applied_rule_id_idx`
 
 First defined in `20260831161403_add_transaction_review_and_rules.sql`.
@@ -1229,6 +1373,12 @@ First defined in `20260831171142_add_financial_connection_boundary.sql`.
 First defined in `20260831163506_add_account_funded_goals_and_investable_surplus.sql`.
 
 - defines — `20260831163506_add_account_funded_goals_and_investable_surplus.sql`
+
+### `expenses_payment_source_idx`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- defines — `20261222100000_add_full_plan.sql`
 
 ### `expenses_refunded_expense_id_idx`
 
@@ -1423,6 +1573,36 @@ Removed by `20261129200000_drop_dead_objects.sql`; listed so the name is findabl
 - defines — `20250104165613_remote_schema.sql`
 - drops — `20261129200000_drop_dead_objects.sql`
 
+### `payment_sources_user_idx`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- defines — `20261222100000_add_full_plan.sql`
+
+### `plan_allocations_source_idx`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- defines — `20261222100000_add_full_plan.sql`
+
+### `plan_allocations_user_idx`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- defines — `20261222100000_add_full_plan.sql`
+
+### `plan_fundings_allocation_idx`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- defines — `20261222100000_add_full_plan.sql`
+
+### `plan_fundings_user_month_idx`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- defines — `20261222100000_add_full_plan.sql`
+
 ### `product_events_name_occurred_idx` — dropped
 
 Removed by `20261129200000_drop_dead_objects.sql`; listed so the name is findable.
@@ -1442,12 +1622,24 @@ First defined in `20260913165741_add_product_events.sql`.
 
 - defines — `20260913165741_add_product_events.sql`
 
+### `recurring_expenses_allocation_idx`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- defines — `20261222100000_add_full_plan.sql`
+
 ### `recurring_expenses_linked_account_idx`
 
 First defined in `20250104165613_remote_schema.sql`.
 
 - defines — `20250104165613_remote_schema.sql`
 - defines — `20260505000000_link_recurring_to_investment_accounts.sql`
+
+### `recurring_expenses_payment_source_idx`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- defines — `20261222100000_add_full_plan.sql`
 
 ### `recurring_expenses_user_type_idx`
 
@@ -1625,6 +1817,36 @@ First defined in `20260904113851_share_household_receipts.sql`.
 First defined in `20260831151127_add_secure_household_spaces.sql`.
 
 - defines — `20260831151127_add_secure_household_spaces.sql`
+
+### `Owner can manage budget plan`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- defines — `20261222100000_add_full_plan.sql`
+
+### `Owner can manage payment sources`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- defines — `20261222100000_add_full_plan.sql`
+
+### `Owner can manage plan allocations`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- defines — `20261222100000_add_full_plan.sql`
+
+### `Owner can manage plan fundings`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- defines — `20261222100000_add_full_plan.sql`
+
+### `Owner can manage plan snapshots`
+
+First defined in `20261222100000_add_full_plan.sql`.
+
+- defines — `20261222100000_add_full_plan.sql`
 
 ### `Participants can view household shares`
 

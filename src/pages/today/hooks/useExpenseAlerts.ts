@@ -4,9 +4,12 @@ import {
   useExpensesData,
   useCategoriesData,
   useCategoryBudgetsData,
+  usePlanBooksOrNull,
 } from '@/common/contexts/DataContext';
 import { useBudgetAlerts } from '@/pages/today/hooks/useBudgetAlerts';
 import { useCategoryBudgetAlerts } from '@/pages/today/hooks/useCategoryBudgetAlerts';
+import { isPlanActive } from '@/constants/planLinks';
+import type { PlanBooks } from '@/types/BudgetPlan';
 import { useSubscription } from '@/common/contexts/SubscriptionContext';
 import { useCurrentMonthSpendingByCategory } from '@/common/hooks/useCurrentMonthSpendingByCategory';
 
@@ -26,9 +29,10 @@ export const useExpenseAlerts = ({
   const categoryBudgets = useCategoryBudgetsData();
   const { monthlyBudget, defaultCurrency } = useDataConfig();
   const { isPro } = useSubscription();
+  const books = usePlanBooksOrNull();
 
   useBudgetAlerts({
-    monthlyBudget,
+    monthlyBudget: alertBudgetOrNull(books, monthlyBudget),
     monthlySpent: getBudgetSpent(selectedMonth, currentMonth, monthlyTotal),
     defaultCurrency,
   });
@@ -61,8 +65,22 @@ export const useExpenseAlerts = ({
   useCategoryBudgetAlerts({
     alerts: categoryAlertInputs,
     defaultCurrency,
-    isEnabled: selectedMonth === currentMonth && isPro,
+    isEnabled:
+      selectedMonth === currentMonth && isPro && false === isPlanActive(books),
   });
+};
+
+// The full plan replaces the monthly figure, warning about both would
+// contradict the slab.
+const alertBudgetOrNull = (
+  books: PlanBooks | null,
+  monthlyBudget: number | null,
+): number | null => {
+  if (isPlanActive(books)) {
+    return null;
+  } else {
+    return monthlyBudget;
+  }
 };
 
 const getBudgetSpent = (

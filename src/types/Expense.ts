@@ -37,6 +37,12 @@ export type Expense = {
   // the refund dialog cap against what is still refundable rather than
   // against the original amount every time.
   refunded_expense_id?: string | null;
+  // The plan allocation this row draws from. Null falls back to its schedule,
+  // then to its category, see resolveAllocationIdOrNull.
+  allocation_id?: string | null;
+  payment_source_id?: string | null;
+  // Set once the user says a scheduled income arrived.
+  confirmed_at?: string | null;
   category?: EmbeddedCategory | null;
   // Primary tag (the free tier's single tag). Additional tags — Pro only —
   // arrive flattened from the expense_tags join table.

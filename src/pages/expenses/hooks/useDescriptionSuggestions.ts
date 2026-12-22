@@ -1,6 +1,10 @@
 import { useMemo, useState } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
-import { useExpensesData } from '@/common/contexts/DataContext';
+import {
+  useExpensesData,
+  usePlanBooksOrNull,
+} from '@/common/contexts/DataContext';
+import { rememberedLinks } from '@/constants/planLinks';
 import type { ExpenseFormData } from '@/pages/expenses/validations';
 import type { Expense } from '@/types/Expense';
 
@@ -8,6 +12,7 @@ export const useDescriptionSuggestions = (
   form: UseFormReturn<ExpenseFormData>,
 ) => {
   const allExpenses = useExpensesData();
+  const books = usePlanBooksOrNull();
   const [areSuggestionsOpen, setAreSuggestionsOpen] = useState(false);
   const descriptionValue = form.watch('description');
 
@@ -53,6 +58,9 @@ export const useDescriptionSuggestions = (
       shouldValidate: true,
       shouldDirty: true,
     });
+    const links = rememberedLinks(selected.description, allExpenses, books);
+    form.setValue('allocation_id', links.allocation_id);
+    form.setValue('payment_source_id', links.payment_source_id);
     setAreSuggestionsOpen(false);
   };
 

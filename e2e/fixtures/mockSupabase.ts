@@ -67,6 +67,11 @@ export const buildDataset = (overrides: Partial<Dataset> = {}): Dataset => ({
   expense_tags: [],
   expense_templates: [],
   category_budgets: [],
+  budget_plans: [],
+  payment_sources: [],
+  plan_allocations: [],
+  plan_fundings: [],
+  plan_snapshots: [],
   subscriptions: [],
   ...overrides,
 });
@@ -212,8 +217,9 @@ const handleRest = async (route: Route, dataset: Dataset) => {
     });
   } else if ('POST' === method) {
     const payload = toArray(request.postDataJSON());
+    const conflictKeys = conflictKeysOf(url);
     const created = payload.map((item, index) => ({
-      id: `${table}-${nextId(table, index)}`,
+      id: existingIdOf(rows, item, conflictKeys) ?? `${table}-${nextId(table, index)}`,
       user_id: E2E_USER_ID,
       created_at: new Date().toISOString(),
       ...tableDefaults(table),
@@ -303,6 +309,28 @@ const tableDefaults = (table: string): Record<string, unknown> => {
   }
 
   return {};
+};
+
+// `on_conflict` names the unique key an upsert lands on, so the row it
+// matches keeps its id.
+const conflictKeysOf = (url: URL): string[] =>
+  (url.searchParams.get('on_conflict') ?? '')
+    .split(',')
+    .filter((key) => '' !== key);
+
+const existingIdOf = (
+  rows: Record<string, unknown>[],
+  item: Record<string, unknown>,
+  keys: string[],
+): unknown => {
+  const owned = { user_id: E2E_USER_ID, ...item } as Record<string, unknown>;
+  const [id] = rows
+    .filter(
+      (row) => 0 < keys.length && keys.every((key) => row[key] === owned[key]),
+    )
+    .map((row) => row.id);
+
+  return id;
 };
 
 const upsertRow = (

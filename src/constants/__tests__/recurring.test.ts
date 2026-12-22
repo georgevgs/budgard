@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { format } from 'date-fns';
+import { toIsoDate } from '@/constants/dates';
 import {
+  advanceOccurrence,
   calculateNextOccurrence,
   getMonthlyAmount,
 } from '@/constants/recurring';
@@ -264,5 +266,42 @@ describe('occurrence calendar parity with the database', () => {
       '2026-02-14',
       '2026-02-28',
     ]);
+  });
+});
+
+describe('every N periods', () => {
+  const passport = {
+    frequency: 'yearly' as const,
+    start_date: '2024-02-29',
+    interval_count: 3,
+  };
+
+  // Same dates as supabase/tests/full_plan.sql.
+  it('advances by the interval on the schedule anchor', () => {
+    expect(toIsoDate(advanceOccurrence(passport, new Date(2024, 1, 29)))).toBe(
+      '2027-02-28',
+    );
+    expect(
+      toIsoDate(
+        advanceOccurrence(
+          { frequency: 'weekly', start_date: '2026-01-01', interval_count: 2 },
+          new Date(2026, 0, 1),
+        ),
+      ),
+    ).toBe('2026-01-15');
+  });
+
+  it('spreads the monthly equivalent over the whole cycle', () => {
+    expect(
+      getMonthlyAmount({
+        ...passport,
+        id: 'r',
+        user_id: 'u',
+        amount: 360,
+        description: 'Passport',
+        created_at: '',
+        active: true,
+      }),
+    ).toBe(10);
   });
 });

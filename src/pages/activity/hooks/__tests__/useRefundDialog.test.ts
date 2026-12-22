@@ -8,6 +8,8 @@ const data = vi.hoisted(() => ({ expenses: [] as unknown[] }));
 const submit = vi.hoisted(() => vi.fn());
 
 vi.mock('@/common/contexts/DataContext', () => ({
+  usePlanBooksOrNull: () => null,
+  useRecurringData: () => ({ recurringExpenses: [], recurringIncomes: [] }),
   useExpensesData: () => data.expenses,
 }));
 vi.mock('@/common/hooks/dataOps/useExpenseOps', () => ({

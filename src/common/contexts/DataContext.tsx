@@ -3,6 +3,7 @@ import type { Expense } from '@/types/Expense';
 import type { Tag } from '@/types/Tag';
 import type { ExpenseTemplate } from '@/types/ExpenseTemplate';
 import type { CategoryBudget } from '@/types/CategoryBudget';
+import type { PlanBooks } from '@/types/BudgetPlan';
 import type {
   DataActions,
   DataConfig,
@@ -32,6 +33,11 @@ export const RecurringDataContext = createContext<RecurringSlice | null>(null);
 export const CategoryBudgetsDataContext = createContext<
   CategoryBudget[] | null
 >(null);
+
+// Null is a real value here, the user keeps the simple budget.
+export const PlanBooksContext = createContext<PlanBooks | null>(null);
+
+export const usePlanBooksOrNull = () => useContext(PlanBooksContext);
 
 // Use this when a component only needs setters/refresh callbacks. Skips
 // re-renders triggered by data mutations.

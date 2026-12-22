@@ -35,6 +35,7 @@ export const PRO_GATES = {
     proOnly: true,
     messageKey: 'pro.gate.categoryBudgets',
   },
+  fullPlan: { proOnly: true, messageKey: 'pro.gate.fullPlan' },
 } as const satisfies Record<string, CapGate | ProOnlyGate>;
 
 export type ProGateName = keyof typeof PRO_GATES;

@@ -1,4 +1,6 @@
-import { format } from 'date-fns';
+import { usePlanBooksOrNull } from '@/common/contexts/DataContext';
+import { linksOf, linksToWrite } from '@/constants/planLinks';
+import { toIsoDate } from '@/constants/dates';
 import { useAuth } from '@/common/contexts/AuthContext';
 import { useRecurringExpenseOps } from '@/common/hooks/dataOps/useRecurringExpenseOps';
 import { useRecurringIncomeOps } from '@/common/hooks/dataOps/useRecurringIncomeOps';
@@ -20,6 +22,7 @@ export const useRecurringActions = ({
   onDone,
 }: UseRecurringActionsArgs) => {
   const { session } = useAuth();
+  const books = usePlanBooksOrNull();
   const {
     handleRecurringExpenseSubmit: submitRecurringExpense,
     handleRecurringExpenseDelete: deleteRecurringExpense,
@@ -42,18 +45,12 @@ export const useRecurringActions = ({
         categoryId = null;
       }
 
-      let endDate: string | null = null;
-      if (values.end_date) {
-        endDate = format(values.end_date, 'yyyy-MM-dd');
-      }
-
       const data: Partial<RecurringExpense> = {
         amount: parseCurrencyInput(values.amount),
         description: values.description,
         category_id: categoryId,
-        frequency: values.frequency,
-        start_date: format(values.start_date, 'yyyy-MM-dd'),
-        end_date: endDate,
+        ...scheduleOf(values),
+        ...linksToWrite(books, linksOf(values)),
         user_id: session.user.id,
       };
 
@@ -102,4 +99,46 @@ export const useRecurringActions = ({
   };
 
   return { handleSubmit, handleDelete, handleToggle, handleUseAmount };
+};
+
+type Schedule = Pick<
+  RecurringExpense,
+  'frequency' | 'interval_count' | 'start_date' | 'end_date'
+>;
+
+// Only yearly schedules skip years, any other keeps an interval of one.
+const scheduleOf = (values: RecurringExpenseFormData): Schedule => {
+  const start = toIsoDate(values.start_date);
+
+  if ('once' === values.frequency) {
+    return {
+      frequency: 'monthly',
+      interval_count: 1,
+      start_date: start,
+      end_date: start,
+    };
+  } else {
+    return {
+      frequency: values.frequency,
+      interval_count: intervalFor(values),
+      start_date: start,
+      end_date: endOrNull(values.end_date),
+    };
+  }
+};
+
+const intervalFor = (values: RecurringExpenseFormData): number => {
+  if ('yearly' === values.frequency) {
+    return values.interval_count ?? 1;
+  } else {
+    return 1;
+  }
+};
+
+const endOrNull = (date: Date | undefined): string | null => {
+  if (undefined === date) {
+    return null;
+  } else {
+    return toIsoDate(date);
+  }
 };

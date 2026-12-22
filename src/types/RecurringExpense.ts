@@ -10,6 +10,10 @@ export type RecurringExpense = {
   description: string;
   category_id?: string | null;
   frequency: RecurringExpenseFrequency;
+  // Every N periods, so a passport is yearly with 10. Absent means 1.
+  interval_count?: number;
+  allocation_id?: string | null;
+  payment_source_id?: string | null;
   start_date: string;
   end_date?: string | null;
   last_generated_date?: string;

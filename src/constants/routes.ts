@@ -86,6 +86,7 @@ export const isTransactionEntryPath = (path: string): boolean =>
 // (see NavTabs); this answers the different question of how you leave.
 const SECONDARY_PATHS: readonly string[] = [
   '/recurring',
+  '/plan/payday',
   '/settings',
   '/review',
 ];
