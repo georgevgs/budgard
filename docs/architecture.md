@@ -81,6 +81,7 @@ and the Back button's fallback when a secondary screen is opened directly.
 | `/review`                        | ReviewQueueView       | Protected       |
 | `/recurring`                     | RecurringExpensesList | Protected       |
 | `/plan/payday`                   | PaydayView            | Protected       |
+| `/plan/start`                    | StartPlanView         | Protected       |
 | `/settings`                      | SettingsView          | Protected       |
 
 `/expenses`, `/income` and `/analytics` are the pre-redesign paths. They stay
@@ -251,7 +252,8 @@ Options that exist because real call sites need them:
 - `commit` may be async when reconciling needs a follow-up read
 
 The optimistic shapes, `prependOptimistic` and `removeOptimistic`, plus
-`setScalarOptimistic` live in `dataOps/helpers.ts`.
+`setScalarOptimistic` and `createLinkChange` (bills and categories moving
+between allocations) live in `dataOps/helpers.ts`.
 They capture the previous list **inside** the updater. Reducer updaters are
 lazy, so rollback reads that captured value when its own updater runs.
 

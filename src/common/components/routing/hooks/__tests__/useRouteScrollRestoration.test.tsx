@@ -1,7 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { useRouteScrollRestoration } from '@/common/components/routing/hooks/useRouteScrollRestoration';
+import {
+  FROM_TOP,
+  useRouteScrollRestoration,
+} from '@/common/components/routing/hooks/useRouteScrollRestoration';
 
 const RouteHarness = () => {
   const navigate = useNavigate();
@@ -14,6 +17,12 @@ const RouteHarness = () => {
       </button>
       <button type="button" onClick={() => navigate('/income')}>
         income
+      </button>
+      <button
+        type="button"
+        onClick={() => navigate('/expenses', { state: FROM_TOP })}
+      >
+        fresh expenses
       </button>
     </>
   );
@@ -51,6 +60,20 @@ describe('useRouteScrollRestoration', () => {
     fireEvent.scroll(window);
     fireEvent.click(screen.getByRole('button', { name: 'expenses' }));
     expect(window.scrollTo).toHaveBeenLastCalledWith(0, 420);
+  });
+
+  it('opens at the top when the navigation asks for it', () => {
+    render(
+      <MemoryRouter initialEntries={['/expenses']}>
+        <RouteHarness />
+      </MemoryRouter>,
+    );
+    window.scrollY = 420;
+    fireEvent.scroll(window);
+    fireEvent.click(screen.getByRole('button', { name: 'income' }));
+    fireEvent.click(screen.getByRole('button', { name: 'fresh expenses' }));
+
+    expect(window.scrollTo).toHaveBeenLastCalledWith(0, 0);
   });
 
   it('keeps the last scrolled position when the departing page shrinks during navigation', () => {

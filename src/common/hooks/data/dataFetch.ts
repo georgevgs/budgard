@@ -79,7 +79,9 @@ const performFetch = async (
       session.userId,
       controller.signal,
       sinceDate,
+      session.hasPlan,
     );
+    session.hasPlan = null !== values.planBooks;
     const pending = await readPendingWrites();
     if (controller.signal.aborted) {
       return;
@@ -179,6 +181,7 @@ const fetchEssentialData = async (
   userId: string,
   signal: AbortSignal,
   recentCutoff: string | undefined,
+  isPlanExpected: boolean,
 ) => {
   const [categories, expenses, incomes, recurringExpenses, budget, planBooks] =
     await Promise.all([
@@ -187,7 +190,7 @@ const fetchEssentialData = async (
       dataService.getIncomes(userId, signal, recentCutoff),
       dataService.getRecurringExpenses(userId, signal),
       dataService.getBudget(userId, signal),
-      dataService.getPlanBooksOrNull(userId, signal),
+      dataService.getPlanBooksOrNull(userId, signal, isPlanExpected),
     ]);
 
   return {

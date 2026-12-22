@@ -87,6 +87,7 @@ export const isTransactionEntryPath = (path: string): boolean =>
 const SECONDARY_PATHS: readonly string[] = [
   '/recurring',
   '/plan/payday',
+  '/plan/start',
   '/settings',
   '/review',
 ];

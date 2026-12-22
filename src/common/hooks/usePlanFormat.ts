@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useDataConfig } from '@/common/contexts/DataContext';
 import { fromMinorUnits } from '@/constants/money';
-import { formatCurrency } from '@/constants/utils';
+import { formatShortCurrency } from '@/constants/utils';
 
 export type PlanFormat = (minor: number) => string;
 
@@ -12,7 +12,7 @@ export const usePlanFormat = (planCurrency: string): PlanFormat => {
 
   return useCallback(
     (minor) =>
-      formatCurrency(fromMinorUnits(minor, planCurrency), defaultCurrency),
+      formatShortCurrency(fromMinorUnits(minor, planCurrency), defaultCurrency),
     [defaultCurrency, planCurrency],
   );
 };

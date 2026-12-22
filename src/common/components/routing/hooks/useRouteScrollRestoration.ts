@@ -7,12 +7,16 @@ import { useLocation } from 'react-router-dom';
  * behave the same way instead of leaking from whichever tab was open before.
  */
 export const useRouteScrollRestoration = (): void => {
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
+  const isFromTop = isFromTopState(state);
   const positions = useRef(new Map<string, number>());
 
   useLayoutEffect(() => {
     const routePositions = positions.current;
-    const savedPosition = routePositions.get(pathname) ?? 0;
+    const savedPosition = startPosition(
+      isFromTop,
+      routePositions.get(pathname),
+    );
     let lastPosition = savedPosition;
     window.scrollTo(0, savedPosition);
 
@@ -27,5 +31,26 @@ export const useRouteScrollRestoration = (): void => {
       window.removeEventListener('scroll', rememberScroll);
       routePositions.set(pathname, lastPosition);
     };
-  }, [pathname]);
+  }, [pathname, isFromTop]);
+};
+
+// Passed as the state of a navigation that shows a route's new content, where
+// the old position means nothing.
+export const FROM_TOP = { isFromTop: true };
+
+const isFromTopState = (state: unknown): boolean =>
+  'object' === typeof state &&
+  null !== state &&
+  'isFromTop' in state &&
+  true === state.isFromTop;
+
+const startPosition = (
+  isFromTop: boolean,
+  saved: number | undefined,
+): number => {
+  if (isFromTop) {
+    return 0;
+  } else {
+    return saved ?? 0;
+  }
 };

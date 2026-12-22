@@ -1,34 +1,27 @@
-import { format as formatDate } from 'date-fns';
 import { useTranslation } from 'react-i18next';
 import ObjectTile from '@/common/components/common/ObjectTile/ObjectTile';
 import ProgressTrack from '@/common/components/common/ProgressTrack/ProgressTrack';
-import { useDateLocale } from '@/common/hooks/useDateLocale';
 import type { PlanFormat } from '@/common/hooks/usePlanFormat';
+import { Button } from '@/common/ui/button';
 import { KIND_ICONS } from '@/pages/plan/utils/allocationKinds';
-import { carriesOver, type AllocationMonth } from '@/constants/budgetPlan';
-import type { SavingTarget } from '@/constants/planBills';
-import type { TranslateFunction } from '@/constants/translate';
+import type { RowFacts } from '@/pages/plan/utils/rowFacts';
+import type { PlanAllocation } from '@/types/BudgetPlan';
 
 type AllocationRowProps = {
-  item: AllocationMonth;
-  target: SavingTarget | null;
-  /** What each month needs to reach the target in time, 0 without a date. */
-  needed: number;
+  allocation: PlanAllocation;
+  facts: RowFacts;
   format: PlanFormat;
   onSelect: () => void;
+  onFix: (amount: number) => void;
 };
 
 const AllocationRow = ({
-  item,
-  target,
-  needed,
+  allocation,
+  facts,
   format,
   onSelect,
+  onFix,
 }: AllocationRowProps) => {
-  const { t } = useTranslation();
-  const dateLocale = useDateLocale();
-  const { allocation } = item;
-
   return (
     <li>
       <button
@@ -42,97 +35,65 @@ const AllocationRow = ({
             <span className="min-w-0 flex-[1_1_6rem] text-[0.9375rem] font-semibold">
               {allocation.name}
             </span>
-            <span className="ml-auto shrink-0 text-[0.9375rem] font-[650] tabular-nums">
-              {format(item.planned)}
+            <span className="ml-auto max-w-full text-right text-[0.9375rem] font-[650] tabular-nums">
+              {facts.main}
             </span>
           </span>
-          <ProgressTrack
-            share={shareOf(item, target)}
-            fillClassName="bg-foreground"
-          />
-          <span className="text-xs leading-snug text-muted-foreground">
-            {describe(item, target, format, t)}
-            <TargetNote
-              isVisible={hasDate(target)}
-              text={describeTarget(item, target, needed, format, t, (date) =>
-                formatDate(date, 'd LLL yyyy', { locale: dateLocale }),
-              )}
-            />
+          <RowBar share={facts.share} />
+          <span className="flex flex-wrap gap-x-3 text-xs leading-snug text-muted-foreground">
+            <span className="min-w-0 flex-[1_1_6rem]">{facts.note}</span>
+            <RowSide text={facts.side} />
           </span>
         </span>
       </button>
+      <RowFix amount={facts.fix} format={format} onFix={onFix} />
     </li>
   );
 };
 
 export default AllocationRow;
 
-const TargetNote = ({
-  isVisible,
-  text,
-}: {
-  isVisible: boolean;
-  text: string;
-}) => {
-  if (isVisible) {
-    return <span className="block">{text}</span>;
-  } else {
+const RowBar = ({ share }: { share: number | null }) => {
+  if (null === share) {
     return null;
+  } else {
+    return <ProgressTrack share={share} fillClassName="bg-foreground" />;
   }
 };
 
-const hasDate = (target: SavingTarget | null): boolean =>
-  null !== target && null !== target.date;
-
-const shareOf = (
-  item: AllocationMonth,
-  target: SavingTarget | null,
-): number => {
-  if (carriesOver(item.allocation.kind) && null !== target) {
-    return item.left / Math.max(target.amount, 1);
-  } else if (carriesOver(item.allocation.kind)) {
-    return item.funded / Math.max(item.planned, 1);
+const RowSide = ({ text }: { text: string }) => {
+  if ('' === text) {
+    return null;
   } else {
-    return item.spent / Math.max(item.planned, 1);
+    return <span className="ml-auto max-w-full text-right">{text}</span>;
   }
 };
 
-const describe = (
-  item: AllocationMonth,
-  target: SavingTarget | null,
-  format: PlanFormat,
-  t: TranslateFunction,
-): string => {
-  if (0 > item.left) {
-    return t('fullPlan.row.over', { amount: format(-item.left) });
-  } else if (carriesOver(item.allocation.kind) && null !== target) {
-    return t('fullPlan.row.savedOf', {
-      amount: format(item.left),
-      target: format(target.amount),
-    });
-  } else if (carriesOver(item.allocation.kind)) {
-    return t('fullPlan.row.saved', { amount: format(item.left) });
-  } else {
-    return t('fullPlan.row.left', { amount: format(item.left) });
-  }
-};
+const RowFix = ({
+  amount,
+  format,
+  onFix,
+}: {
+  amount: number | null;
+  format: PlanFormat;
+  onFix: (amount: number) => void;
+}) => {
+  const { t } = useTranslation();
 
-const describeTarget = (
-  item: AllocationMonth,
-  target: SavingTarget | null,
-  needed: number,
-  format: PlanFormat,
-  t: TranslateFunction,
-  toDay: (date: Date) => string,
-): string => {
-  if (null === target || null === target.date) {
-    return '';
-  }
-
-  const due = { name: target.name, date: toDay(target.date) };
-  if (item.planned < needed) {
-    return t('fullPlan.row.behind', { ...due, amount: format(needed) });
+  if (null === amount) {
+    return null;
   } else {
-    return t('fullPlan.row.onTrack', due);
+    return (
+      <div className="pr-4 pb-4 pl-[4.375rem]">
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => onFix(amount)}
+          className="h-auto min-h-11 rounded-[1.375rem] px-4 py-2 leading-snug whitespace-normal"
+        >
+          {t('fullPlan.row.fix', { amount: format(amount) })}
+        </Button>
+      </div>
+    );
   }
 };

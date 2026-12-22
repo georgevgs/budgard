@@ -34,16 +34,40 @@ feature, enforced on insert only, so a lapsed subscription keeps its plan.
 
 | Screen | Question | Leads with |
 | --- | --- | --- |
-| Plan | Where should my money go? | What is left to assign |
+| Plan | Where does this month's money go? | What is free to plan |
 | Payday | What do I move now? | What is left to move |
 | Today | What can I spend? | Left this week or month |
 | Trends | How did the plan go? | Actual against planned |
 
-- The first plan is prefilled from the budget and the bills, there is no intro.
+- The first plan is a preview at `/plan/start`, made from the income, the bills
+  and the three month average. Without an average it takes the simple budget,
+  then what is left. Nothing is written before "Use this plan", and the Pro gate
+  sits on that button.
+- The preview and Plan read the same engine (`utils/planPreview.ts`), so they
+  show the same figures. An unknown income is asked for and saved as a schedule.
 - Assigning more than the income is allowed and said in words.
+- Plan shows the five kinds in three groups: spending, bills (with money saved up
+  for them) and savings (with investments).
+- One next step leads Plan, the first that applies: add an income, lower an
+  amount, sort the salary, plan what is free. `utils/planGroups.ts` picks it.
+- A row opens one amount, with what stays free while it changes. Name, account
+  and links sit one step further.
+- The + of a group offers what the plan does not cover yet. A pick with an
+  amount is added at once and linked to its category or bill.
+- A yearly bill is suggested at what its remaining months need, not a twelfth.
+- A longer bar is always better, spending drains and savings fill.
+- Payday lists money that has an account of its own or is put aside. The rest
+  stays in the main account and needs no tick.
+- Payday is one tick per bank transfer, everything for the same account goes
+  together. What is added after payday is a transfer of its own.
+- Week or month, Payday, recurring items and the way back to the simple budget
+  sit behind the button in the header of Plan.
 - Left out on purpose: account balances, bank links, forecasts, returns on
   investments.
-- Plan edits need a connection. They fail with a retry and are never queued.
+- Plan edits show at once and need a connection. A failed one is put back, its
+  toast retries, and it is never queued.
+- Payday ticks are sent one after the other (`dataOps/fundingQueue.ts`), so a
+  quick tick and untick ends as the last tap left it.
   Expenses and incomes, a Payday income confirmation included, queue offline.
 
 ## Rules

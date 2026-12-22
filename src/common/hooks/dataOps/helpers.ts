@@ -144,3 +144,41 @@ export const updateBooksOrNull = (
     return update(books);
   }
 };
+
+type AllocationLinks = { allocationId: string | null; ids: string[] };
+
+type LinkedRow = { id: string; allocation_id?: string | null };
+
+// Moves bills or categories to other allocations, as two updaters. The undo
+// gives a row back the allocation it had, unless something newer moved it.
+export const createLinkChange = (links: AllocationLinks[]) => {
+  const targets = new Map<string, string | null>();
+  links.forEach((link) =>
+    link.ids.forEach((id) => targets.set(id, link.allocationId)),
+  );
+  const previous = new Map<string, string | null>();
+
+  return {
+    apply: <T extends LinkedRow>(rows: T[]): T[] =>
+      rows.map((row) => {
+        if (targets.has(row.id)) {
+          previous.set(row.id, row.allocation_id ?? null);
+
+          return { ...row, allocation_id: targets.get(row.id) };
+        } else {
+          return row;
+        }
+      }),
+    undo: <T extends LinkedRow>(rows: T[]): T[] =>
+      rows.map((row) => {
+        if (
+          previous.has(row.id) &&
+          targets.get(row.id) === (row.allocation_id ?? null)
+        ) {
+          return { ...row, allocation_id: previous.get(row.id) };
+        } else {
+          return row;
+        }
+      }),
+  };
+};

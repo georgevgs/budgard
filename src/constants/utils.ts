@@ -19,6 +19,20 @@ export const formatCurrency = (
   return formatted + getCurrencySymbol(currencyCode);
 };
 
+// A whole amount without its cents, for screens that show many at once.
+export const formatShortCurrency = (
+  amount: number,
+  currencyCode: string,
+): string => {
+  if (Number.isInteger(amount)) {
+    return (
+      getAmountFormatter(0).format(amount) + getCurrencySymbol(currencyCode)
+    );
+  } else {
+    return formatCurrency(amount, currencyCode);
+  }
+};
+
 const amountFormatters = new Map<number, Intl.NumberFormat>();
 
 const getAmountFormatter = (decimals: number): Intl.NumberFormat => {

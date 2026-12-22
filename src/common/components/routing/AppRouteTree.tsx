@@ -14,6 +14,7 @@ import {
   ContactPage,
   PrivacyPage,
   PaydayView,
+  StartPlanView,
   RecurringExpensesList,
   ReviewQueueView,
   SettingsView,
@@ -83,6 +84,10 @@ const buildRoutes = (): RouteObject[] => [
       {
         path: '/plan/payday',
         element: withFallback(<PaydayView />, <TransactionsLoading />),
+      },
+      {
+        path: '/plan/start',
+        element: withFallback(<StartPlanView />, <TransactionsLoading />),
       },
       {
         path: '/settings/:section?',

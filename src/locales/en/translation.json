@@ -1525,15 +1525,7 @@
       "title": "Use the simple budget",
       "description": "Your plan is kept, you can switch back any time"
     },
-    "unallocated": {
-      "left": "Left to assign",
-      "over": "Assigned more than you earn",
-      "done": "Every euro has a job"
-    },
-    "assigned": "Assigned",
     "income": {
-      "received": "Received",
-      "expected": "Expected",
       "receivedOn": "Received {{date}}",
       "expectedOn": "Expected {{date}}"
     },
@@ -1547,26 +1539,39 @@
     "row": {
       "left": "{{amount}} left",
       "over": "{{amount}} over",
+      "of": "of {{amount}}",
+      "ofBy": "of {{amount}} by {{date}}",
+      "ofFor": "of {{amount}} for {{name}}, {{date}}",
       "saved": "{{amount}} saved",
-      "savedOf": "{{amount}} of {{target}}",
-      "onTrack": "{{name}}, {{date}}",
-      "behind": "{{name}}, {{date}}. Needs {{amount}} a month"
+      "monthly": "{{amount}} a month",
+      "paid": "{{paid}} of {{count}} paid",
+      "paidNext": "{{paid}} of {{count}} paid. Next {{name}}, {{date}}",
+      "behind": "Behind",
+      "onTrack": "On track",
+      "fix": "Set to {{amount}} a month"
     },
     "unassigned": "{{amount}} spent outside the plan this month",
-    "add": "Add to plan",
-    "allowance": "Safe to spend per",
     "period": {
       "weekly": "Week",
       "monthly": "Month"
     },
     "payday": {
       "title": "Payday",
-      "progress": "{{done}} of {{count}} done this month",
       "toMove": "Left to move",
       "income": "Income",
       "addIncome": "Add your income",
-      "noSource": "Main account",
-      "confirmAll": "Mark all as moved"
+      "confirmAll": "Mark all as moved",
+      "stays": "Stays in your main account",
+      "toMoveHint": "Make these transfers in your bank, then tick them here.",
+      "moved": "Moved this month",
+      "movedHint": "Everything is in its place.",
+      "nothing": "Nothing to move",
+      "nothingHint": "Everything stays in your main account.",
+      "transfers": "Transfers",
+      "to": "To {{name}}",
+      "into": "Into {{name}}",
+      "fromMain": "From your main account",
+      "back": "Back to Plan"
     },
     "starter": {
       "everyday": "Everyday",
@@ -1584,7 +1589,6 @@
         "add": "Add to plan",
         "edit": "Edit"
       },
-      "unallocated": "{{amount}} left to assign",
       "kind": "Type",
       "name": "Name",
       "nameRequired": "Give it a name",
@@ -1630,6 +1634,92 @@
       "export": "Save as PDF",
       "exportFailed": "The PDF could not be created",
       "ofPlanned": "of {{planned}} planned"
+    },
+    "lead": {
+      "free": "Free to plan",
+      "over": "More than you earn",
+      "done": "All of it is planned"
+    },
+    "groups": {
+      "spending": {
+        "name": "Spending",
+        "add": "Add spending",
+        "empty": "No spending money planned yet."
+      },
+      "bills": {
+        "name": "Bills",
+        "add": "Add a bill",
+        "empty": "No bills planned yet."
+      },
+      "savings": {
+        "name": "Savings",
+        "add": "Add savings",
+        "empty": "Nothing set aside yet."
+      }
+    },
+    "next": {
+      "payday": "Sort your salary",
+      "toMove": "{{amount}} to move",
+      "confirmIncome": "Confirm that your income came in",
+      "lower": "Lower {{name}}",
+      "lowerNote": "{{name}} is the easiest amount to lower.",
+      "planRest": "Put it towards something",
+      "addIncomeNote": "The plan starts from what comes in."
+    },
+    "settings": {
+      "title": "Plan settings",
+      "period": "Today shows what is left for the",
+      "payday": "Your income and the transfers of this month",
+      "recurring": "Recurring bills and income"
+    },
+    "seeAll": "See all",
+    "amount": {
+      "free": "{{amount}} free to plan",
+      "over": "{{amount}} more than you earn",
+      "weekly": "a week",
+      "monthly": "a month",
+      "less": "{{amount}} less",
+      "more": "{{amount}} more",
+      "use": "Use {{amount}}",
+      "needed": "To be ready by {{date}}",
+      "bills_one": "Your bill comes to",
+      "bills_other": "Your {{count}} bills add up to",
+      "average": "Your average over 3 months",
+      "details": "Name, account and what it covers"
+    },
+    "addSheet": {
+      "other": "Something else",
+      "averageNote": "Your average over 3 months",
+      "bill": "{{amount}} on {{date}}",
+      "emergency": "Emergency fund",
+      "emergencyNote": "3 months of bills, in a year",
+      "invest": "Investments",
+      "trip": "Trip",
+      "askNote": "You pick the amount",
+      "covered": {
+        "spending": "Your plan covers everything you spend on.",
+        "bills": "Your plan covers all your recurring bills."
+      }
+    },
+    "start": {
+      "title": "Your {{month}} plan",
+      "lead": "Made from your income, your bills and what you usually spend. Nothing is saved until you use it.",
+      "income": "Income this month",
+      "ask": "What do you earn in a month?",
+      "askNote": "Saved as a monthly income that starts today. You can change the day under recurring items.",
+      "salary": "Salary",
+      "bills_one": "{{count}} recurring bill",
+      "bills_other": "{{count}} recurring bills",
+      "billsSpread_one": "{{count}} recurring bill, spread by the month",
+      "billsSpread_other": "{{count}} recurring bills, the rare ones spread by the month",
+      "average": "Your average over 3 months",
+      "budget": "Your monthly budget without the bills",
+      "rest": "What your bills and savings leave",
+      "savings": "From your savings goal of {{pct}}%",
+      "free": "Give it a goal now or later",
+      "over": "You can lower any amount after you start",
+      "use": "Use this plan",
+      "keep": "Keep the simple budget"
     }
   }
 }

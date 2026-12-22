@@ -14,11 +14,8 @@ import { Input } from '@/common/ui/input';
 import type { AllocationFormData } from '@/pages/plan/allocationValidations';
 import ChoiceChips from '@/pages/plan/components/ChoiceChips/ChoiceChips';
 import PeriodToggle from '@/pages/plan/components/PeriodToggle/PeriodToggle';
-import {
-  ALLOCATION_KINDS,
-  ICON_CHOICES,
-  KIND_ICONS,
-} from '@/pages/plan/utils/allocationKinds';
+import { ICON_CHOICES, KIND_ICONS } from '@/pages/plan/utils/allocationKinds';
+import { kindsBeside } from '@/pages/plan/utils/planGroups';
 import type { AllocationKind } from '@/types/BudgetPlan';
 
 type AllocationFieldsProps = {
@@ -40,15 +37,7 @@ const AllocationFields = ({ form, kind }: AllocationFieldsProps) => {
 
   return (
     <>
-      <ChoiceChips
-        label={t('fullPlan.form.kind')}
-        options={ALLOCATION_KINDS.map((id) => ({
-          id,
-          name: t(`fullPlan.kinds.${id}`),
-        }))}
-        selected={[kind]}
-        onToggle={(id) => handleKind(id as AllocationKind)}
-      />
+      <KindChips kind={kind} onChange={handleKind} />
       <FormField
         control={form.control}
         name="name"
@@ -93,6 +82,31 @@ const AllocationFields = ({ form, kind }: AllocationFieldsProps) => {
 };
 
 export default AllocationFields;
+
+// Spending has one kind only, so there is nothing to choose.
+const KindChips = ({
+  kind,
+  onChange,
+}: {
+  kind: AllocationKind;
+  onChange: (kind: AllocationKind) => void;
+}) => {
+  const { t } = useTranslation();
+  const kinds = kindsBeside(kind);
+
+  if (1 < kinds.length) {
+    return (
+      <ChoiceChips
+        label={t('fullPlan.form.kind')}
+        options={kinds.map((id) => ({ id, name: t(`fullPlan.kinds.${id}`) }))}
+        selected={[kind]}
+        onToggle={(id) => onChange(id as AllocationKind)}
+      />
+    );
+  } else {
+    return null;
+  }
+};
 
 const IconPicker = ({
   value,

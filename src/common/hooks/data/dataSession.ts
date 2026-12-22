@@ -6,7 +6,7 @@ import type {
 import type { TranslateFunction } from '@/constants/translate';
 import type { useToast } from '@/common/hooks/useToast';
 import type { LocalWriteLog } from '@/common/hooks/data/localWrites';
-import { hasDataSnapshot } from '@/constants/dataCache';
+import { loadDataSnapshot, type DataSnapshot } from '@/constants/dataCache';
 import type {
   OnDemandDomain,
   OnDemandRequest,
@@ -33,6 +33,9 @@ export type DataSession = {
   lastFetchAt: number;
   wasAborted: boolean;
   isHydratedFromCache: boolean;
+  // The last known answer, so the next read can ask for the plan's tables
+  // along with the plan.
+  hasPlan: boolean;
   historyStatus: HistoryStatus;
   isHistoryRequested: boolean;
   historyController: AbortController | null;
@@ -45,25 +48,38 @@ export const createDataSession = (
   dispatch: (action: DataAction) => void,
   getFeedback: () => DataFeedback,
   localWrites: LocalWriteLog,
-): DataSession => ({
-  userId,
-  setters,
-  dispatch,
-  getFeedback,
-  localWrites,
-  isActive: true,
-  controller: null,
-  isFetching: false,
-  fetchPromise: null,
-  optionalRequests: new Map(),
-  lastFetchAt: 0,
-  wasAborted: false,
-  isHydratedFromCache: hasDataSnapshot(userId),
-  historyStatus: 'idle',
-  isHistoryRequested: false,
-  historyController: null,
-  historyLoad: null,
-});
+): DataSession => {
+  const snapshot = loadDataSnapshot(userId);
+
+  return {
+    userId,
+    setters,
+    dispatch,
+    getFeedback,
+    localWrites,
+    isActive: true,
+    controller: null,
+    isFetching: false,
+    fetchPromise: null,
+    optionalRequests: new Map(),
+    lastFetchAt: 0,
+    wasAborted: false,
+    isHydratedFromCache: null !== snapshot,
+    hasPlan: hasCachedPlan(snapshot),
+    historyStatus: 'idle',
+    isHistoryRequested: false,
+    historyController: null,
+    historyLoad: null,
+  };
+};
+
+const hasCachedPlan = (snapshot: DataSnapshot | null): boolean => {
+  if (null === snapshot) {
+    return false;
+  } else {
+    return null !== (snapshot.planBooks ?? null);
+  }
+};
 
 export const abortDataSession = (session: DataSession): void => {
   if (session.isFetching) {

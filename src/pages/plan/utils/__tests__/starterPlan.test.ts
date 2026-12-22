@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildStarterPlan } from '@/pages/plan/utils/starterPlan';
 import type { TranslateFunction } from '@/constants/translate';
 import type { Category } from '@/types/Category';
+import type { Expense } from '@/types/Expense';
 import type { RecurringExpense } from '@/types/RecurringExpense';
 
 const bill = (fields: Partial<RecurringExpense>): RecurringExpense => ({
@@ -18,10 +19,28 @@ const bill = (fields: Partial<RecurringExpense>): RecurringExpense => ({
 
 const translate = (key: string) => key;
 
-const start = (monthlyTotal: number, savingsPct: number | null = null) =>
+const spent = (amount: number, fields: Partial<Expense>): Expense[] =>
+  ['09', '10', '11'].map(
+    (month) =>
+      ({
+        id: `${month}-${amount.toString()}`,
+        amount,
+        type: 'expense',
+        date: `2026-${month}-10`,
+        ...fields,
+      }) as Expense,
+  );
+
+const start = (
+  income: number,
+  savingsPct: number | null = null,
+  known: { monthlyBudget?: number; expenses?: Expense[] } = {},
+) =>
   buildStarterPlan({
-    monthlyTotal,
+    income,
+    monthlyBudget: known.monthlyBudget ?? null,
     savingsPct,
+    expenses: known.expenses ?? [],
     recurringExpenses: [
       bill({}),
       bill({ id: 'car', frequency: 'yearly', amount: 240 }),
@@ -32,7 +51,7 @@ const start = (monthlyTotal: number, savingsPct: number | null = null) =>
       { id: 'pot', kind: 'savings' },
     ] as unknown as Category[],
     currency: 'EUR',
-    startsOn: '2026-12-22',
+    now: new Date(2026, 11, 22),
     t: translate as TranslateFunction,
   });
 
@@ -44,6 +63,37 @@ describe('buildStarterPlan', () => {
     ).toEqual([73_000, 60_000, 2000, 15_000]);
     // Bills above the income leave nothing free, never a negative amount.
     expect(start(1500).allocations[0].amount_minor).toBe(0);
+  });
+
+  it('takes everyday money from what was really spent, bills and savings aside', () => {
+    const expenses = [
+      ...spent(300.5, { category_id: 'food' }),
+      ...spent(600, { category_id: 'food', recurring_expense_id: 'rent' }),
+      ...spent(50, { category_id: 'food', recurring_expense_id: 'old' }),
+      ...spent(80, { category_id: 'pot' }),
+    ];
+    const starter = start(150_000, null, { expenses, monthlyBudget: 90_000 });
+
+    expect(starter.spendingBasis).toBe('average');
+    expect(starter.allocations[0].amount_minor).toBe(35_100);
+  });
+
+  it('falls back to the simple budget without the bills', () => {
+    const starter = start(150_000, null, { monthlyBudget: 90_000 });
+
+    expect(starter.spendingBasis).toBe('budget');
+    expect(starter.allocations[0].amount_minor).toBe(28_000);
+  });
+
+  it('saves only what is left, never more than the income', () => {
+    const expenses = spent(800, { category_id: 'food' });
+    const savingsOf = (income: number) =>
+      start(income, 10, { expenses })
+        .allocations.filter((item) => 'goal' === item.kind)
+        .map((item) => item.amount_minor);
+
+    expect(savingsOf(150_000)).toEqual([8000]);
+    expect(savingsOf(140_000)).toEqual([]);
   });
 
   it('links active bills and everyday categories, never the savings ones', () => {

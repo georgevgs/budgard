@@ -11,17 +11,22 @@ import {
   type AllocationFormData,
 } from '@/pages/plan/allocationValidations';
 import { KIND_ICONS } from '@/pages/plan/utils/allocationKinds';
-import type { PlanAllocation } from '@/types/BudgetPlan';
+import type {
+  AllocationKind,
+  NewPaymentSource,
+  PlanAllocation,
+} from '@/types/BudgetPlan';
 
 export const initialValues = (
   allocation: PlanAllocation | null,
   ledger: PlanLedger,
+  newKind: AllocationKind,
 ): AllocationFormData => {
   if (null === allocation) {
     return {
       name: '',
-      icon: KIND_ICONS.flexible,
-      kind: 'flexible',
+      icon: KIND_ICONS[newKind],
+      kind: newKind,
       cadence: 'monthly',
       amount: '',
       source: NO_SOURCE,
@@ -86,22 +91,23 @@ export const toAllocationSave = (
   allocation: PlanAllocation | null,
   ledger: PlanLedger,
 ): AllocationSave => {
-  const before = initialValues(allocation, ledger);
+  const before = initialValues(allocation, ledger, values.kind);
   const isCarrying = carriesOver(values.kind);
+  const newSource = newSourceOrNull(values);
   const toMinor = (input: string) =>
     toMinorUnits(parseCurrencyInput(input), ledger.plan.currency);
 
   return {
     id: idOf(allocation),
     isNew: null === allocation,
-    newSourceName: newSourceNameOrNull(values),
+    newSource,
     draft: {
       name: values.name.trim(),
       icon: values.icon,
       kind: values.kind,
       cadence: cadenceOf(values),
       amount_minor: toMinor(values.amount),
-      payment_source_id: sourceIdOrNull(values.source),
+      payment_source_id: sourceIdOrNull(values.source, newSource),
       opening_minor: toMinor(whenOr(isCarrying, values.opening, '')),
       starts_on: startsOn(allocation),
       target_minor: positiveOrNull(
@@ -116,6 +122,21 @@ export const toAllocationSave = (
     removedCategoryIds: added(before.categoryIds, values.categoryIds),
     removedBillIds: added(before.billIds, values.billIds),
   };
+};
+
+// Changes the monthly amount and nothing else.
+export const toAmountSave = (
+  allocation: PlanAllocation,
+  amount: number,
+  ledger: PlanLedger,
+): AllocationSave => {
+  const save = toAllocationSave(
+    initialValues(allocation, ledger, allocation.kind),
+    allocation,
+    ledger,
+  );
+
+  return { ...save, draft: { ...save.draft, amount_minor: amount } };
 };
 
 const added = (after: string[], before: string[]): string[] =>
@@ -156,16 +177,23 @@ const cadenceOf = (values: AllocationFormData) => {
   }
 };
 
-const newSourceNameOrNull = (values: AllocationFormData): string | null => {
+const newSourceOrNull = (
+  values: AllocationFormData,
+): NewPaymentSource | null => {
   if (NEW_SOURCE === values.source) {
-    return values.newSource.trim();
+    return { id: createClientId(), name: values.newSource.trim() };
   } else {
     return null;
   }
 };
 
-const sourceIdOrNull = (source: string): string | null => {
-  if (NEW_SOURCE === source || NO_SOURCE === source) {
+const sourceIdOrNull = (
+  source: string,
+  newSource: NewPaymentSource | null,
+): string | null => {
+  if (null !== newSource) {
+    return newSource.id;
+  } else if (NO_SOURCE === source) {
     return null;
   } else {
     return source;

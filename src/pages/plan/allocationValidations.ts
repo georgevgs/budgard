@@ -19,6 +19,15 @@ const amount = z
     'validation.amountMax10M',
   );
 
+const requiredAmount = amount.refine(
+  (value) => '' !== value,
+  'validation.amountRequired',
+);
+
+export const amountSchema = z.object({ amount: requiredAmount });
+
+export type AmountFormData = z.infer<typeof amountSchema>;
+
 export const NEW_SOURCE = 'new';
 export const NO_SOURCE = 'none';
 
@@ -33,7 +42,7 @@ export const allocationSchema = z
     icon: z.string(),
     kind: z.enum(['flexible', 'fixed', 'reserve', 'investment', 'goal']),
     cadence: z.enum(['weekly', 'monthly']),
-    amount: amount.refine((value) => '' !== value, 'validation.amountRequired'),
+    amount: requiredAmount,
     source: z.string(),
     newSource: z.string().trim().max(NAME_LIMIT, 'fullPlan.form.nameTooLong'),
     opening: amount,

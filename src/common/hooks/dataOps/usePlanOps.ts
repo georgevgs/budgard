@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { dataService } from '@/common/api/dataService';
 import { useAuth } from '@/common/contexts/AuthContext';
@@ -7,8 +7,16 @@ import {
   usePlanBooksOrNull,
 } from '@/common/contexts/DataContext';
 import { useMutationRunner } from '@/common/hooks/dataOps/useMutationRunner';
-import { updateBooksOrNull } from '@/common/hooks/dataOps/helpers';
-import type { StarterPlan } from '@/pages/plan/utils/starterPlan';
+import {
+  createFundingQueue,
+  isSameFunding,
+  type FundingKey,
+} from '@/common/hooks/dataOps/fundingQueue';
+import {
+  createLinkChange,
+  updateBooksOrNull,
+} from '@/common/hooks/dataOps/helpers';
+import { starterBooks, type StarterPlan } from '@/pages/plan/utils/starterPlan';
 import type {
   BudgetPlan,
   FundingDraft,
@@ -20,8 +28,10 @@ export const usePlanOps = () => {
   const { userId } = useAuth();
   const { t } = useTranslation();
   const books = usePlanBooksOrNull();
-  const { setPlanBooks, refreshData } = useDataActions();
+  const { setPlanBooks, setCategories, setRecurringExpenses } =
+    useDataActions();
   const runMutation = useMutationRunner();
+  const [fundingQueue] = useState(createFundingQueue);
 
   return useMemo(() => {
     const setFundings = (update: (rows: PlanFunding[]) => PlanFunding[]) =>
@@ -32,35 +42,34 @@ export const usePlanOps = () => {
         })),
       );
 
-    const handlePlanStart = (currency: string, starter: StarterPlan) =>
-      runMutation({
+    const handlePlanStart = (currency: string, starter: StarterPlan) => {
+      const started = starterBooks(currency, starter, userId);
+      const bills = createLinkChange(starter.billLinks);
+      const categories = createLinkChange(starter.categoryLinks);
+
+      return runMutation({
         operation: 'startFullPlan',
         errorMessage: t('fullPlan.toasts.startFailed'),
-        perform: async () => {
-          await dataService.createAllocations(starter.allocations, userId);
-          await Promise.all([
-            ...starter.billLinks.map((link) =>
-              dataService.linkToAllocation(
-                'recurring_expenses',
-                link.ids,
-                link.allocationId,
-                userId,
-              ),
-            ),
-            ...starter.categoryLinks.map((link) =>
-              dataService.linkToAllocation(
-                'categories',
-                link.ids,
-                link.allocationId,
-                userId,
-              ),
-            ),
-          ]);
+        optimistic: () => {
+          setPlanBooks(started);
+          setRecurringExpenses(bills.apply);
+          setCategories(categories.apply);
 
-          return dataService.createPlan(currency, userId);
+          return () => {
+            setPlanBooks(null);
+            setRecurringExpenses(bills.undo);
+            setCategories(categories.undo);
+          };
         },
-        commit: () => refreshData(),
+        perform: () => writeStarter(currency, starter, userId),
+        // A refetch that set out before the plan existed may have cleared it.
+        commit: (plan) => {
+          setPlanBooks((current) => ({ ...(current ?? started), plan }));
+          setRecurringExpenses(bills.apply);
+          setCategories(categories.apply);
+        },
       });
+    };
 
     const handlePlanUpdate = (
       patch: Partial<Pick<BudgetPlan, 'is_enabled' | 'allowance_period'>>,
@@ -88,46 +97,56 @@ export const usePlanOps = () => {
         perform: () => dataService.updatePlan(patch, userId),
       });
 
-    const handleFund = (drafts: FundingDraft[]) => {
-      const previous = matchingFundings(books, drafts);
+    const replaceFundings = (keys: FundingKey[], next: PlanFunding[]) =>
+      setFundings((rows) => [...withoutFundings(rows, keys), ...next]);
+
+    const writeFundings = (change: FundingChange) => {
+      const { operation, successHaptic, keys, next } = change;
+      const ticket = {};
+      const showStored = () => {
+        const settled = fundingQueue.settle(ticket, keys);
+        replaceFundings(settled.keys, settled.rows);
+      };
 
       return runMutation({
+        operation,
+        errorMessage: t('fullPlan.toasts.fundFailed'),
+        successHaptic,
+        optimistic: () => {
+          fundingQueue.start(ticket, keys, fundingsOf(books));
+          replaceFundings(keys, next);
+
+          return showStored;
+        },
+        perform: () => fundingQueue.enqueue(change.write),
+        commit: (saved) => {
+          fundingQueue.confirm(keys, saved);
+          showStored();
+        },
+      });
+    };
+
+    const handleFund = (drafts: FundingDraft[]) =>
+      writeFundings({
         operation: 'fundAllocations',
-        errorMessage: t('fullPlan.toasts.fundFailed'),
-        optimistic: () => {
-          setFundings((rows) => [
-            ...withoutFundings(rows, drafts),
-            ...drafts.map(optimisticFunding),
-          ]);
-
-          return () =>
-            setFundings((rows) => [
-              ...withoutFundings(rows, drafts),
-              ...previous,
-            ]);
-        },
-        perform: () => dataService.upsertFundings(drafts, userId),
-        commit: (saved) =>
-          setFundings((rows) => [...withoutFundings(rows, saved), ...saved]),
+        successHaptic: 'success',
+        keys: drafts,
+        next: drafts.map(optimisticFunding),
+        write: () => dataService.upsertFundings(drafts, userId),
       });
-    };
 
-    const handleUnfund = (draft: FundingDraft) => {
-      const previous = matchingFundings(books, [draft]);
-
-      return runMutation({
-        operation: 'unfundAllocation',
-        errorMessage: t('fullPlan.toasts.fundFailed'),
+    const handleUnfund = (month: string, allocationIds: string[]) =>
+      writeFundings({
+        operation: 'unfundAllocations',
         successHaptic: 'none',
-        optimistic: () => {
-          setFundings((rows) => withoutFundings(rows, [draft]));
+        keys: allocationIds.map((id) => ({ allocation_id: id, month })),
+        next: [],
+        write: async () => {
+          await dataService.deleteFundings(allocationIds, month, userId);
 
-          return () => setFundings((rows) => [...rows, ...previous]);
+          return [];
         },
-        perform: () =>
-          dataService.deleteFunding(draft.allocation_id, draft.month, userId),
       });
-    };
 
     return {
       handlePlanStart,
@@ -135,7 +154,45 @@ export const usePlanOps = () => {
       handleFund,
       handleUnfund,
     };
-  }, [books, refreshData, runMutation, setPlanBooks, t, userId]);
+  }, [
+    books,
+    fundingQueue,
+    runMutation,
+    setCategories,
+    setPlanBooks,
+    setRecurringExpenses,
+    t,
+    userId,
+  ]);
+};
+
+// The plan row goes last, a start that fails halfway is never live.
+const writeStarter = async (
+  currency: string,
+  starter: StarterPlan,
+  userId: string,
+): Promise<BudgetPlan> => {
+  await dataService.createAllocations(starter.allocations, userId);
+  await Promise.all([
+    ...starter.billLinks.map((link) =>
+      dataService.linkToAllocation(
+        'recurring_expenses',
+        link.ids,
+        link.allocationId,
+        userId,
+      ),
+    ),
+    ...starter.categoryLinks.map((link) =>
+      dataService.linkToAllocation(
+        'categories',
+        link.ids,
+        link.allocationId,
+        userId,
+      ),
+    ),
+  ]);
+
+  return dataService.createPlan(currency, userId);
 };
 
 const previousPlan = (books: PlanBooks | null): Partial<BudgetPlan> => {
@@ -146,27 +203,27 @@ const previousPlan = (books: PlanBooks | null): Partial<BudgetPlan> => {
   }
 };
 
-const isSameFunding = (left: FundingDraft, right: FundingDraft): boolean =>
-  left.allocation_id === right.allocation_id && left.month === right.month;
+type FundingChange = {
+  operation: string;
+  successHaptic: 'success' | 'none';
+  keys: FundingKey[];
+  next: PlanFunding[];
+  write: () => Promise<PlanFunding[]>;
+};
 
 const withoutFundings = (
   rows: PlanFunding[],
-  drafts: FundingDraft[],
+  drafts: FundingKey[],
 ): PlanFunding[] =>
   rows.filter((row) =>
     drafts.every((draft) => false === isSameFunding(row, draft)),
   );
 
-const matchingFundings = (
-  books: PlanBooks | null,
-  drafts: FundingDraft[],
-): PlanFunding[] => {
+const fundingsOf = (books: PlanBooks | null): PlanFunding[] => {
   if (null === books) {
     return [];
   } else {
-    return books.fundings.filter((row) =>
-      drafts.some((draft) => isSameFunding(row, draft)),
-    );
+    return books.fundings;
   }
 };
 

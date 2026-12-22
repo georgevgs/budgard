@@ -55,6 +55,7 @@ const ROUTES = [
   ['settings-preferences', '/settings/preferences'],
   ['settings-notifications', '/settings/notifications'],
   ['settings-data', '/settings/data'],
+  ['full-plan-start', '/plan/start'],
 ] as const;
 
 // The same tabs with the full plan switched on, and the screen only it has.
@@ -64,7 +65,13 @@ const FULL_PLAN_ROUTES = [
   ['full-plan-payday', '/plan/payday'],
   ['full-plan-trends', '/trends'],
 ] as const;
-const FULL_PLAN_SHEETS = ['full-plan-allocation', 'full-plan-expense'];
+const FULL_PLAN_SHEETS = [
+  'full-plan-allocation',
+  'full-plan-amount',
+  'full-plan-add',
+  'full-plan-settings',
+  'full-plan-expense',
+];
 
 // The sheets and dialogs, each opened the way a person would open it.
 const SHEETS: [string, string, (app: Page) => Promise<void>][] = [
@@ -203,6 +210,28 @@ const SHEETS: [string, string, (app: Page) => Promise<void>][] = [
     '/plan',
     async (app) => {
       await app.getByRole('button', { name: /Summer trip/ }).click();
+      await app.getByRole('button', { name: /^Όνομα, λογαριασμός/ }).click();
+    },
+  ],
+  [
+    'full-plan-amount',
+    '/plan',
+    async (app) => {
+      await app.getByRole('button', { name: /Car insurance/ }).click();
+    },
+  ],
+  [
+    'full-plan-add',
+    '/plan',
+    async (app) => {
+      await app.getByRole('button', { name: 'Προσθήκη αποταμίευσης' }).click();
+    },
+  ],
+  [
+    'full-plan-settings',
+    '/plan',
+    async (app) => {
+      await app.getByRole('button', { name: 'Ρυθμίσεις πλάνου' }).click();
     },
   ],
   [

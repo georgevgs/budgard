@@ -19,7 +19,6 @@ vi.mock('@/common/contexts/AuthContext', () => ({ useAuth: () => auth }));
 
 const cache = vi.hoisted(() => ({
   loadDataSnapshot: vi.fn(() => null),
-  hasDataSnapshot: vi.fn(() => false),
   saveDataSnapshot: vi.fn(),
   clearDataSnapshot: vi.fn(),
   // Fixed cutoff so the recent and on-demand windows are deterministic.
@@ -198,7 +197,6 @@ beforeEach(() => {
   auth.userId = 'u1';
   auth.isLoading = false;
   cache.loadDataSnapshot.mockReturnValue(null);
-  cache.hasDataSnapshot.mockReturnValue(false);
   cache.getRecentCutoff.mockReturnValue('2026-01-01');
   svc.getExpenses = twoStageExpenses() as typeof svc.getExpenses;
   svc.getIncomes = twoStageIncomes() as typeof svc.getIncomes;
@@ -410,7 +408,6 @@ describe('useDataLayer boot fetch', () => {
 
   it('does not alarm the user when cached data is already on screen', async () => {
     // A snapshot is showing, so a failed first fetch leaves a usable view.
-    cache.hasDataSnapshot.mockReturnValue(true);
     cache.loadDataSnapshot.mockReturnValue({
       expenses: [{ id: 'cached' }],
       incomes: [],
@@ -428,6 +425,28 @@ describe('useDataLayer boot fetch', () => {
     await new Promise((r) => setTimeout(r, 20));
     expect(mockToast).not.toHaveBeenCalled();
   });
+
+  it.each([
+    [{ plan: { id: 'plan-1' } }, true],
+    [null, false],
+  ])(
+    'tells the first read whether a plan is cached',
+    async (books, isKnown) => {
+      cache.loadDataSnapshot.mockReturnValue({
+        ...toSnapshot(EMPTY_DATA),
+        planBooks: books,
+      } as never);
+
+      renderHook(() => useDataLayer());
+
+      await waitFor(() => expect(svc.getPlanBooksOrNull).toHaveBeenCalled());
+      expect(svc.getPlanBooksOrNull).toHaveBeenCalledWith(
+        'u1',
+        expect.anything(),
+        isKnown,
+      );
+    },
+  );
 
   it('does not fetch when signed out', async () => {
     auth.userId = '';
@@ -723,7 +742,6 @@ describe('useDataLayer session lifecycle', () => {
       ...toSnapshot(EMPTY_DATA),
       expenses: [{ id: 'cached', date: '2026-08-01' }],
     } as never);
-    cache.hasDataSnapshot.mockReturnValue(true);
     const { result } = renderHook(
       () => {
         useOnDemandHistory(true);

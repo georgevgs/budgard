@@ -122,8 +122,7 @@ export const loadDataSnapshot = (userId: string): DataSnapshot | null => {
 };
 
 // True when loadDataSnapshot would hydrate for this user (same user, version,
-// age and shape checks). Lets the boot effect decide failure-toast suppression
-// without re-plumbing the render-time hydration result into the effect.
+// age and shape checks).
 export const hasDataSnapshot = (userId: string): boolean => {
   return loadDataSnapshot(userId) !== null;
 };

@@ -6,7 +6,6 @@ type PaydayRowProps = {
   description: string;
   amount: string;
   isDone: boolean;
-  isLocked: boolean;
   onToggle: () => void;
 };
 
@@ -15,7 +14,6 @@ const PaydayRow = ({
   description,
   amount,
   isDone,
-  isLocked,
   onToggle,
 }: PaydayRowProps) => {
   return (
@@ -24,7 +22,6 @@ const PaydayRow = ({
         type="button"
         role="checkbox"
         aria-checked={isDone}
-        disabled={isLocked}
         onClick={onToggle}
         className="flex min-h-16 w-full items-center gap-3.5 px-4 py-3 text-left transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
@@ -46,7 +43,7 @@ const PaydayRow = ({
               {description}
             </span>
           </span>
-          <span className="ml-auto shrink-0 text-[0.9375rem] font-[650] tabular-nums">
+          <span className="ml-auto max-w-full text-right text-[0.9375rem] font-[650] tabular-nums">
             {amount}
           </span>
         </span>

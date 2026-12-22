@@ -21,6 +21,8 @@ export type PaymentSource = {
   created_at: string;
 };
 
+export type NewPaymentSource = Pick<PaymentSource, 'id' | 'name'>;
+
 export type PlanAllocation = {
   id: string;
   user_id: string;

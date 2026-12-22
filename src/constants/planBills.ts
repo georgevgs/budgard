@@ -76,7 +76,7 @@ export const savingTargetOrNull = (
 // What has to go in each month, this one included, to be ready on the day.
 export const neededPerMonth = (
   target: SavingTarget,
-  item: AllocationMonth,
+  item: Pick<AllocationMonth, 'left' | 'funded'>,
   now: Date,
 ): number => {
   if (null === target.date) {

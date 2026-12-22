@@ -1,6 +1,6 @@
 import { PRO_SUBSCRIPTION, seedPlan } from './fixtures/planSeed';
 import { seed } from './fixtures/screensSeed';
-import { expect, test } from './fixtures/test';
+import { expect, failNextBackendRequest, test } from './fixtures/test';
 
 const SHOTS = 'test-results/full-plan';
 
@@ -17,7 +17,7 @@ const findRow = (
   }
 };
 
-test('starts a plan from the bills already there and can go back', async ({
+test('previews a plan, starts it at the top and can go back', async ({
   app,
   data,
 }) => {
@@ -26,27 +26,92 @@ test('starts a plan from the bills already there and can go back', async ({
   await app.goto('/plan');
   await app.getByRole('button', { name: /Plan your whole income/ }).click();
 
-  await expect(app.getByRole('button', { name: /Everyday/ })).toBeVisible();
-  await expect(app.getByRole('button', { name: /Monthly bills/ })).toBeVisible();
-  expect(data.budget_plans).toHaveLength(1);
-  expect(findRow(data.recurring_expenses, 'id', 'rec-1').allocation_id).toBeTruthy();
+  await expect(app.getByRole('heading', { level: 1 })).toHaveText(
+    /Your \w+ plan/,
+  );
+  await expect(app.getByText('4.800€')).toBeVisible();
+  const free = app.getByRole('listitem').filter({ hasText: 'Free to plan' });
+  const amount = await free.locator('span').last().innerText();
+  expect(data.plan_allocations).toHaveLength(0);
+  await app.getByRole('button', { name: 'Use this plan' }).click();
 
+  // Plan opens on the figure the preview promised, before it is saved.
+  await expect(app).toHaveURL(/\/plan$/);
+  await expect(app.getByRole('button', { name: /Everyday/ })).toBeVisible();
+  await expect(app.getByText(amount, { exact: true })).toBeVisible();
+  expect(await app.evaluate(() => window.scrollY)).toBe(0);
+  await expect.poll(() => data.budget_plans).toHaveLength(1);
+  expect(
+    findRow(data.recurring_expenses, 'id', 'rec-1').allocation_id,
+  ).toBeTruthy();
+
+  await app.getByRole('button', { name: 'Plan settings' }).click();
   await app.getByRole('button', { name: /Use the simple budget/ }).click();
-  await expect(
-    app.getByRole('button', { name: /Plan your whole income/ }),
-  ).toBeVisible();
-  expect(data.plan_allocations.length).toBeGreaterThan(1);
+  const setup = app.getByRole('button', { name: /Plan your whole income/ });
+  await setup.click();
+  // The plan that was switched off comes back as it was, without a preview.
+  await expect(app.getByRole('button', { name: /Everyday/ })).toBeVisible();
+  expect(await app.evaluate(() => window.scrollY)).toBe(0);
+  await expect.poll(() => data.budget_plans[0].is_enabled).toBe(true);
 });
 
-test('a free account is asked to upgrade, nothing is written', async ({
+test('asks for the income it does not know and saves it with the plan', async ({
+  app,
+  data,
+}) => {
+  data.subscriptions.push(PRO_SUBSCRIPTION);
+  data.expenses = data.expenses.filter((row) => 'income' !== row.type);
+  await app.goto('/plan/start');
+  const use = app.getByRole('button', { name: 'Use this plan' });
+  await expect(use).toBeDisabled();
+  await app.getByLabel('What do you earn in a month?').fill('2000');
+  await expect(
+    app.getByRole('listitem').filter({ hasText: 'Free to plan' }),
+  ).toContainText('500€');
+  await use.click();
+
+  await expect(app).toHaveURL(/\/plan$/);
+  await expect(app.getByText('Free to plan')).toBeVisible();
+  expect(
+    data.recurring_expenses.filter((row) => 'income' === row.type),
+  ).toMatchObject([{ amount: 2000, frequency: 'monthly', active: true }]);
+});
+
+test('a free account sees the preview, only using it asks to upgrade', async ({
   app,
   data,
 }) => {
   await app.goto('/plan');
   await app.getByRole('button', { name: /Plan your whole income/ }).click();
+  await expect(app.getByText('Income this month')).toBeVisible();
+  await expect(app.getByText(/full plan is a Pro feature/)).toHaveCount(0);
+  await app.getByRole('button', { name: 'Use this plan' }).click();
 
   await expect(app.getByText(/full plan is a Pro feature/)).toBeVisible();
   expect(data.plan_allocations).toHaveLength(0);
+});
+
+test('a start that fails goes back to the simple budget', async ({
+  app,
+  data,
+}) => {
+  data.subscriptions.push(PRO_SUBSCRIPTION);
+  await app.goto('/plan/start');
+  failNextBackendRequest('plan_allocations', 500, 'XX000', 'down');
+  await app.getByRole('button', { name: 'Use this plan' }).click();
+
+  await expect(app.getByText('Your plan could not be created')).toBeVisible();
+  await expect(
+    app.getByRole('button', { name: /Plan your whole income/ }),
+  ).toBeVisible();
+  expect(data.budget_plans).toHaveLength(0);
+});
+
+test('screenshot full plan start', async ({ app, data }) => {
+  seed(data);
+  await app.goto('/plan/start');
+  await app.waitForTimeout(2000);
+  await app.screenshot({ path: `${SHOTS}/start.png`, fullPage: true });
 });
 
 test('adds an allocation with a new account and the bills it pays', async ({
@@ -56,8 +121,15 @@ test('adds an allocation with a new account and the bills it pays', async ({
   seed(data);
   seedPlan(data, 'monthly');
   await app.goto('/plan');
-  await app.getByRole('button', { name: 'Add to plan' }).click();
+  await app.getByRole('button', { name: 'Add a bill' }).click();
   const sheet = app.getByRole('dialog');
+  await expect(
+    sheet.getByText(/covers all your recurring bills/),
+  ).toBeVisible();
+  await sheet.getByRole('button', { name: 'Something else' }).click();
+  await expect(
+    sheet.getByRole('button', { name: 'Bills', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
   await sheet.getByRole('button', { name: 'Saving up for bills' }).click();
   await sheet.getByLabel('Name', { exact: true }).fill('Insurance');
   // The sheet centres a focused field once the keyboard would be open.
@@ -71,6 +143,9 @@ test('adds an allocation with a new account and the bills it pays', async ({
   await sheet.getByRole('button', { name: 'Save', exact: true }).click();
 
   await expect(app.getByRole('button', { name: /^Insurance/ })).toBeVisible();
+  await expect
+    .poll(() => findRow(data.recurring_expenses, 'id', 'rec-car').allocation_id)
+    .not.toBe('al-car');
   const saved = findRow(data.plan_allocations, 'name', 'Insurance');
   expect(saved.amount_minor).toBe(4000);
   expect(saved.payment_source_id).toBe(
@@ -81,6 +156,243 @@ test('adds an allocation with a new account and the bills it pays', async ({
   );
 });
 
+test('trying a failed save again adds its new account once', async ({
+  app,
+  data,
+}) => {
+  seed(data);
+  seedPlan(data, 'monthly');
+  await app.goto('/plan');
+  await app.getByRole('button', { name: /^Going out/ }).click();
+  const sheet = app.getByRole('dialog');
+  await sheet.getByLabel('Amount', { exact: true }).fill('230');
+  await sheet.getByRole('button', { name: /^Name, account/ }).click();
+  // What was typed comes along.
+  await expect(sheet.getByLabel('Amount', { exact: true })).toHaveValue('230');
+  await sheet.getByRole('combobox').click();
+  await app.getByRole('option', { name: 'New account' }).click();
+  await sheet.getByLabel('Account name').fill('Fun card');
+  failNextBackendRequest('plan_allocations', 500, 'PGRST000', 'down');
+  await sheet.getByRole('button', { name: 'Save', exact: true }).click();
+  await app.getByRole('button', { name: 'Try again' }).click();
+
+  await expect
+    .poll(
+      () => findRow(data.plan_allocations, 'id', 'al-fun').payment_source_id,
+    )
+    .toBe(findRow(data.payment_sources, 'name', 'Fun card').id);
+  expect(
+    data.payment_sources.filter((source) => 'Fun card' === source.name),
+  ).toHaveLength(1);
+});
+
+test('an amount changes before the server answers, a failure puts it back', async ({
+  app,
+  data,
+}) => {
+  seed(data);
+  seedPlan(data, 'monthly');
+  const answer = Promise.withResolvers<void>();
+  await app.route('**/rest/v1/plan_allocations*', async (route) => {
+    if ('PATCH' === route.request().method()) {
+      await answer.promise;
+      await route.fulfill({ status: 500, json: { message: 'down' } });
+    } else {
+      await route.fallback();
+    }
+  });
+  await app.goto('/plan');
+  const row = app.getByRole('button', { name: /^Going out/ });
+  await row.click();
+  const sheet = app.getByRole('dialog');
+  await sheet.getByLabel('Amount', { exact: true }).fill('310');
+  await sheet.getByRole('button', { name: 'Save', exact: true }).click();
+
+  await expect(sheet).toHaveCount(0);
+  await expect(row).toContainText('of 310€');
+
+  answer.resolve();
+  await expect(app.getByText('Your plan could not be saved')).toBeVisible();
+  await expect(row).toContainText('of 200€');
+});
+
+test('a device that knows the plan reads all of it in one go', async ({
+  app,
+  data,
+}) => {
+  seed(data);
+  seedPlan(data, 'monthly');
+  await app.goto('/plan');
+  await expect(app.getByRole('button', { name: /^Going out/ })).toBeVisible();
+  // The snapshot is written a moment after the data settles.
+  await expect
+    .poll(() =>
+      app.evaluate(() =>
+        JSON.stringify(window.localStorage).includes('al-fun'),
+      ),
+    )
+    .toBe(true);
+
+  const answer = Promise.withResolvers<void>();
+  await app.route('**/rest/v1/budget_plans*', async (route) => {
+    await answer.promise;
+    await route.fallback();
+  });
+  const allocations = app.waitForRequest(/rest\/v1\/plan_allocations/);
+  await app.reload();
+  await allocations;
+  answer.resolve();
+});
+
+test('the amount sheet shows what stays free, by step and by suggestion', async ({
+  app,
+  data,
+}) => {
+  seed(data);
+  seedPlan(data, 'monthly');
+  await app.goto('/plan');
+  await app.getByRole('button', { name: /^Car insurance/ }).click();
+  const sheet = app.getByRole('dialog');
+  await expect(sheet.getByText('3.557,10€ free to plan')).toBeVisible();
+  await sheet.getByRole('button', { name: '10€ more' }).click();
+  await expect(sheet.getByText('3.547,10€ free to plan')).toBeVisible();
+  await sheet.getByRole('button', { name: /To be ready by/ }).click();
+  await expect(
+    sheet.getByRole('button', { name: /To be ready by/ }),
+  ).toHaveCount(0);
+  await sheet.getByRole('button', { name: 'Save', exact: true }).click();
+
+  await expect(
+    app.getByRole('listitem').filter({ hasText: 'Car insurance' }),
+  ).toContainText('On track');
+});
+
+test('adds what the plan does not cover yet in one tap', async ({
+  app,
+  data,
+}) => {
+  seed(data);
+  seedPlan(data, 'monthly');
+  findRow(data.recurring_expenses, 'id', 'rec-3').allocation_id = null;
+  await app.goto('/plan');
+  await app.getByRole('button', { name: 'Add a bill' }).click();
+  await app
+    .getByRole('dialog')
+    .getByRole('button', { name: /Train pass/ })
+    .click();
+
+  await expect(app.getByRole('dialog')).toHaveCount(0);
+  await expect(app.getByRole('button', { name: /^Train pass/ })).toBeVisible();
+  await expect
+    .poll(() => findRow(data.recurring_expenses, 'id', 'rec-3').allocation_id)
+    .toBeTruthy();
+  expect(findRow(data.plan_allocations, 'name', 'Train pass')).toMatchObject({
+    kind: 'fixed',
+    amount_minor: 2900,
+  });
+});
+
+for (const amount of ['40', '1.250,75', '1.000.000,00']) {
+  test(`shows all of ${amount} at a large text size`, async ({ app, data }) => {
+    seed(data);
+    seedPlan(data, 'monthly');
+    await app.goto('/plan');
+    await app.addStyleTag({ content: 'html { font-size: 28px !important; }' });
+    await app.getByRole('button', { name: /^Car insurance/ }).click();
+    const sheet = app.getByRole('dialog');
+    const field = sheet.getByLabel('Amount', { exact: true });
+    await field.fill(amount);
+    const cut = await field.evaluate(
+      (input: HTMLInputElement) => input.scrollWidth - input.clientWidth,
+    );
+    const figureEnd = await sheet
+      .locator('label > span:last-child')
+      .evaluate((symbol) => symbol.getBoundingClientRect().right);
+    const buttonStart = await sheet
+      .getByRole('button', { name: '10€ more' })
+      .evaluate((button) => button.getBoundingClientRect().left);
+
+    expect(cut).toBeLessThanOrEqual(0);
+    expect(figureEnd).toBeLessThanOrEqual(buttonStart);
+  });
+}
+
+test('asks for the amount only the user knows', async ({ app, data }) => {
+  seed(data);
+  seedPlan(data, 'monthly');
+  await app.goto('/plan');
+  await app.getByRole('button', { name: 'Add savings' }).click();
+  const sheet = app.getByRole('dialog');
+  await sheet.getByRole('button', { name: /^Trip/ }).click();
+  await expect(sheet.getByLabel('Name', { exact: true })).toHaveValue('Trip');
+  await expect(
+    sheet.getByRole('button', { name: 'Save', exact: true }),
+  ).toBeDisabled();
+});
+
+for (const [name, button] of [
+  ['amount', /^Going out/],
+  ['add-savings', 'Add savings'],
+] as const) {
+  test(`screenshot full plan sheet ${name}`, async ({ app, data }) => {
+    seed(data);
+    seedPlan(data, 'monthly');
+    await app.goto('/plan');
+    await app.getByRole('button', { name: button }).click();
+    await app.waitForTimeout(900);
+    await app.screenshot({ path: `${SHOTS}/sheet-${name}.png` });
+  });
+}
+
+test('a late target is put right from its row', async ({ app, data }) => {
+  seed(data);
+  seedPlan(data, 'monthly');
+  await app.goto('/plan');
+  const car = app.getByRole('listitem').filter({ hasText: 'Car insurance' });
+  await expect(car).toContainText('Behind');
+  await car.getByRole('button', { name: /^Set to .* a month$/ }).click();
+
+  await expect(car).toContainText('On track');
+  await expect
+    .poll(() => findRow(data.plan_allocations, 'id', 'al-car').amount_minor)
+    .toBeGreaterThan(4000);
+  expect(findRow(data.recurring_expenses, 'id', 'rec-car').allocation_id).toBe(
+    'al-car',
+  );
+});
+
+test('the salary leads the plan until every transfer is made', async ({
+  app,
+  data,
+}) => {
+  seed(data);
+  seedPlan(data, 'monthly');
+  await app.goto('/plan');
+  await app.getByRole('link', { name: 'Sort your salary' }).click();
+  await expect(app.getByRole('checkbox', { name: /Everyday/ })).toHaveCount(0);
+  await app.getByRole('button', { name: 'Mark all as moved' }).click();
+  await app.getByRole('button', { name: 'Back' }).click();
+
+  await expect(app.getByRole('link', { name: 'Sort your salary' })).toHaveCount(
+    0,
+  );
+  await expect(
+    app.getByRole('button', { name: 'Put it towards something' }),
+  ).toBeVisible();
+});
+
+const fundedNow = (data: {
+  plan_fundings: Record<string, unknown>[];
+}): string[] => {
+  const today = new Date();
+  const month = `${today.getFullYear()}-${(today.getMonth() + 1).toString().padStart(2, '0')}-01`;
+
+  return data.plan_fundings
+    .filter((row) => month === row.month)
+    .map((row) => row.allocation_id as string)
+    .sort();
+};
+
 test('payday marks transfers once and never writes an expense', async ({
   app,
   data,
@@ -89,13 +401,26 @@ test('payday marks transfers once and never writes an expense', async ({
   seedPlan(data, 'monthly');
   const before = data.expenses.length;
   await app.goto('/plan/payday');
-  const car = app.getByRole('checkbox', { name: /Car insurance/ });
-  await car.click();
-  await expect(car).toBeChecked();
-  await car.click();
-  await expect(car).not.toBeChecked();
+  // The trip was moved before the insurance was planned.
+  const savings = app.getByRole('checkbox', { name: /To Savings account/ });
+  await expect(savings).toHaveCount(2);
+  await app.getByRole('checkbox', { name: /Car insurance/ }).click();
+  await expect(savings).toHaveCount(1);
+  await expect(savings).toBeChecked();
+  await expect(savings).toContainText('190€');
+  await expect.poll(() => fundedNow(data)).toEqual(['al-car', 'al-trip']);
+  // One tap takes the whole transfer back.
+  await savings.click();
+  await expect(savings).not.toBeChecked();
+  await expect.poll(() => fundedNow(data)).toEqual([]);
   await app.getByRole('button', { name: 'Mark all as moved' }).click();
-  await expect(app.getByRole('button', { name: 'Mark all as moved' })).toHaveCount(0);
+  await expect(
+    app.getByRole('button', { name: 'Mark all as moved' }),
+  ).toHaveCount(0);
+  await expect(app.getByText('Everything is in its place.')).toBeVisible();
+  await expect
+    .poll(() => fundedNow(data))
+    .toEqual(['al-bills', 'al-car', 'al-fund', 'al-trip']);
 
   const keys = data.plan_fundings.map(
     (row) => `${row.allocation_id as string}|${row.month as string}`,
@@ -114,7 +439,10 @@ test('confirms a salary once and can take it back', async ({ app, data }) => {
   const rowsOfSalary = () =>
     data.expenses.filter((row) => 'rec-income-1' === row.recurring_expense_id);
   await app.goto('/plan/payday');
-  await expect(app.getByRole('checkbox', { name: /August salary/ })).toBeDisabled();
+  // An income logged by hand is already in, there is nothing to confirm.
+  await expect(
+    app.getByRole('checkbox', { name: /August salary/ }),
+  ).toHaveCount(0);
   const box = app.getByRole('checkbox', { name: /Monthly salary/ });
   await box.click();
   await expect(box).toBeChecked();
