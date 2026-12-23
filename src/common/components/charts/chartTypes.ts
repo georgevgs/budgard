@@ -20,6 +20,7 @@ export type Series = {
 
 export type ReferenceMarker = {
   value: number;
+  // Named in the legend, not on the line.
   label?: string;
   color?: TokenName;
 };

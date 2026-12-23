@@ -1,3 +1,4 @@
+import { referenceColor } from '@/common/components/charts/referenceColor';
 import {
   type Plot,
   type Scale,
@@ -93,7 +94,6 @@ type ReferenceLineProps = {
 
 export const ReferenceLine = ({ marker, y, plot }: ReferenceLineProps) => {
   const position = y.to(marker.value);
-  const color = `hsl(var(${marker.color ?? '--warning'}))`;
 
   return (
     <g aria-hidden="true">
@@ -102,11 +102,10 @@ export const ReferenceLine = ({ marker, y, plot }: ReferenceLineProps) => {
         x2={plot.left + plot.width}
         y1={position}
         y2={position}
-        stroke={color}
+        stroke={referenceColor(marker)}
         strokeWidth={1.5}
         strokeDasharray="5 5"
       />
-      {renderReferenceLabel(marker.label, color, plot, position)}
     </g>
   );
 };
@@ -150,31 +149,4 @@ const gridOpacity = (tick: number): number => {
   }
 
   return 0.4;
-};
-
-const renderReferenceLabel = (
-  label: string | undefined,
-  color: string,
-  plot: Plot,
-  position: number,
-) => {
-  if (!label) {
-    return null;
-  }
-
-  return (
-    <text
-      x={plot.left + plot.width}
-      y={position - 6}
-      textAnchor="end"
-      className="text-[11px] font-medium"
-      fill={color}
-      stroke="hsl(var(--tile))"
-      strokeWidth={4}
-      strokeLinejoin="round"
-      paintOrder="stroke"
-    >
-      {label}
-    </text>
-  );
 };

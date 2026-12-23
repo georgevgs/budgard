@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 
 vi.mock('@/common/contexts/DataContext', () => ({
-  useDataConfig: () => ({ monthlyBudget: null, defaultCurrency: 'EUR' }),
+  useDataConfig: () => ({ monthlyBudget: 1500, defaultCurrency: 'EUR' }),
 }));
 vi.mock('@/pages/analytics/hooks/useCashFlowData', () => ({
   useCashFlowData: () => ({
@@ -58,5 +58,28 @@ describe('CashFlowSection', () => {
 
     expect(onMonthClick).toHaveBeenCalledWith(3);
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+  });
+
+  // Inside the plot, a bar taller than the budget ran through the text.
+  it('names the budget line in the legend and not inside the chart', async () => {
+    render(
+      <CashFlowSection
+        selectedYear={2026}
+        isPro={false}
+        monthlyData={[
+          { month: 'Mar', fullMonth: 'March 2026', monthIndex: 2, amount: 10 },
+        ]}
+        yAxisMax={undefined}
+        totalSpent={10}
+        monthlyAverage={10}
+        monthsElapsed={1}
+        onMonthClick={vi.fn()}
+      />,
+    );
+
+    const label = await screen.findByText(/analytics\.budgetLabel/);
+
+    expect(label.closest('li')).not.toBeNull();
+    expect(label.closest('svg')).toBeNull();
   });
 });

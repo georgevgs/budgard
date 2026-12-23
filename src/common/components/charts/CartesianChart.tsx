@@ -58,7 +58,7 @@ export const CartesianChart = (props: CartesianChartProps) => {
         containerWidth={width}
         render={props.renderTooltip}
       />
-      <ChartLegend series={props.series} />
+      <ChartLegend series={props.series} reference={props.reference} />
     </div>
   );
 };
