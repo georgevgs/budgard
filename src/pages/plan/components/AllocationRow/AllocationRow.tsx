@@ -31,7 +31,7 @@ const AllocationRow = ({
       >
         <ObjectTile emoji={allocation.icon ?? KIND_ICONS[allocation.kind]} />
         <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <span className="flex flex-wrap items-baseline gap-x-3">
+          <span className="flex flex-wrap items-baseline gap-x-2">
             <span className="min-w-0 flex-[1_1_6rem] text-[0.9375rem] font-semibold">
               {allocation.name}
             </span>

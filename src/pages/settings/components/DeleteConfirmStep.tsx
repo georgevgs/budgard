@@ -11,6 +11,7 @@ import {
   AlertDialogTitle,
 } from '@/common/ui/alert-dialog';
 import { Button } from '@/common/ui/button';
+import { ALERT_BUTTON, ALERT_CANCEL } from '@/constants/sheetButton';
 
 type DeleteConfirmStepProps = {
   email: string;
@@ -53,9 +54,12 @@ export const DeleteConfirmStep = ({
       {renderError(error)}
 
       <AlertDialogFooter>
-        <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+        <AlertDialogCancel className={ALERT_CANCEL}>
+          {t('common.cancel')}
+        </AlertDialogCancel>
         <Button
           variant="destructive"
+          className={ALERT_BUTTON}
           onClick={onSendCode}
           disabled={isSending || !turnstileToken}
         >

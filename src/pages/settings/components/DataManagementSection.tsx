@@ -32,11 +32,11 @@ export const DataManagementSection = ({
             </p>
             <Button
               variant="secondary"
-              className="h-auto min-h-12 w-full bg-background whitespace-normal hover:bg-background/70"
+              className="h-auto min-h-12 w-full rounded-[1.5rem] bg-background whitespace-normal hover:bg-background/70"
               onClick={handleExport}
               disabled={isExporting}
             >
-              <Download className="h-4 w-4 mr-2" />
+              <Download className="h-4 w-4" />
               {renderExportLabel(isExporting, t)}
             </Button>
           </div>
@@ -47,10 +47,10 @@ export const DataManagementSection = ({
             </p>
             <Button
               variant="destructive"
-              className="h-auto min-h-12 w-full whitespace-normal"
+              className="h-auto min-h-12 w-full rounded-[1.5rem] whitespace-normal"
               onClick={() => setIsDeleteDialogOpen(true)}
             >
-              <Trash2 className="h-4 w-4 mr-2" />
+              <Trash2 className="h-4 w-4" />
               {t('settings.data.deleteAccount')}
             </Button>
           </div>

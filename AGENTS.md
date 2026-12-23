@@ -210,6 +210,14 @@ constrain new work:
 - **Do not override a scale class's weight or tracking.** Rank comes from weight;
   a `font-semibold` on top flattens the ladder. Size may be overridden.
 
+### Sheets
+
+- **Every bottom sheet has a drag handle and pill buttons.** `SheetHandle` for
+  a padded sheet, button classes from `src/constants/sheetButton.ts`, title
+  `text-xl`. Cancel is grey. No `mr-*` on a `Button` icon, the gap is built in.
+- **The control a sheet exists for is pinned**, never below the fold. The
+  quick-add keypad sits with Save, outside the scroll.
+
 ### Large text
 
 Every rem grows with iOS Dynamic Type (17px default, 28px at the first

@@ -20,7 +20,7 @@ import {
 } from '@/pages/plan/utils/allocationForm';
 import { formatDay } from '@/pages/plan/utils/formatDay';
 import { kindToAdd, type PlanGroupId } from '@/pages/plan/utils/planGroups';
-import { SHEET_BUTTON } from '@/pages/plan/utils/sheetButton';
+import { SHEET_BUTTON } from '@/constants/sheetButton';
 import { toSpendText } from '@/pages/plan/utils/toSpendText';
 import {
   listSuggestions,

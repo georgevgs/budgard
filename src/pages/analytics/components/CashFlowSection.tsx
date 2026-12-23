@@ -224,17 +224,12 @@ const renderYearStats = (
       <p className="text-sm text-muted-foreground">
         {t('cashFlow.yearNet', { year: selectedYear })}
       </p>
-      <p
-        className={cn(
-          'text-3xl font-bold tabular-nums tracking-tight',
-          getNetClass(yearTotals.net),
-        )}
-      >
+      <p className={cn('mt-1 type-figure-lg', getNetClass(yearTotals.net))}>
         {renderNetSign(yearTotals.net)}
         {formatCurrency(yearTotals.net, currency)}
       </p>
     </div>
-    <div className="grid grid-cols-2 gap-4 border-t border-border/40 pt-2">
+    <div className="grid grid-cols-2 gap-4 border-t border-border/40 pt-3">
       {renderStatCell(
         t('cashFlow.totalIncome'),
         yearTotals.totalIncome,

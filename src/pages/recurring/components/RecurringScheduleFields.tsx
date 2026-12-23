@@ -85,7 +85,7 @@ export const RecurringScheduleFields = ({
             <FormItem className="flex flex-col">
               <Label>{t('recurring.startDateLabel')}</Label>
               <DatePickerField
-                className="h-auto min-h-12 whitespace-normal"
+                className="h-auto min-h-10 px-3 whitespace-normal"
                 value={field.value}
                 onChange={field.onChange}
                 placeholder={t('recurring.pickDate')}
@@ -192,7 +192,7 @@ const EndDateField = ({ form, isVisible }: ScheduleFieldProps) => {
           <FormItem className="flex flex-col">
             <Label>{t('recurring.endDateLabel')}</Label>
             <DatePickerField
-              className="h-auto min-h-12 whitespace-normal"
+              className="h-auto min-h-10 px-3 whitespace-normal"
               value={field.value}
               onChange={field.onChange}
               placeholder={t('recurring.noEndDate')}

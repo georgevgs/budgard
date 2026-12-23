@@ -140,11 +140,10 @@ const HeaderAddButton = ({
     return (
       <Button
         onClick={onAddClick}
-        size="sm"
         aria-label={label}
-        className="h-10 rounded-full px-3.5"
+        className="size-11 rounded-full p-0 sm:w-auto sm:px-4"
       >
-        <Plus className="h-4 w-4 sm:mr-2" />
+        <Plus className="size-5" />
         <span className="hidden sm:inline">{label}</span>
       </Button>
     );

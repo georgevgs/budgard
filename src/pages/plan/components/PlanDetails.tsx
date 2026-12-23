@@ -25,7 +25,7 @@ export const PlanDetails = (props: PlanDetailsProps) => {
       onToggle={(event) => props.onOpenChange(event.currentTarget.open)}
       className="group mt-8 scroll-mt-6"
     >
-      <summary className="surface-card flex cursor-pointer list-none items-center gap-4 p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+      <summary className="surface-card flex cursor-pointer list-none items-center gap-2 p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
         <span className="min-w-0 flex-1">
           <span className="block type-heading">{t('plan.context.title')}</span>
           <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
@@ -37,12 +37,12 @@ export const PlanDetails = (props: PlanDetailsProps) => {
           aria-hidden="true"
         />
       </summary>
-      <div className="mt-6 space-y-8">
+      <div className="mt-3">
         <section
           className="surface-card p-5"
           aria-labelledby="monthly-plan-title"
         >
-          <h2 id="monthly-plan-title" className="mb-4 type-heading">
+          <h2 id="monthly-plan-title" className="sr-only">
             {t('plan.monthlyPlan')}
           </h2>
           <BudgetProgress

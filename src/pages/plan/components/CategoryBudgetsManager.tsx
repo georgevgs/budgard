@@ -53,8 +53,10 @@ export const CategoryBudgetsManager = ({
         </div>
 
         <div className="shrink-0 px-5 pb-5 pt-2 sm:px-6 sm:pt-6">
-          <DialogHeader className="px-10 sm:pl-0" data-draggable-area>
-            <DialogTitle>{t('budget.categoryBudgets.title')}</DialogTitle>
+          <DialogHeader className="sm:pr-10" data-draggable-area>
+            <DialogTitle className="text-xl">
+              {t('budget.categoryBudgets.title')}
+            </DialogTitle>
             <DialogDescription>
               {t('budget.categoryBudgets.description')}
             </DialogDescription>
@@ -177,7 +179,7 @@ const FillFromRecentSpending = ({
           variant="secondary"
           onClick={onFill}
           disabled={isSaving}
-          className="h-auto min-h-10 w-full whitespace-normal py-2 leading-snug"
+          className="h-auto min-h-11 w-full rounded-[1.375rem] whitespace-normal py-2 leading-snug"
         >
           {t('budget.categoryBudgets.fillFromRecent')}
         </Button>
@@ -398,7 +400,7 @@ const SaveContent = ({ isSaving }: { isSaving: boolean }) => {
   if (isSaving) {
     return (
       <>
-        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+        <Loader2 className="h-4 w-4 animate-spin" />
         {t('common.saving')}
       </>
     );

@@ -15,6 +15,7 @@ import type {
   ColumnMapping,
   CsvPreviewData,
 } from '@/common/components/csvImport/utils/csvTypes';
+import { SHEET_BUTTON } from '@/constants/sheetButton';
 
 type CsvMappingStepProps = {
   csvPreview: CsvPreviewData;
@@ -98,7 +99,7 @@ export const CsvMappingStep = ({
         />
       </div>
 
-      <div className="flex items-center justify-between py-2 px-3 bg-muted/50 rounded-md">
+      <div className="flex items-center justify-between gap-4 rounded-2xl bg-muted/50 px-4 py-3">
         <div className="space-y-0.5">
           <Label className="text-sm">{t('import.skipIncome')}</Label>
           <p className="text-xs text-muted-foreground">
@@ -117,13 +118,13 @@ export const CsvMappingStep = ({
         t={t}
       />
 
-      <div className="flex gap-2 justify-end pt-2 border-t">
-        <Button variant="secondary" onClick={onBack}>
+      <div className="flex flex-wrap gap-3 border-t border-border/50 pt-4 sm:justify-end">
+        <Button variant="secondary" className={SHEET_BUTTON} onClick={onBack}>
           {t('import.back')}
         </Button>
-        <Button onClick={onContinue}>
+        <Button className={SHEET_BUTTON} onClick={onContinue}>
           {t('import.continue')}
-          <ArrowRight className="h-4 w-4 ml-2" />
+          <ArrowRight className="h-4 w-4" />
         </Button>
       </div>
     </div>

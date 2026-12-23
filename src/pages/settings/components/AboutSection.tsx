@@ -18,7 +18,7 @@ export const AboutSection = () => {
               </span>
               <span className="text-sm tabular-nums">{__APP_VERSION__}</span>
             </div>
-            <p className="text-xs text-muted-foreground text-center pt-1 border-t">
+            <p className="text-xs text-muted-foreground border-t border-border/50 pt-3 text-center">
               {t('settings.about.madeWith')}
             </p>
           </div>

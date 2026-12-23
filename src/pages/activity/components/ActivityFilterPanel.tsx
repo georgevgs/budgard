@@ -29,6 +29,8 @@ import type {
 import type { Category } from '@/types/Category';
 import type { Tag } from '@/types/Tag';
 import { getColorFill } from '@/constants/categoryColor';
+import SheetHandle from '@/common/components/common/SheetHandle/SheetHandle';
+import { SHEET_BUTTON } from '@/constants/sheetButton';
 
 type ActivityFilterPanelProps = {
   categories: Category[];
@@ -127,8 +129,11 @@ const renderPanel = (
   t: TranslateFunction,
 ) => (
   <DialogContent className="sm:max-w-[440px]" onOpenChange={onClose}>
-    <DialogHeader className="px-10 sm:pl-0" data-draggable-area>
-      <DialogTitle>{t('activity.refine.title')}</DialogTitle>
+    <SheetHandle />
+    <DialogHeader className="sm:pr-10" data-draggable-area>
+      <DialogTitle className="text-xl">
+        {t('activity.refine.title')}
+      </DialogTitle>
       <DialogDescription>{t('activity.refine.description')}</DialogDescription>
     </DialogHeader>
     <div className="space-y-5">
@@ -160,20 +165,17 @@ const renderPanel = (
         />
       </div>
     </div>
-    <div className="flex flex-wrap justify-between gap-3 pt-2">
+    <div className="flex flex-wrap gap-3 pt-2 sm:justify-end">
       <Button
         type="button"
-        variant="ghost"
+        variant="secondary"
+        className={SHEET_BUTTON}
         onClick={onClear}
         disabled={activeCount === 0}
       >
         {t('activity.refine.clear')}
       </Button>
-      <Button
-        type="button"
-        className="ml-auto h-auto min-h-12 whitespace-normal"
-        onClick={onClose}
-      >
+      <Button type="button" className={SHEET_BUTTON} onClick={onClose}>
         {t('activity.refine.done')}
       </Button>
     </div>

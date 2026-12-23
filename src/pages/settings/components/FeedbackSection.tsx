@@ -23,19 +23,19 @@ export const FeedbackSection = () => {
             <Button
               type="button"
               variant="secondary"
-              className="h-auto min-h-12 bg-background whitespace-normal hover:bg-background/70"
+              className="h-auto min-h-12 rounded-[1.5rem] bg-background whitespace-normal hover:bg-background/70"
               onClick={() => setKind('feedback')}
             >
-              <MessageSquare className="mr-2 h-4 w-4" />
+              <MessageSquare className="h-4 w-4" />
               {t('settings.feedback.sendFeedback')}
             </Button>
             <Button
               type="button"
               variant="secondary"
-              className="h-auto min-h-12 bg-background whitespace-normal hover:bg-background/70"
+              className="h-auto min-h-12 rounded-[1.5rem] bg-background whitespace-normal hover:bg-background/70"
               onClick={() => setKind('bug')}
             >
-              <Bug className="mr-2 h-4 w-4" />
+              <Bug className="h-4 w-4" />
               {t('settings.feedback.reportProblem')}
             </Button>
           </div>

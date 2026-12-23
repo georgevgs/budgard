@@ -18,6 +18,7 @@ import { countsAsSpending, sumSpending } from '@/constants/spending';
 import { sumAmounts } from '@/constants/money';
 import type { Category } from '@/types/Category';
 import { getColorFill } from '@/constants/categoryColor';
+import SheetHandle from '@/common/components/common/SheetHandle/SheetHandle';
 
 type MonthDrillDownProps = {
   isOpen: boolean;
@@ -97,8 +98,9 @@ export const MonthDrillDown = ({
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[480px]" onOpenChange={onClose}>
-        <DialogHeader className="px-10 sm:pl-0" data-draggable-area>
-          <DialogTitle className="capitalize">{monthLabel}</DialogTitle>
+        <SheetHandle />
+        <DialogHeader className="sm:pr-10" data-draggable-area>
+          <DialogTitle className="text-xl capitalize">{monthLabel}</DialogTitle>
           <DialogDescription>
             {t('analytics.drillDown.monthTotal', {
               amount: formatCurrency(totalAmount, defaultCurrency),
@@ -200,7 +202,7 @@ const renderTopExpenses = (
                   {expense.description}
                 </p>
               </div>
-              <p className="text-xs text-muted-foreground ml-4">
+              <p className="text-xs ml-3.5 text-muted-foreground">
                 {format(parseISO(expense.date), 'd MMM', {
                   locale: dateLocale,
                 })}

@@ -93,10 +93,10 @@ export const WhereItWentTile = ({
                   {row.name}
                 </span>
                 <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-3">
-                  <span className="min-w-10 text-right text-[0.8125rem] text-muted-foreground tabular-nums">
+                  <span className="min-w-8 text-right text-[0.8125rem] text-muted-foreground tabular-nums">
                     {Math.round(toShare(row.amount, total))}%
                   </span>
-                  <span className="min-w-24 text-right text-[0.9375rem] font-semibold tabular-nums">
+                  <span className="min-w-20 text-right text-[0.9375rem] font-semibold tabular-nums">
                     {formatCurrency(row.amount, defaultCurrency)}
                   </span>
                 </span>

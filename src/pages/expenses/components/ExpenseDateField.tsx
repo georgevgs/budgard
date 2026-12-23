@@ -31,7 +31,7 @@ export const ExpenseDateField = ({
           <FormLabel>{t('expenses.date')}</FormLabel>
           <FormControl>
             <DatePickerField
-              className="h-auto min-h-12 whitespace-normal"
+              className="h-auto min-h-10 px-3 whitespace-normal"
               value={field.value}
               onChange={field.onChange}
               placeholder={t('expenses.pickDate')}

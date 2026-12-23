@@ -41,8 +41,10 @@ export const AppearanceSection = ({
       <SurfaceCard>
         <div className="p-4 space-y-4">
           <div>
-            <p className="text-sm mb-2">{t('settings.appearance.theme')}</p>
-            <div className="flex flex-wrap gap-2">
+            <p className="mb-2.5 text-sm font-medium">
+              {t('settings.appearance.theme')}
+            </p>
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.5rem),1fr))] gap-2">
               {renderThemeButton('system', theme, onThemeSelect, t)}
               {renderThemeButton('light', theme, onThemeSelect, t)}
               {renderThemeButton('dark', theme, onThemeSelect, t)}
@@ -61,6 +63,9 @@ export const AppearanceSection = ({
     </section>
   );
 };
+
+const THEME_BUTTON =
+  'h-auto min-h-11 rounded-[1.375rem] py-2 leading-snug whitespace-normal';
 
 const THEME_ICONS: Record<Theme, typeof Sun> = {
   system: Monitor,
@@ -86,7 +91,7 @@ const renderThemeButton = (
       onClick={() => setTheme(themeName)}
       className={getThemeButtonClass(themeName, isActive)}
     >
-      <Icon className="h-4 w-4 mr-1.5" />
+      <Icon className="h-4 w-4" />
       {t(`theme.${themeName}`)}
     </Button>
   );
@@ -103,11 +108,11 @@ const getThemeButtonVariant = (isActive: boolean): 'default' | 'outline' => {
 const getThemeButtonClass = (themeName: string, isActive: boolean): string => {
   // The one place a theme's own colour is shown while that theme is NOT on, so
   // it reads its swatch from the palette rather than from the live tokens.
-  if (themeName === 'barbie' && !isActive) {
-    return 'text-[hsl(var(--barbie-swatch))]';
+  if ('barbie' === themeName && false === isActive) {
+    return `${THEME_BUTTON} text-[hsl(var(--barbie-swatch))]`;
+  } else {
+    return THEME_BUTTON;
   }
-
-  return '';
 };
 
 const renderAccentPicker = (
@@ -122,8 +127,10 @@ const renderAccentPicker = (
 
   return (
     <div>
-      <p className="text-sm mb-2">{t('settings.appearance.accentColor')}</p>
-      <div className="grid grid-cols-4 gap-3 sm:grid-cols-8">
+      <p className="mb-2.5 text-sm font-medium">
+        {t('settings.appearance.accentColor')}
+      </p>
+      <div className="grid grid-cols-[repeat(4,auto)] justify-between gap-y-3 sm:grid-cols-[repeat(8,auto)]">
         {ACCENT_COLORS.map((color) => {
           const isSelected = color.key === accent;
 
@@ -132,7 +139,7 @@ const renderAccentPicker = (
               key={color.key}
               type="button"
               onClick={() => setAccent(color.key)}
-              className="relative h-11 w-11 rounded-full border-2 border-background ring-1 ring-border/60 transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              className="relative size-[44px] rounded-full border-2 border-background ring-1 ring-border/60 transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               style={{
                 backgroundColor: accentSwatch(color),
               }}
@@ -171,7 +178,7 @@ const renderHapticsToggle = (
   }
 
   return (
-    <div className="flex items-center justify-between border-t border-border/50 pt-4">
+    <div className="flex items-center justify-between gap-4 border-t border-border/50 pt-4">
       <div>
         <p className="text-sm">{t('settings.appearance.haptics')}</p>
         <p className="text-xs text-muted-foreground">

@@ -12,6 +12,7 @@ import {
 import { Textarea } from '@/common/ui/textarea';
 import { useFeedbackForm } from '@/pages/settings/hooks/useFeedbackForm';
 import type { FeedbackKind } from '@/common/api/feedbackService';
+import { SHEET_BUTTON } from '@/constants/sheetButton';
 
 type FeedbackFormProps = {
   kind: FeedbackKind;
@@ -44,18 +45,18 @@ export const FeedbackForm = ({ kind, onClose }: FeedbackFormProps) => {
             </FormItem>
           )}
         />
-        <div className="flex flex-wrap justify-end gap-3">
+        <div className="flex flex-wrap gap-3 sm:justify-end">
           <Button
             type="button"
-            variant="ghost"
-            className="h-auto min-h-11 whitespace-normal"
+            variant="secondary"
+            className={SHEET_BUTTON}
             onClick={onClose}
           >
             {t('common.cancel')}
           </Button>
           <Button
             type="submit"
-            className="h-auto min-h-11 whitespace-normal"
+            className={SHEET_BUTTON}
             disabled={!feedback.form.formState.isValid || feedback.isSubmitting}
           >
             {getSubmitLabel(feedback.isSubmitting, t)}

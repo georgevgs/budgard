@@ -19,19 +19,17 @@ export const ImportsSection = () => {
   return (
     <div className="space-y-8">
       <section className="space-y-2">
-        <h2 className="type-heading text-base">
-          {t('settings.imports.title')}
-        </h2>
+        <h2 className="tile-label">{t('settings.imports.title')}</h2>
         <SurfaceCard className="p-4">
           <p className="mb-3 text-sm text-muted-foreground">
             {t('settings.imports.description')}
           </p>
           <Button
             variant="secondary"
-            className="h-auto min-h-12 max-w-full bg-background whitespace-normal hover:bg-background/70"
+            className="h-auto min-h-12 w-full rounded-[1.5rem] bg-background whitespace-normal hover:bg-background/70"
             onClick={() => setIsImportOpen(true)}
           >
-            <Upload className="mr-2 h-4 w-4" aria-hidden="true" />
+            <Upload className="h-4 w-4" aria-hidden="true" />
             {t('settings.imports.action')}
           </Button>
         </SurfaceCard>

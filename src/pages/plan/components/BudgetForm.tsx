@@ -59,7 +59,9 @@ export const BudgetForm = ({
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-2 sm:px-6 sm:pb-6 sm:pt-6">
           <DialogHeader className="px-10 pt-2 pb-7 sm:pl-0" data-draggable-area>
-            <DialogTitle>{renderTitle(isEditing, t)}</DialogTitle>
+            <DialogTitle className="text-xl">
+              <BudgetFormTitle isEditing={isEditing} />
+            </DialogTitle>
             <DialogDescription>
               {renderDescription(isEditing, currentBudget, currencyCode, t)}
             </DialogDescription>
@@ -125,12 +127,14 @@ const renderAmountField = (
   </div>
 );
 
-const renderTitle = (isEditing: boolean, t: TranslateFunction) => {
-  if (isEditing) {
-    return t('budget.editBudget');
-  }
+const BudgetFormTitle = ({ isEditing }: { isEditing: boolean }) => {
+  const { t } = useTranslation();
 
-  return t('budget.setBudget');
+  if (isEditing) {
+    return <>{t('budget.editBudget')}</>;
+  } else {
+    return <>{t('budget.setBudget')}</>;
+  }
 };
 
 const renderDescription = (
@@ -164,7 +168,7 @@ const renderSubmitContent = (
   if (isSubmitting) {
     return (
       <>
-        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+        <Loader2 className="h-4 w-4 animate-spin" />
         {t('common.saving')}
       </>
     );

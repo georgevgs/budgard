@@ -64,7 +64,7 @@ export const IncomeCategoryField = ({
                   type="button"
                   variant="outline"
                   className={cn(
-                    'w-full justify-between font-normal',
+                    'h-auto min-h-10 w-full justify-between px-3 font-normal whitespace-normal',
                     !picker.selectedCategory && 'text-muted-foreground',
                   )}
                 >

@@ -77,7 +77,7 @@ export const OtpVerifyStep = ({
 
         <div className="space-y-2">
           <FormSubmitButton
-            className="w-full h-10"
+            className="h-auto min-h-12 w-full rounded-[1.5rem] whitespace-normal"
             pendingText={t('auth.verifying')}
             disabled={isAuthLoading || otp.length !== 6}
           >
@@ -98,7 +98,7 @@ export const OtpVerifyStep = ({
         <Button
           type="submit"
           variant="ghost"
-          className="w-full h-10"
+          className="h-auto min-h-12 w-full rounded-[1.5rem] whitespace-normal"
           disabled={isResendDisabled}
         >
           {getResendLabel(cooldownSeconds, t)}
@@ -111,7 +111,7 @@ export const OtpVerifyStep = ({
         <Button
           type="submit"
           variant="ghost"
-          className="w-full h-10"
+          className="h-auto min-h-12 w-full rounded-[1.5rem] whitespace-normal"
           disabled={isAuthLoading}
         >
           {t('auth.useDifferentEmail')}

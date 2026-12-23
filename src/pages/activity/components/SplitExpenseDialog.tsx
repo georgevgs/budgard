@@ -31,6 +31,8 @@ import {
 import { cn, formatCurrency } from '@/constants/utils';
 import type { Category } from '@/types/Category';
 import type { Expense } from '@/types/Expense';
+import SheetHandle from '@/common/components/common/SheetHandle/SheetHandle';
+import { SHEET_BUTTON } from '@/constants/sheetButton';
 
 type SplitExpenseDialogProps = {
   expense: Expense;
@@ -51,8 +53,11 @@ export const SplitExpenseDialog = ({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[440px]" onOpenChange={onOpenChange}>
-        <DialogHeader data-draggable-area className="sm:pr-10 pt-2">
-          <DialogTitle>{t('expenses.split.title')}</DialogTitle>
+        <SheetHandle />
+        <DialogHeader data-draggable-area className="sm:pr-10">
+          <DialogTitle className="text-xl">
+            {t('expenses.split.title')}
+          </DialogTitle>
           <DialogDescription>
             {t('expenses.split.description', {
               description: expense.description,
@@ -80,10 +85,11 @@ export const SplitExpenseDialog = ({
           {renderRemaining(split.remaining, defaultCurrency, t)}
         </div>
 
-        <div className="flex shrink-0 justify-end gap-3 border-t border-border/50 pt-4">
+        <div className="-mx-6 flex shrink-0 flex-wrap gap-3 border-t border-border/50 px-6 pt-4 sm:justify-end">
           <Button
             type="button"
             variant="secondary"
+            className={SHEET_BUTTON}
             onClick={() => onOpenChange(false)}
             disabled={split.isSaving}
           >
@@ -91,6 +97,7 @@ export const SplitExpenseDialog = ({
           </Button>
           <Button
             type="button"
+            className={SHEET_BUTTON}
             onClick={split.confirm}
             disabled={!split.canConfirm}
           >
@@ -185,7 +192,7 @@ const renderAddPartButton = (
       className="text-muted-foreground"
       onClick={onAdd}
     >
-      <Plus className="h-4 w-4 mr-1.5" />
+      <Plus className="h-4 w-4" />
       {t('expenses.split.addPart')}
     </Button>
   );

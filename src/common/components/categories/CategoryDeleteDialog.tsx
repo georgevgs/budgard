@@ -24,6 +24,7 @@ import { parseIsoDate } from '@/constants/dates';
 import { useDateLocale } from '@/common/hooks/useDateLocale';
 import type { Category } from '@/types/Category';
 import type { CategoryImpact } from '@/common/components/categories/utils/categoryDeleteImpact';
+import { ALERT_CANCEL, ALERT_DESTRUCTIVE } from '@/constants/sheetButton';
 
 const NONE = 'none';
 
@@ -101,11 +102,10 @@ export const CategoryDeleteDialog = ({
         </div>
 
         <AlertDialogFooter>
-          <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-          <Button
-            onClick={handleConfirm}
-            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-          >
+          <AlertDialogCancel className={ALERT_CANCEL}>
+            {t('common.cancel')}
+          </AlertDialogCancel>
+          <Button onClick={handleConfirm} className={ALERT_DESTRUCTIVE}>
             {getConfirmLabel(destination, t)}
           </Button>
         </AlertDialogFooter>

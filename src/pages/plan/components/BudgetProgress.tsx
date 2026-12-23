@@ -121,9 +121,9 @@ const NoBudgetState = ({
         variant="secondary"
         size="sm"
         onClick={onOpen}
-        className="w-full justify-start text-muted-foreground"
+        className="h-auto min-h-12 w-full rounded-[1.5rem] whitespace-normal"
       >
-        <Plus className="h-4 w-4 mr-2" />
+        <Plus className="h-4 w-4" />
         {t('budget.setBudget')}
       </Button>
 
@@ -179,29 +179,32 @@ const BudgetState = ({
     false === isOverBudget &&
     WARNING_THRESHOLD <= percentage &&
     EXCEEDED_THRESHOLD > percentage;
-  const progressColor = pickProgressColor(isOverBudget, isWarning);
 
   return (
     <>
       <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <span className="text-sm font-medium text-muted-foreground">
-            {t('budget.monthlyBudget')}
-          </span>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="tile-label">{t('budget.monthlyBudget')}</p>
+            <p className="mt-2 type-figure">
+              {formatCurrency(monthlyBudget, currencyCode)}
+            </p>
+          </div>
           <Button
             variant="ghost"
             size="icon"
+            className="-mt-2 -mr-2.5 shrink-0 rounded-full"
             onClick={onFormOpen}
             aria-label={t('budget.editBudget')}
           >
-            <Pencil className="h-3.5 w-3.5" />
+            <Pencil className="h-4 w-4" />
           </Button>
         </div>
 
         <Progress
           value={percentage}
           className="h-2 progress-fill"
-          indicatorClassName={progressColor}
+          indicatorClassName="bg-foreground"
           aria-label={t('budget.budgetProgress', {
             current: formatCurrency(monthlySpent, currencyCode),
             total: formatCurrency(monthlyBudget, currencyCode),
@@ -209,7 +212,7 @@ const BudgetState = ({
         />
 
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
-          <span className="font-medium">
+          <span className="text-muted-foreground">
             {t('budget.budgetProgress', {
               current: formatCurrency(monthlySpent, currencyCode),
               total: formatCurrency(monthlyBudget, currencyCode),
@@ -217,7 +220,7 @@ const BudgetState = ({
           </span>
           <span
             className={cn(
-              'font-medium',
+              'font-semibold',
               getRemainingClassName(isOverBudget, isWarning),
             )}
           >
@@ -248,17 +251,6 @@ const BudgetState = ({
       <CategoryBudgetsManager isOpen={isManagerOpen} onClose={onManagerClose} />
     </>
   );
-};
-
-const pickProgressColor = (isOverBudget: boolean, isWarning: boolean) => {
-  if (isOverBudget) {
-    return 'bg-destructive';
-  }
-  if (isWarning) {
-    return 'bg-warning';
-  }
-
-  return 'bg-primary';
 };
 
 const getRemainingClassName = (isOverBudget: boolean, isWarning: boolean) => {

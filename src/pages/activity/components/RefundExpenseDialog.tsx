@@ -16,6 +16,8 @@ import { useDateLocale } from '@/common/hooks/useDateLocale';
 import { useRefundDialog } from '@/pages/activity/hooks/useRefundDialog';
 import { formatCurrency } from '@/constants/utils';
 import type { Expense } from '@/types/Expense';
+import SheetHandle from '@/common/components/common/SheetHandle/SheetHandle';
+import { SHEET_BUTTON } from '@/constants/sheetButton';
 
 type RefundExpenseDialogProps = {
   expense: Expense;
@@ -40,8 +42,11 @@ export const RefundExpenseDialog = ({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[400px]" onOpenChange={onOpenChange}>
-        <DialogHeader data-draggable-area className="sm:pr-10 pt-2">
-          <DialogTitle>{t('expenses.refund.title')}</DialogTitle>
+        <SheetHandle />
+        <DialogHeader data-draggable-area className="sm:pr-10">
+          <DialogTitle className="text-xl">
+            {t('expenses.refund.title')}
+          </DialogTitle>
           <DialogDescription>
             {t('expenses.refund.description', {
               description: expense.description,
@@ -71,7 +76,7 @@ export const RefundExpenseDialog = ({
           <div className="space-y-1.5">
             <Label className="text-sm">{t('expenses.refund.dateLabel')}</Label>
             <DatePickerField
-              className="h-auto min-h-12 whitespace-normal"
+              className="h-auto min-h-10 px-3 whitespace-normal"
               value={refund.date}
               onChange={(next) => {
                 if (next) {
@@ -84,10 +89,11 @@ export const RefundExpenseDialog = ({
           </div>
         </div>
 
-        <div className="flex shrink-0 justify-end gap-3 border-t border-border/50 pt-4">
+        <div className="-mx-6 flex shrink-0 flex-wrap gap-3 border-t border-border/50 px-6 pt-4 sm:justify-end">
           <Button
             type="button"
             variant="secondary"
+            className={SHEET_BUTTON}
             onClick={() => onOpenChange(false)}
             disabled={refund.isSaving}
           >
@@ -95,6 +101,7 @@ export const RefundExpenseDialog = ({
           </Button>
           <Button
             type="button"
+            className={SHEET_BUTTON}
             onClick={refund.confirm}
             disabled={!refund.canConfirm}
           >

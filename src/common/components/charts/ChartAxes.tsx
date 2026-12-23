@@ -169,6 +169,10 @@ const renderReferenceLabel = (
       textAnchor="end"
       className="text-[11px] font-medium"
       fill={color}
+      stroke="hsl(var(--tile))"
+      strokeWidth={4}
+      strokeLinejoin="round"
+      paintOrder="stroke"
     >
       {label}
     </text>

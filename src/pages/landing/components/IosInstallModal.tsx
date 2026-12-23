@@ -6,6 +6,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/common/ui/dialog';
+import SheetHandle from '@/common/components/common/SheetHandle/SheetHandle';
 
 type IosInstallModalProps = {
   open: boolean;
@@ -26,8 +27,11 @@ export const IosInstallModal = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-0 p-0 sm:max-w-sm">
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 sm:pb-6">
-          <DialogHeader className="px-10 sm:pl-0">
-            <DialogTitle>{t('landing.install.title')}</DialogTitle>
+          <SheetHandle />
+          <DialogHeader className="pt-2 sm:pr-10 sm:pt-0">
+            <DialogTitle className="text-xl">
+              {t('landing.install.title')}
+            </DialogTitle>
             <DialogDescription>
               {t('landing.install.description')}
             </DialogDescription>

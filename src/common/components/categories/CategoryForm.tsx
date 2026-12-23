@@ -168,14 +168,14 @@ const CategoryFormHeader = ({
           type="button"
           variant="ghost"
           size="icon"
-          className="h-11 w-11 shrink-0"
+          className="-ml-2.5 h-11 w-11 shrink-0 rounded-full"
           onClick={onBack}
           disabled={isDisabled}
           aria-label={t('common.back')}
         >
           <ArrowLeft className="h-4 w-4" />
         </Button>
-        <DialogHeader className="min-w-0 flex-1 sm:pr-10">
+        <DialogHeader className="min-w-0 flex-1 pt-1.5 text-left sm:pr-10">
           <DialogTitle className="text-xl">{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>

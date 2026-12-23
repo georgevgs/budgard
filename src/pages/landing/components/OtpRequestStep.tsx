@@ -86,7 +86,7 @@ export const OtpRequestStep = ({
         />
 
         <FormSubmitButton
-          className="w-full h-10"
+          className="h-auto min-h-12 w-full rounded-[1.5rem] whitespace-normal"
           pendingText={t('auth.sending')}
           disabled={isAuthLoading || !turnstileToken}
         >

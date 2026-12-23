@@ -9,6 +9,7 @@ import {
 } from '@/common/ui/alert-dialog';
 import { Button } from '@/common/ui/button';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/common/ui/input-otp';
+import { ALERT_BUTTON, ALERT_CANCEL } from '@/constants/sheetButton';
 
 type DeleteVerifyStepProps = {
   email: string;
@@ -63,11 +64,12 @@ export const DeleteVerifyStep = ({
       {renderError(error)}
 
       <AlertDialogFooter>
-        <AlertDialogCancel disabled={isDeleting}>
+        <AlertDialogCancel disabled={isDeleting} className={ALERT_CANCEL}>
           {t('common.cancel')}
         </AlertDialogCancel>
         <Button
           variant="destructive"
+          className={ALERT_BUTTON}
           onClick={onVerifyAndDelete}
           disabled={isDeleting || otp.length !== 6}
         >

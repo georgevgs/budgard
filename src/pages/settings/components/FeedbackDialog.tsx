@@ -8,6 +8,7 @@ import {
 } from '@/common/ui/dialog';
 import { FeedbackForm } from '@/pages/settings/components/FeedbackForm';
 import type { FeedbackKind } from '@/common/api/feedbackService';
+import SheetHandle from '@/common/components/common/SheetHandle/SheetHandle';
 
 type FeedbackDialogProps = {
   open: boolean;
@@ -24,9 +25,12 @@ export const FeedbackDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={(next) => closeWhenNeeded(next, onClose)}>
-      <DialogContent className="sm:max-w-[440px]">
-        <DialogHeader>
-          <DialogTitle>{t(`settings.feedback.${kind}Title`)}</DialogTitle>
+      <DialogContent className="sm:max-w-[440px]" onOpenChange={onClose}>
+        <SheetHandle />
+        <DialogHeader className="sm:pr-10" data-draggable-area>
+          <DialogTitle className="text-xl">
+            {t(`settings.feedback.${kind}Title`)}
+          </DialogTitle>
           <DialogDescription>
             {t(`settings.feedback.${kind}Description`)}
           </DialogDescription>

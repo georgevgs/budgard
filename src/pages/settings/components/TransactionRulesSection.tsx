@@ -41,7 +41,7 @@ export const TransactionRulesSection = () => {
 
   return (
     <section className="space-y-2">
-      <h2 className="type-heading text-base">{t('settings.rules.title')}</h2>
+      <h2 className="tile-label">{t('settings.rules.title')}</h2>
       <SurfaceCard className="p-4">
         <p className="mb-4 text-sm text-muted-foreground">
           {t('settings.rules.description')}
@@ -86,7 +86,7 @@ const renderRules = (
         </p>
         <Button
           variant="secondary"
-          className="bg-background hover:bg-background/70"
+          className="w-full rounded-[1.5rem] bg-background hover:bg-background/70"
           onClick={state.retry}
         >
           {t('common.tryAgain')}
@@ -103,7 +103,7 @@ const renderRules = (
         <Button
           asChild
           variant="secondary"
-          className="bg-background hover:bg-background/70"
+          className="w-full rounded-[1.5rem] bg-background hover:bg-background/70"
         >
           <Link to="/review">{t('settings.rules.reviewAction')}</Link>
         </Button>

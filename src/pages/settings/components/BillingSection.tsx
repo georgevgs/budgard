@@ -94,10 +94,10 @@ const renderFreeContent = (onUpgrade: () => void, t: TranslateFunction) => (
       {t('settings.billing.freeBody')}
     </p>
     <Button
-      className="h-auto min-h-12 w-full whitespace-normal"
+      className="h-auto min-h-12 w-full rounded-[1.5rem] whitespace-normal"
       onClick={onUpgrade}
     >
-      <Sparkles className="h-4 w-4 mr-2" />
+      <Sparkles className="h-4 w-4" />
       {t('settings.billing.upgrade')}
     </Button>
   </>
@@ -155,11 +155,11 @@ const renderBillingManagement = (
     <>
       <Button
         variant="secondary"
-        className="w-full bg-background hover:bg-background/70"
+        className="w-full rounded-[1.5rem] bg-background hover:bg-background/70"
         onClick={onManage}
         disabled={isOpeningPortal}
       >
-        <ExternalLink className="h-4 w-4 mr-2" />
+        <ExternalLink className="h-4 w-4" />
         {getManageLabel(isOpeningPortal, t)}
       </Button>
       <p className="text-xs text-muted-foreground">

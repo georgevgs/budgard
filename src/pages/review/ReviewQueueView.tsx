@@ -14,6 +14,7 @@ import ReviewQueuePagination from '@/pages/review/components/ReviewQueuePaginati
 import { TransactionRuleDialog } from '@/pages/review/components/TransactionRuleDialog';
 import { useReviewQueue } from '@/pages/review/hooks/useReviewQueue';
 import type { Expense } from '@/types/Expense';
+import type { TranslateFunction } from '@/constants/translate';
 
 const ReviewQueueView = () => {
   const { t } = useTranslation();
@@ -51,10 +52,7 @@ const ReviewQueueView = () => {
   } else {
     const content = (
       <div className="page-shell pb-12">
-        <PageHeader
-          title={title}
-          subtitle={t('review.subtitle', { count: queue.count })}
-        />
+        <PageHeader title={title} subtitle={describeQueue(queue.count, t)} />
         <div className="mt-6 space-y-3" aria-busy={review.isReviewing}>
           <ReviewQueueActions
             isVisible={0 < queue.items.length}
@@ -103,3 +101,15 @@ const ReviewQueueView = () => {
 };
 
 export default ReviewQueueView;
+
+// An empty queue says so in its card, a count of zero above it is noise.
+const describeQueue = (
+  count: number,
+  t: TranslateFunction,
+): string | undefined => {
+  if (0 < count) {
+    return t('review.subtitle', { count });
+  } else {
+    return undefined;
+  }
+};

@@ -13,6 +13,7 @@ import {
   AlertDialogTitle,
 } from '@/common/ui/alert-dialog';
 import LogOut from 'lucide-react/dist/esm/icons/log-out';
+import { ALERT_BUTTON, ALERT_CANCEL } from '@/constants/sheetButton';
 
 type ProfileSectionProps = {
   email: string | undefined;
@@ -40,10 +41,10 @@ export const ProfileSection = ({
           </div>
           <Button
             variant="secondary"
-            className="w-full justify-start text-destructive-ink hover:text-destructive-ink hover:bg-destructive/10 focus-visible:ring-destructive bg-background"
+            className="w-full rounded-[1.5rem] text-destructive-ink hover:text-destructive-ink hover:bg-destructive/10 focus-visible:ring-destructive bg-background"
             onClick={() => setIsSignOutDialogOpen(true)}
           >
-            <LogOut className="h-4 w-4 mr-2" />
+            <LogOut className="h-4 w-4" />
             {t('settings.profile.signOut')}
           </Button>
         </div>
@@ -66,8 +67,10 @@ export const ProfileSection = ({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-            <AlertDialogAction onClick={onSignOut}>
+            <AlertDialogCancel className={ALERT_CANCEL}>
+              {t('common.cancel')}
+            </AlertDialogCancel>
+            <AlertDialogAction onClick={onSignOut} className={ALERT_BUTTON}>
               {t('settings.profile.signOut')}
             </AlertDialogAction>
           </AlertDialogFooter>

@@ -40,7 +40,7 @@ export const BudgetCategorySection = ({
   }
 
   return (
-    <div className="pt-3 mt-1 border-t border-border/50 space-y-2.5">
+    <div className="mt-4 space-y-1 border-t border-border/50 pt-3">
       <div className="flex items-center justify-between">
         <span className="tile-label">
           {t('budget.categoryBudgets.sectionTitle')}
@@ -49,9 +49,9 @@ export const BudgetCategorySection = ({
           variant="ghost"
           size="sm"
           onClick={onManage}
-          className="px-2 text-xs text-muted-foreground hover:text-foreground"
+          className="-mr-2 px-2 text-xs text-muted-foreground hover:text-foreground"
         >
-          <Settings2 className="h-3.5 w-3.5 mr-1.5" />
+          <Settings2 className="h-3.5 w-3.5" />
           {pickManageLabel(rows.length, t)}
         </Button>
       </div>
@@ -79,7 +79,7 @@ const renderRowsOrEmpty = (
       <button
         type="button"
         onClick={onManage}
-        className="flex min-h-11 w-full items-center px-0.5 text-left text-xs text-muted-foreground transition-colors hover:text-foreground"
+        className="flex min-h-11 w-full items-center text-left text-xs text-muted-foreground transition-colors hover:text-foreground"
       >
         {t('budget.categoryBudgets.emptyHint')}
       </button>

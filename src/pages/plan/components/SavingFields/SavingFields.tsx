@@ -56,7 +56,7 @@ const SavingFields = ({ form, isVisible }: SavingFieldsProps) => {
             <FormItem className="flex flex-col">
               <FormLabel>{t('fullPlan.form.targetDate')}</FormLabel>
               <DatePickerField
-                className="h-auto min-h-12 whitespace-normal"
+                className="h-auto min-h-10 px-3 whitespace-normal"
                 value={field.value}
                 onChange={field.onChange}
                 placeholder={t('fullPlan.form.noDate')}

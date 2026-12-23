@@ -17,6 +17,8 @@ import { transactionRuleSchema } from '@/pages/review/validations';
 import type { Category } from '@/types/Category';
 import type { Expense } from '@/types/Expense';
 import type { TransactionRuleDraft } from '@/types/TransactionRule';
+import SheetHandle from '@/common/components/common/SheetHandle/SheetHandle';
+import { SHEET_BUTTON } from '@/constants/sheetButton';
 
 type Values = z.infer<typeof transactionRuleSchema>;
 type TransactionRuleDialogProps = {
@@ -47,21 +49,33 @@ export const TransactionRuleDialog = ({
 
   return (
     <Dialog open onOpenChange={(open) => handleOpenChange(open, onClose)}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t('review.rule.title')}</DialogTitle>
+      <DialogContent onOpenChange={onClose}>
+        <SheetHandle />
+        <DialogHeader className="sm:pr-10" data-draggable-area>
+          <DialogTitle className="text-xl">
+            {t('review.rule.title')}
+          </DialogTitle>
           <DialogDescription>{t('review.rule.description')}</DialogDescription>
         </DialogHeader>
-        <form className="space-y-4" onSubmit={submit}>
+        <form
+          className="-mx-1 min-h-0 space-y-4 overflow-y-auto overscroll-contain px-1"
+          onSubmit={submit}
+        >
           {renderMatchFields(form, t)}
           {renderActionFields(form, categories, t)}
           {renderFormError(form.formState.errors.rename_to?.message, t)}
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button type="button" variant="secondary" onClick={onClose}>
+          <div className="flex flex-wrap gap-3 pt-2 sm:justify-end">
+            <Button
+              type="button"
+              variant="secondary"
+              className={SHEET_BUTTON}
+              onClick={onClose}
+            >
               {t('common.cancel')}
             </Button>
             <Button
               type="submit"
+              className={SHEET_BUTTON}
               disabled={!form.formState.isValid || form.formState.isSubmitting}
             >
               {getSubmitLabel(form.formState.isSubmitting, t)}
@@ -98,7 +112,7 @@ const renderMatchFields = (form: Form, t: TranslateFunction) => (
       <Label htmlFor="rule-match-type">{t('review.rule.matchType')}</Label>
       <select
         id="rule-match-type"
-        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex h-10 w-full rounded-xl border border-input bg-card px-3 py-2 text-base sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         {...form.register('match_type')}
       >
         <option value="exact">{t('review.rule.exact')}</option>
@@ -118,7 +132,7 @@ const renderActionFields = (
   categories: Category[],
   t: TranslateFunction,
 ) => (
-  <div className="space-y-3 rounded-lg border border-border/50 p-3">
+  <div className="space-y-3 rounded-2xl border border-border/50 p-4">
     <p className="text-xs font-semibold text-muted-foreground">
       {t('review.rule.then')}
     </p>
@@ -130,7 +144,7 @@ const renderActionFields = (
       <Label htmlFor="rule-category">{t('review.rule.category')}</Label>
       <select
         id="rule-category"
-        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex h-10 w-full rounded-xl border border-input bg-card px-3 py-2 text-base sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         {...form.register('category_id')}
       >
         <option value="">{t('review.rule.keepCategory')}</option>

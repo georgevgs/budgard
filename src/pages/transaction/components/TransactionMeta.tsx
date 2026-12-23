@@ -63,7 +63,7 @@ const AllocationChip = ({ transaction }: { transaction: Expense }) => {
           key={allocation.id}
           to="/plan"
           viewTransition
-          className="rounded-[0.875rem] bg-muted px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="relative rounded-[0.875rem] bg-muted px-3 py-1 after:absolute after:-inset-y-2.5 after:inset-x-0 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {allocation.name}
         </Link>
@@ -98,7 +98,7 @@ const renderCategory = (transaction: Expense, t: TranslateFunction) => {
         to={`/activity?category=${category.id}&month=${transaction.date.slice(0, 7)}`}
         viewTransition
         aria-label={t('transaction.categoryLink', { name: category.name })}
-        className="rounded-full px-3 py-1 text-xs font-medium transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="relative rounded-full px-3 py-1 text-xs font-medium transition-opacity after:absolute after:-inset-y-2.5 after:inset-x-0 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         style={getColorDiscStyle(category.color)}
       >
         {category.name}

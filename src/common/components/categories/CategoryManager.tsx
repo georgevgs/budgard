@@ -18,6 +18,7 @@ import { useDataConfig } from '@/common/contexts/DataContext';
 import type { Category, CategoryType } from '@/types/Category';
 import { CategoryForm } from '@/common/components/categories/CategoryForm';
 import Emoji3D from '@/common/components/common/Emoji3D/Emoji3D';
+import { cn } from '@/constants/utils';
 
 type CategoryManagerProps = {
   categoryType?: CategoryType;
@@ -55,7 +56,9 @@ export const CategoryManager = ({
       <div className="shrink-0 px-5 pb-5 pt-2 sm:px-6 sm:pt-4">
         <div className="flex items-start gap-2" data-draggable-area>
           {renderBackButton(onBack, t)}
-          <DialogHeader className="min-w-0 flex-1 sm:pr-10">
+          <DialogHeader
+            className={cn('min-w-0 flex-1 sm:pr-10', titleAlign(onBack))}
+          >
             <DialogTitle className="text-xl">
               {renderManagerTitle(categoryType, t)}
             </DialogTitle>
@@ -83,10 +86,10 @@ export const CategoryManager = ({
         <Button
           variant="secondary"
           size="sm"
-          className="h-auto min-h-11 w-full whitespace-normal"
+          className="h-auto min-h-12 w-full rounded-[1.5rem] whitespace-normal"
           onClick={manager.handleAddClick}
         >
-          <Plus className="h-4 w-4 mr-2 shrink-0" />
+          <Plus className="h-4 w-4 shrink-0" />
           {renderAddButtonLabel(categoryType, t)}
         </Button>
       </div>
@@ -94,6 +97,15 @@ export const CategoryManager = ({
       {renderDeleteDialogs(manager, defaultCurrency, t)}
     </>
   );
+};
+
+// Beside a back button the title starts at the button, alone it is centered.
+const titleAlign = (onBack: (() => void) | undefined): string => {
+  if (undefined === onBack) {
+    return '';
+  } else {
+    return 'pt-1.5 text-left';
+  }
 };
 
 const renderBackButton = (
@@ -109,7 +121,7 @@ const renderBackButton = (
       type="button"
       variant="ghost"
       size="icon"
-      className="h-11 w-11 shrink-0"
+      className="-ml-2.5 h-11 w-11 shrink-0 rounded-full"
       onClick={onBack}
       aria-label={t('common.back')}
     >

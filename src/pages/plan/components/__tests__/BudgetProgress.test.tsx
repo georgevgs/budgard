@@ -88,7 +88,7 @@ describe('BudgetProgress', () => {
     expect(screen.getByText(/budget\.remaining/)).toBeInTheDocument();
   });
 
-  it('uses warning color when between 80% and 100%', () => {
+  it('keeps the bar in ink when the budget is nearly spent', () => {
     const { container } = render(
       <BudgetProgress
         monthlyBudget={1000}
@@ -98,11 +98,11 @@ describe('BudgetProgress', () => {
       />,
     );
 
-    const indicator = container.querySelector('.bg-warning');
-    expect(indicator).not.toBeNull();
+    expect(container.querySelector('.bg-foreground')).not.toBeNull();
+    expect(container.querySelector('.bg-warning')).toBeNull();
   });
 
-  it('shows over-budget label and destructive color when overspent', () => {
+  it('says over budget in words and keeps the bar in ink when overspent', () => {
     const { container } = render(
       <BudgetProgress
         monthlyBudget={1000}
@@ -113,8 +113,8 @@ describe('BudgetProgress', () => {
     );
 
     expect(screen.getByText('budget.overBudget')).toBeInTheDocument();
-    const indicator = container.querySelector('.bg-destructive');
-    expect(indicator).not.toBeNull();
+    expect(container.querySelector('.bg-foreground')).not.toBeNull();
+    expect(container.querySelector('.bg-destructive')).toBeNull();
   });
 
   it('says over plan, not money left, when bills due tip the month over', () => {

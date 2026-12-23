@@ -51,10 +51,12 @@ export const RecurringExpenseCard = ({
       )}
     >
       <div className="p-4">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
           <div className="min-w-0 flex-[1_1_6rem]">
-            <p className="font-medium truncate">{expense.description}</p>
-            <div className="flex items-center gap-2 mt-1 flex-wrap">
+            <p className="truncate text-[0.9375rem] font-semibold">
+              {expense.description}
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
               {renderCategoryBadge(expense)}
               <Badge variant="secondary" className="text-xs">
                 {describeFrequency(expense, t)}
@@ -64,7 +66,7 @@ export const RecurringExpenseCard = ({
                 isLate={isPastDue(nextOccurrence)}
               />
             </div>
-            <p className="text-base font-bold mt-1">
+            <p className="mt-3 type-figure-sm">
               {formatCurrency(expense.amount, defaultCurrency)}
             </p>
             {renderNextOccurrence(expense, nextOccurrence, dateLocale, t)}
@@ -76,7 +78,7 @@ export const RecurringExpenseCard = ({
             />
           </div>
 
-          <div className="ml-auto flex shrink-0 items-center gap-2">
+          <div className="-mt-2 -mr-2 ml-auto flex shrink-0 items-center gap-1">
             <Switch
               checked={expense.active}
               onCheckedChange={(checked) => onToggle(expense.id, checked)}
@@ -114,7 +116,7 @@ const PriceChangeNote = ({
     const lastAmount = formatCurrency(priceChange.lastAmount, defaultCurrency);
 
     return (
-      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
         <p className="min-w-0 flex-[1_1_6rem] text-xs text-muted-foreground">
           {t(getPriceChangeKey(priceChange.difference), {
             last: lastAmount,
@@ -128,7 +130,7 @@ const PriceChangeNote = ({
           type="button"
           variant="secondary"
           size="sm"
-          className="h-auto min-h-11 whitespace-normal"
+          className="h-auto min-h-11 rounded-[1.375rem] px-4 whitespace-normal"
           aria-label={t('recurring.priceChange.useAmountLabel', {
             amount: lastAmount,
             description: expense.description,
@@ -207,7 +209,7 @@ const renderNextOccurrence = (
   }
 
   return (
-    <div className="flex items-center gap-1 mt-1 text-xs text-muted-foreground">
+    <div className="flex items-center mt-1.5 gap-1 text-xs text-muted-foreground">
       <Clock className="h-3 w-3" />
       <span>
         {t('recurring.next', {

@@ -84,7 +84,7 @@ export const OnboardingBudgetStep = ({
           {t('onboarding.skip')}
         </Button>
         <Button
-          className="flex-1"
+          className="h-auto min-h-12 flex-1 rounded-[1.5rem] whitespace-normal"
           onClick={() => onNext(budgetInput)}
           disabled={isSubmitting}
         >

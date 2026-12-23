@@ -168,7 +168,7 @@ const IncomeList = ({
               key={income.key}
               title={income.description}
               description={t(`fullPlan.income.${stateOf(income)}`, {
-                date: formatDate(parseIsoDate(income.date), 'd LLL', {
+                date: formatDate(parseIsoDate(income.date), 'd MMM', {
                   locale: dateLocale,
                 }),
               })}

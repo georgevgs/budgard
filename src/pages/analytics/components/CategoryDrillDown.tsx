@@ -17,6 +17,7 @@ import type { Expense } from '@/types/Expense';
 import { countsAsSpending } from '@/constants/spending';
 import { sumAmounts } from '@/constants/money';
 import { getColorFill } from '@/constants/categoryColor';
+import SheetHandle from '@/common/components/common/SheetHandle/SheetHandle';
 
 type CategoryDrillDownProps = {
   isOpen: boolean;
@@ -68,13 +69,16 @@ export const CategoryDrillDown = ({
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[480px]" onOpenChange={onClose}>
+        <SheetHandle />
         <DialogHeader className="sm:pr-10" data-draggable-area>
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center justify-center gap-2.5 sm:justify-start">
             <div
               className="w-3 h-3 rounded-full shrink-0"
               style={{ backgroundColor: categoryColor }}
             />
-            <DialogTitle>{categoryName}</DialogTitle>
+            <DialogTitle className="min-w-0 text-xl">
+              {categoryName}
+            </DialogTitle>
           </div>
           <DialogDescription>
             {t('analytics.drillDown.categoryTotal', {

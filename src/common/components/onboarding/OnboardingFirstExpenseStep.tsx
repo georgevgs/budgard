@@ -77,7 +77,7 @@ export const OnboardingFirstExpenseStep = ({
           {t('onboarding.exploreFirst')}
         </Button>
         <Button
-          className="min-w-0 flex-1"
+          className="h-auto min-h-12 min-w-0 flex-1 rounded-[1.5rem] whitespace-normal"
           disabled={!draft.canSave}
           onClick={() => draft.submit()}
         >

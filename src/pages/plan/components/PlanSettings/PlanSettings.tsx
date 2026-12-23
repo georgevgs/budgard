@@ -93,7 +93,7 @@ const SettingsSheet = ({
             )
           }
         />
-        <div className="-mx-4 divide-y divide-border/40">
+        <div className="-mx-4">
           <PlanActionRow
             title={t('fullPlan.settings.review')}
             description={t('fullPlan.settings.reviewNote')}

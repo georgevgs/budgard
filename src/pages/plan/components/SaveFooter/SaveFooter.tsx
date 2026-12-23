@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/common/ui/button';
-import { SHEET_BUTTON } from '@/pages/plan/utils/sheetButton';
+import { SHEET_BUTTON } from '@/constants/sheetButton';
 
 type SaveFooterProps = {
   isDisabled: boolean;

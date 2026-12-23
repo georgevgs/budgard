@@ -9,6 +9,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/common/ui/alert-dialog';
+import { ALERT_CANCEL, ALERT_DESTRUCTIVE } from '@/constants/sheetButton';
 
 type TemplateDeleteDialogProps = {
   open: boolean;
@@ -33,11 +34,10 @@ export const TemplateDeleteDialog = ({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-          <AlertDialogAction
-            onClick={onConfirm}
-            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-          >
+          <AlertDialogCancel className={ALERT_CANCEL}>
+            {t('common.cancel')}
+          </AlertDialogCancel>
+          <AlertDialogAction onClick={onConfirm} className={ALERT_DESTRUCTIVE}>
             {t('common.delete')}
           </AlertDialogAction>
         </AlertDialogFooter>

@@ -32,12 +32,12 @@ export const UpcomingTile = ({ upcoming, currency }: UpcomingTileProps) => {
 
   return (
     <BentoTile tone="bare" className="mt-5">
-      <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-4">
         <h2 className="type-heading">{t('today.upcoming.title')}</h2>
         <Link
           to="/plan"
           viewTransition
-          className="rounded-full text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex min-h-11 items-center rounded-full text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {t('today.upcoming.seePlan')}
         </Link>

@@ -29,12 +29,12 @@ export const RecentActivityTile = ({
 
   return (
     <BentoTile tone="bare" className="mt-5">
-      <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-4">
         <h2 className="type-heading">{t('today.recent.title')}</h2>
         <Link
           to="/activity"
           viewTransition
-          className="rounded-full text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex min-h-11 items-center rounded-full text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {t('today.recent.viewAll')}
         </Link>
@@ -56,7 +56,7 @@ export const RecentActivityTile = ({
 };
 
 const buildMeta = (item: RecentActivityItem, dateLocale: Locale): string => {
-  const day = format(parseISO(item.transaction.date), 'd LLL', {
+  const day = format(parseISO(item.transaction.date), 'd MMM', {
     locale: dateLocale,
   });
   const category = item.transaction.category?.name;

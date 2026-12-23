@@ -179,6 +179,33 @@ Every user action must provide feedback:
 
 ---
 
+## Dates
+
+- A month after a day number, or inside a phrase, is `MMMM` / `MMM`. A month
+  standing alone is `LLLL` / `LLL`. English reads the same either way, Greek
+  does not: "23 Δεκεμβρίου", but "Δεκέμβριος 2026".
+- `dateFormats.test.ts` fails on a day followed by `LLL`.
+
+---
+
+## Sheets and buttons
+
+- Every bottom sheet shows a drag handle on a phone. A sheet with its own
+  scroll and footer draws it at the top, one that keeps the dialog's padding
+  uses `SheetHandle`.
+- A sheet's title is `text-xl`. It is centered on a phone, or starts at the
+  back button when there is one.
+- Buttons in a sheet, a confirmation or a panel are pills, the radius is half
+  the one-line height (`rounded-[1.5rem]` at `min-h-12`). Cancel is the grey
+  fill. The classes are in `src/constants/sheetButton.ts`.
+- `Button` already puts a gap between its icon and its label, do not add a
+  margin to the icon.
+- Fields of one form share one height, the date field included.
+- A control the sheet exists for (the quick-add keypad, Save) is pinned, it
+  never sits below the fold of a scroll area.
+
+---
+
 ## Forms
 
 - Must have inline validation
