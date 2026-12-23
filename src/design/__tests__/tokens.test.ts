@@ -118,7 +118,7 @@ describe('contrast', () => {
   // token. `--primary` is Fanta's own orange and carries Fanta's own white
   // wordmark, 2.47:1 under WCAG 2, so the bar is the drinks can, not AA_TEXT.
   // APCA rates that white Lc 53 and near-black on it Lc 55, the reason the
-  // owner kept white (Decision 1 in design/glass/README.md). See the note in
+  // owner kept white (docs/ui-rules.md). See the note in
   // palette.ts. White text on the orange is 16px / 650 or larger. The
   // yellow-green hues, where white would land near 1.2:1, carry a near-black
   // label instead.
@@ -174,7 +174,7 @@ describe('contrast', () => {
     },
   );
 
-  // Decision 2 in design/glass/README.md: Increase Contrast does not deepen
+  // Colour in docs/ui-rules.md: Increase Contrast does not deepen
   // the orange. The greys, rules and glass still strengthen.
   it.each(['light', 'dark'] as const)(
     '%s: Increase Contrast leaves the brand fill alone',
@@ -190,8 +190,8 @@ describe('contrast', () => {
 
   // The other half of the three-role rule. Every `-ink` token is drawn AS text
   // straight onto the canvas: links, eyebrow labels, the amount on an income
-  // row. Measured with APCA rather than WCAG 2 since Decision 3 in
-  // design/glass/README.md: green and red are one value for fill and text,
+  // row. Measured with APCA rather than WCAG 2, see Colour in
+  // docs/ui-rules.md: green and red are one value for fill and text,
   // and that green is 2.8:1 under WCAG 2 but Lc 51 under APCA, readable at
   // the sizes and weights amounts are set in. Lc 50 is the floor.
   const inks = [

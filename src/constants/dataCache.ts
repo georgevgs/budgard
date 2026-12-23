@@ -28,8 +28,8 @@ export type DataSnapshot = {
   defaultSavingsPct: number | null;
   dailyReminderHour: number | null;
   notificationPreferences: NotificationPreferences;
-  // Older snapshots fetched every optional domain during boot. New snapshots
-  // record which ones actually loaded so an unvisited screen isn't "empty" offline.
+  // Records which optional domains actually loaded, so an unvisited screen is
+  // not shown as empty offline.
   loadedOptionalDomains?: string[];
   // Whether the deferred recurring incomes had loaded when this snapshot was
   // taken. Hydrating an incomplete snapshot must not flip isSecondaryLoaded,
@@ -94,7 +94,7 @@ export const loadDataSnapshot = (userId: string): DataSnapshot | null => {
     }
 
     const stored = JSON.parse(raw) as StoredSnapshot;
-    if (!isCompatibleVersion(stored.version)) {
+    if (CACHE_VERSION !== stored.version) {
       return null;
     }
     if (stored.userId !== userId) {
@@ -172,20 +172,6 @@ const ARRAY_FIELDS = [
   'templates',
   'categoryBudgets',
 ] as const;
-
-// Accept the legacy "<schema>:<app-version>" spelling for the current schema,
-// so a snapshot already on the device is reused instead of causing one cold
-// boot.
-const isCompatibleVersion = (version: unknown): boolean => {
-  if (version === CACHE_VERSION) {
-    return true;
-  }
-  if (typeof version !== 'string') {
-    return false;
-  }
-
-  return version.startsWith(`${CACHE_VERSION}:`);
-};
 
 const NULLABLE_NUMBER_FIELDS = [
   'monthlyBudget',

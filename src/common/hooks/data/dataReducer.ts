@@ -270,17 +270,8 @@ const pickSnapshotFields = (
   defaultSavingsPct: snapshot.defaultSavingsPct,
   dailyReminderHour: snapshot.dailyReminderHour,
   notificationPreferences: snapshot.notificationPreferences,
-  loadedOptionalDomains:
-    snapshot.loadedOptionalDomains ?? legacyOptionalDomains(snapshot),
+  loadedOptionalDomains: snapshot.loadedOptionalDomains ?? [],
 });
-
-const legacyOptionalDomains = (snapshot: DataSnapshot): string[] => {
-  if (snapshot.secondaryLoaded) {
-    return ['templates', 'notifications'];
-  } else {
-    return [];
-  }
-};
 
 // The locally cached snapshot is the fields FIELD_GROUPS marks `rows` or
 // `values`, plus a flag describing how far the fetch had got. The `status`

@@ -72,8 +72,7 @@ describe('BudgetCategorySection', () => {
     ).toBeInTheDocument();
   });
 
-  // Budget status is ink and words, never orange or red: design/glass
-  // README, Plan.
+  // Budget status is ink and words, never orange or red: docs/ui-rules.md.
   it('states an overspend as an ink chip and an ink bar, never red', () => {
     const { container } = render(
       <BudgetCategorySection

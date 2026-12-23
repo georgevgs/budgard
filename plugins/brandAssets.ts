@@ -5,7 +5,6 @@ import type { PluginOption } from 'vite';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SPLASH_DIRECTORY = 'public/splash';
-const ICON_LAYER_DIRECTORY = 'public/brand/icon-layers';
 const APPLE_SPLASH_PLACEHOLDER = '<!--APPLE_SPLASH_IMAGES-->';
 
 type SplashSpec = {
@@ -55,9 +54,6 @@ const BRAND_ASSET_FILES = [
   'public/brand/app-icon.svg',
   'public/brand/budgard-mark-reversed.svg',
   'public/brand/budgard-mark.svg',
-  ...readdirSync(path.join(ROOT, ICON_LAYER_DIRECTORY))
-    .sort()
-    .map((file) => `${ICON_LAYER_DIRECTORY}/${file}`),
   ...readdirSync(path.join(ROOT, SPLASH_DIRECTORY))
     .sort()
     .map((file) => `${SPLASH_DIRECTORY}/${file}`),

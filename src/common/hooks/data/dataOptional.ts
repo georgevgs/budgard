@@ -85,11 +85,8 @@ const hasOfflineData = (
   if (!snapshot) {
     return false;
   }
-  if (snapshot.loadedOptionalDomains) {
-    return snapshot.loadedOptionalDomains.includes(domain);
-  }
 
-  return snapshot.secondaryLoaded;
+  return (snapshot.loadedOptionalDomains ?? []).includes(domain);
 };
 
 export const refreshOptionalData = async (

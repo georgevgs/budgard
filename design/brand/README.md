@@ -23,7 +23,7 @@ a pinned-tab or system badge.
 | `public/brand/budgard-mark-reversed.svg` | White mark for dark surfaces and exports. |
 | `public/brand/app-icon.svg` | Full-bleed web/PWA app icon source. Do not add rounded corners. |
 | `public/brand/app-icon-maskable.svg` | Android maskable source with a protected safe zone. |
-| `public/brand/icon-layers/*.svg` | Background, card, wallet, and accent layers for future Icon Composer/Xcode import. |
+| `design/brand/icon-layers/*.svg` | Background, card, wallet, and accent layers for future Icon Composer/Xcode import. |
 | `public/favicon.svg` | Small-size redraw with sturdier gaps and radii. |
 | `public/og-image.svg` | Editable social-preview source. |
 | `design/brand/launch-light.svg` | Plain light first-frame source. |
@@ -60,9 +60,8 @@ including `prefers-color-scheme`, from one device table. The manifest
 `background_color` likewise comes from the light background token rather than
 the logo's ink field.
 
-`plugins/brandAssets.ts` hashes the vector sources, layer sources, and generated
-files, then adds the derived revision to every public brand URL. This is
-load-bearing: iOS and the CDN can otherwise retain an older icon or launch
+`plugins/brandAssets.ts` hashes the public vector sources and generated files,
+then adds the derived revision to every public brand URL. This is load-bearing: iOS and the CDN can otherwise retain an older icon or launch
 image at an unchanged path. Do not hand-write a revision.
 
 ## Regenerating exports
