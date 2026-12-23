@@ -67,7 +67,7 @@ const KeypadButton = ({ label, onPress, hasIcon }: KeypadButtonProps) => {
       type="button"
       onClick={onPress}
       aria-label={label}
-      className="flex h-14 items-center justify-center rounded-full type-figure-sm text-[1.875rem] transition-colors active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex min-h-[clamp(44px,7dvh,56px)] items-center justify-center rounded-full type-figure-sm text-[1.875rem] transition-colors active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {renderFace(label, hasIcon)}
     </button>

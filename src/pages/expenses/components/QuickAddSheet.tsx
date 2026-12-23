@@ -58,7 +58,7 @@ export const QuickAddSheet = ({
           <div className="h-1.5 w-12 rounded-full bg-muted-foreground/20" />
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-1">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-3">
           <DialogTitle className="sr-only">
             {t('expenses.addExpense')}
           </DialogTitle>
@@ -82,7 +82,7 @@ export const QuickAddSheet = ({
           <p
             data-draggable-area
             className={cn(
-              'mt-4 flex min-w-0 items-center justify-center gap-1 pb-4 type-slab text-[clamp(3rem,19vw,5rem)]',
+              'mt-2 flex min-w-0 items-center justify-center gap-1 pb-3 type-slab text-[clamp(3rem,19vw,5rem)]',
               amountTone(draft.pad.isEmpty),
             )}
             aria-live="polite"
@@ -97,9 +97,7 @@ export const QuickAddSheet = ({
           </p>
           <QuickAddImpact amount={draft.pad.amount} currency={draft.currency} />
 
-          {renderTemplates(open, onUseTemplate, onClose)}
-
-          <div className="mt-7">
+          <div className="mt-5">
             <QuickAddName
               value={draft.name}
               suggestions={draft.suggestions}
@@ -117,9 +115,17 @@ export const QuickAddSheet = ({
             />
           </div>
 
-          <div className="mt-7">
-            <AmountKeypad pad={draft.pad} />
-          </div>
+          <TemplateShortcuts
+            isVisible={open}
+            onUse={onUseTemplate}
+            onClose={onClose}
+          />
+        </div>
+
+        {/* Pinned with Save. Inside the scroll a shorter phone hid the lower
+            rows of digits, and nothing said they were there. */}
+        <div className="shrink-0 border-t border-border/50 px-5 pt-2">
+          <AmountKeypad pad={draft.pad} />
         </div>
 
         <QuickAddActions
@@ -163,20 +169,24 @@ const fillDraftFromReceipt = (parsed: ParsedReceipt, draft: Draft): number => {
   return filled.length;
 };
 
-const renderTemplates = (
-  isOpen: boolean,
-  onUse: (template: ExpenseTemplate) => void,
-  onClose: () => void,
-) => {
-  if (!isOpen) {
+const TemplateShortcuts = ({
+  isVisible,
+  onUse,
+  onClose,
+}: {
+  isVisible: boolean;
+  onUse: (template: ExpenseTemplate) => void;
+  onClose: () => void;
+}) => {
+  if (isVisible) {
+    return (
+      <OnDemandData domain="templates">
+        <QuickAddTemplates onUse={onUse} onClose={onClose} />
+      </OnDemandData>
+    );
+  } else {
     return null;
   }
-
-  return (
-    <OnDemandData domain="templates">
-      <QuickAddTemplates onUse={onUse} onClose={onClose} />
-    </OnDemandData>
-  );
 };
 
 // Pinned below the scroll and sized in px like the dock, so Save stays on
@@ -193,7 +203,7 @@ const QuickAddActions = ({
   const { t } = useTranslation();
 
   return (
-    <div className="shrink-0 px-5 pt-5 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+    <div className="shrink-0 px-5 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
       <QuickAddSaveHint isAmountEmpty={draft.pad.isEmpty} />
       <div className="flex flex-wrap items-center gap-3">
         <Button

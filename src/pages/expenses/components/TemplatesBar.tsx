@@ -55,13 +55,13 @@ const TemplatesBarComponent = ({
 
   return (
     <>
-      <div className="space-y-2">
+      <div className="space-y-1">
         <div className="flex items-center justify-between">
           <p className="tile-label">{t('templates.title')}</p>
           <Button
             variant="ghost"
             size="sm"
-            className="h-8 rounded-full px-2.5 text-[0.8125rem] font-semibold text-muted-foreground hover:bg-transparent hover:text-foreground"
+            className="-mr-2.5 h-11 rounded-full px-2.5 text-[0.8125rem] font-semibold text-muted-foreground hover:bg-transparent hover:text-foreground"
             onClick={() => setIsManaging(!isManaging)}
           >
             {renderManageLabel(isManaging, t)}
@@ -70,7 +70,7 @@ const TemplatesBarComponent = ({
 
         <div
           className={cn(
-            'flex gap-2 overflow-x-auto pb-1 scrollbar-none',
+            '-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 scrollbar-none',
             getTemplatesListClass(isManaging),
           )}
         >
@@ -81,7 +81,7 @@ const TemplatesBarComponent = ({
                 onClick={() => handleTemplateClick(template)}
                 disabled={isManaging}
                 className={cn(
-                  'flex min-h-10 items-center gap-1.5 rounded-full bg-tile px-3',
+                  'flex min-h-11 items-center gap-1.5 rounded-full bg-muted px-3',
                   'text-[0.8125rem] whitespace-nowrap transition-colors',
                   getTemplateButtonStateClass(isManaging),
                 )}
@@ -136,10 +136,10 @@ const getTemplateButtonStateClass = (isManaging: boolean): string => {
 
 const getTemplatesListClass = (isManaging: boolean): string | undefined => {
   if (isManaging) {
-    return 'pt-2 pr-2';
+    return 'pt-4 pr-8';
+  } else {
+    return undefined;
   }
-
-  return undefined;
 };
 
 const renderCategoryIndicator = (template: ExpenseTemplate) => {
@@ -165,10 +165,12 @@ const renderDeleteButton = (
     <button
       type="button"
       onClick={(e) => onClick(e, template)}
-      className="absolute -top-3 -right-3 flex h-11 w-11 items-center justify-center rounded-full bg-destructive text-destructive-foreground transition-colors hover:bg-destructive/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      className="absolute -top-4 -right-4 flex size-11 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       aria-label={t('expenses.deleteTemplate', { name: template.description })}
     >
-      <X className="h-3 w-3" />
+      <span className="flex size-6 items-center justify-center rounded-full bg-destructive text-destructive-foreground">
+        <X className="size-3.5" aria-hidden="true" />
+      </span>
     </button>
   );
 };

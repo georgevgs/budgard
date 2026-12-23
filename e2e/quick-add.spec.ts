@@ -74,6 +74,22 @@ test.describe('quick add', () => {
     await expect(app.getByRole('button', { name: /^save$/i })).toBeEnabled();
   });
 
+  // The keypad is pinned with Save. Inside the scroll, a short phone showed
+  // only the first row of digits.
+  test('shows every key without scrolling on a short phone', async ({
+    app,
+  }) => {
+    await app.setViewportSize({ width: 375, height: 667 });
+    await app.goto('/today');
+    await openPad(app);
+
+    for (const key of ['1', '5', '9', '0', 'Delete']) {
+      await expect(
+        app.getByRole('button', { name: key, exact: true }),
+      ).toBeInViewport({ ratio: 1 });
+    }
+  });
+
   test('backspace removes one digit', async ({ app }) => {
     await app.goto('/today');
     await openPad(app);

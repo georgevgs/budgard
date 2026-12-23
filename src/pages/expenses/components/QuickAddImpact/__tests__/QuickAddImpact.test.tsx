@@ -31,8 +31,8 @@ describe('QuickAddImpact', () => {
     render(<QuickAddImpact amount={12} currency="EUR" />);
     const chip = screen.getByText(/expenses\.quickAdd\.impactOver/);
 
-    expect(chip.parentElement).toHaveClass('bg-secondary');
-    expect(chip.parentElement).not.toHaveClass('bg-destructive');
+    expect(chip).toHaveClass('bg-secondary');
+    expect(chip).not.toHaveClass('bg-destructive');
   });
 
   it('says nothing is left once the month is past its budget', () => {
