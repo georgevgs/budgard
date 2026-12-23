@@ -7,18 +7,13 @@ import { usePlanFormat } from '@/common/hooks/usePlanFormat';
 import type { ActivePlan } from '@/common/hooks/usePlanMonth';
 import { useProGate } from '@/common/hooks/useProGate';
 import IncomeStep from '@/pages/plan/components/IncomeStep/IncomeStep';
-import MonthSum, {
-  type SumLine,
-} from '@/pages/plan/components/MonthSum/MonthSum';
 import PlanBills from '@/pages/plan/components/PlanBills/PlanBills';
+import PlanSteps from '@/pages/plan/components/PlanSteps/PlanSteps';
 import ReviewSavings from '@/pages/plan/components/ReviewSavings/ReviewSavings';
-import StartStep from '@/pages/plan/components/StartStep/StartStep';
 import { usePlanReview } from '@/pages/plan/hooks/usePlanReview';
 import { isUnchanged } from '@/pages/plan/utils/planReview';
 
 type ReviewPlanProps = { active: ActivePlan; now: Date };
-
-type Step = SumLine | 'result';
 
 // The setup's questions about a plan that exists. The plan is not written
 // before the last button.
@@ -29,7 +24,6 @@ const ReviewPlan = ({ active, now }: ReviewPlanProps) => {
   const { allow } = useProGate();
   const { currency } = active.ledger.plan;
   const format = usePlanFormat(currency);
-  const [step, setStep] = useState<Step>('income');
   const [typed, setTyped] = useState<Record<string, string>>({});
   const review = usePlanReview({ active, now, typed });
 
@@ -47,26 +41,12 @@ const ReviewPlan = ({ active, now }: ReviewPlanProps) => {
       leave();
     }
   };
-  const goTo = (label: string, target: Step, isDisabled = false) => ({
-    label,
-    isDisabled,
-    onSelect: () => setStep(target),
-  });
 
-  if ('income' === step) {
-    return (
-      <StartStep
-        key={step}
-        number={1}
-        title={t('fullPlan.start.incomeTitle')}
-        note={t('fullPlan.start.incomeNote')}
-        next={goTo(t('fullPlan.start.next'), 'bills', 0 === review.income)}
-        back={{
-          label: t('fullPlan.review.leave'),
-          isDisabled: false,
-          onSelect: leave,
-        }}
-      >
+  return (
+    <PlanSteps
+      month={review.month}
+      format={format}
+      income={
         <IncomeStep
           isMissing={false}
           typed=""
@@ -76,65 +56,39 @@ const ReviewPlan = ({ active, now }: ReviewPlanProps) => {
           format={format}
           onType={() => undefined}
         />
-      </StartStep>
-    );
-  } else if ('bills' === step) {
-    return (
-      <StartStep
-        key={step}
-        number={2}
-        title={t('fullPlan.start.billsTitle')}
-        note={t('fullPlan.start.billsNote')}
-        next={goTo(t('fullPlan.start.next'), 'savings')}
-        back={goTo(t('common.back'), 'income')}
-      >
+      }
+      bills={
         <PlanBills
           active={active}
           left={review.leftAfterBills}
           format={format}
         />
-      </StartStep>
-    );
-  } else if ('savings' === step) {
-    return (
-      <StartStep
-        key={step}
-        number={3}
-        title={t('fullPlan.start.savingsTitle')}
-        note={t('fullPlan.review.savingsNote')}
-        next={goTo(
-          t('fullPlan.start.next'),
-          'result',
-          false === review.isSavingsValid,
-        )}
-        back={goTo(t('common.back'), 'bills')}
-      >
+      }
+      savings={
         <ReviewSavings
           review={review}
           currency={currency}
           format={format}
           onChange={(id, value) => setTyped({ ...typed, [id]: value })}
         />
-      </StartStep>
-    );
-  } else {
-    return (
-      <StartStep
-        key={step}
-        number={4}
-        title={t('fullPlan.start.resultTitle')}
-        note={t('fullPlan.review.resultNote')}
-        next={{
-          label: t('fullPlan.review.save'),
-          isDisabled: false,
-          onSelect: save,
-        }}
-        back={goTo(t('common.back'), 'savings')}
-      >
-        <MonthSum month={review.month} format={format} onEdit={setStep} />
-      </StartStep>
-    );
-  }
+      }
+      savingsNote={t('fullPlan.review.savingsNote')}
+      resultNote={t('fullPlan.review.resultNote')}
+      isIncomeEmpty={0 === review.income}
+      isSavingsValid={review.isSavingsValid}
+      isBusy={false}
+      leave={{
+        label: t('fullPlan.review.leave'),
+        isDisabled: false,
+        onSelect: leave,
+      }}
+      finish={{
+        label: t('fullPlan.review.save'),
+        isDisabled: false,
+        onSelect: save,
+      }}
+    />
+  );
 };
 
 export default ReviewPlan;
