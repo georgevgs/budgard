@@ -9,7 +9,6 @@ import {
   renderDetailsToggleLabel,
 } from '@/constants/expensesFormHelpers';
 import type { UseTagPickerReturn } from '@/pages/expenses/hooks/useTagPicker';
-import { useReceiptScan } from '@/pages/expenses/hooks/useReceiptScan';
 import type { ExpenseFormData } from '@/pages/expenses/validations';
 
 type ExpenseFormDetailsProps = {
@@ -36,7 +35,6 @@ export const ExpenseFormDetails = ({
   onRemoveExistingReceipt,
 }: ExpenseFormDetailsProps) => {
   const { t } = useTranslation();
-  const scan = useReceiptScan({ form, receiptFile });
 
   return (
     <div>
@@ -70,7 +68,6 @@ export const ExpenseFormDetails = ({
               isRemoving={isRemovingReceipt}
               onFileSelect={onReceiptSelect}
               onRemoveExisting={onRemoveExistingReceipt}
-              scan={scan}
             />
           </div>
         </div>

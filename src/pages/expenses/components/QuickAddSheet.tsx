@@ -6,24 +6,15 @@ import { AmountKeypad } from '@/common/components/common/AmountKeypad';
 import { QuickAddCategories } from '@/common/components/common/QuickAddCategories';
 import { QuickAddName } from '@/common/components/common/QuickAddName';
 import QuickAddImpact from '@/pages/expenses/components/QuickAddImpact/QuickAddImpact';
-import { QuickReceiptScanAction } from '@/pages/expenses/components/QuickReceiptScanAction';
 import { useQuickAddDraft } from '@/common/hooks/useQuickAddDraft';
-import { useQuickReceiptScan } from '@/pages/expenses/hooks/useQuickReceiptScan';
-import { decideQuickPrefill } from '@/pages/expenses/utils/quickReceiptPrefill';
-import type { ParsedReceipt } from '@/pages/expenses/utils/receiptParse';
 import { cn, formatCurrency } from '@/constants/utils';
-import type { ReceiptOptions } from '@/common/hooks/dataOps/useExpenseOps';
 import type { ExpenseWritePayload } from '@/common/api/dataService';
 
 type QuickAddSheetProps = {
   open: boolean;
   onClose: () => void;
-  onSubmit: (
-    data: ExpenseWritePayload,
-    expenseId?: string,
-    receiptOptions?: ReceiptOptions,
-  ) => void;
-  onOpenFullForm: (draft: ExpenseWritePayload, receiptFile?: File) => void;
+  onSubmit: (data: ExpenseWritePayload) => void;
+  onOpenFullForm: (draft: ExpenseWritePayload) => void;
 };
 
 // An amount, a name and a category. The full form is behind "More details" for
@@ -37,10 +28,6 @@ export const QuickAddSheet = ({
 }: QuickAddSheetProps) => {
   const { t } = useTranslation();
   const draft = useQuickAddDraft({ isOpen: open, onSubmit, onClose });
-  const receiptScan = useQuickReceiptScan({
-    isOpen: open,
-    onPrefill: (parsed) => fillDraftFromReceipt(parsed, draft),
-  });
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
@@ -58,8 +45,8 @@ export const QuickAddSheet = ({
             {t('expenses.addExpense')}
           </DialogTitle>
 
-          {/* A visible way out on every sheet, beside the receipt scan. */}
-          <div className="flex items-center justify-between gap-2 pt-1">
+          {/* A visible way out on every sheet. */}
+          <div className="flex pt-1">
             <button
               type="button"
               onClick={onClose}
@@ -68,7 +55,6 @@ export const QuickAddSheet = ({
             >
               <X className="size-5" aria-hidden="true" />
             </button>
-            <QuickReceiptScanAction scan={receiptScan} />
           </div>
 
           {/* Only the amount drags the sheet. The strip and the keypad below
@@ -119,14 +105,7 @@ export const QuickAddSheet = ({
 
         <QuickAddActions
           draft={draft}
-          receiptOptions={receiptScan.receiptOptions}
-          onMoreDetails={() =>
-            openFullForm(
-              draft.toFullForm(),
-              receiptScan.receiptFile,
-              onOpenFullForm,
-            )
-          }
+          onMoreDetails={() => onOpenFullForm(draft.toFullForm())}
         />
       </DialogContent>
     </Dialog>
@@ -135,38 +114,13 @@ export const QuickAddSheet = ({
 
 type Draft = ReturnType<typeof useQuickAddDraft>;
 
-const fillDraftFromReceipt = (parsed: ParsedReceipt, draft: Draft): number => {
-  const fill = decideQuickPrefill(parsed, {
-    isAmountEmpty: draft.pad.isEmpty,
-    name: draft.name,
-    date: draft.date,
-  });
-  const filled = [fill.amount, fill.name, fill.date].filter(
-    (value) => null !== value,
-  );
-
-  if (null !== fill.amount) {
-    draft.pad.setAmount(fill.amount);
-  }
-  if (null !== fill.name) {
-    draft.setName(fill.name);
-  }
-  if (null !== fill.date) {
-    draft.setDate(fill.date);
-  }
-
-  return filled.length;
-};
-
 // Pinned below the scroll and sized in px like the dock, so Save stays on
 // screen and on one row when iOS text grows.
 const QuickAddActions = ({
   draft,
-  receiptOptions,
   onMoreDetails,
 }: {
   draft: Draft;
-  receiptOptions: ReceiptOptions | undefined;
   onMoreDetails: () => void;
 }) => {
   const { t } = useTranslation();
@@ -187,7 +141,7 @@ const QuickAddActions = ({
           type="button"
           className="h-[58px] flex-1 rounded-full px-[16px] text-[18px] font-bold disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
           disabled={false === draft.canSave}
-          onClick={() => draft.submit(receiptOptions)}
+          onClick={draft.submit}
         >
           {t('common.save')}
         </Button>
@@ -208,20 +162,6 @@ const QuickAddSaveHint = ({ isAmountEmpty }: { isAmountEmpty: boolean }) => {
   } else {
     return null;
   }
-};
-
-const openFullForm = (
-  draft: ExpenseWritePayload,
-  receiptFile: File | null,
-  onOpen: (draft: ExpenseWritePayload, receiptFile?: File) => void,
-) => {
-  if (receiptFile) {
-    onOpen(draft, receiptFile);
-
-    return;
-  }
-
-  onOpen(draft);
 };
 
 // A zero sits back until there is a real number to show, so the sheet opens

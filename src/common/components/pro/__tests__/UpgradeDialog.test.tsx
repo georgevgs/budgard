@@ -70,10 +70,10 @@ describe('UpgradeDialog', () => {
   });
 
   it('says what was blocked in place of the general pitch', () => {
-    upgradeState.reason = 'pro.gate.receiptScan';
+    upgradeState.reason = 'pro.gate.csvExport';
     renderDialog();
 
-    expect(screen.getByText('pro.gate.receiptScan')).toBeInTheDocument();
+    expect(screen.getByText('pro.gate.csvExport')).toBeInTheDocument();
     expect(screen.queryByText('pro.dialogSubtitle')).not.toBeInTheDocument();
   });
 
@@ -162,7 +162,6 @@ describe('UpgradeDialog', () => {
     expect(screen.getByText('pro.features.f4')).toBeInTheDocument();
     expect(screen.getByText('pro.features.f5')).toBeInTheDocument();
     expect(screen.getByText('pro.features.f6')).toBeInTheDocument();
-    expect(screen.getByText('pro.features.f9')).toBeInTheDocument();
     expect(screen.getByText('pro.features.f10')).toBeInTheDocument();
   });
 

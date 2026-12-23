@@ -27,6 +27,7 @@ import { useIncomeFormState } from '@/pages/income/hooks/useIncomeFormState';
 import { isTransactionEntryPath } from '@/constants/routes';
 import { FORM_TYPES } from '@/common/components/layout/formTypes';
 import { trackProductEvent } from '@/common/api/productEventService';
+import type { ExpenseWritePayload } from '@/common/api/dataService';
 
 type QuickAddProviderProps = {
   children: ReactNode;
@@ -58,12 +59,10 @@ export const QuickAddProvider = ({ children }: QuickAddProviderProps) => {
     trackProductEvent({ name: 'quick_add_opened' });
   }, [isQuickAddOpen]);
 
-  const handleQuickAddSubmit = useCallback<
-    QuickAddValue['handleExpenseFormSubmit']
-  >(
-    (data, expenseId, receiptOptions) => {
+  const handleQuickAddSubmit = useCallback(
+    (data: ExpenseWritePayload) => {
       trackProductEvent({ name: 'quick_add_submitted' });
-      submitExpense(data, expenseId, receiptOptions);
+      submitExpense(data);
     },
     [submitExpense],
   );
@@ -114,7 +113,6 @@ export const QuickAddProvider = ({ children }: QuickAddProviderProps) => {
         onClose: expenseForm.handleFormClose,
         selectedExpense: expenseForm.selectedExpense,
         draft: expenseForm.draft,
-        draftReceiptFile: expenseForm.draftReceiptFile,
         onExpenseSubmit: expenseActions.handleExpenseFormSubmit,
       })}
       {renderIncomeForm(wasIncomeFormOpened, {

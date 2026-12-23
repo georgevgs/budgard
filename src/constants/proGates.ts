@@ -27,7 +27,6 @@ export const PRO_GATES = {
   // Pro-only. Each names the feature that was blocked, because the upgrade
   // dialog is generic ("Upgrade to Pro") and never says what the user just
   // tried to do — leaving them to infer it from whatever they last tapped.
-  receiptScan: { proOnly: true, messageKey: 'pro.gate.receiptScan' },
   csvExport: { proOnly: true, messageKey: 'pro.gate.csvExport' },
   fullPlan: { proOnly: true, messageKey: 'pro.gate.fullPlan' },
 } as const satisfies Record<string, CapGate | ProOnlyGate>;

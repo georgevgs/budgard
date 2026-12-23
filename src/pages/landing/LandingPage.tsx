@@ -4,7 +4,6 @@ import { changeAppLanguage } from '@/config/i18n';
 import { Header } from '@/pages/landing/components/Header';
 import { Hero } from '@/pages/landing/components/Hero';
 import { FeatureTour } from '@/pages/landing/components/FeatureTour';
-import { Scan } from '@/pages/landing/components/Scan';
 import { Privacy } from '@/pages/landing/components/Privacy';
 import { Pricing } from '@/pages/landing/components/Pricing';
 import { Faq } from '@/pages/landing/components/Faq';
@@ -60,7 +59,6 @@ const LandingPage = () => {
       <Header onSignIn={handleGetStarted} />
       <Hero onGetStarted={handleGetStarted} />
       <FeatureTour />
-      <Scan />
       <Privacy />
       <Pricing onGetStarted={handleGetStarted} onGetPro={handleGetPro} />
       <Faq />

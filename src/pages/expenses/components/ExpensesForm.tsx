@@ -44,7 +44,6 @@ type ExpensesFormProps = {
   // What the quick-add pad captured before the user asked for more detail.
   // Only read when creating; an edit always wins from the row itself.
   draft?: ExpenseWritePayload;
-  draftReceiptFile?: File;
   categories: Category[];
   onClose: () => void;
   onSubmit: (
@@ -57,7 +56,6 @@ type ExpensesFormProps = {
 export const ExpensesForm = ({
   expense,
   draft,
-  draftReceiptFile,
   categories,
   onClose,
   onSubmit,
@@ -65,7 +63,7 @@ export const ExpensesForm = ({
   const { t } = useTranslation();
   const { defaultCurrency } = useDataConfig();
   const dateLocale = useDateLocale();
-  const attachments = useExpenseAttachments(expense, draftReceiptFile);
+  const attachments = useExpenseAttachments(expense);
   const [isCategoryManagerOpen, setIsCategoryManagerOpen] = useState(false);
 
   const form = useForm<ExpenseFormData>({

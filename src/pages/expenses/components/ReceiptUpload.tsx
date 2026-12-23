@@ -2,9 +2,7 @@ import { useTranslation } from 'react-i18next';
 import Camera from 'lucide-react/dist/esm/icons/camera';
 import X from 'lucide-react/dist/esm/icons/x';
 import { Button } from '@/common/ui/button';
-import { ReceiptScanButton } from '@/pages/expenses/components/ReceiptScanButton';
 import { useReceiptUpload } from '@/pages/expenses/hooks/useReceiptUpload';
-import type { UseReceiptScanReturn } from '@/pages/expenses/hooks/useReceiptScan';
 import type { TranslateFunction } from '@/constants/translate';
 
 type ReceiptUploadProps = {
@@ -13,7 +11,6 @@ type ReceiptUploadProps = {
   isRemoving: boolean;
   onFileSelect: (file: File | null) => void;
   onRemoveExisting: () => void;
-  scan: UseReceiptScanReturn;
 };
 
 export const ReceiptUpload = ({
@@ -22,7 +19,6 @@ export const ReceiptUpload = ({
   isRemoving,
   onFileSelect,
   onRemoveExisting,
-  scan,
 }: ReceiptUploadProps) => {
   const { t } = useTranslation();
   const {
@@ -43,40 +39,37 @@ export const ReceiptUpload = ({
 
   if (hasReceipt) {
     return (
-      <div className="space-y-2">
-        <div className="flex items-center gap-3 rounded-2xl border border-border/50 p-3">
-          {renderThumbnail(previewUrl, t)}
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium truncate">
-              {renderFileLabel(selectedFile, t)}
-            </p>
-            <button
-              type="button"
-              onClick={openFilePicker}
-              className="text-xs text-muted-foreground hover:text-foreground"
-            >
-              {t('receipt.changeReceipt')}
-            </button>
-          </div>
-          <Button
+      <div className="flex items-center gap-3 rounded-2xl border border-border/50 p-3">
+        <Thumbnail previewUrl={previewUrl} />
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-medium truncate">
+            {labelOf(selectedFile, t)}
+          </p>
+          <button
             type="button"
-            variant="ghost"
-            size="icon"
-            className="h-10 w-10 shrink-0"
-            onClick={handleClear}
-            aria-label={t('receipt.removeReceipt')}
+            onClick={openFilePicker}
+            className="text-xs text-muted-foreground hover:text-foreground"
           >
-            <X className="h-4 w-4" />
-          </Button>
-          <input
-            ref={inputRef}
-            type="file"
-            accept="image/*"
-            onChange={handleChange}
-            className="hidden"
-          />
+            {t('receipt.changeReceipt')}
+          </button>
         </div>
-        <ReceiptScanButton scan={scan} isVisible={Boolean(selectedFile)} />
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="h-10 w-10 shrink-0"
+          onClick={handleClear}
+          aria-label={t('receipt.removeReceipt')}
+        >
+          <X className="h-4 w-4" />
+        </Button>
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/*"
+          onChange={handleChange}
+          className="hidden"
+        />
       </div>
     );
   }
@@ -108,8 +101,10 @@ export const ReceiptUpload = ({
   );
 };
 
-const renderThumbnail = (previewUrl: string | null, t: TranslateFunction) => {
-  if (previewUrl) {
+const Thumbnail = ({ previewUrl }: { previewUrl: string | null }) => {
+  const { t } = useTranslation();
+
+  if (null !== previewUrl) {
     return (
       <img
         src={previewUrl}
@@ -117,19 +112,19 @@ const renderThumbnail = (previewUrl: string | null, t: TranslateFunction) => {
         className="h-12 w-12 rounded object-cover"
       />
     );
+  } else {
+    return (
+      <div className="flex h-12 w-12 items-center justify-center rounded bg-muted">
+        <Camera className="h-5 w-5 text-muted-foreground" />
+      </div>
+    );
   }
-
-  return (
-    <div className="flex h-12 w-12 items-center justify-center rounded bg-muted">
-      <Camera className="h-5 w-5 text-muted-foreground" />
-    </div>
-  );
 };
 
-const renderFileLabel = (selectedFile: File | null, t: TranslateFunction) => {
-  if (selectedFile) {
+const labelOf = (selectedFile: File | null, t: TranslateFunction): string => {
+  if (null !== selectedFile) {
     return selectedFile.name;
+  } else {
+    return t('receipt.receipt');
   }
-
-  return t('receipt.receipt');
 };

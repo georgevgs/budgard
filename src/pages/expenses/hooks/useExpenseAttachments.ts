@@ -15,17 +15,14 @@ export type UseExpenseAttachmentsReturn = {
 // validation; it is pure UI state that rides along to the submit handler.
 export const useExpenseAttachments = (
   expense?: Expense,
-  draftReceiptFile?: File,
 ): UseExpenseAttachmentsReturn => {
-  const [receiptFile, setReceiptFile] = useState<File | null>(
-    draftReceiptFile ?? null,
-  );
+  const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [shouldRemoveExistingReceipt, setShouldRemoveExistingReceipt] =
     useState(false);
   // An expense that already carries a tag or a receipt opens with the drawer
   // down, so the thing the user came back to edit is on screen.
   const [shouldShowDetails, setShouldShowDetails] = useState(() =>
-    Boolean(expense?.tag_id || expense?.receipt_path || draftReceiptFile),
+    hasTagOrReceipt(expense),
   );
 
   return {
@@ -37,3 +34,14 @@ export const useExpenseAttachments = (
     toggleDetails: () => setShouldShowDetails((prev) => !prev),
   };
 };
+
+const hasTagOrReceipt = (expense: Expense | undefined): boolean => {
+  if (undefined === expense) {
+    return false;
+  }
+
+  return isFilled(expense.tag_id) || isFilled(expense.receipt_path);
+};
+
+const isFilled = (value: string | null | undefined): boolean =>
+  undefined !== value && null !== value && '' !== value;

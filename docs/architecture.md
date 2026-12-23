@@ -314,7 +314,6 @@ writes is one file:
 - `pages/plan/budgetApi.ts` — the simple monthly budget
 - `pages/plan/planApi.ts` — the optional full plan, see `docs/full-plan.md`
 - `pages/settings/settingsApi.ts` also owns push-subscription persistence
-- `pages/expenses/utils/ocr.ts` — Tesseract receipt scanning (Pro)
 
 ### Rules
 
@@ -495,8 +494,7 @@ Two kinds of gate:
 
 - a **cap** — allowed up to `limit`, then a toast naming it (`categories`,
   `recurringExpenses`)
-- **pro-only** — not on the free plan at all (`receiptScan`, `csvExport`,
-  `fullPlan`)
+- **pro-only** — not on the free plan at all (`csvExport`, `fullPlan`)
 
 Ask through `useProGate`, never by reading `isPro` and hand-rolling the upsell:
 
@@ -603,10 +601,6 @@ Handled via `receiptService.ts`
 1. Compress client-side (`browser-image-compression`)
 2. Upload to the Supabase Storage bucket below, under the owner's user id
 3. Read back through short-lived signed URLs (`useReceiptUrl`)
-
-Pro users can also capture and scan a receipt from Quick Add or the full form
-through `pages/expenses/utils/ocr.ts` (Tesseract, self-hosted under `/ocr/`) to
-prefill the amount, date and merchant.
 
 ### Storage Bucket
 

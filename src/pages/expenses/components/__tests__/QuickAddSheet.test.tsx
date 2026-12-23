@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import type { ParsedReceipt } from '@/pages/expenses/utils/receiptParse';
+import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { Category } from '@/types/Category';
 import type { Expense } from '@/types/Expense';
 
@@ -39,18 +38,6 @@ const data = vi.hoisted(() => {
   };
 });
 
-const receiptScan = vi.hoisted(() => ({
-  file: null as File | null,
-  onPrefill: null as ((parsed: ParsedReceipt) => number) | null,
-  options: undefined as
-    | {
-        receiptFile: File;
-        shouldRemoveExistingReceipt: boolean;
-        existingReceiptPath: null;
-      }
-    | undefined,
-}));
-
 vi.mock('@/common/contexts/DataContext', () => ({
   usePlanBooksOrNull: () => null,
   useCategoriesData: () => ({ expenseCategories: data.categories }),
@@ -62,25 +49,6 @@ vi.mock('@/common/contexts/DataContext', () => ({
 // model. It has its own tests.
 vi.mock('@/pages/expenses/components/QuickAddImpact/QuickAddImpact', () => ({
   default: () => null,
-}));
-
-vi.mock('@/pages/expenses/hooks/useQuickReceiptScan', () => ({
-  useQuickReceiptScan: (params: {
-    onPrefill: (parsed: ParsedReceipt) => number;
-  }) => {
-    receiptScan.onPrefill = params.onPrefill;
-
-    return {
-      inputRef: { current: null },
-      receiptFile: receiptScan.file,
-      isScanning: false,
-      progress: 0,
-      receiptOptions: receiptScan.options,
-      openPicker: vi.fn(),
-      handleChange: vi.fn(),
-      cancel: vi.fn(),
-    };
-  },
 }));
 
 // Radix portals need pointer APIs jsdom does not implement. Both stand-ins
@@ -129,12 +97,6 @@ const typeAmount = () => {
 
 const nameField = () =>
   screen.getByRole('textbox', { name: 'expenses.quickAdd.nameLabel' });
-
-beforeEach(() => {
-  receiptScan.file = null;
-  receiptScan.onPrefill = null;
-  receiptScan.options = undefined;
-});
 
 describe('components/expenses/QuickAddSheet', () => {
   it('keeps the name label visible after typing', () => {
@@ -247,18 +209,6 @@ describe('components/expenses/QuickAddSheet', () => {
     );
   });
 
-  it('keeps a scanned receipt attached when opening the full form', () => {
-    const file = new File(['receipt'], 'receipt.jpg', { type: 'image/jpeg' });
-    receiptScan.file = file;
-    const { onOpenFullForm } = renderSheet();
-
-    fireEvent.click(
-      screen.getByRole('button', { name: 'expenses.quickAdd.moreDetails' }),
-    );
-
-    expect(onOpenFullForm).toHaveBeenCalledWith(expect.any(Object), file);
-  });
-
   it('blocks a name the full expense form would reject', () => {
     renderSheet();
 
@@ -269,20 +219,5 @@ describe('components/expenses/QuickAddSheet', () => {
     expect(
       screen.getByText('validation.descriptionInvalid'),
     ).toBeInTheDocument();
-  });
-
-  it('fills the amount and name from a scanned receipt', () => {
-    renderSheet();
-
-    const onPrefill = receiptScan.onPrefill;
-    expect(onPrefill).not.toBeNull();
-    act(() => {
-      if (null !== onPrefill) {
-        onPrefill({ amount: 12.5, merchant: 'SHOP', date: null });
-      }
-    });
-
-    expect(nameField()).toHaveValue('SHOP');
-    expect(screen.getByText(/12[.,]50/)).toBeInTheDocument();
   });
 });

@@ -16,7 +16,6 @@ export type ProductEventName =
   | 'trends_opened'
   | 'plan_opened'
   | 'settings_opened'
-  | 'receipt_scan_completed'
   | 'statement_import_completed'
   | 'csv_export_completed'
   | 'data_export_completed';

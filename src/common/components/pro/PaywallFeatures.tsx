@@ -10,7 +10,6 @@ type Feature = {
 const FEATURES: Feature[] = [
   { key: 'f3', emoji: '🗓️' },
   { key: 'f4', emoji: '📈' },
-  { key: 'f9', emoji: '🧾' },
   { key: 'f10', emoji: '📊' },
   { key: 'f5', emoji: '📄' },
   { key: 'f6', emoji: '✨' },

@@ -58,18 +58,17 @@ describe('useProGate on the free plan', () => {
   it('blocks a Pro-only feature outright, with no count involved', () => {
     const { allow } = renderGate().current;
 
-    expect(allow('receiptScan')).toBe(false);
     expect(allow('csvExport')).toBe(false);
     expect(allow('fullPlan')).toBe(false);
-    expect(mockOpenUpgrade).toHaveBeenCalledTimes(3);
+    expect(mockOpenUpgrade).toHaveBeenCalledTimes(2);
   });
 
   it('names the blocked feature in the Pro-only upsell', () => {
     const { allow } = renderGate().current;
 
-    allow('receiptScan');
+    allow('csvExport');
 
-    expect(mockOpenUpgrade).toHaveBeenCalledWith('pro.gate.receiptScan');
+    expect(mockOpenUpgrade).toHaveBeenCalledWith('pro.gate.csvExport');
   });
 
   it('gives every gate something to say', () => {
@@ -114,7 +113,6 @@ describe('useProGate on Pro', () => {
     expect(isPro).toBe(true);
     expect(allow('categories', 9999)).toBe(true);
     expect(allow('recurringExpenses', 9999)).toBe(true);
-    expect(allow('receiptScan')).toBe(true);
     expect(allow('csvExport')).toBe(true);
     expect(mockOpenUpgrade).not.toHaveBeenCalled();
   });

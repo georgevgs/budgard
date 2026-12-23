@@ -16,7 +16,6 @@ import { describeExpense } from '@/constants/expenseDescription';
 import type { Category } from '@/types/Category';
 import type { Expense } from '@/types/Expense';
 import type { ExpenseWritePayload } from '@/common/api/dataService';
-import type { ReceiptOptions } from '@/common/hooks/dataOps/useExpenseOps';
 
 const RECENT_WINDOW = 60;
 const CHIP_LIMIT = 8;
@@ -25,11 +24,7 @@ const SUGGESTION_LIMIT = 5;
 
 type Params = {
   isOpen: boolean;
-  onSubmit: (
-    data: ExpenseWritePayload,
-    expenseId?: string,
-    receiptOptions?: ReceiptOptions,
-  ) => void;
+  onSubmit: (data: ExpenseWritePayload) => void;
   onClose: () => void;
 };
 
@@ -81,23 +76,18 @@ export const useQuickAddDraft = ({ isOpen, onSubmit, onClose }: Params) => {
   // The keypad has no field for it, so the merchant's last choice is reused.
   const planLinks = linksToWrite(books, rememberedLinks(name, expenses, books));
 
-  const submit = (receiptOptions?: ReceiptOptions) => {
+  const submit = () => {
     if (pad.isEmpty || !descriptionResult.success) {
       return;
     }
 
-    const payload = {
+    onSubmit({
       amount: pad.amount,
       description: descriptionResult.data,
       category_id: categoryId,
       date,
       ...planLinks,
-    };
-    if (receiptOptions) {
-      onSubmit(payload, undefined, receiptOptions);
-    } else {
-      onSubmit(payload);
-    }
+    });
     onClose();
   };
 
@@ -116,14 +106,12 @@ export const useQuickAddDraft = ({ isOpen, onSubmit, onClose }: Params) => {
     categories: categories.slice(0, CHIP_LIMIT),
     categoryId,
     name,
-    date,
     suggestions,
     currency: defaultCurrency,
     canSave: !pad.isEmpty && descriptionResult.success,
     nameErrorKey,
     selectCategory: setCategoryId,
     setName: (value: string) => setName(value.slice(0, NAME_LIMIT)),
-    setDate,
     applySuggestion,
     submit,
     // Everything the pad captured, handed to the full form so switching to it

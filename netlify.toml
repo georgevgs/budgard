@@ -13,8 +13,8 @@
 # .js URL forever, fails to parse it as a module, and the app white-screens
 # until storage is cleared — which is why the failure survives a reload.
 # Real files are matched before redirects are evaluated, so live assets are
-# unaffected. /ocr/* and /workbox-* carry the same immutable header and get
-# the same guard.
+# unaffected. /workbox-* carries the same immutable header and gets the same
+# guard.
 #
 # RESIDUAL HAZARD, handled at the CDN rather than here. Netlify matches
 # [[headers]] rules against the REQUEST path, not the redirect destination
@@ -33,11 +33,6 @@
 [[redirects]]
   from = "/assets/*"
   to = "/assets/:splat"
-  status = 404
-
-[[redirects]]
-  from = "/ocr/*"
-  to = "/ocr/:splat"
   status = 404
 
 # The workbox runtime is content-hashed and carries the same immutable header,
@@ -111,15 +106,11 @@
     # over @supabase/realtime-js in vite.config.ts and throws on channel(), so
     # no socket is ever opened. Deleting that alias means adding
     # wss://htamokfphaqudeivpowr.supabase.co back here.
-    # 'wasm-unsafe-eval' permits WebAssembly compilation only (NOT eval) —
-    # required by the self-hosted Tesseract OCR runtime; Chromium blocks
-    # WebAssembly.compile without it while Safari/Firefox don't enforce, so
-    # missing it would surface as a Chrome/Android-only scan failure.
     # Fonts are self-hosted (src/assets/fonts), so no font CDN is allowed.
     # frame-ancestors repeats X-Frame-Options for browsers that only honour
     # CSP. connect-src names the Sentry project's own ingest host, the host of
     # VITE_SENTRY_DSN. A new DSN on another host needs this line changed too.
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-/kp+u9zxzpZb6UxeZ+GM6lZehj6dbkBNdvfGIi5Ld7M=' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://htamokfphaqudeivpowr.supabase.co https://cloudflareinsights.com https://challenges.cloudflare.com https://o4506075591213056.ingest.us.sentry.io https://api.frankfurter.dev; worker-src 'self' blob:; frame-src https://challenges.cloudflare.com; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none';"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-/kp+u9zxzpZb6UxeZ+GM6lZehj6dbkBNdvfGIi5Ld7M=' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://htamokfphaqudeivpowr.supabase.co https://cloudflareinsights.com https://challenges.cloudflare.com https://o4506075591213056.ingest.us.sentry.io https://api.frankfurter.dev; worker-src 'self' blob:; frame-src https://challenges.cloudflare.com; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none';"
 
 # no-cache (not no-store): the browser must revalidate, but can reuse the
 # cached body on a 304 and keep the page eligible for back/forward cache.
@@ -147,14 +138,6 @@
 
 [[headers]]
   for = "/assets/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
-
-# OCR runtime (Tesseract worker + wasm cores + traineddata). Immutable is
-# safe: the core path embeds the tesseract.js version (/ocr/tesseract-X.Y.Z/)
-# and the tessdata folder must be renamed whenever its files are refreshed.
-[[headers]]
-  for = "/ocr/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 

@@ -647,7 +647,7 @@
       "title": "Subscription",
       "planLabel": "Plan",
       "freePlan": "Free",
-      "freeBody": "Pro unlocks unlimited recurring expenses and categories, the full plan, receipt scanning, full history and CSV exports.",
+      "freeBody": "Pro unlocks unlimited recurring expenses and categories, the full plan, full history and CSV exports.",
       "upgrade": "Upgrade to Pro",
       "pro": "Pro",
       "proMonthly": "Pro — Monthly",
@@ -840,13 +840,7 @@
     "loadError": "Failed to load receipt",
     "invalidType": "Invalid file type. Please use JPEG, PNG, WebP, or HEIC",
     "fileTooLarge": "File is too large. Maximum size is 10MB",
-    "changeReceipt": "Change receipt",
-    "scanReceipt": "Scan receipt",
-    "scanning": "Scanning receipt…",
-    "cancelScan": "Cancel scan",
-    "scanSuccess": "Filled {{count}} field(s) from the receipt",
-    "scanNoData": "Couldn't find any details on this receipt",
-    "scanFailed": "Couldn't read this receipt. Try a clearer photo."
+    "changeReceipt": "Change receipt"
   },
   "offline": {
     "syncSuccess": "Synced {{count}} queued change(s)",
@@ -917,13 +911,11 @@
       "f4": "Full history and cash flow",
       "f5": "CSV exports",
       "f6": "Early access to new features",
-      "f9": "Receipt scanning that fills the form for you",
       "f10": "Unlimited categories and the full plan"
     },
     "gate": {
       "recurringLimit": "The free plan includes up to {{limit}} recurring expenses. Upgrade for unlimited.",
       "categoryLimit": "The free plan includes up to {{limit}} categories. Upgrade for unlimited.",
-      "receiptScan": "Scanning receipts is a Pro feature. Upgrade to fill in an expense from a photo.",
       "csvExport": "CSV export is a Pro feature. Upgrade to take your transactions anywhere.",
       "fullPlan": "The full plan is a Pro feature. Upgrade to see what is yours to spend after bills and savings."
     },
@@ -1167,7 +1159,7 @@
         "title": "Add it once.",
         "item1": "Expenses, income and recurring entries",
         "item2": "Quick add and offline entry for expenses and income",
-        "item3": "On-device receipt scan plus CSV, OFX, QFX and QIF imports"
+        "item3": "CSV, OFX, QFX and QIF statement imports"
       },
       "capability2": {
         "eyebrow": "Plan",
@@ -1191,20 +1183,6 @@
       "step2": "Scroll down or tap <strong>View More</strong>",
       "step3": "Tap <strong>Add to Home Screen</strong>",
       "step4": "Tap <strong>Add</strong> in the top right corner"
-    },
-    "scan": {
-      "eyebrow": "Pro · Receipt scanning",
-      "heading": "Point at a receipt. Keep the evening.",
-      "body": "Photograph a receipt and Budgard reads the total, the date and the merchant, then fills the form in for you. All you do is check it and save.",
-      "point1": "Reads the total, date and merchant",
-      "point2": "Runs on your device — the scan needs no upload",
-      "point3": "Always shown for review; nothing is saved behind your back",
-      "receiptLabel": "Receipt",
-      "receiptTotal": "Total",
-      "resultLabel": "New expense",
-      "merchant": "Corner Market",
-      "resultDate": "Today",
-      "category": "Food"
     },
     "privacy": {
       "eyebrow": "Privacy by default",
@@ -1255,7 +1233,6 @@
         "feature2": "Unlimited recurring expenses",
         "feature3": "Unlimited categories and the full plan",
         "feature4": "Full analytics history and cash flow",
-        "feature5": "Receipt scanning that fills the form for you",
         "feature6": "CSV exports",
         "feature7": "Early access to new features"
       }
@@ -1269,7 +1246,7 @@
       },
       "q2": {
         "question": "What's actually different on Pro?",
-        "answer": "Unlimited recurring expenses and categories, the full plan, receipt scanning, full all-time analytics with cash-flow trends, and CSV exports. The full list is in the pricing card above."
+        "answer": "Unlimited recurring expenses and categories, the full plan, full all-time analytics with cash-flow trends, and CSV exports. The full list is in the pricing card above."
       },
       "q3": {
         "question": "Can I cancel anytime?",

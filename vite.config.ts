@@ -1,6 +1,5 @@
 import path from "path";
-import { readFileSync } from "node:fs";
-import { copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import react from "@vitejs/plugin-react";
 import type { PluginOption } from "vite";
@@ -142,93 +141,6 @@ const stampPushSwBuildId = (): PluginOption => ({
   },
 });
 
-// Version-stamped base path for the self-hosted Tesseract OCR runtime
-// (worker + wasm cores, served under /ocr/). Deriving it from the installed
-// package keeps the served assets in lockstep with the tesseract.js API —
-// worker, core and JS entry are protocol-coupled, so checked-in copies could
-// silently drift on upgrade and break at runtime — and cache-busts the
-// immutable /ocr/* URLs whenever the package is bumped.
-const ocrAssetBase = ((): string => {
-  const { version } = JSON.parse(
-    readFileSync(
-      path.resolve(import.meta.dirname, "node_modules/tesseract.js/package.json"),
-      "utf8"
-    )
-  ) as { version: string };
-
-  return `/ocr/tesseract-${version}`;
-})();
-
-const OCR_VENDOR_FILES = [
-  "tesseract.js/dist/worker.min.js",
-  "tesseract.js-core/tesseract-core-lstm.wasm.js",
-  "tesseract.js-core/tesseract-core-simd-lstm.wasm.js",
-  "tesseract.js-core/tesseract-core-relaxedsimd-lstm.wasm.js",
-];
-
-// Ships the OCR runtime from node_modules: copied into dist/ocr/ on build,
-// streamed straight from node_modules in dev. Traineddata is NOT handled
-// here — it lives in public/ocr/tessdata/ (not npm-versioned; refresh by
-// re-downloading from tessdata_fast and renaming the folder, because /ocr/*
-// is served with immutable cache headers).
-const vendorOcrAssets = (): PluginOption => {
-  let isBuild = false;
-
-  return {
-    name: "vendor-ocr-assets",
-    configResolved: (config) => {
-      isBuild = config.command === "build";
-    },
-    configureServer: (server) => {
-      server.middlewares.use((req, res, next) => {
-        const url = req.url?.split("?")[0];
-
-        if (!url || !url.startsWith(`${ocrAssetBase}/`)) {
-          next();
-
-          return;
-        }
-
-        const requested = path.posix.basename(url);
-        const source = OCR_VENDOR_FILES.find(
-          (file) => path.posix.basename(file) === requested
-        );
-
-        if (!source) {
-          next();
-
-          return;
-        }
-
-        readFile(path.resolve(import.meta.dirname, "node_modules", source))
-          .then((contents) => {
-            res.setHeader("Content-Type", "text/javascript");
-            res.end(contents);
-          })
-          .catch(() => {
-            res.statusCode = 404;
-            res.end();
-          });
-      });
-    },
-    closeBundle: async () => {
-      if (!isBuild) {
-        return;
-      }
-
-      const outDir = path.resolve(import.meta.dirname, `dist${ocrAssetBase}`);
-      await mkdir(outDir, { recursive: true });
-
-      for (const file of OCR_VENDOR_FILES) {
-        await copyFile(
-          path.resolve(import.meta.dirname, "node_modules", file),
-          path.join(outDir, path.posix.basename(file))
-        );
-      }
-    },
-  };
-};
-
 // Belt-and-braces: Sentry's plugin deletes maps after upload, but only when
 // SENTRY_AUTH_TOKEN is set. A deploy without the token (e.g. preview build)
 // would otherwise ship .map files alongside the JS bundle, leaking source.
@@ -260,14 +172,12 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(pkg.version),
     __BUILD_ID__: JSON.stringify(buildId),
     __BRAND_ASSET_REVISION__: JSON.stringify(BRAND_ASSET_REVISION),
-    __OCR_ASSET_BASE__: JSON.stringify(ocrAssetBase),
   },
   plugins: [
     react(),
     brandAssets(),
     designTokens(),
     stampPushSwBuildId(),
-    vendorOcrAssets(),
     VitePWA({
       registerType: "prompt",
       manifest: false,
@@ -298,13 +208,9 @@ export default defineConfig({
         // session actually needs — precaching them all would put ~290 KB of
         // Greek and Latin-Extended on every install, most of it never read.
         // The runtime cache below keeps whichever ones a user does load.
-        // The OCR runtime (worker + ~4 MB wasm cores + traineddata) must NOT
-        // be precached for every user at SW install — it's fetched on demand
-        // and kept via the ocr-assets runtime cache below.
         // Telemetry is best-effort. Preloading its JavaScript during
         // service-worker install slows every update, so it stays network-only.
         globIgnores: [
-          "**/ocr/**",
           // Social-preview image: fetched by crawlers off our CDN, never by
           // the app itself. No reason to spend 98 KB of every SW install.
           "**/og-image.png",
@@ -316,9 +222,8 @@ export default defineConfig({
           "**/assets/sentry-*.js",
           "**/assets/sentryHeavy-*.js",
           "**/assets/sentryClient-*.js",
-          // Same rule as the OCR runtime above: optional and
-          // user-initiated. Image compression only runs when someone attaches
-          // a receipt photo, and the landing page is never reached by an
+          // Optional and user-initiated. Image compression only runs when
+          // someone attaches a receipt photo, and the landing page is never reached by an
           // installed, signed-in user — who is precisely whose service worker
           // this is. Both are kept by the app-shell runtime cache on first use.
           "**/assets/browser-image-compression-*.js",
@@ -384,24 +289,6 @@ export default defineConfig({
               }
             }
           },
-          // OCR runtime assets: cached on first use so scans keep working
-          // offline. /ocr/* URLs are immutable (version-stamped core path,
-          // tessdata folder renamed on refresh), so CacheFirst is safe.
-          {
-            urlPattern: ({ sameOrigin, url }) =>
-              sameOrigin && url.pathname.startsWith("/ocr/"),
-            handler: "CacheFirst",
-            options: {
-              cacheName: "ocr-assets",
-              expiration: {
-                maxEntries: 12,
-                maxAgeSeconds: 60 * 60 * 24 * 365
-              },
-              cacheableResponse: {
-                statuses: [0, 200]
-              }
-            }
-          }
         ]
       }
     }),

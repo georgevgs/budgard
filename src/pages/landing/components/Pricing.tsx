@@ -164,7 +164,7 @@ const renderProCard = (
       {t('landing.pricing.pro.trialNote')}
     </p>
     <ul className="mt-8 space-y-3">
-      {[1, 2, 3, 4, 5, 6, 7].map((featureNumber) =>
+      {[1, 2, 3, 4, 6, 7].map((featureNumber) =>
         renderFeature(t(`landing.pricing.pro.feature${featureNumber}`)),
       )}
     </ul>
