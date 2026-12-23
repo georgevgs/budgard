@@ -26,7 +26,7 @@ import SheetFrame from '@/pages/plan/components/SheetFrame/SheetFrame';
 import SavingFields from '@/pages/plan/components/SavingFields/SavingFields';
 import { usePlanFormat } from '@/common/hooks/usePlanFormat';
 import { toAllocationSave } from '@/pages/plan/utils/allocationForm';
-import { freeText } from '@/pages/plan/utils/freeText';
+import { toSpendText } from '@/pages/plan/utils/toSpendText';
 import type { PlanAllocation } from '@/types/BudgetPlan';
 
 type AllocationFormProps = {
@@ -90,7 +90,7 @@ const AllocationForm = ({
                 {t(`fullPlan.form.title.${modeOf(allocation)}`)}
               </DialogTitle>
               <DialogDescription>
-                {freeText(month.unallocated, format, t)}
+                {toSpendText(kind, month.toSpend.total, format, t)}
               </DialogDescription>
             </DialogHeader>
             <AllocationFields form={form} kind={kind} />

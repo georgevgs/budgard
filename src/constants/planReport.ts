@@ -1,7 +1,9 @@
 import {
   buildPlanMonth,
   carriesOver,
+  isLimit,
   monthAfter,
+  spendingTotal,
   type PlanLedger,
   type PlanMonth,
 } from '@/constants/budgetPlan';
@@ -28,8 +30,12 @@ export type PlanReport = {
   income: number;
   planned: number;
   actual: number;
-  unassigned: number;
+  // Bills and savings.
   rows: PlanReportRow[];
+  // What they left to spend, and what was spent of it.
+  toSpend: { planned: number; actual: number };
+  // Parts of that spending the user put a limit on.
+  limits: PlanReportRow[];
 };
 
 export const reportOfSnapshot = (snapshot: PlanSnapshot): PlanReport => {
@@ -46,20 +52,28 @@ export const reportOfSnapshot = (snapshot: PlanSnapshot): PlanReport => {
     };
   });
 
-  return totalled(
-    snapshot.month,
-    snapshot.actual.income,
-    snapshot.actual.unassigned,
+  return totalled({
+    month: snapshot.month,
+    income: snapshot.actual.income,
+    unassigned: snapshot.actual.unassigned,
+    toSpend: spendingTotal(
+      snapshot.planned.income,
+      snapshot.planned.allocations.map((allocation) => ({
+        allocation,
+        planned: allocation.planned,
+      })),
+    ),
     rows,
-  );
+  });
 };
 
 export const reportOfMonth = (month: PlanMonth): PlanReport =>
-  totalled(
-    month.month,
-    month.incomeReceived,
-    month.unassigned,
-    month.allocations.map((item) => ({
+  totalled({
+    month: month.month,
+    income: month.incomeReceived,
+    unassigned: month.unassigned,
+    toSpend: month.toSpend.total,
+    rows: month.allocations.map((item) => ({
       id: item.allocation.id,
       name: item.allocation.name,
       kind: item.allocation.kind,
@@ -67,21 +81,37 @@ export const reportOfMonth = (month: PlanMonth): PlanReport =>
       actual: actualOf(item.allocation.kind, item),
       balance: item.left,
     })),
-  );
+  });
 
-const totalled = (
-  month: string,
-  income: number,
-  unassigned: number,
-  rows: PlanReportRow[],
-): PlanReport => ({
+const totalled = ({
   month,
   income,
   unassigned,
+  toSpend,
   rows,
-  planned: rows.reduce((total, row) => total + row.planned, 0),
-  actual: rows.reduce((total, row) => total + row.actual, unassigned),
-});
+}: {
+  month: string;
+  income: number;
+  unassigned: number;
+  toSpend: number;
+  rows: PlanReportRow[];
+}): PlanReport => {
+  const limits = rows.filter((row) => isLimit(row.kind));
+  const setAside = rows.filter((row) => false === isLimit(row.kind));
+
+  return {
+    month,
+    income,
+    rows: setAside,
+    toSpend: {
+      planned: toSpend,
+      actual: limits.reduce((total, row) => total + row.actual, unassigned),
+    },
+    limits,
+    planned: setAside.reduce((total, row) => total + row.planned, toSpend),
+    actual: rows.reduce((total, row) => total + row.actual, unassigned),
+  };
+};
 
 const actualOf = (
   kind: AllocationKind,

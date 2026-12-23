@@ -4,12 +4,12 @@ import type { PlanGroup } from '@/pages/plan/utils/planGroups';
 
 type IncomeBarProps = {
   groups: PlanGroup[];
-  /** What has no job yet, below zero when the plan is over the income. */
-  free: number;
+  /** Below zero when bills and savings take more than the income. */
+  toSpend: number;
 };
 
 // The whole income as one bar. The figures beside it say the same in words.
-const IncomeBar = ({ groups, free }: IncomeBarProps) => {
+const IncomeBar = ({ groups, toSpend }: IncomeBarProps) => {
   return (
     <div aria-hidden="true" className="flex h-3.5 gap-0.75">
       {listParts(groups).map((part) => (
@@ -19,7 +19,7 @@ const IncomeBar = ({ groups, free }: IncomeBarProps) => {
           fillClassName={PART_FILLS[part.id]}
         />
       ))}
-      <BarPart size={free} fillClassName="bg-primary" />
+      <BarPart size={toSpend} fillClassName="bg-primary" />
     </div>
   );
 };

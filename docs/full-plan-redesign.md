@@ -1,5 +1,8 @@
 # Full plan redesign
 
+Superseded on 2026-12-23: "free to plan" is gone, what bills and savings leave is there to spend. The
+screens as they are now stand in `docs/full-plan.md`.
+
 Status: proposed on 2026-12-22. All five steps are built. It changes the screens of the full plan, not
 its rules. The rules stay in `docs/full-plan.md`, the tables stay as they are, and no migration is needed.
 

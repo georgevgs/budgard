@@ -16,6 +16,7 @@ import {
   type PlanReport,
   type PlanReportRow,
 } from '@/constants/planReport';
+import type { TranslateFunction } from '@/constants/translate';
 import { usePlanPdf } from '@/pages/analytics/hooks/usePlanPdf';
 
 type PlanReportCardProps = { active: ActivePlan };
@@ -73,11 +74,10 @@ const PlanReportCard = ({ active }: PlanReportCardProps) => {
         {report.rows.map((row) => (
           <ReportRow key={row.id} row={row} format={format} />
         ))}
-        <UnassignedRow
-          isVisible={0 !== report.unassigned}
-          label={t('fullPlan.report.unassigned')}
-          amount={format(report.unassigned)}
-        />
+        <ReportRow row={toSpendRow(report, t)} format={format} />
+        {report.limits.map((row) => (
+          <LimitRow key={row.id} row={row} format={format} />
+        ))}
       </ul>
       <Button
         type="button"
@@ -179,23 +179,36 @@ const BalanceNote = ({
   }
 };
 
-const UnassignedRow = ({
-  isVisible,
-  label,
-  amount,
+const toSpendRow = (
+  report: PlanReport,
+  t: TranslateFunction,
+): PlanReportRow => ({
+  ...report.toSpend,
+  id: 'toSpend',
+  name: t('fullPlan.sum.toSpend'),
+  kind: 'flexible',
+  balance: 0,
+});
+
+// A part of what was spent, so it takes no bar of its own.
+const LimitRow = ({
+  row,
+  format,
 }: {
-  isVisible: boolean;
-  label: string;
-  amount: string;
+  row: PlanReportRow;
+  format: PlanFormat;
 }) => {
-  if (isVisible) {
-    return (
-      <li className="flex flex-wrap items-baseline gap-x-3 text-sm text-muted-foreground">
-        <span className="min-w-0 flex-[1_1_6rem]">{label}</span>
-        <span className="ml-auto shrink-0 tabular-nums">{amount}</span>
-      </li>
-    );
-  } else {
-    return null;
-  }
+  const { t } = useTranslation();
+
+  return (
+    <li className="flex flex-wrap items-baseline gap-x-3 pl-4 text-sm text-muted-foreground">
+      <span className="min-w-0 flex-[1_1_6rem]">{row.name}</span>
+      <span className="ml-auto shrink-0 tabular-nums">
+        {t('fullPlan.report.of', {
+          actual: format(row.actual),
+          planned: format(row.planned),
+        })}
+      </span>
+    </li>
+  );
 };

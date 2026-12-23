@@ -1,8 +1,18 @@
+import type { Page } from '@playwright/test';
 import { PRO_SUBSCRIPTION, seedPlan } from './fixtures/planSeed';
 import { seed } from './fixtures/screensSeed';
 import { expect, failNextBackendRequest, test } from './fixtures/test';
 
 const SHOTS = 'test-results/full-plan';
+
+const next = (app: Page) =>
+  app.getByRole('button', { name: 'Continue', exact: true });
+
+const goToResult = async (app: Page) => {
+  await next(app).click();
+  await next(app).click();
+  await next(app).click();
+};
 
 const findRow = (
   rows: Record<string, unknown>[],
@@ -24,21 +34,26 @@ test('previews a plan, starts it at the top and can go back', async ({
   seed(data);
   data.subscriptions.push(PRO_SUBSCRIPTION);
   await app.goto('/plan');
-  await app.getByRole('button', { name: /Plan your whole income/ }).click();
+  await app.getByRole('button', { name: /See what is yours to spend/ }).click();
 
   await expect(app.getByRole('heading', { level: 1 })).toHaveText(
-    /Your \w+ plan/,
+    'What comes in this month?',
   );
   await expect(app.getByText('4.800€')).toBeVisible();
-  const free = app.getByRole('listitem').filter({ hasText: 'Free to plan' });
-  const amount = await free.locator('span').last().innerText();
+  await next(app).click();
+  await expect(app.getByText('4.677,10€')).toBeVisible();
+  await next(app).click();
+  await app.getByRole('button', { name: '10%', exact: true }).click();
+  await expect(app.getByText('4.197,10€')).toBeVisible();
+  await next(app).click();
   expect(data.plan_allocations).toHaveLength(0);
+  await expect(app.getByText('4.197,10€')).toBeVisible();
   await app.getByRole('button', { name: 'Use this plan' }).click();
 
-  // Plan opens on the figure the preview promised, before it is saved.
+  // Plan opens on the sum the setup ended with, before it is saved.
   await expect(app).toHaveURL(/\/plan$/);
-  await expect(app.getByRole('button', { name: /Everyday/ })).toBeVisible();
-  await expect(app.getByText(amount, { exact: true })).toBeVisible();
+  await expect(app.getByRole('heading', { name: 'Limits' })).toBeVisible();
+  await expect(app.getByText('4.197,10€')).toBeVisible();
   expect(await app.evaluate(() => window.scrollY)).toBe(0);
   await expect.poll(() => data.budget_plans).toHaveLength(1);
   expect(
@@ -47,10 +62,10 @@ test('previews a plan, starts it at the top and can go back', async ({
 
   await app.getByRole('button', { name: 'Plan settings' }).click();
   await app.getByRole('button', { name: /Use the simple budget/ }).click();
-  const setup = app.getByRole('button', { name: /Plan your whole income/ });
+  const setup = app.getByRole('button', { name: /See what is yours to spend/ });
   await setup.click();
   // The plan that was switched off comes back as it was, without a preview.
-  await expect(app.getByRole('button', { name: /Everyday/ })).toBeVisible();
+  await expect(app.getByRole('heading', { name: 'Limits' })).toBeVisible();
   expect(await app.evaluate(() => window.scrollY)).toBe(0);
   await expect.poll(() => data.budget_plans[0].is_enabled).toBe(true);
 });
@@ -62,16 +77,13 @@ test('asks for the income it does not know and saves it with the plan', async ({
   data.subscriptions.push(PRO_SUBSCRIPTION);
   data.expenses = data.expenses.filter((row) => 'income' !== row.type);
   await app.goto('/plan/start');
-  const use = app.getByRole('button', { name: 'Use this plan' });
-  await expect(use).toBeDisabled();
+  await expect(next(app)).toBeDisabled();
   await app.getByLabel('What do you earn in a month?').fill('2000');
-  await expect(
-    app.getByRole('listitem').filter({ hasText: 'Free to plan' }),
-  ).toContainText('500€');
-  await use.click();
+  await goToResult(app);
+  await app.getByRole('button', { name: 'Use this plan' }).click();
 
   await expect(app).toHaveURL(/\/plan$/);
-  await expect(app.getByText('Free to plan')).toBeVisible();
+  await expect(app.getByText('To spend', { exact: true })).toBeVisible();
   expect(
     data.recurring_expenses.filter((row) => 'income' === row.type),
   ).toMatchObject([{ amount: 2000, frequency: 'monthly', active: true }]);
@@ -82,8 +94,8 @@ test('a free account sees the preview, only using it asks to upgrade', async ({
   data,
 }) => {
   await app.goto('/plan');
-  await app.getByRole('button', { name: /Plan your whole income/ }).click();
-  await expect(app.getByText('Income this month')).toBeVisible();
+  await app.getByRole('button', { name: /See what is yours to spend/ }).click();
+  await goToResult(app);
   await expect(app.getByText(/full plan is a Pro feature/)).toHaveCount(0);
   await app.getByRole('button', { name: 'Use this plan' }).click();
 
@@ -97,21 +109,64 @@ test('a start that fails goes back to the simple budget', async ({
 }) => {
   data.subscriptions.push(PRO_SUBSCRIPTION);
   await app.goto('/plan/start');
+  await next(app).click();
+  await next(app).click();
+  await app.getByLabel('Amount', { exact: true }).fill('50');
+  await next(app).click();
   failNextBackendRequest('plan_allocations', 500, 'XX000', 'down');
   await app.getByRole('button', { name: 'Use this plan' }).click();
 
   await expect(app.getByText('Your plan could not be created')).toBeVisible();
   await expect(
-    app.getByRole('button', { name: /Plan your whole income/ }),
+    app.getByRole('button', { name: /See what is yours to spend/ }),
   ).toBeVisible();
   expect(data.budget_plans).toHaveLength(0);
+});
+
+test('a bill is added without leaving the setup', async ({ app, data }) => {
+  seed(data);
+  await app.goto('/plan/start');
+  await next(app).click();
+  await app.getByRole('button', { name: 'Add a bill' }).click();
+  const sheet = app.getByRole('dialog');
+  await sheet.getByPlaceholder('e.g. Netflix subscription').fill('Rent');
+  await sheet.getByPlaceholder('0,00').fill('600');
+  await sheet.getByRole('button', { name: 'Create' }).click();
+
+  await expect(sheet).toHaveCount(0);
+  await expect(
+    app.getByRole('listitem').filter({ hasText: 'Rent' }),
+  ).toContainText('600€');
+  await expect(app.getByText('4.077,10€')).toBeVisible();
+});
+
+test('a line of the result goes back to its question', async ({
+  app,
+  data,
+}) => {
+  seed(data);
+  await app.goto('/plan/start');
+  await goToResult(app);
+  await app.getByRole('button', { name: /^Bills/ }).click();
+
+  await expect(
+    app.getByRole('heading', { name: 'Which bills do you pay?' }),
+  ).toBeVisible();
 });
 
 test('screenshot full plan start', async ({ app, data }) => {
   seed(data);
   await app.goto('/plan/start');
-  await app.waitForTimeout(2000);
-  await app.screenshot({ path: `${SHOTS}/start.png`, fullPage: true });
+  for (const step of ['income', 'bills', 'savings', 'result']) {
+    await app.waitForTimeout(1000);
+    await app.screenshot({
+      path: `${SHOTS}/start-${step}.png`,
+      fullPage: true,
+    });
+    if ('result' !== step) {
+      await next(app).click();
+    }
+  }
 });
 
 test('adds an allocation with a new account and the bills it pays', async ({
@@ -244,7 +299,7 @@ test('a device that knows the plan reads all of it in one go', async ({
   answer.resolve();
 });
 
-test('the amount sheet shows what stays free, by step and by suggestion', async ({
+test('the amount sheet shows what it leaves to spend, by step and by suggestion', async ({
   app,
   data,
 }) => {
@@ -253,9 +308,9 @@ test('the amount sheet shows what stays free, by step and by suggestion', async 
   await app.goto('/plan');
   await app.getByRole('button', { name: /^Car insurance/ }).click();
   const sheet = app.getByRole('dialog');
-  await expect(sheet.getByText('3.557,10€ free to plan')).toBeVisible();
+  await expect(sheet.getByText('Leaves 4.237,10€ to spend')).toBeVisible();
   await sheet.getByRole('button', { name: '10€ more' }).click();
-  await expect(sheet.getByText('3.547,10€ free to plan')).toBeVisible();
+  await expect(sheet.getByText('Leaves 4.227,10€ to spend')).toBeVisible();
   await sheet.getByRole('button', { name: /To be ready by/ }).click();
   await expect(
     sheet.getByRole('button', { name: /To be ready by/ }),
@@ -349,7 +404,7 @@ test('a late target is put right from its row', async ({ app, data }) => {
   seedPlan(data, 'monthly');
   await app.goto('/plan');
   const car = app.getByRole('listitem').filter({ hasText: 'Car insurance' });
-  await expect(car).toContainText('Behind');
+  await expect(car).toContainText('Needs more');
   await car.getByRole('button', { name: /^Set to .* a month$/ }).click();
 
   await expect(car).toContainText('On track');
@@ -361,24 +416,20 @@ test('a late target is put right from its row', async ({ app, data }) => {
   );
 });
 
-test('the salary leads the plan until every transfer is made', async ({
+test('Payday is one tap from the plan until every transfer is made', async ({
   app,
   data,
 }) => {
   seed(data);
   seedPlan(data, 'monthly');
   await app.goto('/plan');
-  await app.getByRole('link', { name: 'Sort your salary' }).click();
+  await app.getByRole('link', { name: /^Move 412,90€/ }).click();
   await expect(app.getByRole('checkbox', { name: /Everyday/ })).toHaveCount(0);
   await app.getByRole('button', { name: 'Mark all as moved' }).click();
   await app.getByRole('button', { name: 'Back' }).click();
 
-  await expect(app.getByRole('link', { name: 'Sort your salary' })).toHaveCount(
-    0,
-  );
-  await expect(
-    app.getByRole('button', { name: 'Put it towards something' }),
-  ).toBeVisible();
+  await expect(app.getByRole('heading', { name: 'Limits' })).toBeVisible();
+  await expect(app.getByRole('link', { name: /^Move / })).toHaveCount(0);
 });
 
 const fundedNow = (data: {
@@ -475,8 +526,20 @@ test('an expense comes off safe to spend, an excluded one does not', async ({
   await app.goto('/today');
   const slab = app.locator('.tile-slab');
   await expect(slab).toContainText('Left this month');
-  await expect(slab).toContainText('655,50');
+  await expect(slab).toContainText('1.812,60');
   await expect(slab).not.toContainText('Over budget');
+});
+
+test('Plan and Today show the same figure', async ({ app, data }) => {
+  seed(data);
+  seedPlan(data, 'weekly');
+  await app.goto('/plan');
+  const week = app.locator('dt', { hasText: 'This week' }).locator('+ dd');
+  const left = (await week.innerText()).replace('€ left', '');
+  await app.goto('/today');
+  const slab = app.locator('.tile-slab');
+  await expect(slab).toContainText('Left this week');
+  await expect(slab).toContainText(left);
 });
 
 for (const [name, path] of [

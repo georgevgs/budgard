@@ -1,7 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right';
-import Minus from 'lucide-react/dist/esm/icons/minus';
-import Plus from 'lucide-react/dist/esm/icons/plus';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import ObjectTile from '@/common/components/common/ObjectTile/ObjectTile';
@@ -14,18 +12,18 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/common/ui/dialog';
-import type { PlanLedger, PlanMonth } from '@/constants/budgetPlan';
-import { getCurrencyDecimals, getCurrencySymbol } from '@/constants/currencies';
-import { fromMinorUnits, toMinorUnits } from '@/constants/money';
 import {
-  amountToInput,
-  formatCurrencyInput,
-  parseCurrencyInput,
-} from '@/constants/utils';
+  isLimit,
+  type PlanLedger,
+  type PlanMonth,
+} from '@/constants/budgetPlan';
+import { fromMinorUnits, toMinorUnits } from '@/constants/money';
+import { parseCurrencyInput } from '@/constants/utils';
 import {
   amountSchema,
   type AmountFormData,
 } from '@/pages/plan/allocationValidations';
+import AmountStepper from '@/pages/plan/components/AmountStepper/AmountStepper';
 import IncomeBar from '@/pages/plan/components/IncomeBar/IncomeBar';
 import SaveFooter from '@/pages/plan/components/SaveFooter/SaveFooter';
 import SheetFrame from '@/pages/plan/components/SheetFrame/SheetFrame';
@@ -36,8 +34,9 @@ import {
   type AmountHint,
 } from '@/pages/plan/utils/amountHint';
 import { formatDay } from '@/pages/plan/utils/formatDay';
-import { freeText } from '@/pages/plan/utils/freeText';
 import { listGroups, withAmount } from '@/pages/plan/utils/planGroups';
+import { toSpendText } from '@/pages/plan/utils/toSpendText';
+import { wholeInput } from '@/pages/plan/utils/wholeInput';
 import type { PlanAllocation } from '@/types/BudgetPlan';
 
 type AmountFormProps = {
@@ -50,7 +49,7 @@ type AmountFormProps = {
   onClose: () => void;
 };
 
-// One number, and what stays free while it changes.
+// One number, and what is left to spend while it changes.
 const AmountForm = ({
   allocation,
   ledger,
@@ -117,12 +116,15 @@ const AmountForm = ({
         </DialogHeader>
         <AmountStepper value={input} currency={currency} onChange={setAmount} />
         <div className="mt-6">
-          <IncomeBar groups={listGroups(preview)} free={preview.unallocated} />
+          <SumBar
+            isVisible={false === isLimit(allocation.kind)}
+            month={preview}
+          />
           <p
             aria-live="polite"
             className="mt-2.5 text-center text-sm text-muted-foreground"
           >
-            {freeText(preview.unallocated, format, t)}
+            {toSpendText(allocation.kind, preview.toSpend.total, format, t)}
           </p>
         </div>
         <HintButton
@@ -146,100 +148,20 @@ const AmountForm = ({
 
 export default AmountForm;
 
-const STEP = 10;
-const STEP_WITHOUT_CENTS = 1000;
-
-const stepFor = (currency: string): number => {
-  if (0 === getCurrencyDecimals(currency)) {
-    return STEP_WITHOUT_CENTS;
-  } else {
-    return STEP;
-  }
-};
-
-const STEP_BUTTON =
-  'flex size-[56px] shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground transition-colors hover:bg-accent disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
-
-const shownOrZero = (value: string): string => {
-  if ('' === value) {
-    return '0';
-  } else {
-    return value;
-  }
-};
-
-// A digit is about 0.62 of the size wide, so a long amount shrinks to fit
-// between the buttons instead of being cut.
-const figureSize = (value: string): string =>
-  `min(2.75rem, ${(100 / ((shownOrZero(value).length + 1) * 0.62)).toFixed(1)}cqw)`;
-
-const WHOLE_AMOUNT = /[.,]00$/;
-
-const wholeInput = (amount: number, currency: string): string =>
-  amountToInput(amount, currency).replace(WHOLE_AMOUNT, '');
-
-const AmountStepper = ({
-  value,
-  currency,
-  onChange,
+const SumBar = ({
+  isVisible,
+  month,
 }: {
-  value: string;
-  currency: string;
-  onChange: (value: string) => void;
+  isVisible: boolean;
+  month: PlanMonth;
 }) => {
-  const { t } = useTranslation();
-  const amount = parseCurrencyInput(value);
-  const step = stepFor(currency);
-  const stepText = `${step.toString()}${getCurrencySymbol(currency)}`;
-  const move = (by: number) =>
-    onChange(wholeInput(Math.max(amount + by, 0), currency));
-
-  return (
-    <div className="mt-6 flex items-center justify-between gap-2">
-      <button
-        type="button"
-        aria-label={t('fullPlan.amount.less', { amount: stepText })}
-        disabled={0 === amount}
-        onClick={() => move(-step)}
-        className={STEP_BUTTON}
-      >
-        <Minus className="size-[22px]" aria-hidden="true" />
-      </button>
-      <div className="@container min-w-0 flex-1">
-        <label
-          style={{ fontSize: figureSize(value) }}
-          className="flex items-baseline justify-center type-figure-xl"
-        >
-          <span className="relative">
-            <span aria-hidden="true" className="invisible whitespace-pre">
-              {shownOrZero(value)}
-            </span>
-            <input
-              aria-label={t('fullPlan.form.amount')}
-              type="text"
-              inputMode="decimal"
-              autoComplete="off"
-              value={value}
-              placeholder="0"
-              onChange={(event) =>
-                onChange(formatCurrencyInput(event.target.value))
-              }
-              className="absolute -inset-x-1 inset-y-0 rounded-lg bg-transparent px-1 text-center outline-none [font:inherit] [letter-spacing:inherit] placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
-            />
-          </span>
-          <span aria-hidden="true">{getCurrencySymbol(currency)}</span>
-        </label>
-      </div>
-      <button
-        type="button"
-        aria-label={t('fullPlan.amount.more', { amount: stepText })}
-        onClick={() => move(step)}
-        className={STEP_BUTTON}
-      >
-        <Plus className="size-[22px]" aria-hidden="true" />
-      </button>
-    </div>
-  );
+  if (isVisible) {
+    return (
+      <IncomeBar groups={listGroups(month)} toSpend={month.toSpend.total} />
+    );
+  } else {
+    return null;
+  }
 };
 
 // Nothing to suggest once the amount is already the suggested one.

@@ -243,6 +243,27 @@ const SHEETS: [string, string, (app: Page) => Promise<void>][] = [
     },
   ],
   [
+    'full-plan-start-bills',
+    '/plan/start',
+    async (app) => {
+      await continueSetup(app, 1);
+    },
+  ],
+  [
+    'full-plan-start-savings',
+    '/plan/start',
+    async (app) => {
+      await continueSetup(app, 2);
+    },
+  ],
+  [
+    'full-plan-start-result',
+    '/plan/start',
+    async (app) => {
+      await continueSetup(app, 3);
+    },
+  ],
+  [
     'trends-category',
     '/trends',
     async (app) => {
@@ -384,6 +405,12 @@ for (const rootFontSize of ROOT_FONT_SIZES) {
     });
   }
 }
+
+const continueSetup = async (app: Page, times: number) => {
+  for (const _step of Array.from({ length: times })) {
+    await app.getByRole('button', { name: 'Συνέχεια', exact: true }).click();
+  }
+};
 
 const openQuickAdd = async (app: Page) => {
   await app.getByRole('button', { name: 'Άνοιγμα μενού ενεργειών' }).click();

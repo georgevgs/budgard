@@ -1,8 +1,9 @@
-import { differenceInCalendarDays, endOfMonth, startOfMonth } from 'date-fns';
+import { endOfMonth, startOfMonth } from 'date-fns';
 import { parseIsoDate, toIsoDate } from '@/constants/dates';
 import { toMinorUnits } from '@/constants/money';
 import {
   allocationRange,
+  countDays,
   countWeeks,
   isWithin,
   monthRange,
@@ -70,11 +71,19 @@ export type PlanMonth = {
   incomes: PlanIncome[];
   incomeReceived: number;
   incomeExpected: number;
-  allocated: number;
-  unallocated: number;
   allocations: AllocationMonth[];
   unassigned: number;
+  // The month's answer: what bills and savings leave of the income, and how
+  // much of that is still there. Below zero they take more than comes in.
+  toSpend: PlanAllowance;
+  thisWeek: PlanAllowance;
+  // The one of the two Today shows.
   allowance: PlanAllowance;
+};
+
+type PlannedAmount = {
+  allocation: Pick<PlanAllocation, 'kind'>;
+  planned: number;
 };
 
 type AssignedRow = {
@@ -92,6 +101,8 @@ const CARRYING_KINDS: readonly AllocationKind[] = [
 export const carriesOver = (kind: AllocationKind): boolean =>
   CARRYING_KINDS.includes(kind);
 
+export const isLimit = (kind: AllocationKind): boolean => 'flexible' === kind;
+
 export const buildPlanMonth = (ledger: PlanLedger, now: Date): PlanMonth => {
   const month = toIsoDate(startOfMonth(now));
   const rows = assignRows(ledger);
@@ -106,24 +117,58 @@ export const buildPlanMonth = (ledger: PlanLedger, now: Date): PlanMonth => {
   );
   const incomeExpected =
     sum(incomes.map((income) => income.amount)) - incomeReceived;
-  const allocated = sum(allocations.map((item) => item.planned));
+  const total = spendingTotal(incomeReceived + incomeExpected, allocations);
+  const spending = spendingRows(rows, allocations);
+  const shortfall = sum(allocations.map((item) => item.shortfall));
+  const range = monthRange(now);
+  const toSpend: PlanAllowance = {
+    period: 'monthly',
+    range,
+    total,
+    left: total - sumIn(spending, range) - shortfall,
+  };
+  const thisWeek = buildWeek(total - shortfall, spending, now);
 
   return {
     month,
     incomes,
     incomeReceived,
     incomeExpected,
-    allocated,
-    unallocated: incomeReceived + incomeExpected - allocated,
     allocations,
-    unassigned: sumIn(unassignedRows(rows, allocations), monthRange(now)),
-    allowance: buildAllowance(
-      ledger.plan.allowance_period,
-      allocations,
-      rows,
-      now,
-    ),
+    unassigned: sumIn(unassignedRows(rows, allocations), range),
+    toSpend,
+    thisWeek,
+    allowance: allowanceOf(ledger.plan.allowance_period, toSpend, thisWeek),
   };
+};
+
+// Spending limits sit inside this figure and never lower it. A month without
+// an income has nothing to take bills from, its limits stand in.
+export const spendingTotal = (
+  income: number,
+  items: PlannedAmount[],
+): number => {
+  const limits = items.filter((item) => isLimit(item.allocation.kind));
+  const setAside = items.filter(
+    (item) => false === isLimit(item.allocation.kind),
+  );
+  if (0 < income) {
+    return income - sum(setAside.map((item) => item.planned));
+  } else {
+    return sum(limits.map((item) => item.planned));
+  }
+};
+
+const allowanceOf = (
+  period: AllowancePeriod,
+  toSpend: PlanAllowance,
+  thisWeek: PlanAllowance,
+): PlanAllowance => {
+  if ('weekly' === period) {
+    return thisWeek;
+  } else {
+    return toSpend;
+  }
 };
 
 // The row's own choice, then the schedule that wrote it, then its category.
@@ -262,7 +307,7 @@ const buildAllocationMonth = (
   }
 };
 
-// Flexible overspending already shows in the allowance itself.
+// Overspending a limit already shows in what is left to spend.
 const shortfallOf = (kind: AllocationKind, left: number): number => {
   if ('fixed' === kind) {
     return debtOf(left);
@@ -346,91 +391,52 @@ export const monthAfter = (month: string): string => {
   return toIsoDate(new Date(date.getFullYear(), date.getMonth() + 1, 1));
 };
 
-const buildAllowance = (
-  period: AllowancePeriod,
-  allocations: AllocationMonth[],
-  rows: AssignedRow[],
+// What the month had left when the week began, by the days of it that fall in
+// this month. A week the month cuts short gets a share for its days only.
+const buildWeek = (
+  total: number,
+  spending: AssignedRow[],
   now: Date,
 ): PlanAllowance => {
-  const flexible = allocations.filter(
-    (item) => 'flexible' === item.allocation.kind,
-  );
-  const shortfall = sum(allocations.map((item) => item.shortfall));
-  const loose = unassignedRows(rows, allocations);
-
-  if ('weekly' === period) {
-    return buildWeeklyAllowance(flexible, loose, rows, shortfall, now);
-  } else {
-    const range = monthRange(now);
-
-    return {
-      period,
-      range,
-      total: sum(flexible.map((item) => item.planned)),
-      left:
-        sum(flexible.map((item) => item.left)) -
-        sumIn(loose, range) -
-        shortfall,
-    };
-  }
-};
-
-// Weekly amounts are used as they are. Monthly money, and whatever has to be
-// made up for, is spread over the weeks the month has left.
-const buildWeeklyAllowance = (
-  flexible: AllocationMonth[],
-  loose: AssignedRow[],
-  rows: AssignedRow[],
-  shortfall: number,
-  now: Date,
-): PlanAllowance => {
-  const range = weekRange(now);
+  const week = weekRange(now);
   const month = monthRange(now);
-  const weekly = flexible.filter(
-    (item) => 'weekly' === item.allocation.cadence,
-  );
-  const monthly = flexible.filter(
-    (item) => 'monthly' === item.allocation.cadence,
-  );
-  const monthlyRows = [...loose, ...rowsOf(monthly, rows)];
-  const weekInMonth = {
-    from: laterOf(range.from, month.from),
-    to: earlierOf(range.to, month.to),
+  const range = {
+    from: laterOf(week.from, month.from),
+    to: earlierOf(week.to, month.to),
   };
   const spentBefore = sum(
-    monthlyRows
-      .filter((row) => month.from <= row.date && row.date < weekInMonth.from)
+    spending
+      .filter((row) => month.from <= row.date && row.date < range.from)
       .map((row) => row.minor),
   );
-  const pool =
-    sum(monthly.map((item) => item.planned)) - spentBefore - shortfall;
-  const share = Math.floor(pool / weeksLeft(weekInMonth.from, month.to));
-  const weeklyTotal = sum(weekly.map((item) => item.allocation.amount_minor));
+  const daysLeft = countDays({ from: range.from, to: month.to });
+  const share = Math.floor(
+    ((total - spentBefore) * countDays(range)) / daysLeft,
+  );
 
   return {
     period: 'weekly',
     range,
-    total: weeklyTotal + Math.max(share, 0),
-    left:
-      weeklyTotal +
-      share -
-      sumIn(rowsOf(weekly, rows), range) -
-      sumIn(monthlyRows, weekInMonth),
+    total: Math.max(share, 0),
+    left: share - sumIn(spending, range),
   };
 };
 
-const weeksLeft = (from: string, to: string): number =>
-  Math.ceil(
-    (differenceInCalendarDays(parseIsoDate(to), parseIsoDate(from)) + 1) / 7,
-  );
-
-const rowsOf = (
-  allocations: AllocationMonth[],
+// Everything that is not paid from a bill or from savings.
+const spendingRows = (
   rows: AssignedRow[],
-): AssignedRow[] =>
-  rows.filter((row) =>
-    allocations.some((item) => item.allocation.id === row.allocationId),
+  allocations: AllocationMonth[],
+): AssignedRow[] => {
+  const setAside = allocations
+    .filter((item) => false === isLimit(item.allocation.kind))
+    .map((item) => item.allocation.id);
+
+  return rows.filter(
+    (row) =>
+      null === row.allocationId ||
+      false === setAside.includes(row.allocationId),
   );
+};
 
 // A row left on an archived allocation is loose too, nothing holds money
 // for it any more.

@@ -299,16 +299,13 @@ const nextId = (table: string, index: number): string => {
 // Postgres applies these defaults before returning an inserted row. Mirroring
 // them matters after reload because the app's expense queries filter by type.
 const tableDefaults = (table: string): Record<string, unknown> => {
-  if (
-    table === 'categories' ||
-    table === 'expenses' ||
-    table === 'recurring_expenses'
-  ) {
-
+  if ('recurring_expenses' === table) {
+    return { type: 'expense', active: true };
+  } else if ('categories' === table || 'expenses' === table) {
     return { type: 'expense' };
+  } else {
+    return {};
   }
-
-  return {};
 };
 
 // `on_conflict` names the unique key an upsert lands on, so the row it

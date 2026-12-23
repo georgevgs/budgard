@@ -1037,7 +1037,7 @@
       "receiptScan": "Scanning receipts is a Pro feature. Upgrade to fill in an expense from a photo.",
       "csvExport": "CSV export is a Pro feature. Upgrade to take your transactions anywhere.",
       "categoryBudgets": "Per-category budgets are a Pro feature. Upgrade to cap each category.",
-      "fullPlan": "The full plan is a Pro feature. Upgrade to give every euro of your income a job."
+      "fullPlan": "The full plan is a Pro feature. Upgrade to see what is yours to spend after bills and savings."
     },
     "successTitle": "Welcome to Pro!",
     "successBody": "Your subscription is active. Enjoy the full picture.",
@@ -1518,8 +1518,8 @@
   },
   "fullPlan": {
     "setup": {
-      "title": "Plan your whole income",
-      "description": "Bills, savings and spending money, set up from what is already here"
+      "title": "See what is yours to spend",
+      "description": "Your income minus bills and savings, in three short questions"
     },
     "simple": {
       "title": "Use the simple budget",
@@ -1546,11 +1546,10 @@
       "monthly": "{{amount}} a month",
       "paid": "{{paid}} of {{count}} paid",
       "paidNext": "{{paid}} of {{count}} paid. Next {{name}}, {{date}}",
-      "behind": "Behind",
+      "behind": "Needs more",
       "onTrack": "On track",
       "fix": "Set to {{amount}} a month"
     },
-    "unassigned": "{{amount}} spent outside the plan this month",
     "period": {
       "weekly": "Week",
       "monthly": "Month"
@@ -1574,7 +1573,6 @@
       "back": "Back to Plan"
     },
     "starter": {
-      "everyday": "Everyday",
       "bills": "Monthly bills",
       "reserve": "Yearly bills",
       "savings": "Savings"
@@ -1608,7 +1606,7 @@
       "targetDate": "Target date",
       "noDate": "No date",
       "remove": "Remove from plan",
-      "removeHint": "Past months keep it. Its expenses count as outside the plan."
+      "removeHint": "Past months keep it. Its expenses count as spending from then on."
     },
     "links": {
       "allocation": "Paid from",
@@ -1630,41 +1628,39 @@
       "balanceColumn": "Balance",
       "income": "Income",
       "total": "Total",
-      "unassigned": "Outside the plan",
       "export": "Save as PDF",
       "exportFailed": "The PDF could not be created",
-      "ofPlanned": "of {{planned}} planned"
-    },
-    "lead": {
-      "free": "Free to plan",
-      "over": "More than you earn",
-      "done": "All of it is planned"
+      "ofPlanned": "of {{planned}} planned",
+      "limit": "Limit: {{name}}"
     },
     "groups": {
-      "spending": {
-        "name": "Spending",
-        "add": "Add spending",
-        "empty": "No spending money planned yet."
-      },
       "bills": {
         "name": "Bills",
+        "title": "Bills",
         "add": "Add a bill",
         "empty": "No bills planned yet."
       },
       "savings": {
         "name": "Savings",
+        "title": "Savings",
         "add": "Add savings",
         "empty": "Nothing set aside yet."
+      },
+      "spending": {
+        "name": "To spend",
+        "title": "Limits",
+        "add": "Add a limit",
+        "empty": "You do not need any. A limit helps with something you tend to overspend on, like eating out."
       }
     },
     "next": {
-      "payday": "Sort your salary",
-      "toMove": "{{amount}} to move",
-      "confirmIncome": "Confirm that your income came in",
       "lower": "Lower {{name}}",
-      "lowerNote": "{{name}} is the easiest amount to lower.",
-      "planRest": "Put it towards something",
-      "addIncomeNote": "The plan starts from what comes in."
+      "addIncomeTitle": "What comes in this month?",
+      "addIncomeNote": "The plan starts from your income. Bills and savings come off it, the rest is yours to spend.",
+      "toMove": "Move {{amount}} in your bank",
+      "toMoveNote": "To your savings and other accounts",
+      "confirmIncome": "Did your income come in?",
+      "confirmIncomeNote": "Tick it once it is in your account"
     },
     "settings": {
       "title": "Plan settings",
@@ -1674,7 +1670,6 @@
     },
     "seeAll": "See all",
     "amount": {
-      "free": "{{amount}} free to plan",
       "over": "{{amount}} more than you earn",
       "weekly": "a week",
       "monthly": "a month",
@@ -1685,7 +1680,9 @@
       "bills_one": "Your bill comes to",
       "bills_other": "Your {{count}} bills add up to",
       "average": "Your average over 3 months",
-      "details": "Name, account and what it covers"
+      "details": "Name, account and what it covers",
+      "toSpend": "Leaves {{amount}} to spend",
+      "inside": "Part of the {{amount}} you have to spend"
     },
     "addSheet": {
       "other": "Something else",
@@ -1697,29 +1694,53 @@
       "trip": "Trip",
       "askNote": "You pick the amount",
       "covered": {
-        "spending": "Your plan covers everything you spend on.",
+        "spending": "Everything you usually spend on has a limit.",
         "bills": "Your plan covers all your recurring bills."
       }
     },
     "start": {
-      "title": "Your {{month}} plan",
-      "lead": "Made from your income, your bills and what you usually spend. Nothing is saved until you use it.",
-      "income": "Income this month",
+      "step": "Step {{number}} of {{count}}",
+      "next": "Continue",
+      "incomeTitle": "What comes in this month?",
+      "incomeNote": "Everything starts from your income.",
       "ask": "What do you earn in a month?",
       "askNote": "Saved as a monthly income that starts today. You can change the day under recurring items.",
       "salary": "Salary",
-      "bills_one": "{{count}} recurring bill",
-      "bills_other": "{{count}} recurring bills",
-      "billsSpread_one": "{{count}} recurring bill, spread by the month",
-      "billsSpread_other": "{{count}} recurring bills, the rare ones spread by the month",
-      "average": "Your average over 3 months",
-      "budget": "Your monthly budget without the bills",
-      "rest": "What your bills and savings leave",
-      "savings": "From your savings goal of {{pct}}%",
-      "free": "Give it a goal now or later",
-      "over": "You can lower any amount after you start",
+      "addIncome": "Add income",
+      "incomeTotal": "Comes in",
+      "incomeLater": "Nothing comes in this month. Add what you expect, or come back when your income starts.",
+      "billsTitle": "Which bills do you pay?",
+      "billsNote": "They come off first. Rent, power, phone, subscriptions, anything that repeats.",
+      "addBill": "Add a bill",
+      "noBills": "No bills yet. Add the ones that repeat, or continue without any.",
+      "monthlyBill": "Every month",
+      "spreadBill": "{{amount}} each time, spread by the month",
+      "leftAfterBills": "Left after bills",
+      "savingsTitle": "How much do you want to save?",
+      "savingsNote": "It comes off before you spend. Zero is fine, you can change it any time.",
+      "shares": "Share of your income",
+      "share": "{{share}}%",
+      "leftToSpend": "Yours to spend",
+      "usual": "You usually spend about {{amount}} a month besides your bills.",
+      "resultTitle": "The rest is yours to spend",
+      "resultNote": "That is the whole plan. Every expense you add comes off this figure.",
       "use": "Use this plan",
       "keep": "Keep the simple budget"
+    },
+    "sum": {
+      "income": "Income",
+      "toSpend": "To spend",
+      "over": "More than you earn",
+      "monthly": "This month",
+      "weekly": "This week",
+      "today": {
+        "monthly": "Today shows what is left this month.",
+        "weekly": "Today shows what is left this week."
+      }
+    },
+    "limits": {
+      "other": "{{amount}} spent on everything else",
+      "over": "Your limits add up to {{amount}} more than you have to spend."
     }
   }
 }

@@ -6,7 +6,7 @@ import {
   startOfMonth,
   startOfWeek,
 } from 'date-fns';
-import { toIsoDate } from '@/constants/dates';
+import { parseIsoDate, toIsoDate } from '@/constants/dates';
 import type { AllowancePeriod } from '@/types/BudgetPlan';
 
 // Inclusive calendar days, yyyy-MM-dd.
@@ -14,6 +14,10 @@ export type DayRange = { from: string; to: string };
 
 export const isWithin = (day: string, range: DayRange): boolean =>
   range.from <= day && day <= range.to;
+
+export const countDays = (range: DayRange): number =>
+  differenceInCalendarDays(parseIsoDate(range.to), parseIsoDate(range.from)) +
+  1;
 
 export const monthRange = (date: Date): DayRange => ({
   from: toIsoDate(startOfMonth(date)),

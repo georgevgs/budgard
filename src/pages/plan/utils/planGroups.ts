@@ -1,5 +1,7 @@
 import {
+  isLimit,
   plannedFor,
+  spendingTotal,
   type AllocationMonth,
   type PlanMonth,
 } from '@/constants/budgetPlan';
@@ -22,7 +24,8 @@ const GROUP_KINDS: Record<PlanGroupId, readonly AllocationKind[]> = {
   savings: ['goal', 'investment'],
 };
 
-const GROUP_IDS: readonly PlanGroupId[] = ['spending', 'bills', 'savings'];
+// The order the month's sum takes them in, what is left comes last.
+const GROUP_IDS: readonly PlanGroupId[] = ['bills', 'savings', 'spending'];
 
 export const listGroups = (month: PlanMonth): PlanGroup[] =>
   GROUP_IDS.map((id) => {
@@ -37,6 +40,8 @@ export const listGroups = (month: PlanMonth): PlanGroup[] =>
       left: items.reduce((total, item) => total + item.left, 0),
     };
   });
+
+export const groupHeadingId = (id: PlanGroupId): string => `plan-${id}`;
 
 // What an allocation can become without leaving its group.
 export const kindsBeside = (kind: AllocationKind): readonly AllocationKind[] =>
@@ -65,16 +70,16 @@ export const withAmount = (
       return item;
     }
   });
-  const allocated = allocations.reduce(
-    (total, item) => total + item.planned,
-    0,
+  const total = spendingTotal(
+    month.incomeReceived + month.incomeExpected,
+    allocations,
   );
+  const left = month.toSpend.left + total - month.toSpend.total;
 
   return {
     ...month,
     allocations,
-    allocated,
-    unallocated: month.unallocated + month.allocated - allocated,
+    toSpend: { ...month.toSpend, total, left },
   };
 };
 
@@ -82,10 +87,9 @@ export type NextStep =
   | { kind: 'addIncome' }
   | { kind: 'lower'; item: AllocationMonth }
   | { kind: 'payday'; toMove: number }
-  | { kind: 'planRest' }
   | { kind: 'none' };
 
-// The one action the screen leads with, the most pressing first.
+// The one thing worth doing now, the most pressing first.
 export const nextStepFor = (month: PlanMonth, now: Date): NextStep => {
   const today = toIsoDate(now);
   const due = month.incomes.filter((income) => income.date <= today);
@@ -97,25 +101,26 @@ export const nextStepFor = (month: PlanMonth, now: Date): NextStep => {
 
   if (0 === month.incomes.length) {
     return { kind: 'addIncome' };
-  } else if (0 > month.unallocated) {
+  } else if (0 > month.toSpend.total) {
     return { kind: 'lower', item: easiestToLower(month.allocations) };
   } else if (0 < due.length && false === isSorted) {
     return { kind: 'payday', toMove };
-  } else if (0 < month.unallocated) {
-    return { kind: 'planRest' };
   } else {
     return { kind: 'none' };
   }
 };
 
-// Spending money is a choice, a bill is not. Only a plan without any spending
-// money points at something else.
+// Savings are a choice, a bill is not. Limits take nothing from the income, so
+// lowering one would not help.
 const easiestToLower = (items: AllocationMonth[]): AllocationMonth => {
-  const bySize = [...items].sort((left, right) => right.planned - left.planned);
+  const bySize = [...items]
+    .filter((item) => false === isLimit(item.allocation.kind))
+    .sort((left, right) => right.planned - left.planned);
 
   return (
     bySize.find(
-      (item) => 'flexible' === item.allocation.kind && 0 < item.planned,
+      (item) =>
+        GROUP_KINDS.savings.includes(item.allocation.kind) && 0 < item.planned,
     ) ?? bySize[0]
   );
 };

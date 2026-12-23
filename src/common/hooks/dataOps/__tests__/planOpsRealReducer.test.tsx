@@ -180,7 +180,6 @@ const holdAnswers = (method: { mockImplementation: (fn: never) => void }) => {
 const STARTER = {
   allocations: [{ ...FUN, id: 'everyday' }],
   billLinks: [{ allocationId: 'everyday', ids: ['rent'] }],
-  categoryLinks: [{ allocationId: 'everyday', ids: ['food'] }],
 } as unknown as StarterPlan;
 
 describe('plan writes against the real reducer', () => {
@@ -369,7 +368,6 @@ describe('plan writes against the real reducer', () => {
     await act(async () => answers[0].reject());
     expect(currentState().planBooks).toBeNull();
     expect(currentState().recurringExpenses[0].allocation_id).toBeNull();
-    expect(currentState().categories[0].allocation_id).toBe('other');
   });
 
   it('keeps a started plan when an older read lands before it is saved', async () => {
@@ -382,7 +380,7 @@ describe('plan writes against the real reducer', () => {
     });
     act(() => {
       result.current.actions.setPlanBooks(null);
-      result.current.actions.setCategories([FOOD]);
+      result.current.actions.setRecurringExpenses([RENT]);
     });
     await act(async () =>
       answers[0].resolve({ id: 'saved-plan', is_enabled: true }),
@@ -390,6 +388,6 @@ describe('plan writes against the real reducer', () => {
 
     expect(shownBooks().plan.id).toBe('saved-plan');
     expect(amountsOf('everyday')).toEqual([20_000]);
-    expect(currentState().categories[0].allocation_id).toBe('everyday');
+    expect(currentState().recurringExpenses[0].allocation_id).toBe('everyday');
   });
 });

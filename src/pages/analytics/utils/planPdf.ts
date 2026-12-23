@@ -37,19 +37,19 @@ export const renderPlanPdf = async (input: PlanPdfInput): Promise<Blob> => {
 
 // The same report rows Trends shows, so the file cannot disagree with it.
 export const tableLines = ({ report, format, t }: PlanPdfInput): PdfLine[] => [
-  ...report.rows.map((row) => ({
-    cells: [
-      row.name,
-      format(row.planned),
-      format(row.actual),
-      balanceText(row, format),
-    ] as PdfLine['cells'],
-    isStrong: false,
-  })),
+  ...report.rows.map((row) => lineOf(row.name, row, format)),
   {
-    cells: [t('fullPlan.report.unassigned'), '', format(report.unassigned), ''],
+    cells: [
+      t('fullPlan.sum.toSpend'),
+      format(report.toSpend.planned),
+      format(report.toSpend.actual),
+      '',
+    ],
     isStrong: false,
   },
+  ...report.limits.map((row) =>
+    lineOf(t('fullPlan.report.limit', { name: row.name }), row, format),
+  ),
   {
     cells: [
       t('fullPlan.report.total'),
@@ -60,6 +60,20 @@ export const tableLines = ({ report, format, t }: PlanPdfInput): PdfLine[] => [
     isStrong: true,
   },
 ];
+
+const lineOf = (
+  name: string,
+  row: PlanReportRow,
+  format: (minor: number) => string,
+): PdfLine => ({
+  cells: [
+    name,
+    format(row.planned),
+    format(row.actual),
+    balanceText(row, format),
+  ],
+  isStrong: false,
+});
 
 const balanceText = (
   row: PlanReportRow,

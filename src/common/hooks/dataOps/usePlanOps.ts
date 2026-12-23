@@ -28,8 +28,7 @@ export const usePlanOps = () => {
   const { userId } = useAuth();
   const { t } = useTranslation();
   const books = usePlanBooksOrNull();
-  const { setPlanBooks, setCategories, setRecurringExpenses } =
-    useDataActions();
+  const { setPlanBooks, setRecurringExpenses } = useDataActions();
   const runMutation = useMutationRunner();
   const [fundingQueue] = useState(createFundingQueue);
 
@@ -45,7 +44,6 @@ export const usePlanOps = () => {
     const handlePlanStart = (currency: string, starter: StarterPlan) => {
       const started = starterBooks(currency, starter, userId);
       const bills = createLinkChange(starter.billLinks);
-      const categories = createLinkChange(starter.categoryLinks);
 
       return runMutation({
         operation: 'startFullPlan',
@@ -53,12 +51,10 @@ export const usePlanOps = () => {
         optimistic: () => {
           setPlanBooks(started);
           setRecurringExpenses(bills.apply);
-          setCategories(categories.apply);
 
           return () => {
             setPlanBooks(null);
             setRecurringExpenses(bills.undo);
-            setCategories(categories.undo);
           };
         },
         perform: () => writeStarter(currency, starter, userId),
@@ -66,7 +62,6 @@ export const usePlanOps = () => {
         commit: (plan) => {
           setPlanBooks((current) => ({ ...(current ?? started), plan }));
           setRecurringExpenses(bills.apply);
-          setCategories(categories.apply);
         },
       });
     };
@@ -158,7 +153,6 @@ export const usePlanOps = () => {
     books,
     fundingQueue,
     runMutation,
-    setCategories,
     setPlanBooks,
     setRecurringExpenses,
     t,
@@ -172,9 +166,11 @@ const writeStarter = async (
   starter: StarterPlan,
   userId: string,
 ): Promise<BudgetPlan> => {
-  await dataService.createAllocations(starter.allocations, userId);
-  await Promise.all([
-    ...starter.billLinks.map((link) =>
+  if (0 < starter.allocations.length) {
+    await dataService.createAllocations(starter.allocations, userId);
+  }
+  await Promise.all(
+    starter.billLinks.map((link) =>
       dataService.linkToAllocation(
         'recurring_expenses',
         link.ids,
@@ -182,15 +178,7 @@ const writeStarter = async (
         userId,
       ),
     ),
-    ...starter.categoryLinks.map((link) =>
-      dataService.linkToAllocation(
-        'categories',
-        link.ids,
-        link.allocationId,
-        userId,
-      ),
-    ),
-  ]);
+  );
 
   return dataService.createPlan(currency, userId);
 };

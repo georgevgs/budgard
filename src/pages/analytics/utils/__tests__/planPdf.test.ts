@@ -41,16 +41,18 @@ describe('the table', () => {
     income: 200,
     planned: 150,
     actual: 135,
-    unassigned: 5,
-    rows: [
+    toSpend: { planned: 100, actual: 85 },
+    limits: [
       {
         id: 'a',
         name: 'Food',
         kind: 'flexible',
-        planned: 100,
+        planned: 60,
         actual: 80,
-        balance: 20,
+        balance: -20,
       },
+    ],
+    rows: [
       {
         id: 'b',
         name: 'Car',
@@ -71,9 +73,9 @@ describe('the table', () => {
     });
 
     expect(lines.map((line) => line.cells.slice(1))).toEqual([
-      ['100', '80', ''],
       ['50', '50', '90'],
-      ['', '5', ''],
+      ['100', '85', ''],
+      ['60', '80', ''],
       ['150', '135', ''],
     ]);
   });

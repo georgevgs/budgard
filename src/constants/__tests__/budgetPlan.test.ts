@@ -83,7 +83,7 @@ const funding = (allocationId: string, month: string, amount: number) => ({
 });
 
 describe('income', () => {
-  it('adds several sources and a one-off bonus into the unallocated balance', () => {
+  it('adds several sources and a one-off bonus into what there is to spend', () => {
     const bonus = {
       ...salary,
       id: 'bonus',
@@ -99,7 +99,8 @@ describe('income', () => {
 
     expect(result.incomeExpected).toBe(250_000);
     expect(result.incomeReceived).toBe(0);
-    expect(result.unallocated).toBe(190_000);
+    // The limit of 600 sits inside it and takes nothing off.
+    expect(result.toSpend.total).toBe(250_000);
   });
 
   it('counts a generated income once, and as received only when confirmed', () => {
@@ -235,10 +236,10 @@ describe('weekly allowance', () => {
       NOW,
     );
 
-    expect(result.allocated).toBe(50_000);
+    expect(result.allocations[0].planned).toBe(50_000);
   });
 
-  it('starts every week fresh and ends it on Sunday', () => {
+  it('counts what was spent before the week and ends it on Sunday', () => {
     const result = buildPlanMonth(
       ledger({
         plan: weeklyPlan,
@@ -255,11 +256,12 @@ describe('weekly allowance', () => {
       from: '2026-06-15',
       to: '2026-06-21',
     });
-    expect(result.allowance.left).toBe(7000);
+    // 500 less 90, seven of the sixteen days left, less this week's 30.
+    expect(result.allowance.left).toBe(17_937 - 3000);
   });
 
-  it('spreads monthly money over the weeks that are left', () => {
-    // 600 less 100 already spent, over the 15th to the 30th: three weeks.
+  it('shares the month over the days it has left', () => {
+    // 600 less 100 already spent, seven of the sixteen days from the 15th on.
     const result = buildPlanMonth(
       ledger({
         plan: weeklyPlan,
@@ -271,8 +273,62 @@ describe('weekly allowance', () => {
       NOW,
     );
 
-    expect(result.allowance.total).toBe(16_666);
-    expect(result.allowance.left).toBe(14_666);
+    expect(result.allowance.total).toBe(21_875);
+    expect(result.allowance.left).toBe(19_875);
+  });
+});
+
+describe('what there is to spend', () => {
+  const plan = {
+    recurringIncomes: [salary],
+    allocations: [
+      allocation({ amount_minor: 30_000 }),
+      allocation({ id: 'rent', kind: 'fixed', amount_minor: 70_000 }),
+      allocation({ id: 'pot', kind: 'goal', amount_minor: 20_000 }),
+    ],
+  };
+
+  it('is the income less bills and savings, a limit takes nothing off', () => {
+    const { toSpend } = buildPlanMonth(ledger(plan), NOW);
+
+    expect(toSpend.total).toBe(110_000);
+    expect(toSpend.left).toBe(110_000);
+  });
+
+  it('goes down with every expense but a planned bill', () => {
+    const result = buildPlanMonth(
+      ledger({
+        ...plan,
+        expenses: [
+          expense({ amount: 700, allocation_id: 'rent' }),
+          expense({ amount: 40, allocation_id: 'spend' }),
+          expense({ amount: 15 }),
+        ],
+      }),
+      NOW,
+    );
+
+    expect(result.toSpend.left).toBe(104_500);
+  });
+
+  it('goes below zero when bills and savings take more than comes in', () => {
+    const result = buildPlanMonth(
+      ledger({ ...plan, recurringIncomes: [{ ...salary, amount: 800 }] }),
+      NOW,
+    );
+
+    expect(result.toSpend.total).toBe(-10_000);
+  });
+
+  it('gives a week the month cuts short its own days only', () => {
+    // Monday the 29th and Tuesday the 30th are all that is left of June.
+    const { thisWeek, toSpend } = buildPlanMonth(
+      ledger(plan),
+      new Date(2026, 5, 30),
+    );
+
+    expect(thisWeek.range).toEqual({ from: '2026-06-29', to: '2026-06-30' });
+    expect(thisWeek.left).toBe(toSpend.left);
   });
 });
 

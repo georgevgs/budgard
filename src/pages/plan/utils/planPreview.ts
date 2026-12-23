@@ -4,7 +4,6 @@ import {
   type PlanMonth,
 } from '@/constants/budgetPlan';
 import { toIsoDate } from '@/constants/dates';
-import { toMinorUnits } from '@/constants/money';
 import type { TranslateFunction } from '@/constants/translate';
 import {
   buildStarterPlan,
@@ -23,8 +22,8 @@ type PreviewInput = {
     | 'recurringIncomes'
     | 'categories'
   >;
-  monthlyBudget: number | null;
-  savingsPct: number | null;
+  // What to put aside each month, in minor units.
+  savings: number;
   currency: string;
   now: Date;
   t: TranslateFunction;
@@ -33,34 +32,29 @@ type PreviewInput = {
 export type PlanPreview = { starter: StarterPlan; month: PlanMonth };
 
 // The month as Plan will show it once the plan is used, through the same
-// engine, so the preview and the screen after it cannot disagree.
-export const buildPlanPreview = (input: PreviewInput): PlanPreview => {
-  const { rows, currency, now, t } = input;
-  const monthOf = (starter: StarterPlan) =>
-    buildPlanMonth({ ...starterBooks(currency, starter, ''), ...rows }, now);
-  const empty = monthOf(NO_STARTER);
+// engine, so the setup and the screen after it cannot disagree.
+export const buildPlanPreview = ({
+  rows,
+  savings,
+  currency,
+  now,
+  t,
+}: PreviewInput): PlanPreview => {
   const starter = buildStarterPlan({
-    income: empty.incomeReceived + empty.incomeExpected,
-    monthlyBudget: toMinorOrNull(input.monthlyBudget, currency),
-    savingsPct: input.savingsPct,
-    expenses: rows.expenses,
+    savings,
     recurringExpenses: rows.recurringExpenses,
-    categories: rows.categories.filter(
-      (category) => 'income' !== category.type,
-    ),
     currency,
     now,
     t,
   });
 
-  return { starter, month: monthOf(starter) };
-};
-
-const NO_STARTER: StarterPlan = {
-  spendingBasis: 'rest',
-  allocations: [],
-  billLinks: [],
-  categoryLinks: [],
+  return {
+    starter,
+    month: buildPlanMonth(
+      { ...starterBooks(currency, starter, ''), ...rows },
+      now,
+    ),
+  };
 };
 
 // The schedule a typed income becomes. It starts today, so it counts this
@@ -79,14 +73,3 @@ export const salaryDraft = (
   start_date: toIsoDate(now),
   active: true,
 });
-
-const toMinorOrNull = (
-  amount: number | null,
-  currency: string,
-): number | null => {
-  if (null === amount) {
-    return null;
-  } else {
-    return toMinorUnits(amount, currency);
-  }
-};

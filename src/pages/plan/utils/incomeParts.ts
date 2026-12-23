@@ -1,17 +1,18 @@
 import type { PlanGroup, PlanGroupId } from '@/pages/plan/utils/planGroups';
 
-export const PART_FILLS: Record<PlanGroupId, string> = {
+export type SetAsideId = Exclude<PlanGroupId, 'spending'>;
+
+export const PART_FILLS: Record<SetAsideId, string> = {
   bills: 'bg-foreground',
-  spending: 'bg-foreground/55',
-  savings: 'bg-foreground/28',
+  savings: 'bg-foreground/40',
 };
 
-const PARTS: readonly PlanGroupId[] = ['bills', 'spending', 'savings'];
+const PARTS: readonly SetAsideId[] = ['bills', 'savings'];
 
-// The bar goes from what cannot change to what can, not in screen order.
+// What comes off the income before any of it can be spent.
 export const listParts = (
   groups: PlanGroup[],
-): { id: PlanGroupId; planned: number }[] =>
+): { id: SetAsideId; planned: number }[] =>
   PARTS.map((id) => ({
     id,
     planned: groups

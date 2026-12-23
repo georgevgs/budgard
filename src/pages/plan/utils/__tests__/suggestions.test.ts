@@ -195,13 +195,43 @@ describe('amountHintOrNull', () => {
 });
 
 describe('withAmount', () => {
-  it('counts a weekly amount once a week', () => {
-    const weekly = allocation({ cadence: 'weekly', amount_minor: 1000 });
-    const month = buildPlanMonth(ledger({ allocations: [weekly] }), NOW);
+  const INCOME = {
+    id: 'pay',
+    user_id: 'u',
+    amount: 1000,
+    description: 'Pay',
+    date: '2026-06-02',
+    created_at: '',
+    type: 'income' as const,
+  };
+
+  it('takes more savings from what there is to spend', () => {
+    const pot = allocation({ kind: 'goal', amount_minor: 1000 });
+    const month = buildPlanMonth(
+      ledger({ allocations: [pot], incomes: [INCOME] }),
+      NOW,
+    );
+    const next = withAmount(month, pot, 5000);
+
+    expect(month.toSpend.total).toBe(99_000);
+    expect(next.toSpend.total).toBe(95_000);
+    expect(next.toSpend.left).toBe(95_000);
+  });
+
+  it('counts a weekly limit once a week and takes nothing for it', () => {
+    const weekly = allocation({
+      kind: 'flexible',
+      cadence: 'weekly',
+      amount_minor: 1000,
+    });
+    const month = buildPlanMonth(
+      ledger({ allocations: [weekly], incomes: [INCOME] }),
+      NOW,
+    );
     // June 2026 has five Mondays.
     const next = withAmount(month, weekly, 2000);
 
-    expect(month.unallocated - next.unallocated).toBe(5000);
+    expect(next.toSpend.total).toBe(month.toSpend.total);
     expect(next.allocations[0].planned).toBe(10_000);
   });
 });

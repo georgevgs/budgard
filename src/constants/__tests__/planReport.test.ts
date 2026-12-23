@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { PlanLedger } from '@/constants/budgetPlan';
+import { buildPlanMonth, type PlanLedger } from '@/constants/budgetPlan';
 import { billsPerMonth, neededPerMonth } from '@/constants/planBills';
-import { reportOfSnapshot, staleSnapshots } from '@/constants/planReport';
+import {
+  reportOfMonth,
+  reportOfSnapshot,
+  staleSnapshots,
+} from '@/constants/planReport';
 import type { PlanAllocation, PlanSnapshot } from '@/types/BudgetPlan';
 import type { RecurringExpense } from '@/types/RecurringExpense';
 
@@ -111,6 +115,39 @@ describe('snapshots', () => {
 
     expect(report.planned).toBe(5000);
     expect(report.actual).toBe(5000);
+  });
+});
+
+describe('the report', () => {
+  it('counts a limit inside what was spent, never on top of it', () => {
+    const spent = (
+      id: string,
+      amount: number,
+      allocationId: string | null,
+    ) => ({
+      id,
+      user_id: 'u',
+      amount,
+      description: '',
+      date: '2026-06-03',
+      created_at: '',
+      allocation_id: allocationId,
+    });
+    const ledger = books({
+      allocations: [
+        car,
+        { ...car, id: 'food', kind: 'flexible', amount_minor: 30_000 },
+      ],
+      fundings: [],
+      expenses: [spent('a', 100, 'food'), spent('b', 20, null)],
+      incomes: [{ ...spent('c', 1000, null), type: 'income' }],
+    });
+    const report = reportOfMonth(buildPlanMonth(ledger, NOW));
+
+    expect(report.toSpend).toEqual({ planned: 95_000, actual: 12_000 });
+    expect(report.limits.map((row) => row.actual)).toEqual([10_000]);
+    expect(report.planned).toBe(100_000);
+    expect(report.actual).toBe(12_000);
   });
 });
 

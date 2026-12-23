@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { AllocationMonth, PlanMonth } from '@/constants/budgetPlan';
+import {
+  spendingTotal,
+  type AllocationMonth,
+  type PlanMonth,
+} from '@/constants/budgetPlan';
 import { listGroups, nextStepFor } from '@/pages/plan/utils/planGroups';
 import { listTransfers, staysInMain } from '@/pages/plan/utils/payday';
 import type { AllocationKind } from '@/types/BudgetPlan';
@@ -34,14 +38,14 @@ const monthOf = (
     isReceived: true,
   },
 ): PlanMonth => {
-  const allocated = allocations.reduce((total, row) => total + row.planned, 0);
+  const total = spendingTotal(income.amount, allocations);
 
   return {
     month: '2026-06-01',
     incomes: [income],
     incomeReceived: income.amount,
     incomeExpected: 0,
-    unallocated: income.amount - allocated,
+    toSpend: { total, left: total },
     allocations,
   } as unknown as PlanMonth;
 };
@@ -59,31 +63,32 @@ describe('listGroups', () => {
     );
 
     expect(groups.map((group) => [group.id, group.planned])).toEqual([
-      ['spending', 100],
       ['bills', 230],
       ['savings', 90],
+      ['spending', 100],
     ]);
   });
 });
 
 describe('nextStepFor', () => {
-  it('asks to lower spending money before anything else, not a larger bill', () => {
+  it('asks to lower savings before anything else, not a larger bill or limit', () => {
     const step = nextStepFor(
       monthOf([
         item('rent', 'fixed', 1500, { source: 'home' }),
-        item('food', 'flexible', 300),
-        item('fun', 'flexible', 400),
+        item('food', 'flexible', 900),
+        item('trip', 'goal', 300),
+        item('fund', 'investment', 400),
       ]),
       NOW,
     );
 
     expect(step).toMatchObject({
       kind: 'lower',
-      item: { allocation: { id: 'fun' } },
+      item: { allocation: { id: 'fund' } },
     });
   });
 
-  it('leads with the salary while a transfer waits', () => {
+  it('points at Payday while a transfer waits', () => {
     const month = monthOf([
       item('food', 'flexible', 300),
       item('trip', 'goal', 200),
@@ -100,7 +105,7 @@ describe('nextStepFor', () => {
       isReceived: false,
     });
 
-    expect(nextStepFor(month, NOW)).toEqual({ kind: 'planRest' });
+    expect(nextStepFor(month, NOW)).toEqual({ kind: 'none' });
   });
 
   it('asks about an income that is due and not confirmed', () => {
@@ -113,14 +118,14 @@ describe('nextStepFor', () => {
     expect(nextStepFor(month, NOW)).toEqual({ kind: 'payday', toMove: 0 });
   });
 
-  it('has nothing to say once all of it is planned and moved', () => {
-    expect(nextStepFor(monthOf([item('food', 'flexible', 2000)]), NOW)).toEqual(
-      { kind: 'none' },
-    );
+  it('leaves money without a limit alone, it is there to spend', () => {
+    expect(nextStepFor(monthOf([item('food', 'flexible', 200)]), NOW)).toEqual({
+      kind: 'none',
+    });
   });
 
   it('starts with the income when there is none', () => {
-    const month = { ...monthOf([]), incomes: [], unallocated: 0 };
+    const month = { ...monthOf([]), incomes: [] };
 
     expect(nextStepFor(month, NOW)).toEqual({ kind: 'addIncome' });
   });

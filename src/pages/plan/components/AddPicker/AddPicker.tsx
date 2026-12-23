@@ -19,9 +19,9 @@ import {
   toAllocationSave,
 } from '@/pages/plan/utils/allocationForm';
 import { formatDay } from '@/pages/plan/utils/formatDay';
-import { freeText } from '@/pages/plan/utils/freeText';
 import { kindToAdd, type PlanGroupId } from '@/pages/plan/utils/planGroups';
 import { SHEET_BUTTON } from '@/pages/plan/utils/sheetButton';
+import { toSpendText } from '@/pages/plan/utils/toSpendText';
 import {
   listSuggestions,
   type Suggestion,
@@ -90,7 +90,7 @@ const AddPicker = ({
           {t(`fullPlan.groups.${group}.add`)}
         </DialogTitle>
         <DialogDescription>
-          {freeText(month.unallocated, format, t)}
+          {toSpendText(kindToAdd(group), month.toSpend.total, format, t)}
         </DialogDescription>
       </DialogHeader>
       <SuggestionList
