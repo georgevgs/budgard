@@ -9,6 +9,7 @@ import { PlanTimeline } from '@/pages/plan/components/PlanTimeline';
 import {
   useDataConfig,
   useIncomesData,
+  usePlanBooksOrNull,
   useRecurringData,
 } from '@/common/contexts/DataContext';
 import { useBudgetOps } from '@/common/hooks/dataOps/useBudgetOps';
@@ -29,6 +30,7 @@ const SimplePlan = ({ expenses, now }: SimplePlanProps) => {
   const { t } = useTranslation();
   const config = useDataConfig();
   const incomes = useIncomesData();
+  const hasPlanBefore = null !== usePlanBooksOrNull();
   const { recurringExpenses, recurringIncomes } = useRecurringData();
   const { handleBudgetUpdate } = useBudgetOps();
   const [areDetailsOpen, setDetailsOpen] = useState(false);
@@ -53,6 +55,7 @@ const SimplePlan = ({ expenses, now }: SimplePlanProps) => {
   return (
     <div className="page-shell">
       <PageHeader title={t('plan.title')} />
+      <FirstPlan isVisible={false === hasPlanBefore} />
       <MonthlyDecisionCard
         decision={monthly.position}
         monthlyBudget={config.monthlyBudget}
@@ -89,13 +92,34 @@ const SimplePlan = ({ expenses, now }: SimplePlanProps) => {
           path="/recurring"
           emoji="🗓️"
         />
-        <FullPlanSetup />
+        <PlanBefore isVisible={hasPlanBefore} />
       </div>
     </div>
   );
 };
 
 export default SimplePlan;
+
+// Whoever never had a plan meets the setup first, not under everything else.
+const FirstPlan = ({ isVisible }: { isVisible: boolean }) => {
+  if (isVisible) {
+    return (
+      <div className="surface-card-flush mt-6">
+        <FullPlanSetup />
+      </div>
+    );
+  } else {
+    return null;
+  }
+};
+
+const PlanBefore = ({ isVisible }: { isVisible: boolean }) => {
+  if (isVisible) {
+    return <FullPlanSetup />;
+  } else {
+    return null;
+  }
+};
 
 const resolveValueOrNull = (count: number, value: string): string | null => {
   if (0 === count) {

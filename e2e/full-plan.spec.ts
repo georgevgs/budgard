@@ -139,6 +139,19 @@ test('goes through the setup again and keeps the rest of the plan', async ({
   expect(data.plan_allocations).toHaveLength(before.length);
 });
 
+test('offers the setup at the top to whoever never had a plan', async ({
+  app,
+  data,
+}) => {
+  seed(data);
+  await app.goto('/plan');
+  const setup = app.getByRole('button', { name: /See what is yours to spend/ });
+  await expect(setup).toBeInViewport({ ratio: 1 });
+  const firstCard = app.locator('.surface-card-flush, .surface-card').first();
+  await expect(firstCard).toContainText('See what is yours to spend');
+  await app.screenshot({ path: `${SHOTS}/first-plan.png` });
+});
+
 test('asks for the income it does not know and saves it with the plan', async ({
   app,
   data,

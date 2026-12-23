@@ -42,6 +42,8 @@ feature, enforced on insert only, so a lapsed subscription keeps its plan.
 The plan is one subtraction: **income − bills − savings = to spend**. Money without a
 job is spending money, nobody has to give every euro one.
 
+- Whoever never had a plan sees the setup at the top of Plan. A plan that was switched
+  off waits at the bottom, one tap brings it back.
 - The setup at `/plan/start` asks for the sum a line at a time: what comes in, which
   bills, how much to save. It ends on the same `MonthSum` Plan opens with, so doing
   it is the explanation. There is no tour. Known answers are filled in.
