@@ -73,16 +73,22 @@ export const UpgradeDialog = () => {
         className="gap-0 p-0 sm:max-w-[400px]"
         onOpenChange={handleOpenChange}
       >
-        <div className="flex-1 overflow-y-auto px-6 pb-4 pt-10">
+        <div
+          className="flex shrink-0 justify-center pt-3 pb-2 sm:hidden"
+          data-drag-handle
+        >
+          <div className="h-1.5 w-12 rounded-full bg-muted-foreground/20" />
+        </div>
+        <div className="flex-1 overflow-y-auto px-6 pt-2 pb-4 sm:pt-10">
           <PaywallHero reason={reason} />
-          <div className="mt-6">
-            <PaywallFeatures />
-          </div>
-          <div className="mt-6">
+          <div className="mt-4">
             <PaywallPlans plan={plan} onSelect={setPlan} plans={plans} />
           </div>
+          <div className="mt-4">
+            <PaywallFeatures />
+          </div>
         </div>
-        <div className="space-y-3 border-t border-border/40 px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-4 sm:pb-6">
+        <div className="space-y-3 border-t border-border/40 px-6 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:pb-6">
           <Button
             onClick={handleCheckout}
             disabled={isRedirecting || plans.isLoading}

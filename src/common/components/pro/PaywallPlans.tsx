@@ -107,7 +107,7 @@ const renderPlanCard = (card: PlanCard) => (
 
 const getPlanCardClass = (isSelected: boolean): string => {
   const base = cn(
-    'block w-full cursor-pointer rounded-2xl border p-4 text-left transition-colors',
+    'block w-full cursor-pointer rounded-2xl border px-4 py-3 text-left transition-colors',
     'focus-within:outline-none focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background',
   );
   if (isSelected) {
