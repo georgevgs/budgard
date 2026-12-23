@@ -36,18 +36,16 @@ const makeExpense = (overrides: Partial<Expense> = {}): Expense => ({
 const renderActions = (expense: Expense) => {
   const onEdit = vi.fn();
   const onDelete = vi.fn();
-  const onSaveAsTemplate = vi.fn();
 
   render(
     <ExpensesCardActions
       expense={expense}
       onEdit={onEdit}
       onDelete={onDelete}
-      onSaveAsTemplate={onSaveAsTemplate}
     />,
   );
 
-  return { onEdit, onDelete, onSaveAsTemplate };
+  return { onEdit, onDelete };
 };
 
 const openMenu = () => {
@@ -140,21 +138,6 @@ describe('ExpensesCardActions', () => {
     expect(
       screen.queryByRole('menuitem', { name: 'expenses.refund.action' }),
     ).toBeNull();
-  });
-
-  it('saves as template on the next tick', async () => {
-    const expense = makeExpense();
-    const { onSaveAsTemplate } = renderActions(expense);
-
-    openMenu();
-    fireEvent.click(
-      screen.getByRole('menuitem', { name: 'templates.saveAsTemplate' }),
-    );
-
-    expect(onSaveAsTemplate).not.toHaveBeenCalled();
-    await waitFor(() => {
-      expect(onSaveAsTemplate).toHaveBeenCalledWith(expense);
-    });
   });
 
   it('opens Split after the menu closes', async () => {

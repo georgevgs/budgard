@@ -13,7 +13,6 @@ type ActivityTransactionRowProps = {
   currency: string;
   onExpenseEdit: (expense: Expense) => void;
   onExpenseDelete: (id: string) => void;
-  onSaveAsTemplate: (expense: Expense) => void;
   onIncomeEdit: (income: Expense) => void;
   onIncomeDelete: (id: string) => void;
 };
@@ -106,7 +105,6 @@ const renderActions = (
       expense={props.transaction}
       onEdit={props.onExpenseEdit}
       onDelete={props.onExpenseDelete}
-      onSaveAsTemplate={props.onSaveAsTemplate}
     />
   );
 };

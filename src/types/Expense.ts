@@ -43,5 +43,4 @@ export type Expense = {
   // Primary tag (the free tier's single tag). Additional tags — Pro only —
   // arrive flattened from the expense_tags join table.
   tag?: EmbeddedTag;
-  extra_tags?: EmbeddedTag[];
 };

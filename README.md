@@ -25,7 +25,6 @@ It's a PWA so it installs on your phone like a native app, syncs across devices,
 
 - Log expenses with amount, description, date, category, tag, and currency
 - Attach receipt photos with drag-and-drop or tap-to-upload (compressed to WebP)
-- Save expense templates for quick re-entry of frequent purchases
 - Date-grouped feed with sticky headers (Today, Yesterday, or formatted date)
 - Filter and search by category, tag, date range, or keyword
 - Sort by date or amount, search across all months

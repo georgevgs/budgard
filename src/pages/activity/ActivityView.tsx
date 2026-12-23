@@ -166,7 +166,6 @@ const ActivityView = () => {
             onShowAll={activity.showAllActivity}
             onExpenseEdit={quickAdd.handleExpenseEdit}
             onExpenseDelete={quickAdd.handleExpenseDelete}
-            onSaveAsTemplate={quickAdd.handleSaveAsTemplate}
             onIncomeEdit={quickAdd.handleIncomeEdit}
             onIncomeDelete={quickAdd.handleIncomeDelete}
           />

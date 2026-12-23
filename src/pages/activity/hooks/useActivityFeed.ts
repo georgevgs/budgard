@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { format, startOfQuarter, startOfYear, subDays } from 'date-fns';
 import { useIncomesData } from '@/common/contexts/DataContext';
-import { expenseHasTag } from '@/constants/expenseTags';
 import { UNCATEGORIZED_VALUE } from '@/pages/activity/utils/expenseFilters';
 import type { Expense } from '@/types/Expense';
 
@@ -210,7 +209,7 @@ const matchesTag = (
     return true;
   }
 
-  return applyMode(expenseHasTag(row, selectedTagId), mode);
+  return applyMode(selectedTagId === row.tag_id, mode);
 };
 
 const matchesCategory = (
@@ -297,18 +296,10 @@ const compareNewestFirst = (a: Expense, b: Expense): number => {
   return b.created_at.localeCompare(a.created_at);
 };
 
-const doesTagMatch = (row: Expense, search: string): boolean => {
-  if (row.tag?.name.toLocaleLowerCase().includes(search)) {
-    return true;
-  }
-  if (!row.extra_tags) {
-    return false;
-  }
-
-  return row.extra_tags.some((tag) =>
-    tag.name.toLocaleLowerCase().includes(search),
-  );
-};
+const doesTagMatch = ({ tag }: Expense, search: string): boolean =>
+  undefined !== tag &&
+  null !== tag &&
+  tag.name.toLocaleLowerCase().includes(search);
 
 // The period summary is a total, so an excluded row is left out of it —
 // even though the row itself stays in the feed below, because it happened.

@@ -83,8 +83,6 @@ export const QuickAddProvider = ({ children }: QuickAddProviderProps) => {
       handleExpenseEdit: expenseForm.handleExpenseEdit,
       handleExpenseDelete: expenseActions.handleExpenseDelete,
       handleExpenseFormSubmit: expenseActions.handleExpenseFormSubmit,
-      handleSaveAsTemplate: expenseActions.handleSaveAsTemplate,
-      handleUseTemplate: expenseActions.handleUseTemplate,
       handleIncomeEdit: incomeForm.handleIncomeEdit,
       handleIncomeDelete,
       openExpenseEntry: expenseForm.openNewExpenseForm,
@@ -94,8 +92,6 @@ export const QuickAddProvider = ({ children }: QuickAddProviderProps) => {
       expenseActions.optimisticExpenses,
       expenseActions.handleExpenseDelete,
       expenseActions.handleExpenseFormSubmit,
-      expenseActions.handleSaveAsTemplate,
-      expenseActions.handleUseTemplate,
       expenseForm.handleExpenseEdit,
       incomeForm.handleIncomeEdit,
       handleIncomeDelete,
@@ -112,7 +108,6 @@ export const QuickAddProvider = ({ children }: QuickAddProviderProps) => {
         onClose={expenseForm.handleFormClose}
         onSubmit={handleQuickAddSubmit}
         onOpenFullForm={expenseForm.openFullForm}
-        onUseTemplate={expenseActions.handleUseTemplate}
       />
       {renderExpenseForm(wasExpenseFormOpened, {
         formType: expenseForm.formType,

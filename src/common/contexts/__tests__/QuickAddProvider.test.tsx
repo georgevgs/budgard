@@ -46,8 +46,6 @@ vi.mock('@/pages/expenses/hooks/useOptimisticExpenseActions', () => ({
     optimisticExpenses: [],
     handleExpenseDelete: vi.fn(),
     handleExpenseFormSubmit: vi.fn(),
-    handleSaveAsTemplate: vi.fn(),
-    handleUseTemplate: vi.fn(),
   }),
 }));
 

@@ -2,7 +2,6 @@ import type { Category } from '@/types/Category';
 import type { Expense } from '@/types/Expense';
 import type { RecurringExpense } from '@/types/RecurringExpense';
 import type { Tag } from '@/types/Tag';
-import type { ExpenseTemplate } from '@/types/ExpenseTemplate';
 import type { PlanBooks } from '@/types/BudgetPlan';
 import type { NotificationPreferences } from '@/types/Budget';
 import type { DataSnapshot } from '@/constants/dataCache';
@@ -29,7 +28,6 @@ export type DataState = {
   recurringExpenses: RecurringExpense[];
   recurringIncomes: RecurringExpense[];
   tags: Tag[];
-  templates: ExpenseTemplate[];
   planBooks: PlanBooks | null;
   monthlyBudget: number | null;
   defaultCurrency: string;
@@ -58,7 +56,6 @@ export const EMPTY_DATA: DataState = {
   recurringExpenses: [],
   recurringIncomes: [],
   tags: [],
-  templates: [],
   planBooks: null,
   monthlyBudget: null,
   defaultCurrency: 'EUR',
@@ -84,7 +81,6 @@ const FIELD_GROUPS = {
   recurringExpenses: 'rows',
   recurringIncomes: 'rows',
   tags: 'rows',
-  templates: 'rows',
   planBooks: 'values',
   monthlyBudget: 'values',
   defaultCurrency: 'values',
@@ -258,7 +254,6 @@ const pickSnapshotFields = (
   recurringExpenses: snapshot.recurringExpenses,
   recurringIncomes: snapshot.recurringIncomes,
   tags: snapshot.tags,
-  templates: snapshot.templates,
   planBooks: snapshot.planBooks ?? null,
   monthlyBudget: snapshot.monthlyBudget,
   defaultCurrency: snapshot.defaultCurrency,
@@ -287,7 +282,6 @@ const pickPersistedFields = (
   recurringExpenses: state.recurringExpenses,
   recurringIncomes: state.recurringIncomes,
   tags: state.tags,
-  templates: state.templates,
   planBooks: state.planBooks,
   monthlyBudget: state.monthlyBudget,
   defaultCurrency: state.defaultCurrency,
@@ -317,7 +311,6 @@ export const createSetters = (
   setRecurringIncomes: (value) =>
     dispatch({ type: 'set', key: 'recurringIncomes', value }),
   setTags: (value) => dispatch({ type: 'set', key: 'tags', value }),
-  setTemplates: (value) => dispatch({ type: 'set', key: 'templates', value }),
   setPlanBooks: (value) => dispatch({ type: 'set', key: 'planBooks', value }),
   setMonthlyBudget: (value) =>
     dispatch({ type: 'set', key: 'monthlyBudget', value }),

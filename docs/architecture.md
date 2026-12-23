@@ -170,8 +170,8 @@ The reducer keeps the previous object for every row a refresh returns
 unchanged (`reuseUnchangedRows`, for the row arrays in `ROW_KEYS`), so a refresh
 that changed nothing re-renders nothing and schedules no snapshot write.
 
-Templates and notification settings are requested by
-`OnDemandData` only when their form or screen opens. Each domain shares in-flight
+Notification settings are requested by
+`OnDemandData` only when their screen opens. Each domain shares in-flight
 reads and revalidates after 30 seconds on opening/resume or on reconnect. Their
 loading/error boundaries prevent editable defaults and false empty histories;
 known cached domains remain available offline. Snapshots record which optional
@@ -203,7 +203,7 @@ common/hooks/dataOps/
 
 One hook per domain — `useExpenseOps`, `useIncomeOps`, `useCategoryOps`,
 `useTagOps`, `useBudgetOps`, `useRecurringExpenseOps`,
-`useRecurringIncomeOps`, `useTemplateOps`, `useSettingsOps`,
+`useRecurringIncomeOps`, `useSettingsOps`,
 `useFeedbackOps`. Call the domain hook you need directly; there is no composed `useDataOperations`.
 
 ### Responsibilities
@@ -226,13 +226,12 @@ differs. A mutation is declared, not spelled out:
 
 ```ts
 runMutation({
-  operation: 'createTag', // Sentry tag
+  operation: 'deleteTag', // Sentry tag
   shouldSkip: !isInitialized, // the initialization guard
   errorMessage: t('...'), // shown with a "Try again" action
   successMessage: t('...'), // omit for writes that shouldn't announce
-  optimistic: () => prependOptimistic(setTags, optimisticTag), // returns its undo
-  perform: () => dataService.createTag(tagData, ownerId),
-  commit: (saved) => setTags((prev) => replaceById(prev, temp.id, saved)),
+  optimistic: () => removeOptimistic(setTags, tagId), // returns its undo
+  perform: () => dataService.deleteTag(tagId),
 });
 ```
 
@@ -251,8 +250,7 @@ Options that exist because real call sites need them:
   so the runner resolves quietly instead of rolling back
 - `commit` may be async when reconciling needs a follow-up read
 
-The optimistic shapes, `prependOptimistic` and `removeOptimistic`, plus
-`setScalarOptimistic` and `createLinkChange` (bills and categories moving
+The optimistic shapes, `removeOptimistic`, `setScalarOptimistic` and `createLinkChange` (bills and categories moving
 between allocations) live in `dataOps/helpers.ts`.
 They capture the previous list **inside** the updater. Reducer updaters are
 lazy, so rollback reads that captured value when its own updater runs.
@@ -496,7 +494,7 @@ for `openUpgrade()`.
 Two kinds of gate:
 
 - a **cap** — allowed up to `limit`, then a toast naming it (`categories`,
-  `recurringExpenses`, `tagsPerExpense`)
+  `recurringExpenses`)
 - **pro-only** — not on the free plan at all (`receiptScan`, `csvExport`,
   `fullPlan`)
 
@@ -528,7 +526,7 @@ Read-only branching gets `isPro` from `useSubscription`.
 Supabase PostgreSQL. Every table is RLS-protected and owner-scoped.
 
 - Transactions: `expenses` (income and expenses share the table, discriminated
-  by `type`), `expense_tags`, `tags`, `categories`, `expense_templates`
+  by `type`), `tags`, `categories`
 - Planning: `user_budgets`, `recurring_expenses`
 - Full plan: `budget_plans`, `payment_sources`, `plan_allocations`,
   `plan_fundings`, `plan_snapshots`

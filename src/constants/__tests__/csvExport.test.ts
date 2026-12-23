@@ -210,7 +210,6 @@ describe('buildTransactionsCsv', () => {
       date: '2025-03-02',
       category_id: 'cat-1',
       tag_id: 'tag-1',
-      extra_tags: [{ id: 'tag-2', name: 'Travel', color: '#f60' }],
       user_id: 'u1',
       created_at: '',
       type: 'expense',
@@ -246,12 +245,12 @@ describe('buildTransactionsCsv', () => {
     expect(expense).toContain('-3.50');
   });
 
-  it('exports primary and extra tag names, leaving blank when missing', () => {
+  it('exports the tag name, leaving blank when missing', () => {
     const csv = buildTransactionsCsv(transactions, categories, tags, t);
     const lines = csv.split('\r\n');
 
     expect(lines[1]).toContain('Food');
-    expect(lines[2]).toContain('Work | Travel');
+    expect(lines[2]).toContain('Work');
     // Third transaction: no category, no tag → trailing empties
     expect(lines[3]).toMatch(/,No category,$/);
   });

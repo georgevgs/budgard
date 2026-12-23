@@ -143,44 +143,18 @@ const renameTagRefs = (
   tagId: string,
   name: string,
 ): Expense => {
-  const isPrimaryTag = expense.tag?.id === tagId;
-  const hasExtraTag = expense.extra_tags?.some((tag) => tag.id === tagId);
-  if (!isPrimaryTag && !hasExtraTag) {
+  const { tag } = expense;
+  if (undefined !== tag && null !== tag && tagId === tag.id) {
+    return { ...expense, tag: { ...tag, name } };
+  } else {
     return expense;
   }
-
-  const next = { ...expense };
-  if (isPrimaryTag && next.tag) {
-    next.tag = { ...next.tag, name };
-  }
-  if (hasExtraTag && next.extra_tags) {
-    next.extra_tags = next.extra_tags.map((tag) => {
-      if (tag.id !== tagId) {
-        return tag;
-      }
-
-      return { ...tag, name };
-    });
-  }
-
-  return next;
 };
 
 const clearTagRefs = (expense: Expense, tagId: string): Expense => {
-  const isPrimaryTag = expense.tag_id === tagId;
-  const hasExtraTag = expense.extra_tags?.some((tag) => tag.id === tagId);
-  if (!isPrimaryTag && !hasExtraTag) {
+  if (tagId === expense.tag_id) {
+    return { ...expense, tag_id: undefined, tag: undefined };
+  } else {
     return expense;
   }
-
-  const next = { ...expense };
-  if (isPrimaryTag) {
-    next.tag_id = undefined;
-    next.tag = undefined;
-  }
-  if (hasExtraTag && next.extra_tags) {
-    next.extra_tags = next.extra_tags.filter((tag) => tag.id !== tagId);
-  }
-
-  return next;
 };

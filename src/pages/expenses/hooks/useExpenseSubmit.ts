@@ -9,7 +9,6 @@ import {
 } from '@/common/contexts/DataContext';
 import { linksOf, linksToWrite } from '@/constants/planLinks';
 import { describeExpense } from '@/constants/expenseDescription';
-import { collectExpenseTagIds } from '@/constants/expenseTags';
 import { prepareStoredTransactionAmount } from '@/constants/transactionAmount';
 import type { ReceiptOptions } from '@/common/hooks/dataOps/useExpenseOps';
 import type { UseCurrencyConversionCoreReturn } from '@/common/hooks/currency/useCurrencyConversionCore';
@@ -58,14 +57,6 @@ export const useExpenseSubmit = ({
         conversion,
       );
 
-      // Primary tag first, extras after — re-derived here so the "extras
-      // never exist without a primary" invariant holds even if the form
-      // cleared tag_id while extras were still selected.
-      const orderedTagIds = collectExpenseTagIds(
-        values.tag_id,
-        values.extra_tag_ids,
-      );
-
       const expenseData: ExpenseWritePayload = {
         ...amount,
         ...linksToWrite(books, linksOf(values)),
@@ -76,8 +67,7 @@ export const useExpenseSubmit = ({
           t,
         ),
         category_id: normalizeCategoryId(values.category_id),
-        tag_id: orderedTagIds[0] ?? null,
-        extra_tag_ids: pickExtraTagIds(orderedTagIds, Boolean(expense)),
+        tag_id: values.tag_id ?? null,
         date: dateStr,
         user_id: session.user.id,
       };
@@ -104,22 +94,4 @@ const normalizeCategoryId = (categoryId: string): string | null => {
   }
 
   return categoryId;
-};
-
-// Edits always send the array (an empty one clears stale extras server-side);
-// creates omit it when there is nothing to attach.
-const pickExtraTagIds = (
-  orderedTagIds: string[],
-  isEditing: boolean,
-): string[] | undefined => {
-  const extraTagIds = orderedTagIds.slice(1);
-  if (isEditing) {
-    return extraTagIds;
-  }
-
-  if (extraTagIds.length === 0) {
-    return undefined;
-  }
-
-  return extraTagIds;
 };

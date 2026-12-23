@@ -28,15 +28,7 @@ export const TransactionMeta = ({
   return (
     <div className="flex flex-wrap items-center justify-center gap-2">
       {renderCategory(transaction, t)}
-      {collectTags(transaction).map((tag) => (
-        <span
-          key={tag.id}
-          className="rounded-full px-3 py-1 text-xs font-medium"
-          style={getColorDiscStyle(tag.color)}
-        >
-          {tag.name}
-        </span>
-      ))}
+      <TagLabel tag={transaction.tag} />
       <AllocationChip transaction={transaction} />
       {renderExcludedBadge(isExcluded, t)}
     </div>
@@ -73,21 +65,19 @@ const AllocationChip = ({ transaction }: { transaction: Expense }) => {
   }
 };
 
-// Primary tag first, then the Pro-only extras, matching the ordering rule in
-// constants/expenseTags. Extras arrive flattened from the expense_tags join and can
-// repeat the primary, so it is de-duped here rather than trusted.
-const collectTags = (transaction: Expense): EmbeddedTag[] => {
-  const tags: EmbeddedTag[] = [];
-  if (transaction.tag) {
-    tags.push(transaction.tag);
+const TagLabel = ({ tag }: { tag: EmbeddedTag | undefined }) => {
+  if (undefined !== tag && null !== tag) {
+    return (
+      <span
+        className="rounded-full px-3 py-1 text-xs font-medium"
+        style={getColorDiscStyle(tag.color)}
+      >
+        {tag.name}
+      </span>
+    );
+  } else {
+    return null;
   }
-  for (const tag of transaction.extra_tags ?? []) {
-    if (!tags.some((existing) => existing.id === tag.id)) {
-      tags.push(tag);
-    }
-  }
-
-  return tags;
 };
 
 const renderCategory = (transaction: Expense, t: TranslateFunction) => {

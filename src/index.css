@@ -975,8 +975,7 @@
   }
 
   /* A horizontal chip strip is read as swipeable; a scrollbar sitting under it
-     on desktop reads as a broken layout. The class was already in use on the
-     templates bar and had never actually been defined. */
+     on desktop reads as a broken layout. */
   .scrollbar-none {
     scrollbar-width: none;
     -ms-overflow-style: none;

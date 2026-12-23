@@ -103,7 +103,7 @@ describe('dataService', () => {
     const result = await dataService.getExpenses(OWNER_ID);
     expect(supabase.from).toHaveBeenCalledWith('expenses');
     expect(chain.select).toHaveBeenCalled();
-    expect(result).toEqual([{ id: 'e1', amount: 10, extra_tags: [] }]);
+    expect(result).toEqual([{ id: 'e1', amount: 10 }]);
   });
 
   it('uses a keyset cursor past the PostgREST 1000-row cap', async () => {
@@ -150,7 +150,32 @@ describe('dataService', () => {
       description: 'Test',
       user_id: OWNER_ID,
     });
-    expect(result).toEqual({ ...expense, extra_tags: [] });
+    expect(result).toEqual(expense);
+  });
+
+  // A queue written by an earlier release still holds these two keys, and
+  // PostgREST refuses the whole row over a column it does not know.
+  it('saves a payload from an earlier release in one request', async () => {
+    const chain = mockChain({ id: 'e1' });
+    vi.mocked(supabase.from).mockClear();
+    vi.mocked(supabase.from).mockReturnValue(chain as never);
+    const queued = {
+      amount: 50,
+      tag_id: 't1',
+      extra_tag_ids: ['t2'],
+      extra_tags: [{ id: 't2', name: 'Trip', color: '#222' }],
+    };
+
+    await dataService.createExpense(queued, OWNER_ID);
+    await dataService.updateExpense(queued, 'e1');
+
+    expect(chain.insert).toHaveBeenCalledWith({
+      amount: 50,
+      tag_id: 't1',
+      user_id: OWNER_ID,
+    });
+    expect(chain.update).toHaveBeenCalledWith({ amount: 50, tag_id: 't1' });
+    expect(supabase.from).toHaveBeenCalledTimes(2);
   });
 
   // A create carries its own id so a repeat of it can be recognised: the
@@ -174,7 +199,7 @@ describe('dataService', () => {
     );
 
     expect(readChain.eq).toHaveBeenCalledWith('id', 'e1');
-    expect(result).toEqual({ ...saved, extra_tags: [] });
+    expect(result).toEqual(saved);
   });
 
   it('still fails a create that collides with some other constraint', async () => {
@@ -221,7 +246,7 @@ describe('dataService', () => {
     const result = await dataService.updateExpense({ amount: 75 }, 'e1');
     expect(chain.update).toHaveBeenCalledWith({ amount: 75 });
     expect(chain.eq).toHaveBeenCalledWith('id', 'e1');
-    expect(result).toEqual({ ...updated, extra_tags: [] });
+    expect(result).toEqual(updated);
   });
 
   // --- deleteExpense ---
@@ -248,7 +273,7 @@ describe('dataService', () => {
     expect(chain.insert).toHaveBeenCalledWith(
       data.map((expense) => ({ ...expense, user_id: OWNER_ID })),
     );
-    expect(result).toEqual(bulk.map((row) => ({ ...row, extra_tags: [] })));
+    expect(result).toEqual(bulk);
   });
 
   // --- createIncomesBulk ---

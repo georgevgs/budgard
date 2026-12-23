@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useOfflineSync } from '@/common/hooks/useOfflineSync';
+import { expensesApi } from '@/pages/expenses/expensesApi';
 
 // Mock dependencies
 const mockRefreshExpenses = vi.fn().mockResolvedValue(undefined);
@@ -45,6 +46,25 @@ vi.mock('@/common/api/dataService', () => ({
     updateIncome: (...args: unknown[]) => mockUpdateIncome(...args),
     deleteIncome: (...args: unknown[]) => mockDeleteIncome(...args),
   },
+}));
+
+// Answers an insert the way PostgREST does, a row with a column the table does
+// not have is refused.
+const insertRow = vi.hoisted(() => {
+  const answerFor = (row: Record<string, unknown>) => {
+    if ('extra_tag_ids' in row || 'extra_tags' in row) {
+      return { data: null, error: { code: 'PGRST204' } };
+    } else {
+      return { data: row, error: null };
+    }
+  };
+
+  return vi.fn((row: Record<string, unknown>) => ({
+    select: () => ({ single: async () => answerFor(row) }),
+  }));
+});
+vi.mock('@/config/supabase', () => ({
+  supabase: { from: () => ({ insert: insertRow }) },
 }));
 
 describe('useOfflineSync', () => {
@@ -103,6 +123,36 @@ describe('useOfflineSync', () => {
       expect.objectContaining({ variant: 'success' }),
     );
     expect(mockRefreshExpenses).toHaveBeenCalled();
+  });
+
+  it('replays a create queued by an earlier release and drops it from the queue', async () => {
+    mockGetAll.mockResolvedValue([
+      {
+        id: 7,
+        type: 'createExpense',
+        payload: {
+          amount: 10,
+          tag_id: 't1',
+          extra_tag_ids: ['t2'],
+          user_id: 'owner-1',
+        },
+        createdAt: '',
+      },
+    ]);
+    mockCreateExpense.mockImplementation((fields, ownerId) =>
+      expensesApi.createExpense(fields, ownerId),
+    );
+
+    renderHook(() => useOfflineSync());
+    await act(async () => {});
+
+    expect(insertRow).toHaveBeenCalledWith({
+      amount: 10,
+      tag_id: 't1',
+      user_id: 'owner-1',
+    });
+    expect(mockRemove).toHaveBeenCalledWith(7);
+    expect(mockUpdate).not.toHaveBeenCalled();
   });
 
   it('processes updateExpense mutations', async () => {

@@ -2,11 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import type { Expense } from '@/types/Expense';
 
-const auth = vi.hoisted(() => ({
-  session: { user: { id: 'u1' } } as { user: { id: string } } | null,
-}));
-vi.mock('@/common/contexts/AuthContext', () => ({ useAuth: () => auth }));
-
 const data = vi.hoisted(() => ({
   expenses: [] as unknown[],
   categories: [] as unknown[],
@@ -24,11 +19,6 @@ const ops = vi.hoisted(() => ({
 }));
 vi.mock('@/common/hooks/dataOps/useExpenseOps', () => ({
   useExpenseOps: () => ops,
-}));
-
-const templateOps = vi.hoisted(() => ({ handleTemplateCreate: vi.fn() }));
-vi.mock('@/common/hooks/dataOps/useTemplateOps', () => ({
-  useTemplateOps: () => templateOps,
 }));
 
 import { useOptimisticExpenseActions } from '@/pages/expenses/hooks/useOptimisticExpenseActions';
@@ -50,7 +40,6 @@ const render = () => renderHook(() => useOptimisticExpenseActions()).result;
 
 beforeEach(() => {
   vi.clearAllMocks();
-  auth.session = { user: { id: 'u1' } };
   data.expenses = [];
   data.categories = [{ id: 'c1', name: 'Food', type: 'expense' }];
   data.tags = [
@@ -102,7 +91,13 @@ describe('delete', () => {
 });
 
 describe('form submit', () => {
-  it('passes the payload through untouched, extras included', async () => {
+  it('shows the new row at once with its category and tag resolved', async () => {
+    const saves: Array<() => void> = [];
+    ops.handleExpenseSubmit.mockReturnValue(
+      new Promise<void>((resolve) => {
+        saves.push(resolve);
+      }),
+    );
     const r = render();
     const payload = {
       amount: 5,
@@ -111,20 +106,25 @@ describe('form submit', () => {
       user_id: 'u1',
       category_id: 'c1',
       tag_id: 't1',
-      extra_tag_ids: ['t2'],
     };
 
     await act(async () => {
       r.current.handleExpenseFormSubmit(payload as never);
     });
 
-    // The write-only field must survive to the service (offline replay needs
-    // it) even though the optimistic row strips it.
+    expect(r.current.optimisticExpenses).toEqual([
+      expect.objectContaining({
+        ...payload,
+        category: data.categories[0],
+        tag: data.tags[0],
+      }),
+    ]);
     expect(ops.handleExpenseSubmit).toHaveBeenCalledWith(
-      expect.objectContaining({ extra_tag_ids: ['t2'] }),
+      payload,
       undefined,
       undefined,
     );
+    await act(async () => saves.forEach((finish) => finish()));
   });
 
   it('forwards the id and receipt options on an edit', async () => {
@@ -166,60 +166,6 @@ describe('form submit', () => {
 
     await waitFor(() => expect(ops.handleExpenseSubmit).toHaveBeenCalled());
     expect(r.current.optimisticExpenses).toEqual([]);
-  });
-});
-
-describe('templates', () => {
-  it('saves an expense as a template without its date or receipt', async () => {
-    const r = render();
-
-    act(() => {
-      r.current.handleSaveAsTemplate(
-        expense({ amount: 12, description: 'Lunch', tag_id: 't1' }),
-      );
-    });
-
-    expect(templateOps.handleTemplateCreate).toHaveBeenCalledWith({
-      amount: 12,
-      description: 'Lunch',
-      category_id: 'c1',
-      tag_id: 't1',
-      original_currency: null,
-    });
-  });
-
-  it('files a template against today', async () => {
-    const r = render();
-
-    await act(async () => {
-      r.current.handleUseTemplate({
-        id: 'tpl1',
-        amount: 3,
-        description: 'Coffee',
-        category_id: 'c1',
-        tag_id: 't1',
-      } as never);
-    });
-
-    const payload = ops.handleExpenseSubmit.mock.calls[0][0];
-    expect(payload.amount).toBe(3);
-    expect(payload.user_id).toBe('u1');
-    expect(payload.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-  });
-
-  it('does nothing without a signed-in user', async () => {
-    auth.session = null;
-    const r = render();
-
-    await act(async () => {
-      r.current.handleUseTemplate({
-        id: 'tpl1',
-        amount: 3,
-        description: 'Coffee',
-      } as never);
-    });
-
-    expect(ops.handleExpenseSubmit).not.toHaveBeenCalled();
   });
 });
 

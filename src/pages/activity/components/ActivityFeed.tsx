@@ -23,7 +23,6 @@ type ActivityFeedProps = {
   onShowAll: () => void;
   onExpenseEdit: (expense: Expense) => void;
   onExpenseDelete: (id: string) => void;
-  onSaveAsTemplate: (expense: Expense) => void;
   onIncomeEdit: (income: Expense) => void;
   onIncomeDelete: (id: string) => void;
 };
@@ -191,7 +190,6 @@ const renderGroup = (
             currency={props.currency}
             onExpenseEdit={props.onExpenseEdit}
             onExpenseDelete={props.onExpenseDelete}
-            onSaveAsTemplate={props.onSaveAsTemplate}
             onIncomeEdit={props.onIncomeEdit}
             onIncomeDelete={props.onIncomeDelete}
           />

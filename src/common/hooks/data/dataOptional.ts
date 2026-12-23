@@ -3,7 +3,7 @@ import type { DataSession } from '@/common/hooks/data/dataSession';
 import { loadDataSnapshot } from '@/constants/dataCache';
 import { isOfflineError } from '@/constants/offlineError';
 
-export type OnDemandDomain = 'templates' | 'notifications';
+export type OnDemandDomain = 'notifications';
 
 export type OnDemandRequest = {
   controller: AbortController | null;
@@ -42,7 +42,7 @@ export const loadOptionalData = (
   const controller = new AbortController();
   request.controller = controller;
   const current = request;
-  const promise = fetchOptionalDomain(session, domain, controller.signal)
+  const promise = fetchOptionalDomain(session, controller.signal)
     .then(() => {
       if (controller.signal.aborted) {
         return;
@@ -101,16 +101,8 @@ export const refreshOptionalData = async (
 
 const fetchOptionalDomain = async (
   session: DataSession,
-  domain: OnDemandDomain,
   signal: AbortSignal,
 ): Promise<void> => {
-  if (domain === 'templates') {
-    const templates = await dataService.getTemplates(session.userId, signal);
-    signal.throwIfAborted();
-    session.setters.setTemplates(templates);
-
-    return;
-  }
   const notifications = await dataService.getNotificationSettings(signal);
   signal.throwIfAborted();
   session.setters.setDailyReminderHour(

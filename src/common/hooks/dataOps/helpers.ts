@@ -43,23 +43,13 @@ export const pickByEdit = <T>(
 
 // --- Optimistic shapes ---
 //
-// The three ways an optimistic list write can go, each returning its own undo.
+// The ways an optimistic list write can go, each returning its own undo.
 // Each undo reverses only its own change, and does it inside an updater so it
 // lands after whatever else has happened to the list since. Restoring a
 // snapshot of the whole list would also roll back every other write that
 // overlapped: delete two rows, have the first fail, and the second comes back.
 
 type SetItems<T> = (updater: T[] | ((prev: T[]) => T[])) => void;
-
-// Optimistic create: show the row now, drop it if the write fails.
-export const prependOptimistic = <T extends { id: string }>(
-  setItems: SetItems<T>,
-  item: T,
-): (() => void) => {
-  setItems((prev) => [item, ...prev]);
-
-  return () => setItems((prev) => prev.filter((i) => i.id !== item.id));
-};
 
 // Optimistic delete: remove now; if the write fails, put that one row back
 // where it was.

@@ -32,9 +32,27 @@ export const backend: {
 
 export const buildDataset = (overrides: Partial<Dataset> = {}): Dataset => ({
   categories: [
-    row({ id: 'cat-groceries', name: 'Groceries', color: '#ff8300', icon: '🛒', type: 'expense' }),
-    row({ id: 'cat-transport', name: 'Transport', color: '#00a3ff', icon: '🚌', type: 'expense' }),
-    row({ id: 'cat-salary', name: 'Salary', color: '#00c07f', icon: '💼', type: 'income' }),
+    row({
+      id: 'cat-groceries',
+      name: 'Groceries',
+      color: '#ff8300',
+      icon: '🛒',
+      type: 'expense',
+    }),
+    row({
+      id: 'cat-transport',
+      name: 'Transport',
+      color: '#00a3ff',
+      icon: '🚌',
+      type: 'expense',
+    }),
+    row({
+      id: 'cat-salary',
+      name: 'Salary',
+      color: '#00c07f',
+      icon: '💼',
+      type: 'income',
+    }),
   ],
   expenses: [
     row({
@@ -64,8 +82,6 @@ export const buildDataset = (overrides: Partial<Dataset> = {}): Dataset => ({
   ],
   recurring_expenses: [],
   tags: [],
-  expense_tags: [],
-  expense_templates: [],
   budget_plans: [],
   payment_sources: [],
   plan_allocations: [],
@@ -129,10 +145,7 @@ export const seedSession = async (page: Page): Promise<void> => {
           created_at: new Date(0).toISOString(),
         },
       };
-      window.localStorage.setItem(
-        'sb-e2e-auth-token',
-        JSON.stringify(session),
-      );
+      window.localStorage.setItem('sb-e2e-auth-token', JSON.stringify(session));
       // Skip the first-run flow; the onboarding journey clears this itself.
       window.localStorage.setItem(`budgard_onboarded:${userId}`, 'true');
     },
@@ -212,7 +225,9 @@ const handleRest = async (route: Route, dataset: Dataset) => {
     const payload = toArray(request.postDataJSON());
     const conflictKeys = conflictKeysOf(url);
     const created = payload.map((item, index) => ({
-      id: existingIdOf(rows, item, conflictKeys) ?? `${table}-${nextId(table, index)}`,
+      id:
+        existingIdOf(rows, item, conflictKeys) ??
+        `${table}-${nextId(table, index)}`,
       user_id: E2E_USER_ID,
       created_at: new Date().toISOString(),
       ...tableDefaults(table),
@@ -355,7 +370,9 @@ const applyFilters = (
   let result = [...rows];
 
   for (const [key, raw] of params.entries()) {
-    if (['select', 'order', 'limit', 'offset', 'on_conflict', 'or'].includes(key)) {
+    if (
+      ['select', 'order', 'limit', 'offset', 'on_conflict', 'or'].includes(key)
+    ) {
       continue;
     }
     const [op, ...rest] = raw.split('.');

@@ -1,6 +1,5 @@
 import { buildKeysetFilter } from '@/common/api/keysetPagination';
 import type { Expense } from '@/types/Expense';
-import type { EmbeddedTag } from '@/types/Tag';
 
 // Embeds select only the columns the UI renders (see EmbeddedCategory /
 // EmbeddedTag): a full categories(*)/tags(*) embed roughly doubles every
@@ -16,21 +15,23 @@ export const CATEGORY_EMBED =
 // if a second relationship path to tags ever appears on these tables.
 export const EXPENSE_TAG_EMBED =
   'tag:tags!expenses_tag_id_fkey(id, name, color)';
-export const TEMPLATE_TAG_EMBED =
-  'tag:tags!expense_templates_tag_id_fkey(id, name, color)';
-export const EXTRA_TAGS_EMBED =
-  'extra_tags:expense_tags(tag:tags(id, name, color))';
-export const SELECT_WITH_CATEGORY_AND_TAG = `*, ${CATEGORY_EMBED}, ${EXPENSE_TAG_EMBED}, ${EXTRA_TAGS_EMBED}`;
+export const SELECT_WITH_CATEGORY_AND_TAG = `*, ${CATEGORY_EMBED}, ${EXPENSE_TAG_EMBED}`;
 export const SELECT_WITH_CATEGORY = `*, ${CATEGORY_EMBED}`;
-// Templates embed category+tag but NOT extra_tags — expense_tags references
-// expenses, so that embed only resolves on the expenses table.
-export const SELECT_TEMPLATE = `*, ${CATEGORY_EMBED}, ${TEMPLATE_TAG_EMBED}`;
 
-// Write payload for expenses: the row columns plus the Pro-only additional
-// tag ids, which land in expense_tags rather than on the row itself. The
-// offline queue replays these payloads verbatim, so extras survive offline.
-export type ExpenseWritePayload = Partial<Expense> & {
-  extra_tag_ids?: string[];
+export type ExpenseWritePayload = Partial<Expense>;
+
+// Payloads queued by an earlier release can still carry these two keys, and
+// PostgREST refuses a column it does not know.
+export const withoutRetiredFields = (
+  payload: ExpenseWritePayload,
+): ExpenseWritePayload => {
+  const {
+    extra_tag_ids: _tagIds,
+    extra_tags: _tags,
+    ...fields
+  } = payload as ExpenseWritePayload & Record<string, unknown>;
+
+  return fields as ExpenseWritePayload;
 };
 
 // PostgREST silently caps every request at 1000 rows, so any fetch that can
@@ -47,22 +48,6 @@ export const transactionCursorFilter = (cursor: Expense): string => {
     ],
     'descending',
   );
-};
-
-// PostgREST returns the expense_tags embed as [{ tag: {...} }]; the app wants
-// a plain EmbeddedTag[]. Rows from sources without the embed (incomes, cached
-// snapshots) pass through with an empty array.
-export type RawExtraTag = { tag: EmbeddedTag | null };
-
-export const flattenExtraTags = (row: Expense): Expense => {
-  const raw = (row.extra_tags ?? []) as unknown as RawExtraTag[];
-
-  return {
-    ...row,
-    extra_tags: raw
-      .map((entry) => entry.tag)
-      .filter((tag): tag is EmbeddedTag => tag !== null && tag !== undefined),
-  };
 };
 
 export const buildBulkExpense = <T extends Record<string, unknown>>(

@@ -30,7 +30,6 @@ const makeSnapshot = (overrides: Partial<DataSnapshot> = {}): DataSnapshot => ({
   recurringExpenses: [],
   recurringIncomes: [],
   tags: [],
-  templates: [],
   monthlyBudget: 1500,
   defaultCurrency: 'EUR',
   defaultSavingsPct: null,
@@ -95,6 +94,8 @@ describe('dataCache', () => {
     const snapshot = {
       ...makeSnapshot({ expenses: [makeExpense()] }),
       categoryBudgets: [{ id: 'b1' }],
+      templates: [{ id: 'm1' }],
+      loadedOptionalDomains: ['templates'],
     };
     saveDataSnapshot(USER_ID, snapshot);
 

@@ -29,7 +29,6 @@ describe('useProGate on the free plan', () => {
   it.each([
     ['categories', FREE_CATEGORY_LIMIT],
     ['recurringExpenses', FREE_RECURRING_EXPENSE_LIMIT],
-    ['tagsPerExpense', 1],
   ] as const)('allows %s below the cap and blocks at it', (gate, limit) => {
     const { allow } = renderGate().current;
 
@@ -88,7 +87,9 @@ describe('useProGate on the free plan', () => {
     mockOpenUpgrade.mockImplementation(() => order.push('upgrade'));
     const { allow } = renderGate().current;
 
-    allow('tagsPerExpense', 1, { onBlock: () => order.push('onBlock') });
+    allow('categories', FREE_CATEGORY_LIMIT, {
+      onBlock: () => order.push('onBlock'),
+    });
 
     expect(order).toEqual(['onBlock', 'upgrade']);
   });
@@ -97,7 +98,7 @@ describe('useProGate on the free plan', () => {
     const onBlock = vi.fn();
     const { allow } = renderGate().current;
 
-    expect(allow('tagsPerExpense', 0, { onBlock })).toBe(true);
+    expect(allow('categories', 0, { onBlock })).toBe(true);
     expect(onBlock).not.toHaveBeenCalled();
   });
 });
@@ -112,7 +113,7 @@ describe('useProGate on Pro', () => {
 
     expect(isPro).toBe(true);
     expect(allow('categories', 9999)).toBe(true);
-    expect(allow('tagsPerExpense', 9999)).toBe(true);
+    expect(allow('recurringExpenses', 9999)).toBe(true);
     expect(allow('receiptScan')).toBe(true);
     expect(allow('csvExport')).toBe(true);
     expect(mockOpenUpgrade).not.toHaveBeenCalled();

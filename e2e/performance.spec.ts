@@ -30,17 +30,12 @@ test('Data Saver leaves speculative features unloaded and still opens them on de
   ).toBe(false);
   expect(
     requests.some((url) =>
-      /\/rest\/v1\/(expense_templates|user_notification_settings)\?/.test(url),
+      /\/rest\/v1\/user_notification_settings\?/.test(url),
     ),
   ).toBe(false);
 
   await app.getByRole('button', { name: /open actions menu/i }).click();
   await app.getByRole('button', { name: /add expense/i }).click();
-  await expect
-    .poll(() =>
-      requests.some((url) => url.includes('/rest/v1/expense_templates?')),
-    )
-    .toBe(true);
   await app.getByRole('button', { name: /more details/i }).click();
   await expect(app.getByLabel('Amount', { exact: true })).toBeVisible();
   expect(requests.some((url) => /\/assets\/FormsManager-/.test(url))).toBe(

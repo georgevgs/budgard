@@ -14,7 +14,6 @@ const renderEmptyFeed = (hasPeriodRows: boolean) => {
       onShowAll={onShowAll}
       onExpenseEdit={vi.fn()}
       onExpenseDelete={vi.fn()}
-      onSaveAsTemplate={vi.fn()}
       onIncomeEdit={vi.fn()}
       onIncomeDelete={vi.fn()}
     />,

@@ -270,12 +270,12 @@
     "selectCategory": "Select a category",
     "noCategory": "No category",
     "addTag": "Add tag",
+    "changeTag": "Change tag",
     "removeTag": "Remove tag {{name}}",
     "tagSearchPlaceholder": "Search or create tag...",
     "creatingTag": "Creating...",
     "createTagWithName": "Create tag: \"{{name}}\"",
     "noTagsFound": "No tags found.",
-    "deleteTemplate": "Delete {{name}}",
     "pickDate": "Pick a date",
     "moreDetails": "More details",
     "lessDetails": "Less details",
@@ -733,18 +733,6 @@
       "electric": "Voltage"
     }
   },
-  "templates": {
-    "title": "Templates",
-    "saveAsTemplate": "Save as template",
-    "saved": "Template saved",
-    "saveFailed": "Failed to save template",
-    "deleteFailed": "Failed to delete template",
-    "deleteTitle": "Delete template",
-    "deleteConfirmation": "Are you sure you want to delete this template?",
-    "manage": "Manage",
-    "done": "Done",
-    "useTemplate": "Use template: {{description}}"
-  },
   "speedDial": {
     "open": "Open actions menu",
     "close": "Close actions menu"
@@ -925,7 +913,7 @@
     "redirecting": "Taking you to checkout…",
     "checkoutError": "Couldn't start checkout. Please try again.",
     "features": {
-      "f3": "Unlimited recurring expenses and multiple tags",
+      "f3": "Unlimited recurring expenses",
       "f4": "Full history and cash flow",
       "f5": "CSV exports",
       "f6": "Early access to new features",
@@ -935,7 +923,6 @@
     "gate": {
       "recurringLimit": "The free plan includes up to {{limit}} recurring expenses. Upgrade for unlimited.",
       "categoryLimit": "The free plan includes up to {{limit}} categories. Upgrade for unlimited.",
-      "tagLimit": "The free plan includes one tag per expense. Upgrade for multiple tags.",
       "receiptScan": "Scanning receipts is a Pro feature. Upgrade to fill in an expense from a photo.",
       "csvExport": "CSV export is a Pro feature. Upgrade to take your transactions anywhere.",
       "fullPlan": "The full plan is a Pro feature. Upgrade to see what is yours to spend after bills and savings."
@@ -1178,7 +1165,7 @@
       "capability1": {
         "eyebrow": "Capture",
         "title": "Add it once.",
-        "item1": "Expenses, income, recurring entries and reusable templates",
+        "item1": "Expenses, income and recurring entries",
         "item2": "Quick add and offline entry for expenses and income",
         "item3": "On-device receipt scan plus CSV, OFX, QFX and QIF imports"
       },
@@ -1265,7 +1252,7 @@
         "cta": "Get Pro",
         "trialNote": "7-day free trial for first-time subscribers",
         "feature1": "Everything in Free",
-        "feature2": "Unlimited recurring expenses and multiple tags",
+        "feature2": "Unlimited recurring expenses",
         "feature3": "Unlimited categories and the full plan",
         "feature4": "Full analytics history and cash flow",
         "feature5": "Receipt scanning that fills the form for you",
@@ -1282,7 +1269,7 @@
       },
       "q2": {
         "question": "What's actually different on Pro?",
-        "answer": "Unlimited recurring expenses and categories, multiple tags per expense, the full plan, receipt scanning, full all-time analytics with cash-flow trends, and CSV exports. The full list is in the pricing card above."
+        "answer": "Unlimited recurring expenses and categories, the full plan, receipt scanning, full all-time analytics with cash-flow trends, and CSV exports. The full list is in the pricing card above."
       },
       "q3": {
         "question": "Can I cancel anytime?",

@@ -63,7 +63,6 @@ const svc = vi.hoisted(() => {
       notification_preferences: {},
     }),
     getTags: fn([]),
-    getTemplates: fn([]),
   };
 });
 vi.mock('@/common/api/dataService', () => ({ dataService: svc }));
@@ -203,7 +202,6 @@ beforeEach(() => {
   // deferred-stage cases below need every call to a domain to be slow or to
   // fail, so that a regression folding one back into the essential batch is
   // caught rather than served by the leftover default.
-  svc.getTemplates = vi.fn(async () => []) as typeof svc.getTemplates;
   svc.getNotificationSettings = vi.fn(async () => ({
     daily_reminder_hour: null,
     notification_preferences: {},
@@ -222,7 +220,7 @@ describe('useDataLayer boot fetch', () => {
       expect(result.current.config.isSecondaryLoaded).toBe(true),
     );
 
-    expect(svc.getTemplates).not.toHaveBeenCalled();
+    expect(svc.getNotificationSettings).not.toHaveBeenCalled();
     expect(svc.getNotificationSettings).not.toHaveBeenCalled();
   });
 
@@ -277,7 +275,7 @@ describe('useDataLayer boot fetch', () => {
     // Still blocked on the essential batch, yet already asking for the rest:
     // deferring these must not cost them a round trip.
     await waitFor(() => expect(svc.getRecurringIncomes).toHaveBeenCalled());
-    expect(svc.getTemplates).not.toHaveBeenCalled();
+    expect(svc.getNotificationSettings).not.toHaveBeenCalled();
     expect(svc.getNotificationSettings).not.toHaveBeenCalled();
 
     await act(async () =>
@@ -414,7 +412,6 @@ describe('useDataLayer boot fetch', () => {
       recurringExpenses: [],
       recurringIncomes: [],
       tags: [],
-      templates: [],
     } as never);
     svc.getCategories.mockRejectedValueOnce(new Error('server down'));
 
@@ -578,8 +575,9 @@ describe('on-demand data freshness', () => {
 
   it('shares a pending read, reuses it briefly and revalidates on a later open', async () => {
     const clock = vi.spyOn(Date, 'now').mockReturnValue(100_000);
-    const pending = deferred<never[]>();
-    svc.getTemplates.mockImplementationOnce(() => pending.promise);
+    const pending =
+      deferred<Awaited<ReturnType<typeof svc.getNotificationSettings>>>();
+    svc.getNotificationSettings.mockImplementationOnce(() => pending.promise);
     const { result } = renderHook(() => useDataLayer());
     await waitFor(() =>
       expect(result.current.config.isSecondaryLoaded).toBe(true),
@@ -587,74 +585,87 @@ describe('on-demand data freshness', () => {
     let first!: Promise<void>;
     let second!: Promise<void>;
     await act(async () => {
-      first = result.current.actions.loadOptionalData('templates');
-      second = result.current.actions.loadOptionalData('templates');
+      first = result.current.actions.loadOptionalData('notifications');
+      second = result.current.actions.loadOptionalData('notifications');
     });
-    expect(svc.getTemplates).toHaveBeenCalledTimes(1);
+    expect(svc.getNotificationSettings).toHaveBeenCalledTimes(1);
     await act(async () => {
-      pending.resolve([]);
+      pending.resolve({
+        daily_reminder_hour: null,
+        notification_preferences: {},
+      });
       await Promise.all([first, second]);
-      await result.current.actions.loadOptionalData('templates');
+      await result.current.actions.loadOptionalData('notifications');
     });
-    expect(svc.getTemplates).toHaveBeenCalledTimes(1);
+    expect(svc.getNotificationSettings).toHaveBeenCalledTimes(1);
     clock.mockReturnValue(131_000);
-    await act(async () => result.current.actions.loadOptionalData('templates'));
-    expect(svc.getTemplates).toHaveBeenCalledTimes(2);
+    await act(async () =>
+      result.current.actions.loadOptionalData('notifications'),
+    );
+    expect(svc.getNotificationSettings).toHaveBeenCalledTimes(2);
     await act(async () => result.current.actions.refreshData());
-    expect(svc.getTemplates).toHaveBeenCalledTimes(3);
-    expect(svc.getNotificationSettings).not.toHaveBeenCalled();
+    expect(svc.getNotificationSettings).toHaveBeenCalledTimes(3);
   });
 
   it('does not treat a failed optional read as fresh', async () => {
-    svc.getTemplates.mockRejectedValueOnce(new Error('templates down'));
+    svc.getNotificationSettings.mockRejectedValueOnce(
+      new Error('settings down'),
+    );
     const { result } = renderHook(() => useDataLayer());
     await waitFor(() => expect(result.current.config.isInitialized).toBe(true));
     await act(async () => {
       await expect(
-        result.current.actions.loadOptionalData('templates'),
-      ).rejects.toThrow('templates down');
-      await result.current.actions.loadOptionalData('templates');
+        result.current.actions.loadOptionalData('notifications'),
+      ).rejects.toThrow('settings down');
+      await result.current.actions.loadOptionalData('notifications');
     });
-    expect(svc.getTemplates).toHaveBeenCalledTimes(2);
+    expect(svc.getNotificationSettings).toHaveBeenCalledTimes(2);
   });
 
   it('discards optional data after switching accounts', async () => {
-    const pending = deferred<never[]>();
-    svc.getTemplates.mockImplementationOnce(() => pending.promise);
+    const pending =
+      deferred<Awaited<ReturnType<typeof svc.getNotificationSettings>>>();
+    svc.getNotificationSettings.mockImplementationOnce(() => pending.promise);
     const { result, rerender } = renderHook(() => useDataLayer());
     await waitFor(() => expect(result.current.config.isInitialized).toBe(true));
     let loading!: Promise<unknown>;
     await act(async () => {
       loading = result.current.actions
-        .loadOptionalData('templates')
+        .loadOptionalData('notifications')
         .catch((error: unknown) => error);
     });
     auth.userId = 'partner';
     rerender();
     await act(async () => {
-      pending.resolve([{ id: 'private-old-template' }] as never[]);
+      pending.resolve({
+        daily_reminder_hour: 9,
+        notification_preferences: {},
+      } as never);
       await loading;
     });
-    expect(result.current.templates).toEqual([]);
-    await act(async () => result.current.actions.loadOptionalData('templates'));
-    expect(svc.getTemplates).toHaveBeenLastCalledWith(
-      'partner',
-      expect.any(AbortSignal),
+    expect(result.current.config.dailyReminderHour).toBeNull();
+    await act(async () =>
+      result.current.actions.loadOptionalData('notifications'),
     );
+    expect(svc.getNotificationSettings).toHaveBeenCalledTimes(2);
   });
 
   it('uses a known cached domain offline and revalidates it when online again', async () => {
     cache.loadDataSnapshot.mockReturnValue({
       ...toSnapshot(EMPTY_DATA),
-      loadedOptionalDomains: ['templates'],
+      loadedOptionalDomains: ['notifications'],
     } as never);
-    svc.getTemplates.mockRejectedValueOnce(new TypeError('Failed to fetch'));
-    const { result } = renderHook(() => useOnDemandData('templates'), {
+    svc.getNotificationSettings.mockRejectedValueOnce(
+      new TypeError('Failed to fetch'),
+    );
+    const { result } = renderHook(() => useOnDemandData('notifications'), {
       wrapper: DataProvider,
     });
     await waitFor(() => expect(result.current.status).toBe('ready'));
     act(() => window.dispatchEvent(new Event('online')));
-    await waitFor(() => expect(svc.getTemplates).toHaveBeenCalledTimes(2));
+    await waitFor(() =>
+      expect(svc.getNotificationSettings).toHaveBeenCalledTimes(2),
+    );
     expect(result.current.status).toBe('ready');
   });
 

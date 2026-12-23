@@ -175,12 +175,11 @@ describe('useActivityFeed', () => {
     ]);
   });
 
-  it('leaves out a tag, primary or extra', () => {
-    const extraTag = { id: 'tag-1', name: 'Trip', color: 'blue' };
+  it('leaves out a tag', () => {
     const { result } = renderHook(() =>
       useActivityFeed([
-        row({ id: 'primary', tag_id: 'tag-1' }),
-        row({ id: 'extra', tag_id: 'tag-2', extra_tags: [extraTag] }),
+        row({ id: 'picked', tag_id: 'tag-1' }),
+        row({ id: 'other', tag_id: 'tag-2' }),
         row({ id: 'untagged' }),
       ]),
     );
@@ -191,6 +190,7 @@ describe('useActivityFeed', () => {
     });
 
     expect(result.current.filteredRows.map((item) => item.id)).toEqual([
+      'other',
       'untagged',
     ]);
   });

@@ -7,7 +7,6 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from '@/common/ui/dropdown-menu';
-import Bookmark from 'lucide-react/dist/esm/icons/bookmark';
 import MoreVertical from 'lucide-react/dist/esm/icons/more-vertical';
 import Pencil from 'lucide-react/dist/esm/icons/pencil';
 import Receipt from 'lucide-react/dist/esm/icons/receipt';
@@ -28,14 +27,12 @@ type ExpensesCardActionsProps = {
   expense: Expense;
   onEdit: (expense: Expense) => void;
   onDelete: (id: string) => void;
-  onSaveAsTemplate: (expense: Expense) => void;
 };
 
 export const ExpensesCardActions = ({
   expense,
   onEdit,
   onDelete,
-  onSaveAsTemplate,
 }: ExpensesCardActionsProps) => {
   const { t } = useTranslation();
   const menu = useMenuOverlay<ExpenseOverlay>();
@@ -71,14 +68,6 @@ export const ExpensesCardActions = ({
             isVisible={false === isFilled(expense.recurring_expense_id)}
             onClick={() => menu.handOffToAction(() => onEdit(expense))}
           />
-          <DropdownMenuItem
-            onClick={() =>
-              menu.handOffToAction(() => onSaveAsTemplate(expense))
-            }
-          >
-            <Bookmark className="h-4 w-4" />
-            {t('templates.saveAsTemplate')}
-          </DropdownMenuItem>
           <SplitMenuItem
             isVisible={canSplit(expense)}
             onClick={() => menu.handOffToOverlay('split')}

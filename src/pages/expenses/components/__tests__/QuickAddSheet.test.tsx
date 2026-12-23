@@ -56,22 +56,12 @@ vi.mock('@/common/contexts/DataContext', () => ({
   useCategoriesData: () => ({ expenseCategories: data.categories }),
   useDataConfig: () => ({ defaultCurrency: 'EUR' }),
   useExpensesData: () => data.expenses,
-  useTemplatesData: () => [],
 }));
 
 // The impact chip reads the month's position, which this suite does not
 // model. It has its own tests.
 vi.mock('@/pages/expenses/components/QuickAddImpact/QuickAddImpact', () => ({
   default: () => null,
-}));
-
-vi.mock('@/common/hooks/dataOps/useTemplateOps', () => ({
-  useTemplateOps: () => ({ handleTemplateDelete: vi.fn() }),
-}));
-
-// Request lifecycle is covered by useDataLayer; these tests exercise the pad.
-vi.mock('@/common/components/onDemandData/OnDemandData', () => ({
-  OnDemandData: ({ children }: { children: ReactNode }) => children,
 }));
 
 vi.mock('@/pages/expenses/hooks/useQuickReceiptScan', () => ({
@@ -125,7 +115,6 @@ const renderSheet = () => {
       onClose={vi.fn()}
       onSubmit={onSubmit}
       onOpenFullForm={onOpenFullForm}
-      onUseTemplate={vi.fn()}
     />,
   );
 

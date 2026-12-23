@@ -2,7 +2,6 @@ import { createContext, useContext } from 'react';
 import type { ReceiptOptions } from '@/common/hooks/dataOps/useExpenseOps';
 import type { ExpenseWritePayload } from '@/common/api/dataService';
 import type { Expense } from '@/types/Expense';
-import type { ExpenseTemplate } from '@/types/ExpenseTemplate';
 
 export type QuickAddValue = {
   /** Expenses with any in-flight add/edit/delete already applied. */
@@ -14,8 +13,6 @@ export type QuickAddValue = {
     expenseId?: string,
     receiptOptions?: ReceiptOptions,
   ) => void;
-  handleSaveAsTemplate: (expense: Expense) => void;
-  handleUseTemplate: (template: ExpenseTemplate) => void;
   handleIncomeEdit: (income: Expense) => void;
   handleIncomeDelete: (id: string) => void;
   openExpenseEntry: () => void;

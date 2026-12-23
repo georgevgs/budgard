@@ -36,7 +36,6 @@ import { CategoryManager } from '@/common/components/categories/CategoryManager'
 import {
   getInitialAmount,
   getInitialDate,
-  getInitialExtraTagIds,
   renderFormTitle,
 } from '@/constants/expensesFormHelpers';
 
@@ -78,7 +77,6 @@ export const ExpensesForm = ({
       category_id: expense?.category_id || draft?.category_id || 'none',
       ...linksOf(expense ?? draft),
       tag_id: expense?.tag_id || undefined,
-      extra_tag_ids: getInitialExtraTagIds(expense),
       date: getInitialDate(expense, draft),
     },
   });

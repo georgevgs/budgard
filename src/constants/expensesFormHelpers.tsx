@@ -44,16 +44,6 @@ export const getInitialDate = (
   return new Date();
 };
 
-export const getInitialExtraTagIds = (
-  expense: Expense | undefined,
-): string[] => {
-  if (!expense?.extra_tags) {
-    return [];
-  }
-
-  return expense.extra_tags.map((tag) => tag.id);
-};
-
 export const getDetailsRowsClass = (shouldShowDetails: boolean): string => {
   if (shouldShowDetails) {
     return 'grid-rows-[1fr]';

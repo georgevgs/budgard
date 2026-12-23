@@ -27,8 +27,8 @@ is **bun**.
   which own optimistic updates and rollback. A new write declares itself through
   `useMutationRunner` — it owns the guard, haptics, rollback, Sentry tag and
   retryable error toast that every mutation shares. Never hand-roll that shell
-  again; the optimistic shapes (`prependOptimistic` / `removeOptimistic` /
-  `setScalarOptimistic`) live in `dataOps/helpers.ts`.
+  again; the optimistic shapes (`removeOptimistic` / `setScalarOptimistic`)
+  live in `dataOps/helpers.ts`.
   Some of these hooks have a single feature calling them, and the style guide
   would push each into that feature's `hooks/`; they stay here on purpose,
   because the shared runner and rollback contract are what make this one layer

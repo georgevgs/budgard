@@ -1,4 +1,7 @@
-import type { ExpenseWritePayload } from '@/common/api/dataAccess';
+import {
+  withoutRetiredFields,
+  type ExpenseWritePayload,
+} from '@/common/api/dataAccess';
 import { patchById } from '@/common/hooks/dataOps/helpers';
 import type { ToastParams } from '@/common/hooks/useToast';
 import { haptics } from '@/constants/haptics';
@@ -66,8 +69,10 @@ export const applyOfflineSave = (
   rows: Expense[],
   save: OfflineSave,
 ): Expense[] => {
-  const { extra_tag_ids: _extraTagIds, ...row } = save.fields;
-  const localRow = { ...row, user_id: save.ownerId };
+  const localRow = {
+    ...withoutRetiredFields(save.fields),
+    user_id: save.ownerId,
+  };
   if (isEditedId(save.editedId)) {
     return patchById(rows, save.editedId, localRow);
   } else {

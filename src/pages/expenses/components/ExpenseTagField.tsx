@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { UseFormReturn } from 'react-hook-form';
-import Tag from 'lucide-react/dist/esm/icons/tag';
+import TagIcon from 'lucide-react/dist/esm/icons/tag';
 import {
   FormControl,
   FormField,
@@ -22,6 +22,7 @@ import {
   type UseTagListboxNavReturn,
 } from '@/pages/expenses/hooks/useTagListboxNav';
 import type { ExpenseFormData } from '@/pages/expenses/validations';
+import type { Tag } from '@/types/Tag';
 import { getColorFill } from '@/constants/categoryColor';
 
 type ExpenseTagFieldProps = {
@@ -39,7 +40,10 @@ export const ExpenseTagField = ({ form, tagPicker }: ExpenseTagFieldProps) => {
       name="tag_id"
       render={() => (
         <FormItem>
-          {renderSelectedTagChips(tagPicker)}
+          <SelectedTag
+            tag={tagPicker.selectedTag}
+            onRemove={tagPicker.handleTagRemove}
+          />
           <Popover
             open={tagPicker.isTagPopoverOpen}
             onOpenChange={tagPicker.setIsTagPopoverOpen}
@@ -53,8 +57,8 @@ export const ExpenseTagField = ({ form, tagPicker }: ExpenseTagFieldProps) => {
                   className="w-full justify-start font-normal text-muted-foreground"
                 >
                   <span className="flex items-center gap-2">
-                    <Tag className="h-4 w-4" />
-                    {t('expenses.addTag')}
+                    <TagIcon className="h-4 w-4" />
+                    {t(triggerLabelKey(tagPicker.selectedTag))}
                   </span>
                 </Button>
               </FormControl>
@@ -99,22 +103,31 @@ export const ExpenseTagField = ({ form, tagPicker }: ExpenseTagFieldProps) => {
     />
   );
 };
-const renderSelectedTagChips = (tagPicker: UseTagPickerReturn) => {
-  if (tagPicker.selectedTags.length === 0) {
+
+const SelectedTag = ({
+  tag,
+  onRemove,
+}: {
+  tag: Tag | null;
+  onRemove: () => void;
+}) => {
+  if (null !== tag) {
+    return (
+      <div className="flex flex-wrap">
+        <TagChip tag={tag} onRemove={onRemove} />
+      </div>
+    );
+  } else {
     return null;
   }
+};
 
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {tagPicker.selectedTags.map((tag) => (
-        <TagChip
-          key={tag.id}
-          tag={tag}
-          onRemove={() => tagPicker.handleTagRemove(tag.id)}
-        />
-      ))}
-    </div>
-  );
+const triggerLabelKey = (tag: Tag | null): string => {
+  if (null !== tag) {
+    return 'expenses.changeTag';
+  } else {
+    return 'expenses.addTag';
+  }
 };
 
 const renderTagOptions = (

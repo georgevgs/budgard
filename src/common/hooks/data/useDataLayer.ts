@@ -67,7 +67,6 @@ export const useDataLayer = () => {
     expenses: data.expenses,
     incomes: data.incomes,
     tags: data.tags,
-    templates: data.templates,
     planBooks: data.planBooks,
   };
 };

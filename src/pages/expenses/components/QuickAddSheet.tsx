@@ -5,9 +5,7 @@ import { Button } from '@/common/ui/button';
 import { AmountKeypad } from '@/common/components/common/AmountKeypad';
 import { QuickAddCategories } from '@/common/components/common/QuickAddCategories';
 import { QuickAddName } from '@/common/components/common/QuickAddName';
-import { QuickAddTemplates } from '@/pages/expenses/components/QuickAddTemplates';
 import QuickAddImpact from '@/pages/expenses/components/QuickAddImpact/QuickAddImpact';
-import { OnDemandData } from '@/common/components/onDemandData/OnDemandData';
 import { QuickReceiptScanAction } from '@/pages/expenses/components/QuickReceiptScanAction';
 import { useQuickAddDraft } from '@/common/hooks/useQuickAddDraft';
 import { useQuickReceiptScan } from '@/pages/expenses/hooks/useQuickReceiptScan';
@@ -16,7 +14,6 @@ import type { ParsedReceipt } from '@/pages/expenses/utils/receiptParse';
 import { cn, formatCurrency } from '@/constants/utils';
 import type { ReceiptOptions } from '@/common/hooks/dataOps/useExpenseOps';
 import type { ExpenseWritePayload } from '@/common/api/dataService';
-import type { ExpenseTemplate } from '@/types/ExpenseTemplate';
 
 type QuickAddSheetProps = {
   open: boolean;
@@ -27,7 +24,6 @@ type QuickAddSheetProps = {
     receiptOptions?: ReceiptOptions,
   ) => void;
   onOpenFullForm: (draft: ExpenseWritePayload, receiptFile?: File) => void;
-  onUseTemplate: (template: ExpenseTemplate) => void;
 };
 
 // An amount, a name and a category. The full form is behind "More details" for
@@ -38,7 +34,6 @@ export const QuickAddSheet = ({
   onClose,
   onSubmit,
   onOpenFullForm,
-  onUseTemplate,
 }: QuickAddSheetProps) => {
   const { t } = useTranslation();
   const draft = useQuickAddDraft({ isOpen: open, onSubmit, onClose });
@@ -114,12 +109,6 @@ export const QuickAddSheet = ({
               onSelect={draft.selectCategory}
             />
           </div>
-
-          <TemplateShortcuts
-            isVisible={open}
-            onUse={onUseTemplate}
-            onClose={onClose}
-          />
         </div>
 
         {/* Pinned with Save. Inside the scroll a shorter phone hid the lower
@@ -167,26 +156,6 @@ const fillDraftFromReceipt = (parsed: ParsedReceipt, draft: Draft): number => {
   }
 
   return filled.length;
-};
-
-const TemplateShortcuts = ({
-  isVisible,
-  onUse,
-  onClose,
-}: {
-  isVisible: boolean;
-  onUse: (template: ExpenseTemplate) => void;
-  onClose: () => void;
-}) => {
-  if (isVisible) {
-    return (
-      <OnDemandData domain="templates">
-        <QuickAddTemplates onUse={onUse} onClose={onClose} />
-      </OnDemandData>
-    );
-  } else {
-    return null;
-  }
 };
 
 // Pinned below the scroll and sized in px like the dock, so Save stays on

@@ -316,7 +316,6 @@ describe('handleExpenseSubmit offline', () => {
     await act(async () => {
       await ops.current.handleExpenseSubmit({
         amount: 9,
-        extra_tag_ids: ['t1'],
       } as never);
     });
 
@@ -331,8 +330,6 @@ describe('handleExpenseSubmit offline', () => {
 
     const [optimistic] = applyLastSetExpenses([]);
     expect(optimistic.id).toBe('client-123');
-    // extra_tag_ids is write-only: it rides the queued payload, not the row.
-    expect(optimistic).not.toHaveProperty('extra_tag_ids');
   });
 
   it('queues an update by id and patches the existing row', async () => {
@@ -419,13 +416,11 @@ describe('handleExpenseSubmit offline', () => {
     await act(async () => {
       await ops.current.handleExpenseSubmit({
         amount: 9,
-        extra_tag_ids: ['t1'],
       } as never);
     });
 
     expect(mockEnqueue).toHaveBeenCalledWith('createExpense', {
       amount: 9,
-      extra_tag_ids: ['t1'],
       id: 'client-123',
       user_id: 'u1',
       __tempId: 'client-123',

@@ -20,7 +20,6 @@ const snapshot = (over: Partial<DataSnapshot> = {}): DataSnapshot =>
     recurringExpenses: [],
     recurringIncomes: [],
     tags: [],
-    templates: [],
     monthlyBudget: 1500,
     defaultCurrency: 'EUR',
     defaultSavingsPct: null,
@@ -112,12 +111,12 @@ describe('set', () => {
   });
 
   it('does not compare a field that is not a row array', () => {
-    const start = { ...EMPTY_DATA, loadedOptionalDomains: ['templates'] };
+    const start = { ...EMPTY_DATA, loadedOptionalDomains: ['notifications'] };
 
     const next = dataReducer(start, {
       type: 'set',
       key: 'loadedOptionalDomains',
-      value: ['templates'],
+      value: ['notifications'],
     });
 
     expect(next).not.toBe(start);
@@ -284,7 +283,6 @@ describe('persisted snapshot', () => {
       'recurringIncomes',
       'secondaryLoaded',
       'tags',
-      'templates',
     ]);
   });
 
@@ -296,14 +294,13 @@ describe('persisted snapshot', () => {
       recurringExpenses: [{ id: 'r1' } as DataState['recurringExpenses'][0]],
       recurringIncomes: [{ id: 'r2' } as DataState['recurringIncomes'][0]],
       tags: [{ id: 't1' } as DataState['tags'][0]],
-      templates: [{ id: 'm1' } as DataState['templates'][0]],
       planBooks: {} as DataState['planBooks'],
       monthlyBudget: 1200,
       defaultCurrency: 'GBP',
       defaultSavingsPct: 15,
       dailyReminderHour: 9,
       notificationPreferences: { bill_reminders: true },
-      loadedOptionalDomains: ['templates'],
+      loadedOptionalDomains: ['notifications'],
       isInitialized: true,
       isSecondaryLoaded: true,
       historyStatus: 'idle',

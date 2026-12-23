@@ -24,9 +24,6 @@ export const expenseSchema = z.object({
   allocation_id: z.string().nullish(),
   payment_source_id: z.string().nullish(),
   tag_id: z.string().optional(),
-  // Additional tags beyond the primary (Pro). The form enforces the free
-  // tier's single-tag limit; the expense_tags table enforces it server-side.
-  extra_tag_ids: z.array(z.string()).optional(),
   date: z
     .date({
       error: 'validation.dateRequired',

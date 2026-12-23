@@ -94,20 +94,6 @@ describe('queueSaveOffline', () => {
       id: 'e1',
     });
   });
-
-  it('keeps extra_tag_ids in the queued payload', async () => {
-    await queueSaveOffline(
-      makeSave({ fields: { amount: 9, id: 'c-1', extra_tag_ids: ['t1'] } }),
-    );
-
-    expect(mockEnqueue).toHaveBeenCalledExactlyOnceWith('createExpense', {
-      amount: 9,
-      id: 'c-1',
-      extra_tag_ids: ['t1'],
-      user_id: 'u1',
-      __tempId: 'c-1',
-    });
-  });
 });
 
 describe('queueDeleteOffline', () => {
@@ -122,12 +108,12 @@ describe('queueDeleteOffline', () => {
 });
 
 describe('applyOfflineSave', () => {
-  it('prepends a create with a created_at and without extra_tag_ids', () => {
+  it('prepends a create with a created_at', () => {
     const existing = makeRow({ id: 'old' });
 
     const rows = applyOfflineSave(
       [existing],
-      makeSave({ fields: { amount: 9, id: 'c-1', extra_tag_ids: ['t1'] } }),
+      makeSave({ fields: { amount: 9, id: 'c-1' } }),
     );
 
     expect(rows).toHaveLength(2);
@@ -137,7 +123,6 @@ describe('applyOfflineSave', () => {
       user_id: 'u1',
       created_at: expect.any(String),
     });
-    expect(rows[0]).not.toHaveProperty('extra_tag_ids');
     expect(rows[1]).toBe(existing);
   });
 

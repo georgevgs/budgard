@@ -8,7 +8,7 @@ type TagChipProps = {
   onRemove: () => void;
 };
 
-// Removable chip for a selected tag in the expense form's multi-select.
+// Removable chip for the tag picked in the expense form.
 export const TagChip = ({ tag, onRemove }: TagChipProps) => {
   const { t } = useTranslation();
 

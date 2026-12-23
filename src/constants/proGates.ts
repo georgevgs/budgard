@@ -23,8 +23,6 @@ export const PRO_GATES = {
     limit: FREE_RECURRING_EXPENSE_LIMIT,
     messageKey: 'pro.gate.recurringLimit',
   },
-  // One tag per expense on the free plan.
-  tagsPerExpense: { limit: 1, messageKey: 'pro.gate.tagLimit' },
 
   // Pro-only. Each names the feature that was blocked, because the upgrade
   // dialog is generic ("Upgrade to Pro") and never says what the user just

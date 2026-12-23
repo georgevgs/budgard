@@ -5,7 +5,6 @@ import type { Category } from '@/types/Category';
 import type { Expense } from '@/types/Expense';
 import type { RecurringExpense } from '@/types/RecurringExpense';
 import type { Tag } from '@/types/Tag';
-import type { ExpenseTemplate } from '@/types/ExpenseTemplate';
 import type { PlanBooks } from '@/types/BudgetPlan';
 import type { NotificationPreferences } from '@/types/Budget';
 
@@ -33,7 +32,6 @@ export type DataActions = {
   setRecurringExpenses: Dispatch<SetStateAction<RecurringExpense[]>>;
   setRecurringIncomes: Dispatch<SetStateAction<RecurringExpense[]>>;
   setTags: Dispatch<SetStateAction<Tag[]>>;
-  setTemplates: Dispatch<SetStateAction<ExpenseTemplate[]>>;
   setPlanBooks: Dispatch<SetStateAction<PlanBooks | null>>;
   setMonthlyBudget: Dispatch<SetStateAction<number | null>>;
   setDefaultCurrency: Dispatch<SetStateAction<string>>;

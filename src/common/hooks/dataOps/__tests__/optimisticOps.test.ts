@@ -31,8 +31,6 @@ const mockSentry = vi.hoisted(() => ({ captureException: vi.fn() }));
 vi.mock('@/config/sentry', () => mockSentry);
 
 const svc = vi.hoisted(() => ({
-  createTemplate: vi.fn(),
-  deleteTemplate: vi.fn(),
   createTag: vi.fn(),
   updateTag: vi.fn(),
   deleteTag: vi.fn(),
@@ -42,7 +40,6 @@ vi.mock('@/common/api/dataService', () => ({ dataService: svc }));
 // Stateful setters. Rollback captures the previous list *inside* an updater,
 // so a setter that never invokes updaters would fake every rollback.
 const store = vi.hoisted(() => ({
-  templates: [] as unknown[],
   tags: [] as unknown[],
   expenses: [] as unknown[],
 }));
@@ -61,65 +58,18 @@ const setterFor = (key: keyof typeof store) => (arg: unknown) => {
 vi.mock('@/common/contexts/DataContext', () => ({
   useDataConfig: () => ({ isInitialized: true }),
   useDataActions: () => ({
-    setTemplates: setterFor('templates'),
     setTags: setterFor('tags'),
     setExpenses: setterFor('expenses'),
     refreshExpenses: mockRefreshExpenses,
   }),
 }));
 
-import { useTemplateOps } from '@/common/hooks/dataOps/useTemplateOps';
 import { useTagOps } from '@/common/hooks/dataOps/useTagOps';
 
 beforeEach(() => {
   vi.clearAllMocks();
-  store.templates = [];
   store.tags = [];
   store.expenses = [];
-});
-
-// --- Templates ---
-
-describe('useTemplateOps', () => {
-  it('shows the template immediately then swaps in the saved row', async () => {
-    svc.createTemplate.mockResolvedValue({ id: 'srv' });
-
-    const ops = renderHook(() => useTemplateOps()).result;
-    await act(async () => {
-      await ops.current.handleTemplateCreate({ description: 'Coffee' });
-    });
-
-    expect(store.templates).toEqual([{ id: 'srv' }]);
-    expect(mockToast).toHaveBeenCalledWith(
-      expect.objectContaining({ variant: 'success' }),
-    );
-  });
-
-  it('drops the optimistic template when the save fails', async () => {
-    svc.createTemplate.mockRejectedValue(new Error('down'));
-
-    const ops = renderHook(() => useTemplateOps()).result;
-    await act(async () => {
-      await expect(
-        ops.current.handleTemplateCreate({ description: 'Coffee' }),
-      ).rejects.toThrow();
-    });
-
-    expect(store.templates).toEqual([]);
-  });
-
-  it('restores the template when the delete fails', async () => {
-    const before = [{ id: 't1' }];
-    store.templates = [...before];
-    svc.deleteTemplate.mockRejectedValue(new Error('down'));
-
-    const ops = renderHook(() => useTemplateOps()).result;
-    await act(async () => {
-      await expect(ops.current.handleTemplateDelete('t1')).rejects.toThrow();
-    });
-
-    expect(store.templates).toEqual(before);
-  });
 });
 
 // --- Tags ---

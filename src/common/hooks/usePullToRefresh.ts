@@ -22,7 +22,7 @@ const MAX_PULL_PX = 132;
 const TRIGGER_PX = 64;
 // The finger has to commit to a direction within this many pixels before the
 // gesture is taken off the page. Without it, a sideways swipe across the
-// category chips or the templates bar drags the whole page down with it.
+// category chips drags the whole page down with it.
 const DIRECTION_LOCK_PX = 8;
 // A refetch that answers out of cache can resolve in under a frame. Holding
 // the spinner for a beat is the difference between "refreshed" and a flicker
