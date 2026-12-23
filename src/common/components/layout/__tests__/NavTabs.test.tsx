@@ -87,7 +87,6 @@ describe('NavTabs', () => {
   it.each([
     ['/recurring', 'navigation.plan'],
     ['/t/expense-1', 'navigation.activity'],
-    ['/review', 'navigation.activity'],
   ])(
     'identifies the owning tab on %s for sighted and screen-reader users',
     (path, label) => {

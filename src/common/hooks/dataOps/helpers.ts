@@ -1,6 +1,7 @@
 import { captureException } from '@/config/sentry';
 import { recurringSuggestionService } from '@/common/api/recurringSuggestionService';
 import type { PlanBooks } from '@/types/BudgetPlan';
+import type { Expense } from '@/types/Expense';
 
 export const replaceById = <T extends { id: string }>(
   list: T[],
@@ -117,14 +118,18 @@ export const setScalarOptimistic = <T>(
 // Links imported rows to the recurring schedules they belong to. It runs after
 // the rows are saved, so a failure here must not report the import as failed:
 // the user would retry, and the retry would insert every row a second time.
-// Unlinked rows are still correct rows; the next import reconciles them.
+// Unlinked rows are still correct rows.
 export const reconcileImportedRows = async (
   ownerId: string,
+  imported: Expense[],
   refresh: () => Promise<void>,
 ): Promise<void> => {
   try {
-    const reconciled = await recurringSuggestionService.reconcile(ownerId);
-    if (reconciled > 0) {
+    const linkedCount = await recurringSuggestionService.linkImported(
+      ownerId,
+      imported.map((row) => row.id),
+    );
+    if (0 < linkedCount) {
       await refresh();
     }
   } catch (error) {

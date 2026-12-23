@@ -174,15 +174,10 @@ export const expensesApi = {
       is_excluded?: boolean;
     }>,
     ownerId: string,
-    reviewReason?: 'import',
   ) {
     const { data, error } = await supabase
       .from('expenses')
-      .insert(
-        expensesData.map((expense) =>
-          buildBulkExpense(expense, ownerId, reviewReason),
-        ),
-      )
+      .insert(expensesData.map((expense) => buildBulkExpense(expense, ownerId)))
       .select(SELECT_WITH_CATEGORY_AND_TAG);
 
     if (error) {

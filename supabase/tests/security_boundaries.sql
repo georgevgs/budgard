@@ -382,6 +382,69 @@ BEGIN
 END;
 $$;
 
+-- An imported bill takes the place of the row its schedule generated, so it
+-- counts once. Only the owner of the space can ask for it.
+RESET ROLE;
+SELECT pg_temp.sign_in(owner_id, 'otp') FROM security_test_users;
+SET LOCAL ROLE authenticated;
+
+DO $$
+DECLARE
+  owner_uuid UUID;
+  schedule UUID;
+  generated UUID;
+  imported UUID;
+BEGIN
+  SELECT owner_id INTO owner_uuid FROM security_test_users;
+
+  INSERT INTO public.recurring_expenses (
+    user_id, amount, description, frequency, interval_count, start_date,
+    active, type
+  ) VALUES (
+    owner_uuid, 42, 'Import link fixture', 'monthly', 1, CURRENT_DATE,
+    true, 'expense'
+  ) RETURNING id INTO schedule;
+  SELECT id INTO generated
+  FROM public.expenses WHERE recurring_expense_id = schedule;
+  IF generated IS NULL THEN
+    RAISE EXCEPTION 'The schedule generated no row to link';
+  END IF;
+
+  INSERT INTO public.expenses (user_id, amount, description, date)
+  VALUES (owner_uuid, 42, 'IMPORT LINK FIXTURE', CURRENT_DATE)
+  RETURNING id INTO imported;
+
+  IF public.link_imported_recurring(owner_uuid, ARRAY[imported]) <> 1 THEN
+    RAISE EXCEPTION 'An imported bill was not linked to its schedule';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.expenses WHERE id = generated) THEN
+    RAISE EXCEPTION 'An imported bill is counted twice';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.expenses
+    WHERE id = imported AND recurring_expense_id = schedule
+  ) THEN
+    RAISE EXCEPTION 'An imported bill does not name its schedule';
+  END IF;
+END;
+$$;
+
+RESET ROLE;
+SELECT pg_temp.sign_in(other_id, 'otp') FROM security_test_users;
+SET LOCAL ROLE authenticated;
+
+DO $$
+BEGIN
+  BEGIN
+    PERFORM public.link_imported_recurring(
+      (SELECT owner_id FROM security_test_users), ARRAY[gen_random_uuid()]
+    );
+    RAISE EXCEPTION 'A second account linked rows in another account''s space';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END;
+$$;
+
 -- Per-account ceilings on client-writable stores. Rows are backdated on the
 -- way in to prove the window runs on server time, not on what the client sent.
 RESET ROLE;

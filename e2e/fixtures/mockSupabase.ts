@@ -203,18 +203,12 @@ const handleRest = async (route: Route, dataset: Dataset) => {
     'vnd.pgrst.object',
   );
 
-  const isReviewRead =
-    'expenses' === table && 'eq.pending' === url.searchParams.get('review_status');
-  if ('GET' === method || ('HEAD' === method && isReviewRead)) {
-    return respondToRead({
+  if ('GET' === method) {
+    return respond(
       route,
-      rows,
-      url,
-      dataset,
-      method,
-      isReviewRead,
+      embedRelations(applyFilters(rows, url.searchParams), url, dataset),
       wantsObject,
-    });
+    );
   } else if ('POST' === method) {
     const payload = toArray(request.postDataJSON());
     const conflictKeys = conflictKeysOf(url);
@@ -243,48 +237,6 @@ const handleRest = async (route: Route, dataset: Dataset) => {
     return respond(route, matched, wantsObject);
   } else {
     return json(route, {});
-  }
-};
-
-const respondToRead = ({
-  route,
-  rows,
-  url,
-  dataset,
-  method,
-  isReviewRead,
-  wantsObject,
-}: {
-  route: Route;
-  rows: Record<string, unknown>[];
-  url: URL;
-  dataset: Dataset;
-  method: string;
-  isReviewRead: boolean;
-  wantsObject: boolean;
-}) => {
-  if (isReviewRead && 'HEAD' === method) {
-    const count = applyFilters(rows, url.searchParams).length;
-
-    return route.fulfill({
-      status: 200,
-      headers: {
-        'access-control-allow-origin': '*',
-        'access-control-expose-headers': 'content-range',
-        'content-range': `*/${count}`,
-      },
-    });
-  } else if (isReviewRead) {
-    return json(
-      route,
-      embedRelations(reviewPage(rows, url.searchParams), url, dataset),
-    );
-  } else {
-    return respond(
-      route,
-      embedRelations(applyFilters(rows, url.searchParams), url, dataset),
-      wantsObject,
-    );
   }
 };
 
@@ -414,45 +366,6 @@ const applyFilters = (
 
   return result;
 };
-
-const reviewPage = (
-  rows: Record<string, unknown>[],
-  params: URLSearchParams,
-) => {
-  const cursor = params.get('or');
-  const limit = Number(params.get('limit'));
-  const ordered = applyFilters(rows, params).sort(compareReviewRows);
-  if (null !== cursor) {
-    return ordered
-      .filter((row) => matchesReviewCursor(row, cursor))
-      .slice(0, limit);
-  } else {
-    return ordered.slice(0, limit);
-  }
-};
-
-const compareReviewRows = (
-  left: Record<string, unknown>,
-  right: Record<string, unknown>,
-): number =>
-  String(right.date).localeCompare(String(left.date)) ||
-  String(right.created_at).localeCompare(String(left.created_at)) ||
-  String(right.id).localeCompare(String(left.id));
-
-const matchesReviewCursor = (
-  row: Record<string, unknown>,
-  cursor: string,
-): boolean =>
-  cursor
-    .slice(1, -1)
-    .split(/,(?![^()]*\))/)
-    .some((alternative) =>
-      alternative.replace(/^and\(|\)$/g, '').split(',').every((clause) => {
-        const [column, operator, ...value] = clause.split('.');
-
-        return matches(row[column], operator, value.join('.'));
-      }),
-    );
 
 const matches = (actual: unknown, op: string, value: string): boolean => {
   if (op === 'eq') {

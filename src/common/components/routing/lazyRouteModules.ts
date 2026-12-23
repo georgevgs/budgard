@@ -34,9 +34,6 @@ export const TransactionDetailView = lazyWithRetry(
 export const SettingsView = lazyWithRetry(
   () => import('@/pages/settings/SettingsView'),
 );
-export const ReviewQueueView = lazyWithRetry(
-  () => import('@/pages/review/ReviewQueueView'),
-);
 export const OnboardingFlow = lazyWithRetry(
   () => import('@/common/components/onboarding/OnboardingFlow'),
 );

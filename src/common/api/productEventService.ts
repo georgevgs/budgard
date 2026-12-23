@@ -15,7 +15,6 @@ export type ProductEventName =
   | 'activity_opened'
   | 'trends_opened'
   | 'plan_opened'
-  | 'review_opened'
   | 'settings_opened'
   | 'receipt_scan_completed'
   | 'statement_import_completed'

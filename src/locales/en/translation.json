@@ -588,8 +588,8 @@
         "description": "Email, sign out and your current plan"
       },
       "imports": {
-        "title": "Imports and rules",
-        "description": "Import statements and manage matching rules"
+        "title": "Imports",
+        "description": "Import bank statements"
       },
       "preferences": {
         "title": "Appearance & preferences",
@@ -718,31 +718,8 @@
     },
     "imports": {
       "title": "Import a statement",
-      "description": "Bring in CSV, OFX, QFX or QIF files, then review the imported transactions.",
+      "description": "Bring in CSV, OFX, QFX or QIF files.",
       "action": "Import statement"
-    },
-    "rules": {
-      "title": "Transaction rules",
-      "description": "Rules apply to matching imports. Deleting a rule stops future matches and keeps transactions already saved.",
-      "empty": "No rules yet. Import a statement, then create a rule while reviewing a transaction.",
-      "reviewAction": "Review transactions",
-      "loadFailed": "Could not load rules. Try again.",
-      "deleteLabel": "Delete rule for {{match}}",
-      "deleteTitle": "Delete this rule?",
-      "deleteDescription": "Future imports will stop using this rule. Transactions already saved keep their details.",
-      "deleteFailed": "Could not delete the rule. Try again.",
-      "deleted": "Rule deleted",
-      "rename": "Rename to {{name}}",
-      "paused": "Paused",
-      "match": {
-        "exact": "Exact match",
-        "contains": "Contains text"
-      },
-      "appliesTo": {
-        "any": "Expenses and income",
-        "expense": "Expenses",
-        "income": "Income"
-      }
     }
   },
   "navigation": {
@@ -843,50 +820,6 @@
       "title": "Last 6 months",
       "average": "Avg {{amount}}",
       "aria": "The last six months of spending. {{month}} so far: {{amount}}. Six-month average: {{average}}"
-    }
-  },
-  "review": {
-    "title": "Review transactions",
-    "loading": "Loading transactions to review…",
-    "loadFailed": "Couldn't load transactions to review.",
-    "loadMore": "Load more transactions",
-    "loadMoreFailed": "Couldn't load more transactions.",
-    "selectLoaded": "Select loaded transactions",
-    "subtitle": "{{count}} imported transaction(s) waiting for a quick check.",
-    "bannerTitle": "{{count}} transaction(s) to review",
-    "bannerDescription": "Confirm them once, or teach Budgard what to do next time.",
-    "selectAll": "Select all",
-    "reviewSelected": "Review selected ({{count}})",
-    "selectTransaction": "Select {{merchant}}",
-    "looksRight": "Looks right",
-    "teach": "Teach Budgard",
-    "empty": "Everything is reviewed",
-    "emptyDescription": "New statement imports and connected transactions will wait here for your confirmation.",
-    "backToActivity": "Back to activity",
-    "statementSaid": "Statement: {{description}}",
-    "rowMetadata": "{{date}} · {{type}} · {{category}}",
-    "expense": "Expense",
-    "income": "Income",
-    "uncategorized": "Uncategorized",
-    "rule": {
-      "title": "Teach Budgard",
-      "description": "Turn this correction into a reusable rule for matching transactions.",
-      "matchType": "When text",
-      "exact": "Matches exactly",
-      "contains": "Contains",
-      "statementText": "Statement text",
-      "then": "Then apply",
-      "merchant": "Clean merchant name",
-      "category": "Category",
-      "keepCategory": "Keep the current category",
-      "save": "Save and apply rule",
-      "saving": "Teaching…"
-    },
-    "toasts": {
-      "reviewFailed": "Couldn't mark those transactions as reviewed",
-      "reviewed": "Reviewed {{count}} transaction(s)",
-      "ruleFailed": "Couldn't save the transaction rule",
-      "ruleCreated": "Rule saved and applied"
     }
   },
   "import": {
@@ -1061,7 +994,7 @@
           "heading": "The data we store",
           "paragraphs": [
             "Your account is your email address — we use it to sign you in with one-time codes and to send account emails. No password is stored.",
-            "Everything you enter in the app is stored so we can show it back to you and sync it across your devices: expenses, income, merchants, transaction rules, categories, tags, budgets and recurring expenses, plus your preferences such as language, currency, theme and notification choices.",
+            "Everything you enter in the app is stored so we can show it back to you and sync it across your devices: expenses, income, merchants, categories, tags, budgets and recurring expenses, plus your preferences such as language, currency, theme and notification choices.",
             "If you send feedback or report a problem, we store the message with your account, the screen you sent it from and the app version so we can understand the request or fix the issue. Financial records are not attached automatically.",
             "If you turn on push notifications, we also store the push token your browser issues for your device."
           ]
@@ -1452,10 +1385,7 @@
     "endDateBeforeStart": "End date must be after start date",
     "dateInFuture": "That date is in the future",
     "feedbackTooShort": "Add at least 10 characters",
-    "feedbackTooLong": "Keep the message under 2,000 characters",
-    "ruleMatchRequired": "Add the statement text to match",
-    "ruleMatchTooLong": "Keep the match text under 200 characters",
-    "ruleActionRequired": "Choose at least one change for the rule"
+    "feedbackTooLong": "Keep the message under 2,000 characters"
   },
   "errorBoundary": {
     "updateTitle": "Update available",

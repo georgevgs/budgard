@@ -4,8 +4,7 @@ import type { ParsedExpenseRow } from '@/common/components/csvImport/utils/csvTy
 // is why "download a CSV and map the columns by hand" is still the norm.
 //
 // Both are read into the same ParsedExpenseRow the CSV importer already
-// produces, so everything downstream — the preview, the category mapping, the
-// review queue, the write — is shared. A second import pipeline would be a
+// produces, so the preview, the category mapping and the write are shared. A second import pipeline would be a
 // second place for those decisions to drift.
 
 export type StatementFormat = 'ofx' | 'qif';

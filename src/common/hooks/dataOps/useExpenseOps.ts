@@ -312,14 +312,10 @@ const importExpenseRows = async (
   deps: ExpenseOpDeps,
   refreshExpenses: () => Promise<void>,
 ): Promise<void> => {
-  const created = await dataService.createExpensesBulk(
-    rows,
-    deps.userId,
-    'import',
-  );
+  const created = await dataService.createExpensesBulk(rows, deps.userId);
   deps.setExpenses((prev) => mergeUniqueById(prev, created));
 
-  await reconcileImportedRows(deps.userId, refreshExpenses);
+  await reconcileImportedRows(deps.userId, created, refreshExpenses);
 };
 
 const deleteExpenseOffline = async (

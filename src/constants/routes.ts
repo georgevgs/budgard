@@ -21,6 +21,7 @@ export const LEGACY_TAB_REDIRECTS: readonly LegacyTabRedirect[] = [
   { from: '/expenses', to: '/today' },
   { from: '/income', to: '/activity' },
   { from: '/analytics', to: '/trends' },
+  { from: '/review', to: '/activity' },
 ];
 
 export const LEGAL_PATHS: readonly string[] = [
@@ -50,7 +51,6 @@ export const getInitialTabPathOrNull = (
 
 const TAB_OWNED_ROUTES: Record<string, MainTabPath> = {
   '/recurring': '/plan',
-  '/review': '/activity',
 };
 
 // The dock and direct-entry Back button must agree on a screen's section.
@@ -90,7 +90,6 @@ const SECONDARY_PATHS: readonly string[] = [
   '/plan/start',
   '/plan/review',
   '/settings',
-  '/review',
 ];
 
 export const isSecondaryPath = (path: string): boolean => {

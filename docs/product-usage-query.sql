@@ -24,7 +24,6 @@ SELECT jsonb_build_object(
   'current_rows', jsonb_build_object(
     'recurring_expenses', (SELECT count(*) FROM public.recurring_expenses),
     'category_budgets', (SELECT count(*) FROM public.category_budgets),
-    'rules', (SELECT count(*) FROM public.transaction_rules),
     'push_subscriptions', (SELECT count(*) FROM public.push_subscriptions)
   )
 ) AS report;

@@ -56,7 +56,6 @@ const FEATURE_EVENTS: Partial<Record<string, ProductEventName>> = {
   '/activity': 'activity_opened',
   '/trends': 'trends_opened',
   '/plan': 'plan_opened',
-  '/review': 'review_opened',
   '/settings': 'settings_opened',
   '/settings/account': 'settings_opened',
   '/settings/imports': 'settings_opened',

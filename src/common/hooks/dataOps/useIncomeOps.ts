@@ -157,7 +157,7 @@ export const useIncomeOps = () => {
             userId,
           );
           setIncomes((prev) => mergeUniqueById(prev, created));
-          await reconcileImportedRows(userId, refreshIncomes);
+          await reconcileImportedRows(userId, created, refreshIncomes);
         },
       });
     };

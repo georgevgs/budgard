@@ -13,10 +13,6 @@ export type Expense = {
   recurring_expense_id?: string | null;
   tag_id?: string | null;
   user_id: string;
-  merchant_name?: string | null;
-  review_status?: 'pending' | 'reviewed';
-  review_reason?: 'import' | null;
-  reviewed_at?: string | null;
   receipt_path?: string | null;
   created_at: string;
   // Free text, distinct from `description` — the description is the row's

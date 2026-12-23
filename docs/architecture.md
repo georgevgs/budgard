@@ -78,15 +78,15 @@ and the Back button's fallback when a secondary screen is opened directly.
 | `/plan`                          | PlanView              | Protected (tab) |
 | `/trends`                        | AnalyticsView         | Protected (tab) |
 | `/t/:id`                         | TransactionDetailView | Protected       |
-| `/review`                        | ReviewQueueView       | Protected       |
 | `/recurring`                     | RecurringExpensesList | Protected       |
 | `/plan/payday`                   | PaydayView            | Protected       |
 | `/plan/start`                    | StartPlanView         | Protected       |
 | `/plan/review`                   | ReviewPlanView        | Protected       |
 | `/settings`                      | SettingsView          | Protected       |
 
-`/expenses`, `/income` and `/analytics` are the pre-redesign paths. They stay
-as permanent `LegacyRedirect`s to `/today`, `/activity` and `/trends` — old
+`/expenses`, `/income`, `/analytics` and `/review` are older paths. They stay
+as permanent `LegacyRedirect`s to `/today`, `/activity`, `/trends` and
+`/activity` — old
 push notifications and home-screen shortcuts still point at them, so they have
 to keep resolving indefinitely.
 
@@ -204,8 +204,7 @@ common/hooks/dataOps/
 One hook per domain — `useExpenseOps`, `useIncomeOps`, `useCategoryOps`,
 `useTagOps`, `useBudgetOps`, `useRecurringExpenseOps`,
 `useRecurringIncomeOps`, `useTemplateOps`, `useSettingsOps`,
-`useTransactionReviewOps`, `useTransactionRuleOps`, `useFeedbackOps`. Call the domain hook you
-need directly; there is no composed `useDataOperations`.
+`useFeedbackOps`. Call the domain hook you need directly; there is no composed `useDataOperations`.
 
 ### Responsibilities
 
@@ -305,8 +304,7 @@ Sitewide, in `src/common/api/`:
 - `feedbackService.ts` — append-only feedback/problem reports
 - `subscriptionService.ts` — Stripe checkout/portal via edge functions
 - `exchangeRateService.ts` — Frankfurter FX rates
-- `transactionRuleService.ts` — merchant rules and review state
-- `recurringSuggestionService.ts` — dismissals and import reconciliation
+- `recurringSuggestionService.ts` — dismissals and linking imported bills
 - `supabaseCrud.ts` — `rows` / `row` / `maybeRow` / `done`
 - `keysetPagination.ts` — cursor paging for the transaction reads
 - `categoriesApi.ts`, `tagsApi.ts`, `proApi.ts` — shared-module queries
@@ -314,8 +312,7 @@ Sitewide, in `src/common/api/`:
 At a feature root, one file per feature so an audit of what it reads and
 writes is one file:
 
-- `pages/<feature>/<feature>Api.ts` — expenses, income, recurring, review,
-  settings
+- `pages/<feature>/<feature>Api.ts` — expenses, income, recurring, settings
 - `pages/plan/budgetApi.ts` — overall and per-category budgets
 - `pages/plan/planApi.ts` — the optional full plan, see `docs/full-plan.md`
 - `pages/settings/settingsApi.ts` also owns push-subscription persistence
@@ -336,17 +333,13 @@ months-stale PWA bundles with PGRST201.
 
 ## Transaction automation
 
-Statement imports enter one pipeline:
+A statement import inserts its rows, then hands their ids to
+`link_imported_recurring`. An imported row with the same amount and description
+as a generated recurring row, at most three days apart, takes its place.
+Looser cadence patterns remain suggestions that require confirmation.
 
-1. Normalize the merchant and apply the highest-priority matching rule.
-2. Mark the row `pending` and show it in `/review`.
-3. Reconcile only exact recurring matches automatically; looser cadence
-   patterns remain suggestions that require confirmation.
-
-Settings → Imports and rules opens statement import
-and lists owner-scoped transaction rules. Deletion uses `useTransactionRuleOps`
-and the shared mutation runner; failure restores the removed row. The old
-`/settings/connections` URL still resolves to this section.
+Settings → Imports opens statement import. The old `/settings/connections` URL
+still resolves to this section.
 
 ## Product usage lifecycle
 

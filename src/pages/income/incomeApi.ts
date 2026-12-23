@@ -61,9 +61,6 @@ export const incomeApi = {
             ...income,
             user_id: ownerId,
             type: 'income',
-            review_status: 'pending',
-            review_reason: 'import',
-            reviewed_at: null,
           })),
         )
         .select(SELECT_WITH_CATEGORY),

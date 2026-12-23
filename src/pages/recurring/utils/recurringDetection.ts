@@ -59,9 +59,7 @@ const groupCandidates = (transactions: Expense[]): Map<string, Expense[]> => {
       continue;
     }
     const type = getType(transaction);
-    const merchant = normalizeMerchantPattern(
-      transaction.merchant_name ?? transaction.description,
-    );
+    const merchant = normalizeMerchantPattern(transaction.description);
     const key = buildExistingKey(merchant, type);
     const group = groups.get(key) ?? [];
     group.push(transaction);
@@ -102,14 +100,12 @@ const buildSuggestion = (unsorted: Expense[]): RecurringSuggestion | null => {
   }
 
   const latest = transactions[transactions.length - 1];
-  const merchant = normalizeMerchantPattern(
-    latest.merchant_name ?? latest.description,
-  );
+  const merchant = normalizeMerchantPattern(latest.description);
   const type = getType(latest);
 
   return {
     fingerprint: `${type}:${cadence.frequency}:${merchant}`,
-    description: latest.merchant_name ?? latest.description,
+    description: latest.description,
     merchantPattern: merchant,
     amount: averageAmount(transactions),
     frequency: cadence.frequency,

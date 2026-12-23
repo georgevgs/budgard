@@ -11,6 +11,7 @@ describe('getInitialTabPathOrNull', () => {
     ['/plan', '/plan'],
     ['/income', '/activity'],
     ['/analytics', '/trends'],
+    ['/review', '/activity'],
     ['/settings', null],
     ['/t/abc', null],
     ['/privacy', null],

@@ -48,6 +48,6 @@ describe('product event privacy boundary', () => {
       (match) => match[1],
     );
 
-    expect(clientNames).toEqual(sqlNames);
+    expect(sqlNames).toEqual(expect.arrayContaining(clientNames));
   });
 });

@@ -47,7 +47,6 @@ const ROUTES = [
   ['plan', '/plan'],
   ['trends', '/trends'],
   ['recurring', '/recurring'],
-  ['review', '/review'],
   ['transaction', '/t/exp-1'],
   ['settings', '/settings'],
   ['settings-account', '/settings/account'],

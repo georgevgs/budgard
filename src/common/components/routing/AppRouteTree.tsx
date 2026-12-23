@@ -17,7 +17,6 @@ import {
   StartPlanView,
   ReviewPlanView,
   RecurringExpensesList,
-  ReviewQueueView,
   SettingsView,
   TermsPage,
   TransactionDetailView,
@@ -97,10 +96,6 @@ const buildRoutes = (): RouteObject[] => [
       {
         path: '/settings/:section?',
         element: withFallback(<SettingsView />, <SettingsLoading />),
-      },
-      {
-        path: '/review',
-        element: withFallback(<ReviewQueueView />, <TransactionsLoading />),
       },
     ],
   },

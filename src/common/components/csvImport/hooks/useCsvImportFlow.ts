@@ -269,8 +269,8 @@ type LoadedFile = {
  *
  * OFX and QIF describe their own fields, so there is nothing for the user to
  * map — those files skip straight to the preview. Everything past that point
- * is the same pipeline as a CSV: the same category matching, the same review
- * handling, the same write. A second import path would be a second place for
+ * is the same pipeline as a CSV: the same category matching and the same
+ * write. A second import path would be a second place for
  * those to drift.
  */
 const readImportFile = async (

@@ -251,6 +251,23 @@ describe('dataService', () => {
     expect(result).toEqual(bulk.map((row) => ({ ...row, extra_tags: [] })));
   });
 
+  // --- createIncomesBulk ---
+  it('bulk creates incomes with nothing but the row, its owner and type', async () => {
+    const chain = mockChain([{ id: 'i1' }]);
+    vi.mocked(supabase.from).mockReturnValue(chain as never);
+
+    const income = {
+      date: '2026-01-01',
+      description: 'Salary',
+      amount: 100,
+      category_id: null,
+    };
+    await dataService.createIncomesBulk([income], OWNER_ID);
+    expect(chain.insert).toHaveBeenCalledWith([
+      { ...income, user_id: OWNER_ID, type: 'income' },
+    ]);
+  });
+
   // --- createCategory ---
   it('creates a category', async () => {
     const cat = { id: 'c1', name: 'Food' };

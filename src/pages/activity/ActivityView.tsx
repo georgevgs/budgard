@@ -10,7 +10,6 @@ import { ActivitySummary } from '@/pages/activity/components/ActivitySummary';
 import { ActivityFilterPanel } from '@/pages/activity/components/ActivityFilterPanel';
 import ActivityKindFilter from '@/pages/activity/components/ActivityKindFilter/ActivityKindFilter';
 import { ActivityToolsMenu } from '@/pages/activity/components/ActivityToolsMenu';
-import { ReviewQueueBanner } from '@/pages/activity/components/ReviewQueueBanner';
 import { FilterResultsAnnouncer } from '@/pages/activity/components/FilterResultsAnnouncer';
 import { TransactionsLoading } from '@/common/components/common/TransactionsLoading';
 import {
@@ -100,9 +99,6 @@ const ActivityView = () => {
     return (
       <div className="page-shell">
         <PageHeader title={t('activity.title')} action={toolsMenu} />
-        <div className="mt-3">
-          <ReviewQueueBanner />
-        </div>
         <div className="mt-8">
           <ActivityHistoryError onRetry={() => void loadHistory()} />
         </div>
@@ -136,9 +132,6 @@ const ActivityView = () => {
           isVisible={'error' === historyStatus}
           onRetry={() => void loadHistory()}
         />
-        <div className="mt-3">
-          <ReviewQueueBanner />
-        </div>
         <ActivityToolbar
           search={activity.search}
           isSearchingAllTime={activity.isSearchingAllTime}

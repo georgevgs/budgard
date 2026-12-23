@@ -30,8 +30,7 @@ It's a PWA so it installs on your phone like a native app, syncs across devices,
 - Filter and search by category, tag, date range, or keyword
 - Sort by date or amount, search across all months
 - CSV import and export (export is Pro)
-- Merchant normalization, reusable transaction rules, and an import review queue
-- Statement imports and rule listing/deletion in Settings → Imports and rules
+- Statement imports in Settings → Imports
 - Multi-currency support with live exchange rates
 - Animated number transitions on totals
 
@@ -75,8 +74,7 @@ It's a PWA so it installs on your phone like a native app, syncs across devices,
 **Imports and Automation**
 
 - Import CSV, OFX, QFX, and QIF bank statements
-- Review every imported row before trusting the automation
-- Teach merchant/category/tag rules and apply them to matching history
+- An imported bill replaces the row its recurring schedule generated, so it counts once
 - Detect recurring patterns and confirm suggestions instead of silently guessing
 
 **Notifications**

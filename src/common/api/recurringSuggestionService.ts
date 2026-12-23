@@ -33,9 +33,12 @@ export const recurringSuggestionService = {
     );
   },
 
-  async reconcile(ownerId: string) {
+  async linkImported(ownerId: string, expenseIds: string[]) {
     return row<number>(
-      supabase.rpc('reconcile_recurring_imports', { p_owner_id: ownerId }),
+      supabase.rpc('link_imported_recurring', {
+        p_owner_id: ownerId,
+        p_expense_ids: expenseIds,
+      }),
     );
   },
 };

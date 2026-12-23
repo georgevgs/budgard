@@ -4,7 +4,6 @@ import Upload from 'lucide-react/dist/esm/icons/upload';
 import { SurfaceCard } from '@/common/components/common/SurfaceCard';
 import { Button } from '@/common/ui/button';
 import { lazyWithRetry } from '@/constants/lazyWithRetry';
-import { TransactionRulesSection } from '@/pages/settings/components/TransactionRulesSection';
 
 const CsvImportDialog = lazyWithRetry(async () => {
   const module = await import('@/common/components/csvImport/CsvImportDialog');
@@ -34,7 +33,6 @@ export const ImportsSection = () => {
           </Button>
         </SurfaceCard>
       </section>
-      <TransactionRulesSection />
       {renderImportDialog(isImportOpen, () => setIsImportOpen(false))}
     </div>
   );
