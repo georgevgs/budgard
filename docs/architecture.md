@@ -82,6 +82,7 @@ and the Back button's fallback when a secondary screen is opened directly.
 | `/recurring`                     | RecurringExpensesList | Protected       |
 | `/plan/payday`                   | PaydayView            | Protected       |
 | `/plan/start`                    | StartPlanView         | Protected       |
+| `/plan/review`                   | ReviewPlanView        | Protected       |
 | `/settings`                      | SettingsView          | Protected       |
 
 `/expenses`, `/income` and `/analytics` are the pre-redesign paths. They stay

@@ -88,6 +88,7 @@ const SECONDARY_PATHS: readonly string[] = [
   '/recurring',
   '/plan/payday',
   '/plan/start',
+  '/plan/review',
   '/settings',
   '/review',
 ];

@@ -25,6 +25,9 @@ export const PaydayView = lazyWithRetry(
 export const StartPlanView = lazyWithRetry(
   () => import('@/pages/plan/StartPlanView'),
 );
+export const ReviewPlanView = lazyWithRetry(
+  () => import('@/pages/plan/ReviewPlanView'),
+);
 export const TransactionDetailView = lazyWithRetry(
   () => import('@/pages/transaction/TransactionDetailView'),
 );

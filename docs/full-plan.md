@@ -47,6 +47,11 @@ job is spending money, nobody has to give every euro one.
   it is the explanation. There is no tour. Known answers are filled in.
 - The plan is not written before "Use this plan", and the Pro gate sits on that
   button. A bill or an income added on the way is saved at once as a recurring item.
+- `/plan/review`, from Plan settings, asks the same three questions about a plan that
+  exists (`utils/planReview.ts`). Bills the plan does not hold yet join it, each saving
+  has its own amount, limits and history stay. Nothing of the plan is written before
+  "Save plan". Existing rows are updated and never upserted, the Pro trigger would refuse
+  an upsert once Pro has ended.
 - The setup and Plan read the same engine (`utils/planPreview.ts`), so they show the
   same figures. An unknown income is asked for and saved as a schedule.
 - Every line of the sum can be tapped to change it.

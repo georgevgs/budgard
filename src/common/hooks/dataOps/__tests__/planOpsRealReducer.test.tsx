@@ -60,6 +60,7 @@ vi.mock('@/common/contexts/DataContext', async () => {
 
 import { useAllocationOps } from '@/common/hooks/dataOps/useAllocationOps';
 import { usePlanOps } from '@/common/hooks/dataOps/usePlanOps';
+import { usePlanReviewOps } from '@/common/hooks/dataOps/usePlanReviewOps';
 import { useDataActions } from '@/common/contexts/DataContext';
 
 const FUN = {
@@ -123,6 +124,7 @@ const renderOps = (planBooks: PlanBooks | null) => {
     () => ({
       ...useAllocationOps(),
       ...usePlanOps(),
+      ...usePlanReviewOps(),
       actions: useDataActions(),
     }),
     { wrapper: Harness },
@@ -353,6 +355,34 @@ describe('plan writes against the real reducer', () => {
 
     await act(async () => answers[0].reject());
     expect(currentState().planBooks).toEqual(BOOKS);
+  });
+
+  it('shows a gone through plan at once, a failure puts it back', async () => {
+    service.createAllocations.mockResolvedValue([]);
+    const answers = holdAnswers(service.updateAllocation);
+    const { result } = renderOps(BOOKS);
+
+    await act(async () => {
+      result.current
+        .handlePlanReview({
+          updated: [{ id: 'fun', amount_minor: 21_000 }],
+          created: [{ ...FUN, id: 'new' }],
+          billLinks: [{ allocationId: 'new', ids: ['rent'] }],
+        })
+        .catch(() => undefined);
+    });
+    expect(amountsOf('fun')).toEqual([21_000]);
+    expect(amountsOf('new')).toEqual([20_000]);
+    expect(currentState().recurringExpenses[0].allocation_id).toBe('new');
+    expect(service.updateAllocation).toHaveBeenCalledWith(
+      { amount_minor: 21_000 },
+      'fun',
+      'u1',
+    );
+
+    await act(async () => answers[0].reject());
+    expect(shownBooks().allocations).toEqual([FUN]);
+    expect(currentState().recurringExpenses[0].allocation_id).toBeNull();
   });
 
   it('shows a new plan at once and goes back to none when it fails', async () => {

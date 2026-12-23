@@ -1666,7 +1666,9 @@
       "title": "Plan settings",
       "period": "Today shows what is left for the",
       "payday": "Your income and the transfers of this month",
-      "recurring": "Recurring bills and income"
+      "recurring": "Recurring bills and income",
+      "review": "Go through the setup again",
+      "reviewNote": "Three short questions, filled in from your plan"
     },
     "seeAll": "See all",
     "amount": {
@@ -1741,6 +1743,14 @@
     "limits": {
       "other": "{{amount}} spent on everything else",
       "over": "Your limits add up to {{amount}} more than you have to spend."
+    },
+    "review": {
+      "loose": "Not in your plan yet",
+      "leave": "Leave my plan as it is",
+      "save": "Save plan",
+      "resultNote": "Bills and savings come off your income. Every expense you add comes off what is left.",
+      "savingsNote": "It comes off before you spend. Change any amount, or keep them.",
+      "each": "Amount for {{name}}"
     }
   }
 }

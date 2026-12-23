@@ -70,6 +70,75 @@ test('previews a plan, starts it at the top and can go back', async ({
   await expect.poll(() => data.budget_plans[0].is_enabled).toBe(true);
 });
 
+for (const [name, path] of [
+  [/^Payday/, '/plan/payday'],
+  [/^Recurring bills/, '/recurring'],
+] as const) {
+  test(`plan settings closes on the way to ${path}`, async ({ app, data }) => {
+    seed(data);
+    seedPlan(data, 'monthly');
+    await app.goto('/plan');
+    await app.getByRole('button', { name: 'Plan settings' }).click();
+    await app.getByRole('dialog').getByRole('button', { name }).click();
+
+    await expect(app).toHaveURL(new RegExp(`${path}$`));
+    await expect(app.getByRole('dialog')).toHaveCount(0);
+  });
+}
+
+test('goes through the setup again and keeps the rest of the plan', async ({
+  app,
+  data,
+}) => {
+  seed(data);
+  seedPlan(data, 'monthly');
+  const before = data.plan_allocations.map((row) => ({ ...row }));
+  await app.goto('/plan');
+  await app.getByRole('button', { name: 'Plan settings' }).click();
+  await app.getByRole('button', { name: /Go through the setup again/ }).click();
+
+  await expect(app.getByRole('heading', { level: 1 })).toHaveText(
+    'What comes in this month?',
+  );
+  await next(app).click();
+  await expect(
+    app.getByRole('listitem').filter({ hasText: 'Car insurance' }),
+  ).toContainText('40€');
+  await app.getByRole('button', { name: 'Add a bill' }).click();
+  const sheet = app.getByRole('dialog');
+  await sheet.getByPlaceholder('0,00').fill('600');
+  await sheet.getByPlaceholder('e.g. Netflix subscription').fill('Rent');
+  await sheet.getByRole('button', { name: 'Create' }).click();
+  await expect(
+    app.getByRole('listitem').filter({ hasText: 'Rent' }),
+  ).toContainText('600€');
+  await app.screenshot({ path: `${SHOTS}/review-bills.png`, fullPage: true });
+  await next(app).click();
+  await app.getByLabel('Amount for Index fund').fill('300');
+  await app.screenshot({ path: `${SHOTS}/review-savings.png`, fullPage: true });
+  await next(app).click();
+  await expect(app.getByText('3.587,10€').first()).toBeVisible();
+  expect(data.plan_allocations).toEqual(before);
+  await app.screenshot({ path: `${SHOTS}/review-result.png`, fullPage: true });
+  await app.getByRole('button', { name: 'Save plan' }).click();
+
+  await expect(app).toHaveURL(/\/plan$/);
+  await expect(app.getByText('3.587,10€').first()).toBeVisible();
+  await expect
+    .poll(() => findRow(data.plan_allocations, 'id', 'al-fund').amount_minor)
+    .toBe(30_000);
+  await expect
+    .poll(
+      () =>
+        findRow(data.recurring_expenses, 'description', 'Rent').allocation_id,
+    )
+    .toBe('al-bills');
+  expect(findRow(data.plan_allocations, 'id', 'al-bills').amount_minor).toBe(
+    72_290,
+  );
+  expect(data.plan_allocations).toHaveLength(before.length);
+});
+
 test('asks for the income it does not know and saves it with the plan', async ({
   app,
   data,

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import SlidersHorizontal from 'lucide-react/dist/esm/icons/sliders-horizontal';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { usePlanOps } from '@/common/hooks/dataOps/usePlanOps';
 import { usePlanFormat } from '@/common/hooks/usePlanFormat';
 import { Button } from '@/common/ui/button';
@@ -13,7 +14,6 @@ import {
 } from '@/common/ui/dialog';
 import { buildPlanMonth, type PlanLedger } from '@/constants/budgetPlan';
 import PlanActionRow from '@/pages/plan/components/PlanActionRow/PlanActionRow';
-import { PlanOverviewCard } from '@/pages/plan/components/PlanOverviewCard';
 import { leftOrOver } from '@/pages/plan/utils/rowFacts';
 import type { AllowancePeriod } from '@/types/BudgetPlan';
 
@@ -60,11 +60,17 @@ const SettingsSheet = ({
   onClose,
 }: PlanSettingsProps & { onClose: () => void }) => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { handlePlanUpdate } = usePlanOps();
   const schedules = [
     ...ledger.recurringExpenses,
     ...ledger.recurringIncomes,
   ].filter((item) => item.active);
+  // Plan stays mounted behind the next screen, and its open sheet would too.
+  const leaveFor = (path: string) => {
+    onClose();
+    void navigate(path, { viewTransition: true });
+  };
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -88,23 +94,28 @@ const SettingsSheet = ({
           }
         />
         <div className="-mx-4 divide-y divide-border/40">
-          <PlanOverviewCard
+          <PlanActionRow
+            title={t('fullPlan.settings.review')}
+            description={t('fullPlan.settings.reviewNote')}
+            emoji="📊"
+            isDisabled={false}
+            onSelect={() => leaveFor('/plan/review')}
+          />
+          <PlanActionRow
             title={t('fullPlan.payday.title')}
             description={t('fullPlan.settings.payday')}
-            value={null}
-            setupLabel=""
-            path="/plan/payday"
             emoji="💶"
+            isDisabled={false}
+            onSelect={() => leaveFor('/plan/payday')}
           />
-          <PlanOverviewCard
+          <PlanActionRow
             title={t('fullPlan.settings.recurring')}
             description={t('plan.recurring.description', {
               count: schedules.length,
             })}
-            value={null}
-            setupLabel=""
-            path="/recurring"
             emoji="🗓️"
+            isDisabled={false}
+            onSelect={() => leaveFor('/recurring')}
           />
           <PlanActionRow
             title={t('fullPlan.simple.title')}

@@ -7,10 +7,9 @@ import {
   useRecurringData,
 } from '@/common/contexts/DataContext';
 import { fromMinorUnits, toMinorUnits } from '@/constants/money';
-import { parseCurrencyInput } from '@/constants/utils';
-import { amountSchema } from '@/pages/plan/allocationValidations';
 import { buildPlanPreview, salaryDraft } from '@/pages/plan/utils/planPreview';
 import { suggestSavings, usualSpending } from '@/pages/plan/utils/starterPlan';
+import { amountOrZero, isAmountOrEmpty } from '@/pages/plan/utils/typedAmount';
 import { wholeInput } from '@/pages/plan/utils/wholeInput';
 import type { RecurringExpense } from '@/types/RecurringExpense';
 
@@ -51,7 +50,7 @@ export const usePlanDraft = ({
   const isIncomeMissing =
     0 === previewWith([], 0).month.incomes.length &&
     false === recurringIncomes.some((income) => income.active);
-  const salary = salaryDraft(amountOf(typedIncome), now, t);
+  const salary = salaryDraft(amountOrZero(typedIncome), now, t);
   const added = asSchedules(salary, isIncomeMissing);
   const unsaved = previewWith(added, 0).month;
   const income = unsaved.incomeReceived + unsaved.incomeExpected;
@@ -62,11 +61,11 @@ export const usePlanDraft = ({
   const savings = typedSavings ?? wholeInput(suggested, currency);
 
   return {
-    ...previewWith(added, toMinorUnits(amountOf(savings), currency)),
+    ...previewWith(added, toMinorUnits(amountOrZero(savings), currency)),
     bills: recurringExpenses.filter((bill) => bill.active),
     income,
     isIncomeMissing,
-    isSavingsValid: '' === savings || isAmount(savings),
+    isSavingsValid: isAmountOrEmpty(savings),
     leftAfterBills: unsaved.toSpend.total,
     salary,
     savings,
@@ -78,17 +77,6 @@ export const usePlanDraft = ({
       now,
     }),
   };
-};
-
-const isAmount = (typed: string): boolean =>
-  amountSchema.safeParse({ amount: typed }).success;
-
-const amountOf = (typed: string): number => {
-  if (isAmount(typed)) {
-    return parseCurrencyInput(typed);
-  } else {
-    return 0;
-  }
 };
 
 const asSchedules = (

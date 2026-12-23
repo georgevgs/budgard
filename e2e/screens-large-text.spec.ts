@@ -70,6 +70,8 @@ const FULL_PLAN_SHEETS = [
   'full-plan-amount',
   'full-plan-add',
   'full-plan-settings',
+  'full-plan-review-bills',
+  'full-plan-review-savings',
   'full-plan-expense',
 ];
 
@@ -232,6 +234,20 @@ const SHEETS: [string, string, (app: Page) => Promise<void>][] = [
     '/plan',
     async (app) => {
       await app.getByRole('button', { name: 'Ρυθμίσεις πλάνου' }).click();
+    },
+  ],
+  [
+    'full-plan-review-bills',
+    '/plan/review',
+    async (app) => {
+      await continueSetup(app, 1);
+    },
+  ],
+  [
+    'full-plan-review-savings',
+    '/plan/review',
+    async (app) => {
+      await continueSetup(app, 2);
     },
   ],
   [
