@@ -121,7 +121,7 @@ const renderSummary = (
         income: formatCurrency(timeline.incomeTotal, currency),
         expenses: formatCurrency(timeline.expenseTotal, currency),
         net: formatCurrency(timeline.net, currency),
-        date: format(timeline.endsOn, 'd LLL', { locale: dateLocale }),
+        date: format(timeline.endsOn, 'd MMM', { locale: dateLocale }),
       })}
     </p>
   );
@@ -233,7 +233,7 @@ const resolveEmptyCard = (
   return {
     title: t('plan.timeline.quiet.monthTitle'),
     body: t('plan.timeline.quiet.monthBody', {
-      date: format(timeline.endsOn, 'd LLL', { locale: dateLocale }),
+      date: format(timeline.endsOn, 'd MMM', { locale: dateLocale }),
     }),
     action: 'widen',
   };

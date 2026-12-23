@@ -39,7 +39,7 @@ const TodayView = () => {
     <div className="page-shell">
       <TodayHeader
         greeting={guidance.greeting}
-        dateLabel={format(now, 'EEEE, d LLLL', { locale: dateLocale })}
+        dateLabel={format(now, 'EEEE, d MMMM', { locale: dateLocale })}
       />
       <TodayGrid guidance={guidance} />
     </div>

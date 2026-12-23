@@ -216,8 +216,8 @@ const compareMonths = (
   const percentChange = percentChangeOrNull(delta, lastMonthToDateAmount);
 
   return {
-    thisMonthLabel: format(now, 'LLLL yyyy', { locale: dateLocale }),
-    lastMonthLabel: format(lastMonthDate, 'LLLL yyyy', { locale: dateLocale }),
+    thisMonthLabel: format(now, 'MMMM yyyy', { locale: dateLocale }),
+    lastMonthLabel: format(lastMonthDate, 'MMMM yyyy', { locale: dateLocale }),
     thisMonthAmount,
     lastMonthAmount,
     delta,
