@@ -12,21 +12,6 @@ const vocabularyMigration = readFileSync(
 );
 
 describe('product event privacy boundary', () => {
-  it('keeps the event log append-only for authenticated clients', () => {
-    expect(migration).toContain(
-      'ALTER TABLE public.product_events ENABLE ROW LEVEL SECURITY',
-    );
-    expect(migration).toContain(
-      'GRANT INSERT ON TABLE public.product_events TO authenticated',
-    );
-    expect(migration).not.toContain(
-      'GRANT SELECT ON TABLE public.product_events TO authenticated',
-    );
-    expect(migration).not.toContain(
-      'ON public.product_events FOR SELECT\n  TO authenticated',
-    );
-  });
-
   it('cannot accept free-form or financial payload fields', () => {
     const tableDefinition = migration.slice(
       migration.indexOf('CREATE TABLE public.product_events'),

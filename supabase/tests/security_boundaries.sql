@@ -109,6 +109,23 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
 
+  -- A UUID without a letter has no upper-case spelling to refuse.
+  IF upper(owner_uuid::text) <> owner_uuid::text THEN
+    BEGIN
+      INSERT INTO storage.objects (bucket_id, name)
+      VALUES ('receipts', upper(owner_uuid::text) || '/security-upper.jpg');
+      RAISE EXCEPTION 'An upper-case receipt folder was accepted';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+  END IF;
+
+  BEGIN
+    UPDATE storage.objects SET name = other_uuid::text || '/moved.jpg'
+      WHERE name = owner_uuid::text || '/security-fixture.jpg';
+    RAISE EXCEPTION 'A receipt moved into another account''s folder';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+
   FOREACH bad_endpoint IN ARRAY ARRAY[
     'https://127.0.0.1/private',
     'https://169.254.169.254/latest/meta-data',
@@ -161,6 +178,18 @@ BEGIN
   UPDATE storage.objects SET metadata = '{"audit":true}'::jsonb
     WHERE name = other_uuid::text || '/security-fixture.jpg';
   IF FOUND THEN RAISE EXCEPTION 'Cross-user receipt update succeeded'; END IF;
+
+  -- The schedule trigger runs with the caller's rights, so both writes fail
+  -- when a signed-in edit cannot execute the date helper.
+  INSERT INTO public.recurring_expenses (
+    user_id, amount, description, frequency, interval_count, start_date,
+    active, type
+  ) VALUES (
+    owner_uuid, 10, 'Security fixture schedule', 'monthly', 1, CURRENT_DATE,
+    true, 'expense'
+  );
+  UPDATE public.recurring_expenses SET start_date = CURRENT_DATE - 1
+    WHERE user_id = owner_uuid AND description = 'Security fixture schedule';
 END;
 $$;
 
@@ -204,6 +233,24 @@ BEGIN
     RAISE EXCEPTION 'Password session registered a push device';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
+
+  BEGIN
+    INSERT INTO public.feedback_reports (kind, message, app_version)
+    VALUES ('bug', 'Password fixture report', 'test');
+    RAISE EXCEPTION 'Password session submitted feedback';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+
+  BEGIN
+    INSERT INTO public.product_events (event_name, app_version)
+    VALUES ('app_opened', 'test');
+    RAISE EXCEPTION 'Password session logged a product event';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+
+  IF public.consume_checkout_attempt() IS DISTINCT FROM false THEN
+    RAISE EXCEPTION 'Password session started a checkout';
+  END IF;
 END;
 $$;
 
@@ -504,6 +551,43 @@ BEGIN
 END;
 $$;
 
+-- The budget alert counts what the budget ring counts: plain spending and
+-- excluded savings, never another excluded row.
+RESET ROLE;
+
+DO $$
+DECLARE
+  budget_uuid UUID := gen_random_uuid();
+  savings_category UUID;
+BEGIN
+  INSERT INTO auth.users (id, email)
+  VALUES (budget_uuid, budget_uuid::text || '@example.invalid');
+  PERFORM pg_temp.sign_in(budget_uuid, 'otp');
+
+  INSERT INTO public.user_budgets (user_id, monthly_amount)
+  VALUES (budget_uuid, 100);
+  INSERT INTO public.push_subscriptions (user_id, endpoint, p256dh, auth)
+  VALUES (budget_uuid, 'https://web.push.apple.com/' || budget_uuid::text, repeat('B', 87), repeat('A', 22));
+  INSERT INTO public.categories (user_id, name, type, color, icon, kind)
+  VALUES (budget_uuid, 'Savings fixture', 'expense', 'primary', 'Tag', 'savings')
+  RETURNING id INTO savings_category;
+
+  INSERT INTO public.expenses (user_id, amount, description, date, is_excluded, category_id)
+  VALUES
+    (budget_uuid, 60, 'Budget fixture spending', CURRENT_DATE, false, NULL),
+    (budget_uuid, 500, 'Budget fixture excluded', CURRENT_DATE, true, NULL),
+    (budget_uuid, 50, 'Budget fixture savings', CURRENT_DATE, true, savings_category);
+
+  IF (
+    SELECT crossed.current_total
+    FROM public.get_users_crossed_budget(CURRENT_DATE, CURRENT_DATE - 1) AS crossed
+    WHERE crossed.user_id = budget_uuid
+  ) IS DISTINCT FROM 110 THEN
+    RAISE EXCEPTION 'The budget alert total does not match the budget ring';
+  END IF;
+END;
+$$;
+
 -- The value pg_cron sends is the one the worker accepts. Run as the
 -- administrator because only it reads Vault; a project without the secret
 -- yet has no job sending it either.
@@ -532,6 +616,7 @@ DO $$
 DECLARE
   unprotected TEXT;
   anon_callable TEXT;
+  violations TEXT;
 BEGIN
   SELECT string_agg(c.relname, ', ') INTO unprotected
   FROM pg_catalog.pg_class AS c
@@ -559,6 +644,38 @@ BEGIN
 
   IF anon_callable IS NOT NULL THEN
     RAISE EXCEPTION 'Functions the anon key can execute: %', anon_callable;
+  END IF;
+
+  SELECT string_agg(t.name || ' ' || p.privilege, ', ') INTO violations
+  FROM unnest(ARRAY['public.feedback_reports', 'public.product_events']) AS t(name),
+       unnest(ARRAY['UPDATE', 'DELETE', 'TRUNCATE']) AS p(privilege)
+  WHERE has_table_privilege('authenticated', t.name, p.privilege);
+
+  IF violations IS NOT NULL THEN
+    RAISE EXCEPTION 'An append-only log can be changed by a client: %', violations;
+  END IF;
+
+  SELECT string_agg(c.relname || ' ' || p.privilege, ', ') INTO violations
+  FROM pg_catalog.pg_class AS c
+  JOIN pg_catalog.pg_namespace AS n ON n.oid = c.relnamespace,
+       unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE']) AS p(privilege)
+  WHERE n.nspname = 'public'
+    AND c.relkind IN ('r', 'p')
+    AND has_table_privilege('anon', c.oid, p.privilege);
+
+  IF violations IS NOT NULL THEN
+    RAISE EXCEPTION 'Tables the anon key can reach: %', violations;
+  END IF;
+
+  SELECT string_agg(p.oid::regprocedure::text, ', ') INTO violations
+  FROM pg_catalog.pg_proc AS p
+  JOIN pg_catalog.pg_namespace AS n ON n.oid = p.pronamespace
+  WHERE n.nspname IN ('public', 'private')
+    AND (p.prorettype = 'trigger'::regtype OR p.proname LIKE 'get\_users\_%')
+    AND has_function_privilege('authenticated', p.oid, 'EXECUTE');
+
+  IF violations IS NOT NULL THEN
+    RAISE EXCEPTION 'Internal functions a signed-in client can execute: %', violations;
   END IF;
 END;
 $$;
