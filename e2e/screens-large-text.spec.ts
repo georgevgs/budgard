@@ -156,6 +156,32 @@ const SHEETS: [string, string, (app: Page) => Promise<void>][] = [
     },
   ],
   [
+    'paywall',
+    '/settings/account',
+    async (app) => {
+      await app.getByRole('button', { name: 'Αναβάθμιση σε Pro' }).click();
+      const price = app
+        .getByRole('dialog')
+        .locator('label')
+        .filter({ hasText: 'Ετήσια' });
+      const button = app.getByRole('button', { name: /δωρεάν δοκιμή/ });
+      await expect(button).toBeInViewport({ ratio: 1 });
+      // The pinned button must never cover the price it charges.
+      await expect
+        .poll(async () => {
+          const priceBox = await price.boundingBox();
+          const buttonBox = await button.boundingBox();
+
+          return (
+            null !== priceBox &&
+            null !== buttonBox &&
+            priceBox.y + priceBox.height <= buttonBox.y
+          );
+        })
+        .toBe(true);
+    },
+  ],
+  [
     'profile-menu',
     '/today',
     async (app) => {

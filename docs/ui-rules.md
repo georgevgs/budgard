@@ -203,6 +203,9 @@ Every user action must provide feedback:
 - Fields of one form share one height, the date field included.
 - A control the sheet exists for (the quick-add keypad, Save) is pinned, it
   never sits below the fold of a scroll area.
+- A pinned footer holds buttons only at large text, sized in px so they do not
+  grow. Terms and notes scroll with the content. The paywall switches on
+  `@max-[18rem]`, a container query in rem follows the user's text size.
 
 ---
 

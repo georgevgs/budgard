@@ -17,7 +17,7 @@ export const PaywallHero = ({ reason }: { reason: string | null }) => {
           {t('pro.heroTitle')}
         </DialogTitle>
       </div>
-      <DialogDescription className="mx-auto max-w-[280px] text-sm leading-relaxed">
+      <DialogDescription className="mx-auto max-w-[17.5rem] text-sm leading-relaxed">
         {resolveDescription(reason, t('pro.dialogSubtitle'))}
       </DialogDescription>
     </div>

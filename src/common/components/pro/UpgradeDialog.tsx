@@ -67,10 +67,17 @@ export const UpgradeDialog = () => {
     }
   };
 
+  const ctaLabel = resolveCtaLabel(
+    isRedirecting,
+    plans.isLoading,
+    isTrialEligible,
+    t,
+  );
+
   return (
     <Dialog open={isUpgradeOpen} onOpenChange={handleOpenChange}>
       <DialogContent
-        className="gap-0 p-0 sm:max-w-[400px]"
+        className="@container gap-0 p-0 sm:max-w-[400px]"
         onOpenChange={handleOpenChange}
       >
         <div
@@ -79,25 +86,32 @@ export const UpgradeDialog = () => {
         >
           <div className="h-1.5 w-12 rounded-full bg-muted-foreground/20" />
         </div>
-        <div className="flex-1 overflow-y-auto px-6 pt-2 pb-4 sm:pt-10">
-          <PaywallHero reason={reason} />
-          <div className="mt-4">
-            <PaywallPlans plan={plan} onSelect={setPlan} plans={plans} />
+        {/* Under 18rem of width the text is an accessibility size. The whole
+            sheet scrolls then and only the button stays pinned, or the terms
+            would cover the prices. */}
+        <div className="flex min-h-0 flex-1 flex-col @max-[18rem]:block @max-[18rem]:overflow-y-auto @max-[18rem]:overscroll-contain">
+          <div className="min-h-0 flex-1 overflow-y-auto px-6 @max-[18rem]:px-[20px] pt-2 pb-4 sm:pt-10 @max-[18rem]:overflow-visible">
+            <PaywallHero reason={reason} />
+            <div className="mt-4">
+              <PaywallPlans plan={plan} onSelect={setPlan} plans={plans} />
+            </div>
+            <div className="mt-4">
+              <PaywallFeatures />
+            </div>
           </div>
-          <div className="mt-4">
-            <PaywallFeatures />
+          <div className="sticky bottom-0 shrink-0 border-t border-border/40 bg-card px-6 @max-[18rem]:px-[20px] pt-4 pb-3 @max-[18rem]:pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+            <Button
+              onClick={handleCheckout}
+              disabled={isRedirecting || plans.isLoading}
+              className="lift h-auto min-h-[52px] w-full rounded-[26px] px-[16px] text-[17px] leading-snug font-semibold whitespace-normal"
+            >
+              {ctaLabel}
+            </Button>
           </div>
-        </div>
-        <div className="space-y-3 border-t border-border/40 px-6 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:pb-6">
-          <Button
-            onClick={handleCheckout}
-            disabled={isRedirecting || plans.isLoading}
-            className="lift h-auto min-h-12 w-full rounded-[1.5rem] text-base leading-snug font-semibold whitespace-normal"
-          >
-            {renderCtaLabel(isRedirecting, plans.isLoading, isTrialEligible, t)}
-          </Button>
-          <TrialTerms isVisible={isTrialEligible} plan={plan} plans={plans} />
-          {renderFootnote(t, closeUpgrade)}
+          <div className="shrink-0 space-y-3 px-6 @max-[18rem]:px-[20px] pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-6">
+            <TrialTerms isVisible={isTrialEligible} plan={plan} plans={plans} />
+            <Footnote onNavigate={closeUpgrade} />
+          </div>
         </div>
       </DialogContent>
     </Dialog>
@@ -123,7 +137,7 @@ const resolveCheckoutUrl = async (
   }
 };
 
-const renderCtaLabel = (
+const resolveCtaLabel = (
   isRedirecting: boolean,
   isPlansLoading: boolean,
   isTrialEligible: boolean,
@@ -189,28 +203,32 @@ const resolvePlanPrice = (
 
 // "Cancel anytime · Terms · Privacy" — the reassurance line every good
 // paywall closes on. Links close the dialog so the page behind is visible.
-const renderFootnote = (t: TranslateFunction, onNavigate: () => void) => (
-  <p className="text-center text-[11px] text-muted-foreground">
-    {t('pro.cancelAnytime')}
-    <span aria-hidden className="mx-1.5">
-      ·
-    </span>
-    <Link
-      to="/terms"
-      onClick={onNavigate}
-      className="underline underline-offset-2 hover:text-foreground"
-    >
-      {t('pro.legal.terms')}
-    </Link>
-    <span aria-hidden className="mx-1.5">
-      ·
-    </span>
-    <Link
-      to="/privacy"
-      onClick={onNavigate}
-      className="underline underline-offset-2 hover:text-foreground"
-    >
-      {t('pro.legal.privacy')}
-    </Link>
-  </p>
-);
+const Footnote = ({ onNavigate }: { onNavigate: () => void }) => {
+  const { t } = useTranslation();
+
+  return (
+    <p className="text-center text-[11px] text-muted-foreground">
+      {t('pro.cancelAnytime')}
+      <span aria-hidden className="mx-1.5">
+        ·
+      </span>
+      <Link
+        to="/terms"
+        onClick={onNavigate}
+        className="underline underline-offset-2 hover:text-foreground"
+      >
+        {t('pro.legal.terms')}
+      </Link>
+      <span aria-hidden className="mx-1.5">
+        ·
+      </span>
+      <Link
+        to="/privacy"
+        onClick={onNavigate}
+        className="underline underline-offset-2 hover:text-foreground"
+      >
+        {t('pro.legal.privacy')}
+      </Link>
+    </p>
+  );
+};
