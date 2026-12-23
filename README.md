@@ -60,7 +60,6 @@ It's a PWA so it installs on your phone like a native app, syncs across devices,
 **Budget**
 
 - Set a monthly total budget target
-- Per-category budgets with their own 80% / 100% alerts (Pro)
 - Real-time progress tracking with color-coded alerts at 80% and 100%
 - Budget reference line on analytics chart
 
@@ -80,8 +79,8 @@ It's a PWA so it installs on your phone like a native app, syncs across devices,
 **Notifications**
 
 - Bill reminders for recurring expenses due tomorrow
-- Budget warning when monthly or per-category spend crosses 80%
-- Budget exceeded when monthly or per-category spend crosses 100%
+- Budget warning when monthly spend crosses 80%
+- Budget exceeded when monthly spend crosses 100%
 - Configurable daily reminder at the hour you choose
 - Per-type toggles in settings; works across mobile and desktop
 

@@ -10,40 +10,6 @@ vi.mock('@/pages/plan/components/BudgetForm', () => ({
   },
 }));
 
-vi.mock('@/pages/plan/components/CategoryBudgetsManager', () => ({
-  CategoryBudgetsManager: ({ isOpen }: { isOpen: boolean }) => {
-    if (!isOpen) return null;
-
-    return <div data-testid="category-budgets-manager" />;
-  },
-}));
-
-vi.mock('@/common/contexts/DataContext', () => ({
-  useExpensesData: () => [],
-  useCategoriesData: () => ({
-    categories: [],
-    expenseCategories: [],
-    incomeCategories: [],
-  }),
-  useCategoryBudgetsData: () => [],
-}));
-
-vi.mock('@/common/contexts/SubscriptionContext', () => ({
-  useSubscription: () => ({ isPro: true }),
-}));
-
-vi.mock('@/common/contexts/UpgradeDialogContext', () => ({
-  useUpgradeDialog: () => ({
-    isUpgradeOpen: false,
-    openUpgrade: vi.fn(),
-    closeUpgrade: vi.fn(),
-  }),
-}));
-
-vi.mock('@/common/hooks/useCurrentMonthSpendingByCategory', () => ({
-  useCurrentMonthSpendingByCategory: () => new Map<string, number>(),
-}));
-
 describe('BudgetProgress', () => {
   it('shows the set-budget CTA when no budget exists', () => {
     render(
@@ -102,6 +68,23 @@ describe('BudgetProgress', () => {
     expect(container.querySelector('.bg-warning')).toBeNull();
   });
 
+  it.each([
+    [799, false],
+    [800, true],
+  ])('warns from 80%% of the budget, %i of 1000', (spent, isWarning) => {
+    render(
+      <BudgetProgress
+        monthlyBudget={1000}
+        monthlySpent={spent}
+        monthlyLeft={1000 - spent}
+        onBudgetUpdate={vi.fn()}
+      />,
+    );
+
+    const remaining = screen.getByText(/budget\.remaining/);
+    expect(remaining.classList.contains('text-warning-ink')).toBe(isWarning);
+  });
+
   it('says over budget in words and keeps the bar in ink when overspent', () => {
     const { container } = render(
       <BudgetProgress
@@ -127,7 +110,9 @@ describe('BudgetProgress', () => {
       />,
     );
 
-    expect(screen.getByText('budget.overBudget')).toBeInTheDocument();
+    expect(screen.getByText('budget.overBudget')).toHaveClass(
+      'text-destructive-ink',
+    );
     expect(screen.queryByText(/budget\.remaining/)).not.toBeInTheDocument();
   });
 

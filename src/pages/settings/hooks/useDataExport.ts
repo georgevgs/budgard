@@ -29,7 +29,6 @@ export const useDataExport = () => {
         recurringExpenses,
         recurringIncomes,
         templates,
-        categoryBudgets,
         fullPlan,
       ] = await Promise.all([
         dataService.getCategories(userId),
@@ -39,7 +38,6 @@ export const useDataExport = () => {
         dataService.getRecurringExpenses(userId),
         dataService.getRecurringIncomes(userId),
         dataService.getTemplates(userId),
-        dataService.getCategoryBudgets(userId),
         dataService.getPlanBooksOrNull(userId),
       ]);
 
@@ -58,7 +56,6 @@ export const useDataExport = () => {
         recurring_expenses: recurringExpenses,
         recurring_incomes: recurringIncomes,
         templates,
-        category_budgets: categoryBudgets,
         full_plan: fullPlan,
       };
 

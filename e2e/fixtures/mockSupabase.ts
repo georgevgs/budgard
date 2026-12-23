@@ -66,7 +66,6 @@ export const buildDataset = (overrides: Partial<Dataset> = {}): Dataset => ({
   tags: [],
   expense_tags: [],
   expense_templates: [],
-  category_budgets: [],
   budget_plans: [],
   payment_sources: [],
   plan_allocations: [],

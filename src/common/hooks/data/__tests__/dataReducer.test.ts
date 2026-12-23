@@ -21,7 +21,6 @@ const snapshot = (over: Partial<DataSnapshot> = {}): DataSnapshot =>
     recurringIncomes: [],
     tags: [],
     templates: [],
-    categoryBudgets: [],
     monthlyBudget: 1500,
     defaultCurrency: 'EUR',
     defaultSavingsPct: null,
@@ -272,7 +271,6 @@ describe('persisted snapshot', () => {
   it('persists exactly the documented snapshot keys', () => {
     expect(Object.keys(toSnapshot(EMPTY_DATA)).sort()).toEqual([
       'categories',
-      'categoryBudgets',
       'dailyReminderHour',
       'defaultCurrency',
       'defaultSavingsPct',
@@ -299,7 +297,6 @@ describe('persisted snapshot', () => {
       recurringIncomes: [{ id: 'r2' } as DataState['recurringIncomes'][0]],
       tags: [{ id: 't1' } as DataState['tags'][0]],
       templates: [{ id: 'm1' } as DataState['templates'][0]],
-      categoryBudgets: [{ id: 'b1' } as DataState['categoryBudgets'][0]],
       planBooks: {} as DataState['planBooks'],
       monthlyBudget: 1200,
       defaultCurrency: 'GBP',

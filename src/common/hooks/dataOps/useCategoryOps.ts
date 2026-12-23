@@ -4,7 +4,6 @@ import { useDataActions, useDataConfig } from '@/common/contexts/DataContext';
 import { dataService } from '@/common/api/dataService';
 import type { Category } from '@/types/Category';
 import type { Expense } from '@/types/Expense';
-import type { CategoryBudget } from '@/types/CategoryBudget';
 import {
   patchById,
   pickFields,
@@ -23,7 +22,6 @@ export const useCategoryOps = () => {
     setCategories,
     setExpenses,
     setIncomes,
-    setCategoryBudgets,
     refreshExpenses,
     refreshIncomes,
   } = useDataActions();
@@ -36,7 +34,6 @@ export const useCategoryOps = () => {
       setCategories,
       setExpenses,
       setIncomes,
-      setCategoryBudgets,
     };
     const refreshRows = { refreshExpenses, refreshIncomes };
 
@@ -138,7 +135,6 @@ export const useCategoryOps = () => {
     setCategories,
     setExpenses,
     setIncomes,
-    setCategoryBudgets,
     refreshExpenses,
     refreshIncomes,
     runMutation,
@@ -155,7 +151,6 @@ type CategorySlices = {
   setCategories: Dispatch<SetStateAction<Category[]>>;
   setExpenses: Dispatch<SetStateAction<Expense[]>>;
   setIncomes: Dispatch<SetStateAction<Expense[]>>;
-  setCategoryBudgets: Dispatch<SetStateAction<CategoryBudget[]>>;
 };
 
 type RefreshRows = {
@@ -207,7 +202,7 @@ const detachEverywhere = (
   refreshRows: RefreshRows,
   categoryId: string,
 ): (() => void) => {
-  const removed = removeCategoryAndBudgets(slices, categoryId);
+  const removed = removeCategory(slices, categoryId);
   slices.setExpenses((prev) =>
     prev.map((e) => clearCategoryRef(e, categoryId)),
   );
@@ -228,7 +223,7 @@ const foldEverywhere = (
   fromCategoryId: string,
   toCategory: Category,
 ): (() => void) => {
-  const removed = removeCategoryAndBudgets(slices, fromCategoryId);
+  const removed = removeCategory(slices, fromCategoryId);
   // Which rows this fold moved, with what they carried before, so the undo
   // moves back those rows and no others.
   const moved = new Map<string, Pick<Expense, 'category_id' | 'category'>>();
@@ -262,24 +257,14 @@ const foldEverywhere = (
   };
 };
 
-// Takes a category and its budget cap out of the lists, and knows how to put
-// back exactly those two.
-const removeCategoryAndBudgets = (
-  slices: CategorySlices,
-  categoryId: string,
-) => {
+// Takes a category out of the list, and knows how to put it back.
+const removeCategory = (slices: CategorySlices, categoryId: string) => {
   let category: Category | undefined;
-  let budgets: CategoryBudget[] = [];
 
   slices.setCategories((prev) => {
     category = prev.find((c) => c.id === categoryId);
 
     return prev.filter((c) => c.id !== categoryId);
-  });
-  slices.setCategoryBudgets((prev) => {
-    budgets = prev.filter((b) => b.category_id === categoryId);
-
-    return prev.filter((b) => b.category_id !== categoryId);
   });
 
   return {
@@ -290,11 +275,6 @@ const removeCategoryAndBudgets = (
         }
 
         return sortByName([...prev, category]);
-      });
-      slices.setCategoryBudgets((prev) => {
-        const present = new Set(prev.map((b) => b.id));
-
-        return [...prev, ...budgets.filter((b) => !present.has(b.id))];
       });
     },
   };

@@ -41,9 +41,6 @@ export const TrendsOverview = (props: TrendsOverviewProps) => {
         <WhereItWentTile
           breakdown={stats.categoryBreakdown}
           year={props.analytics.selectedYear}
-          currentMonthIndex={currentMonthIndexOrNull(
-            props.analytics.selectedYear,
-          )}
           onCategoryClick={props.onCategoryClick}
         />
       </BentoGrid>
@@ -71,15 +68,5 @@ const PlanReportSection = () => {
     return null;
   } else {
     return <PlanReportCard active={active} />;
-  }
-};
-
-const currentMonthIndexOrNull = (selectedYear: number): number | null => {
-  const now = new Date();
-
-  if (now.getFullYear() === selectedYear) {
-    return now.getMonth();
-  } else {
-    return null;
   }
 };

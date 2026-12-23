@@ -313,7 +313,7 @@ At a feature root, one file per feature so an audit of what it reads and
 writes is one file:
 
 - `pages/<feature>/<feature>Api.ts` — expenses, income, recurring, settings
-- `pages/plan/budgetApi.ts` — overall and per-category budgets
+- `pages/plan/budgetApi.ts` — the simple monthly budget
 - `pages/plan/planApi.ts` — the optional full plan, see `docs/full-plan.md`
 - `pages/settings/settingsApi.ts` also owns push-subscription persistence
 - `pages/expenses/utils/ocr.ts` — Tesseract receipt scanning (Pro)
@@ -498,7 +498,7 @@ Two kinds of gate:
 - a **cap** — allowed up to `limit`, then a toast naming it (`categories`,
   `recurringExpenses`, `tagsPerExpense`)
 - **pro-only** — not on the free plan at all (`receiptScan`, `csvExport`,
-  `categoryBudgets`)
+  `fullPlan`)
 
 Ask through `useProGate`, never by reading `isPro` and hand-rolling the upsell:
 
@@ -529,7 +529,7 @@ Supabase PostgreSQL. Every table is RLS-protected and owner-scoped.
 
 - Transactions: `expenses` (income and expenses share the table, discriminated
   by `type`), `expense_tags`, `tags`, `categories`, `expense_templates`
-- Planning: `user_budgets`, `category_budgets`, `recurring_expenses`
+- Planning: `user_budgets`, `recurring_expenses`
 - Full plan: `budget_plans`, `payment_sources`, `plan_allocations`,
   `plan_fundings`, `plan_snapshots`
 - Platform: `subscriptions`, `checkout_attempts`, `push_subscriptions`,

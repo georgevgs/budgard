@@ -23,15 +23,6 @@ type BudgetCrossedUser = {
   default_currency: string;
 };
 
-type CategoryBudgetCrossedUser = {
-  user_id: string;
-  category_id: string;
-  category_name: string;
-  monthly_amount: number;
-  current_total: number;
-  default_currency: string;
-};
-
 type PushSubscription = {
   endpoint: string;
   p256dh: string;
@@ -322,8 +313,6 @@ Deno.serve(async (req) => {
     yesterday.setUTCDate(yesterday.getUTCDate() - 1);
     const yesterdayStr = yesterday.toISOString().split('T')[0];
 
-    const usersWithMonthlyCrossed = new Set<string>();
-
     const { data: budgetCrossed, error: budgetError } = await readAllPages(
       'get_users_crossed_budget',
       (from, to) =>
@@ -340,7 +329,6 @@ Deno.serve(async (req) => {
       for (const row of budgetCrossed as BudgetCrossedUser[]) {
         if (!matchesPreferredHour(row.user_id)) continue;
         if (!isEnabled(prefsByUser, row.user_id, 'budget_exceeded')) continue;
-        usersWithMonthlyCrossed.add(row.user_id);
         const spent = formatAmount(
           Number(row.current_total),
           row.default_currency,
@@ -355,49 +343,6 @@ Deno.serve(async (req) => {
             title: 'Monthly budget reached',
             body: `${spent} used — you've passed your ${cap} cap.`,
             tag: `budget-${monthKey}`,
-            data: { url: '/expenses' },
-          },
-        });
-      }
-    }
-
-    // ── Category budget crossed ──────────────────────────────────────────
-    // Suppressed for users who also crossed the monthly cap today — the
-    // same spending event typically tips both, and the user is heading to
-    // /expenses anyway where each category is visible. Avoids a stack of
-    // simultaneous pushes at month-end.
-
-    const { data: catBudgetCrossed, error: catBudgetError } =
-      await readAllPages('get_users_crossed_category_budget', (from, to) =>
-        adminClient
-          .rpc('get_users_crossed_category_budget', {
-            p_today: todayStr,
-            p_yesterday: yesterdayStr,
-          })
-          .order('user_id')
-          .order('category_id')
-          .range(from, to),
-      );
-
-    if (!catBudgetError && catBudgetCrossed) {
-      for (const row of catBudgetCrossed as CategoryBudgetCrossedUser[]) {
-        if (!matchesPreferredHour(row.user_id)) continue;
-        if (!isEnabled(prefsByUser, row.user_id, 'budget_exceeded')) continue;
-        if (usersWithMonthlyCrossed.has(row.user_id)) continue;
-        const spent = formatAmount(
-          Number(row.current_total),
-          row.default_currency,
-        );
-        const cap = formatAmount(
-          Number(row.monthly_amount),
-          row.default_currency,
-        );
-        notifications.push({
-          user_id: row.user_id,
-          payload: {
-            title: `${row.category_name} over budget`,
-            body: `${spent} spent — past your ${cap} cap.`,
-            tag: `cat-budget-${row.category_id}-${monthKey}`,
             data: { url: '/expenses' },
           },
         });
@@ -438,44 +383,6 @@ Deno.serve(async (req) => {
             title: 'Monthly budget at 80%',
             body: `${spent} of your ${cap} cap used — still some month to go.`,
             tag: `budget-warning-${monthKey}`,
-            data: { url: '/expenses' },
-          },
-        });
-      }
-    }
-
-    // ── Category budget approaching 80% ──────────────────────────────────
-
-    const { data: catBudgetApproaching, error: catBudgetApproachingError } =
-      await readAllPages('get_users_approaching_category_budget', (from, to) =>
-        adminClient
-          .rpc('get_users_approaching_category_budget', {
-            p_today: todayStr,
-            p_yesterday: yesterdayStr,
-          })
-          .order('user_id')
-          .order('category_id')
-          .range(from, to),
-      );
-
-    if (!catBudgetApproachingError && catBudgetApproaching) {
-      for (const row of catBudgetApproaching as CategoryBudgetCrossedUser[]) {
-        if (!matchesPreferredHour(row.user_id)) continue;
-        if (!isEnabled(prefsByUser, row.user_id, 'budget_warning')) continue;
-        const spent = formatAmount(
-          Number(row.current_total),
-          row.default_currency,
-        );
-        const cap = formatAmount(
-          Number(row.monthly_amount),
-          row.default_currency,
-        );
-        notifications.push({
-          user_id: row.user_id,
-          payload: {
-            title: `${row.category_name} at 80%`,
-            body: `${spent} of your ${cap} cap spent.`,
-            tag: `cat-budget-warning-${row.category_id}-${monthKey}`,
             data: { url: '/expenses' },
           },
         });

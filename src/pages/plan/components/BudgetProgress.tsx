@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from 'react';
+import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Pencil from 'lucide-react/dist/esm/icons/pencil';
 import Plus from 'lucide-react/dist/esm/icons/plus';
@@ -6,22 +6,9 @@ import { Button } from '@/common/ui/button';
 import { Progress } from '@/common/ui/progress';
 import { formatCurrency, cn } from '@/constants/utils';
 import { BudgetForm } from '@/pages/plan/components/BudgetForm';
-import { CategoryBudgetsManager } from '@/pages/plan/components/CategoryBudgetsManager';
-import {
-  BudgetCategorySection,
-  WARNING_THRESHOLD,
-  EXCEEDED_THRESHOLD,
-  type BudgetCategoryRow,
-} from '@/pages/plan/components/BudgetCategorySection';
-import {
-  useExpensesData,
-  useCategoriesData,
-  useCategoryBudgetsData,
-} from '@/common/contexts/DataContext';
-import { useCurrentMonthSpendingByCategory } from '@/common/hooks/useCurrentMonthSpendingByCategory';
-import { useProGate } from '@/common/hooks/useProGate';
-import type { Category } from '@/types/Category';
-import type { CategoryBudget } from '@/types/CategoryBudget';
+
+const WARNING_THRESHOLD = 80;
+const EXCEEDED_THRESHOLD = 100;
 
 type BudgetProgressProps = {
   monthlyBudget: number | null;
@@ -41,29 +28,9 @@ const BudgetProgressComponent = ({
   currencyCode = 'EUR',
 }: BudgetProgressProps) => {
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [isManagerOpen, setIsManagerOpen] = useState(false);
-  const { allow } = useProGate();
-  const { expenseCategories } = useCategoriesData();
-  const categoryBudgets = useCategoryBudgetsData();
-  const expenses = useExpensesData();
-  const spendingByCategory = useCurrentMonthSpendingByCategory(expenses);
-  const categoryRows = useMemo(
-    () =>
-      buildCategoryRows(expenseCategories, categoryBudgets, spendingByCategory),
-    [expenseCategories, categoryBudgets, spendingByCategory],
-  );
 
   const openForm = () => setIsFormOpen(true);
   const closeForm = () => setIsFormOpen(false);
-  const closeManager = () => setIsManagerOpen(false);
-
-  const openManager = () => {
-    if (!allow('categoryBudgets')) {
-      return;
-    }
-
-    setIsManagerOpen(true);
-  };
 
   if (null === monthlyBudget || null === monthlyLeft) {
     return (
@@ -83,14 +50,9 @@ const BudgetProgressComponent = ({
         monthlyLeft={monthlyLeft}
         currencyCode={currencyCode}
         isFormOpen={isFormOpen}
-        isManagerOpen={isManagerOpen}
-        expenseCategoryCount={expenseCategories.length}
-        categoryRows={categoryRows}
         onBudgetUpdate={onBudgetUpdate}
         onFormOpen={openForm}
         onFormClose={closeForm}
-        onManagerOpen={openManager}
-        onManagerClose={closeManager}
       />
     );
   }
@@ -98,6 +60,7 @@ const BudgetProgressComponent = ({
 
 // Memoised: the parent re-renders on every data mutation, this subtree does not.
 export const BudgetProgress = memo(BudgetProgressComponent);
+
 type NoBudgetStateProps = {
   isFormOpen: boolean;
   currencyCode: string;
@@ -144,14 +107,9 @@ type BudgetStateProps = {
   monthlyLeft: number;
   currencyCode: string;
   isFormOpen: boolean;
-  isManagerOpen: boolean;
-  expenseCategoryCount: number;
-  categoryRows: BudgetCategoryRow[];
   onBudgetUpdate: (amount: number) => Promise<void>;
   onFormOpen: () => void;
   onFormClose: () => void;
-  onManagerOpen: () => void;
-  onManagerClose: () => void;
 };
 
 const BudgetState = ({
@@ -160,14 +118,9 @@ const BudgetState = ({
   monthlyLeft,
   currencyCode,
   isFormOpen,
-  isManagerOpen,
-  expenseCategoryCount,
-  categoryRows,
   onBudgetUpdate,
   onFormOpen,
   onFormClose,
-  onManagerOpen,
-  onManagerClose,
 }: BudgetStateProps) => {
   const { t } = useTranslation();
   const percentage = Math.min((monthlySpent / monthlyBudget) * 100, 100);
@@ -231,13 +184,6 @@ const BudgetState = ({
             />
           </span>
         </div>
-
-        <BudgetCategorySection
-          totalCategoryCount={expenseCategoryCount}
-          rows={categoryRows}
-          currency={currencyCode}
-          onManage={onManagerOpen}
-        />
       </div>
 
       <BudgetForm
@@ -247,8 +193,6 @@ const BudgetState = ({
         currentBudget={monthlyBudget}
         currencyCode={currencyCode}
       />
-
-      <CategoryBudgetsManager isOpen={isManagerOpen} onClose={onManagerClose} />
     </>
   );
 };
@@ -283,58 +227,4 @@ const RemainingLabel = ({
       </>
     );
   }
-};
-
-const buildCategoryRows = (
-  categories: Category[],
-  budgets: CategoryBudget[],
-  spending: Map<string, number>,
-): BudgetCategoryRow[] => {
-  const byCategoryId = new Map(categories.map((c) => [c.id, c]));
-  const rows: BudgetCategoryRow[] = [];
-
-  for (const budget of budgets) {
-    const category = byCategoryId.get(budget.category_id);
-    if (!category) {
-      continue;
-    }
-
-    const spent = spending.get(category.id) ?? 0;
-    const percent = computePercent(spent, budget.monthly_amount);
-
-    rows.push({
-      id: category.id,
-      name: category.name,
-      icon: category.icon ?? null,
-      cap: budget.monthly_amount,
-      spent,
-      percent,
-      remaining: budget.monthly_amount - spent,
-      isOver: spent >= budget.monthly_amount,
-      isWarning: percent >= WARNING_THRESHOLD && percent < EXCEEDED_THRESHOLD,
-    });
-  }
-
-  rows.sort(compareRowUrgency);
-
-  return rows;
-};
-
-const computePercent = (spent: number, cap: number) => {
-  if (cap === 0) {
-    return 0;
-  }
-
-  return (spent / cap) * 100;
-};
-
-const compareRowUrgency = (a: BudgetCategoryRow, b: BudgetCategoryRow) => {
-  if (a.isOver && !b.isOver) {
-    return -1;
-  }
-  if (!a.isOver && b.isOver) {
-    return 1;
-  }
-
-  return b.percent - a.percent;
 };

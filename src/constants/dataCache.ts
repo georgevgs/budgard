@@ -3,7 +3,6 @@ import type { Expense } from '@/types/Expense';
 import type { RecurringExpense } from '@/types/RecurringExpense';
 import type { Tag } from '@/types/Tag';
 import type { ExpenseTemplate } from '@/types/ExpenseTemplate';
-import type { CategoryBudget } from '@/types/CategoryBudget';
 import type { PlanBooks } from '@/types/BudgetPlan';
 import type { NotificationPreferences } from '@/types/Budget';
 import { toIsoDate } from '@/constants/dates';
@@ -20,7 +19,6 @@ export type DataSnapshot = {
   recurringIncomes: RecurringExpense[];
   tags: Tag[];
   templates: ExpenseTemplate[];
-  categoryBudgets: CategoryBudget[];
   // Absent in snapshots written before the full plan existed.
   planBooks?: PlanBooks | null;
   monthlyBudget: number | null;
@@ -170,7 +168,6 @@ const ARRAY_FIELDS = [
   'recurringIncomes',
   'tags',
   'templates',
-  'categoryBudgets',
 ] as const;
 
 const NULLABLE_NUMBER_FIELDS = [

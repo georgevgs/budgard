@@ -31,7 +31,6 @@ const makeSnapshot = (overrides: Partial<DataSnapshot> = {}): DataSnapshot => ({
   recurringIncomes: [],
   tags: [],
   templates: [],
-  categoryBudgets: [],
   monthlyBudget: 1500,
   defaultCurrency: 'EUR',
   defaultSavingsPct: null,
@@ -90,6 +89,16 @@ describe('dataCache', () => {
     localStorage.setItem(CACHE_KEY, JSON.stringify(stored));
 
     expect(loadDataSnapshot(USER_ID)).toBeNull();
+  });
+
+  it('loads a snapshot that carries a list this version does not know', () => {
+    const snapshot = {
+      ...makeSnapshot({ expenses: [makeExpense()] }),
+      categoryBudgets: [{ id: 'b1' }],
+    };
+    saveDataSnapshot(USER_ID, snapshot);
+
+    expect(loadDataSnapshot(USER_ID)).toEqual(snapshot);
   });
 
   it('returns null when the snapshot is too old', () => {

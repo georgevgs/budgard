@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDataActions, useDataConfig } from '@/common/contexts/DataContext';
 import { dataService } from '@/common/api/dataService';
-import type { CategoryBudget } from '@/types/CategoryBudget';
 import { setScalarOptimistic } from '@/common/hooks/dataOps/helpers';
 import { useMutationRunner } from '@/common/hooks/dataOps/useMutationRunner';
 import { useAuth } from '@/common/contexts/AuthContext';
@@ -10,14 +9,12 @@ import { trackProductEvent } from '@/common/api/productEventService';
 
 export const useBudgetOps = () => {
   const { userId } = useAuth();
-  const { isInitialized, monthlyBudget } = useDataConfig();
-  const { setMonthlyBudget, setCategoryBudgets } = useDataActions();
+  const { monthlyBudget } = useDataConfig();
+  const { setMonthlyBudget } = useDataActions();
   const { t } = useTranslation();
   const runMutation = useMutationRunner();
 
   return useMemo(() => {
-    const shouldSkip = !isInitialized;
-
     // The headline budget is a scalar and does not buzz — the figure changing
     // on screen is the confirmation.
     const handleBudgetUpdate = async (amount: number): Promise<void> => {
@@ -32,110 +29,6 @@ export const useBudgetOps = () => {
       trackProductEvent({ name: 'monthly_budget_saved' });
     };
 
-    // Upsert, so the optimistic pass either bumps the existing cap or adds a
-    // placeholder row — and the commit collapses both onto the saved row.
-    const handleCategoryBudgetUpsert = (categoryId: string, amount: number) => {
-      const optimisticBudget: CategoryBudget = {
-        id: `temp-${Date.now()}`,
-        user_id: '',
-        category_id: categoryId,
-        monthly_amount: amount,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      };
-
-      return runMutation({
-        operation: 'upsertCategoryBudget',
-        shouldSkip,
-        errorMessage: t('budget.toasts.categoryUpdateFailed'),
-        // The undo reverses only this cap, so an overlapping write to another
-        // category's cap survives a failure here (see dataOps/helpers).
-        optimistic: () => {
-          let previousAmount: number | null = null;
-          setCategoryBudgets((prev) => {
-            const existing = prev.find((b) => b.category_id === categoryId);
-            if (existing) {
-              previousAmount = existing.monthly_amount;
-
-              return prev.map((b) => bumpBudgetAmount(b, categoryId, amount));
-            }
-
-            return [...prev, optimisticBudget];
-          });
-
-          return () =>
-            setCategoryBudgets((prev) => {
-              if (previousAmount === null) {
-                return prev.filter((b) => b.id !== optimisticBudget.id);
-              }
-
-              return prev.map((b) =>
-                bumpBudgetAmount(b, categoryId, previousAmount as number),
-              );
-            });
-        },
-        perform: () =>
-          dataService.upsertCategoryBudget(categoryId, amount, userId),
-        commit: (saved) =>
-          setCategoryBudgets((prev) => [
-            ...prev.filter(
-              (b) =>
-                b.category_id !== categoryId && b.id !== optimisticBudget.id,
-            ),
-            saved,
-          ]),
-      });
-    };
-
-    const handleCategoryBudgetDelete = (categoryId: string) =>
-      runMutation({
-        operation: 'deleteCategoryBudget',
-        shouldSkip,
-        errorMessage: t('budget.toasts.categoryRemoveFailed'),
-        optimistic: () => {
-          let removed: CategoryBudget | undefined;
-          setCategoryBudgets((prev) => {
-            removed = prev.find((b) => b.category_id === categoryId);
-
-            return prev.filter((b) => b.category_id !== categoryId);
-          });
-
-          return () =>
-            setCategoryBudgets((prev) => {
-              if (!removed || prev.some((b) => b.category_id === categoryId)) {
-                return prev;
-              }
-
-              return [...prev, removed];
-            });
-        },
-        perform: () => dataService.deleteCategoryBudget(categoryId, userId),
-      });
-
-    return {
-      handleBudgetUpdate,
-      handleCategoryBudgetUpsert,
-      handleCategoryBudgetDelete,
-    };
-  }, [
-    userId,
-    isInitialized,
-    monthlyBudget,
-    setMonthlyBudget,
-    setCategoryBudgets,
-    runMutation,
-    t,
-  ]);
-};
-
-const bumpBudgetAmount = (
-  budget: CategoryBudget,
-  categoryId: string,
-  amount: number,
-): CategoryBudget => {
-  if (budget.category_id !== categoryId) {
-    return budget;
-  }
-
-  return { ...budget, monthly_amount: amount };
+    return { handleBudgetUpdate };
+  }, [userId, monthlyBudget, setMonthlyBudget, runMutation, t]);
 };

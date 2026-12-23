@@ -64,7 +64,6 @@ const svc = vi.hoisted(() => {
     }),
     getTags: fn([]),
     getTemplates: fn([]),
-    getCategoryBudgets: fn([]),
   };
 });
 vi.mock('@/common/api/dataService', () => ({ dataService: svc }));
@@ -416,7 +415,6 @@ describe('useDataLayer boot fetch', () => {
       recurringIncomes: [],
       tags: [],
       templates: [],
-      categoryBudgets: [],
     } as never);
     svc.getCategories.mockRejectedValueOnce(new Error('server down'));
 

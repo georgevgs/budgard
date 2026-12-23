@@ -2,7 +2,6 @@ import { createContext, useContext } from 'react';
 import type { Expense } from '@/types/Expense';
 import type { Tag } from '@/types/Tag';
 import type { ExpenseTemplate } from '@/types/ExpenseTemplate';
-import type { CategoryBudget } from '@/types/CategoryBudget';
 import type { PlanBooks } from '@/types/BudgetPlan';
 import type {
   DataActions,
@@ -30,9 +29,6 @@ export const TemplatesDataContext = createContext<ExpenseTemplate[] | null>(
   null,
 );
 export const RecurringDataContext = createContext<RecurringSlice | null>(null);
-export const CategoryBudgetsDataContext = createContext<
-  CategoryBudget[] | null
->(null);
 
 // Null is a real value here, the user keeps the simple budget.
 export const PlanBooksContext = createContext<PlanBooks | null>(null);
@@ -117,17 +113,6 @@ export const useRecurringData = () => {
   const ctx = useContext(RecurringDataContext);
   if (!ctx) {
     throw new Error('useRecurringData must be used within a DataProvider');
-  }
-
-  return ctx;
-};
-
-export const useCategoryBudgetsData = () => {
-  const ctx = useContext(CategoryBudgetsDataContext);
-  if (ctx === null) {
-    throw new Error(
-      'useCategoryBudgetsData must be used within a DataProvider',
-    );
   }
 
   return ctx;

@@ -38,8 +38,6 @@ const svc = vi.hoisted(() => ({
   deleteCategory: vi.fn(),
   mergeCategory: vi.fn(),
   upsertBudget: vi.fn(),
-  upsertCategoryBudget: vi.fn(),
-  deleteCategoryBudget: vi.fn(),
   updateDefaultCurrency: vi.fn(),
   updateDailyReminderHour: vi.fn(),
   updateNotificationPreferences: vi.fn(),
@@ -59,7 +57,6 @@ const store = vi.hoisted(() => ({
   categories: [] as unknown[],
   expenses: [] as unknown[],
   incomes: [] as unknown[],
-  categoryBudgets: [] as unknown[],
   recurringExpenses: [] as unknown[],
   recurringIncomes: [] as unknown[],
   scalars: {} as Record<string, unknown>,
@@ -96,7 +93,6 @@ vi.mock('@/common/contexts/DataContext', () => ({
     setCategories: listSetter('categories'),
     setExpenses: listSetter('expenses'),
     setIncomes: listSetter('incomes'),
-    setCategoryBudgets: listSetter('categoryBudgets'),
     setRecurringExpenses: listSetter('recurringExpenses'),
     setRecurringIncomes: listSetter('recurringIncomes'),
     setMonthlyBudget: scalarSetter('monthlyBudget'),
@@ -120,7 +116,6 @@ beforeEach(() => {
   store.categories = [];
   store.expenses = [];
   store.incomes = [];
-  store.categoryBudgets = [];
   store.recurringExpenses = [];
   store.recurringIncomes = [];
   store.scalars = {};
@@ -195,9 +190,8 @@ describe('useCategoryOps', () => {
     expect(store.incomes).toEqual(incs);
   });
 
-  it('drops the category and its budget, and resyncs expenses and incomes on failure', async () => {
+  it('puts the category back, and resyncs expenses and incomes on failure', async () => {
     store.categories = [{ id: 'c1', name: 'Gone' }];
-    store.categoryBudgets = [{ id: 'b1', category_id: 'c1' }];
     store.expenses = [{ id: 'e1', category_id: 'c1', category: { id: 'c1' } }];
     svc.deleteCategory.mockRejectedValue(new Error('down'));
 
@@ -207,7 +201,6 @@ describe('useCategoryOps', () => {
     });
 
     expect(store.categories).toHaveLength(1);
-    expect(store.categoryBudgets).toHaveLength(1);
     // The stripped embeds cannot be rebuilt locally, so they are refetched —
     // an income category strips income rows, so both slices are covered.
     expect(mockRefreshExpenses).toHaveBeenCalled();
@@ -236,7 +229,6 @@ describe('useCategoryOps', () => {
   it('folds expenses and incomes into the destination category, then drops the source', async () => {
     const destination = { id: 'c2', name: 'Food' } as Category;
     store.categories = [{ id: 'c1', name: 'Dining' }, destination];
-    store.categoryBudgets = [{ id: 'b1', category_id: 'c1' }];
     store.expenses = [{ id: 'e1', category_id: 'c1', category: { id: 'c1' } }];
     store.incomes = [{ id: 'i1', category_id: 'c1', category: { id: 'c1' } }];
     svc.mergeCategory.mockResolvedValue(1);
@@ -249,7 +241,6 @@ describe('useCategoryOps', () => {
     expect((store.categories as { id: string }[]).map((c) => c.id)).toEqual([
       'c2',
     ]);
-    expect(store.categoryBudgets).toHaveLength(0);
     expect((store.expenses as { category_id: string }[])[0].category_id).toBe(
       'c2',
     );
@@ -259,14 +250,12 @@ describe('useCategoryOps', () => {
     expect(svc.mergeCategory).toHaveBeenCalledWith('c1', 'c2');
   });
 
-  it('restores categories, expenses, incomes and budgets when a merge fails', async () => {
+  it('restores categories, expenses and incomes when a merge fails', async () => {
     const destination = { id: 'c2', name: 'Food' } as Category;
     const cats = [{ id: 'c1', name: 'Dining' }, destination];
-    const budgets = [{ id: 'b1', category_id: 'c1' }];
     const exps = [{ id: 'e1', category_id: 'c1', category: { id: 'c1' } }];
     const incs = [{ id: 'i1', category_id: 'c1', category: { id: 'c1' } }];
     store.categories = [...cats];
-    store.categoryBudgets = [...budgets];
     store.expenses = [...exps];
     store.incomes = [...incs];
     svc.mergeCategory.mockRejectedValue(new Error('down'));
@@ -279,7 +268,6 @@ describe('useCategoryOps', () => {
     });
 
     expect(store.categories).toEqual(cats);
-    expect(store.categoryBudgets).toEqual(budgets);
     expect(store.expenses).toEqual(exps);
     expect(store.incomes).toEqual(incs);
   });
@@ -300,42 +288,6 @@ describe('useBudgetOps', () => {
     expect(store.scalars.monthlyBudget).toBe(1000);
     // Silent: the figure moving on screen is the confirmation.
     expect(mockHaptics.success).not.toHaveBeenCalled();
-  });
-
-  it('bumps an existing cap rather than adding a second row', async () => {
-    store.categoryBudgets = [
-      { id: 'b1', category_id: 'c1', monthly_amount: 100 },
-    ];
-    svc.upsertCategoryBudget.mockResolvedValue({
-      id: 'b1',
-      category_id: 'c1',
-      monthly_amount: 250,
-    });
-
-    const ops = renderHook(() => useBudgetOps()).result;
-    await act(async () => {
-      await ops.current.handleCategoryBudgetUpsert('c1', 250);
-    });
-
-    expect(store.categoryBudgets).toHaveLength(1);
-    expect(
-      (store.categoryBudgets as { monthly_amount: number }[])[0].monthly_amount,
-    ).toBe(250);
-  });
-
-  it('restores the caps when removing one fails', async () => {
-    const before = [{ id: 'b1', category_id: 'c1', monthly_amount: 100 }];
-    store.categoryBudgets = [...before];
-    svc.deleteCategoryBudget.mockRejectedValue(new Error('down'));
-
-    const ops = renderHook(() => useBudgetOps()).result;
-    await act(async () => {
-      await expect(
-        ops.current.handleCategoryBudgetDelete('c1'),
-      ).rejects.toThrow();
-    });
-
-    expect(store.categoryBudgets).toEqual(before);
   });
 });
 

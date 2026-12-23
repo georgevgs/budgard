@@ -31,10 +31,6 @@ export const PRO_GATES = {
   // tried to do — leaving them to infer it from whatever they last tapped.
   receiptScan: { proOnly: true, messageKey: 'pro.gate.receiptScan' },
   csvExport: { proOnly: true, messageKey: 'pro.gate.csvExport' },
-  categoryBudgets: {
-    proOnly: true,
-    messageKey: 'pro.gate.categoryBudgets',
-  },
   fullPlan: { proOnly: true, messageKey: 'pro.gate.fullPlan' },
 } as const satisfies Record<string, CapGate | ProOnlyGate>;
 

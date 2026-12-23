@@ -8,11 +8,7 @@ export const fetchSupportingData = async (
   session: DataSession,
   signal: AbortSignal,
 ): Promise<void> => {
-  const [tags, categoryBudgets] = await Promise.all([
-    dataService.getTags(session.userId, signal),
-    dataService.getCategoryBudgets(session.userId, signal),
-  ]);
+  const tags = await dataService.getTags(session.userId, signal);
   signal.throwIfAborted();
   session.setters.setTags(tags);
-  session.setters.setCategoryBudgets(categoryBudgets);
 };

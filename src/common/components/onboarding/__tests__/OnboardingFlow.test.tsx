@@ -41,8 +41,6 @@ const mockHandleCategoriesAddBulk = vi.fn();
 vi.mock('@/common/hooks/dataOps/useBudgetOps', () => ({
   useBudgetOps: () => ({
     handleBudgetUpdate: mockHandleBudgetUpdate,
-    handleCategoryBudgetUpsert: vi.fn(),
-    handleCategoryBudgetDelete: vi.fn(),
   }),
 }));
 vi.mock('@/common/hooks/dataOps/useCategoryOps', () => ({

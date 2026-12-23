@@ -61,7 +61,7 @@ describe('useProGate on the free plan', () => {
 
     expect(allow('receiptScan')).toBe(false);
     expect(allow('csvExport')).toBe(false);
-    expect(allow('categoryBudgets')).toBe(false);
+    expect(allow('fullPlan')).toBe(false);
     expect(mockOpenUpgrade).toHaveBeenCalledTimes(3);
   });
 

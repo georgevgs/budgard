@@ -454,39 +454,8 @@
       "exceeded": "This month is tighter than planned",
       "exceededDescription": "You've used {{spent}} of a {{budget}} monthly plan."
     },
-    "categoryBudgets": {
-      "title": "Category budgets",
-      "description": "Set a monthly cap for individual categories. Leave blank for no cap.",
-      "sectionTitle": "Category budgets",
-      "manage": "Manage",
-      "add": "Add",
-      "emptyHint": "Set caps for individual categories",
-      "noCategories": "No categories yet",
-      "noCategoriesHelp": "Create a category from Categories to set a budget for it.",
-      "noCap": "No cap",
-      "fillFromRecent": "Fill from last 3 months",
-      "fillFromRecentHelp": "Your average spending, edit before saving",
-      "amountAriaLabel": "Monthly cap for {{category}}",
-      "clearAriaLabel": "Clear cap for {{category}}",
-      "savedTitle": "Category budgets saved",
-      "allocated": "{{count}} of {{total}} budgeted",
-      "overGlobal": "Allocated more than your monthly budget.",
-      "progressAria": "{{category}} is at {{percent}}% of its cap",
-      "invalidAmountFor": "Invalid amount for: {{names}}",
-      "spentOfCap": "{{spent}} of {{cap}}",
-      "overBy": "{{amount}} over",
-      "leftOver": "{{amount}} left"
-    },
-    "categoryAlerts": {
-      "warning": "{{category}} budget warning",
-      "warningDescription": "You've used {{percent}}% of {{category}}. {{remaining}} remaining.",
-      "exceeded": "{{category}} over budget",
-      "exceededDescription": "You've spent {{spent}} against a {{cap}} cap for {{category}}."
-    },
     "toasts": {
-      "updateFailed": "Failed to update budget",
-      "categoryUpdateFailed": "Failed to update category budget",
-      "categoryRemoveFailed": "Failed to remove category budget"
+      "updateFailed": "Failed to update budget"
     }
   },
   "recurring": {
@@ -678,7 +647,7 @@
       "title": "Subscription",
       "planLabel": "Plan",
       "freePlan": "Free",
-      "freeBody": "Pro unlocks unlimited recurring expenses and categories, per-category budgets, receipt scanning, full history and CSV exports.",
+      "freeBody": "Pro unlocks unlimited recurring expenses and categories, the full plan, receipt scanning, full history and CSV exports.",
       "upgrade": "Upgrade to Pro",
       "pro": "Pro",
       "proMonthly": "Pro — Monthly",
@@ -961,7 +930,7 @@
       "f5": "CSV exports",
       "f6": "Early access to new features",
       "f9": "Receipt scanning that fills the form for you",
-      "f10": "Unlimited categories and per-category budgets"
+      "f10": "Unlimited categories and the full plan"
     },
     "gate": {
       "recurringLimit": "The free plan includes up to {{limit}} recurring expenses. Upgrade for unlimited.",
@@ -969,7 +938,6 @@
       "tagLimit": "The free plan includes one tag per expense. Upgrade for multiple tags.",
       "receiptScan": "Scanning receipts is a Pro feature. Upgrade to fill in an expense from a photo.",
       "csvExport": "CSV export is a Pro feature. Upgrade to take your transactions anywhere.",
-      "categoryBudgets": "Per-category budgets are a Pro feature. Upgrade to cap each category.",
       "fullPlan": "The full plan is a Pro feature. Upgrade to see what is yours to spend after bills and savings."
     },
     "successTitle": "Welcome to Pro!",
@@ -1298,7 +1266,7 @@
         "trialNote": "7-day free trial for first-time subscribers",
         "feature1": "Everything in Free",
         "feature2": "Unlimited recurring expenses and multiple tags",
-        "feature3": "Unlimited categories and per-category budgets",
+        "feature3": "Unlimited categories and the full plan",
         "feature4": "Full analytics history and cash flow",
         "feature5": "Receipt scanning that fills the form for you",
         "feature6": "CSV exports",
@@ -1314,7 +1282,7 @@
       },
       "q2": {
         "question": "What's actually different on Pro?",
-        "answer": "Unlimited recurring expenses and categories, multiple tags per expense, per-category budgets, receipt scanning, full all-time analytics with cash-flow trends, and CSV exports. The full list is in the pricing card above."
+        "answer": "Unlimited recurring expenses and categories, multiple tags per expense, the full plan, receipt scanning, full all-time analytics with cash-flow trends, and CSV exports. The full list is in the pricing card above."
       },
       "q3": {
         "question": "Can I cancel anytime?",

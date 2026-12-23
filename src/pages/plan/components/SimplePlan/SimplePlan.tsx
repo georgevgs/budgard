@@ -25,7 +25,7 @@ type SimplePlanProps = {
   now: Date;
 };
 
-// The simple budget: one monthly figure and its category caps.
+// The simple budget: one monthly figure.
 const SimplePlan = ({ expenses, now }: SimplePlanProps) => {
   const { t } = useTranslation();
   const config = useDataConfig();
