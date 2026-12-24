@@ -15,6 +15,8 @@ import {
   announceOfflineDelete,
   announceOfflineSave,
   applyOfflineSave,
+  keepDeleteOnDevice,
+  keepSaveOnDevice,
   queueDeleteOffline,
   queueSaveOffline,
   withClientId,
@@ -92,6 +94,12 @@ export const useIncomeOps = () => {
       // Chosen once per submit, so a retry, an offline replay or a request
       // that outlived its timeout all name the same row — see withClientId.
       const writeData = withClientId(incomeData, incomeId);
+      const save: OfflineSave = {
+        entity: 'income',
+        fields: writeData,
+        editedId: incomeId,
+        ownerId: userId,
+      };
       const saved = await runMutation<Expense>({
         operation: pickByEdit(incomeId, 'updateIncome', 'createIncome'),
         shouldSkip,
@@ -100,6 +108,7 @@ export const useIncomeOps = () => {
           t('income.toasts.updateFailed'),
           t('income.toasts.addFailed'),
         ),
+        keepOnDevice: (send) => keepSaveOnDevice(save, send),
         successMessage: pickByEdit(
           incomeId,
           t('income.toasts.updated'),
@@ -134,6 +143,7 @@ export const useIncomeOps = () => {
         operation: 'deleteIncome',
         shouldSkip,
         errorMessage: t('income.toasts.deleteFailed'),
+        keepOnDevice: (send) => keepDeleteOnDevice('income', incomeId, send),
         onStart: () => haptics.warning(),
         successHaptic: 'none',
         offlineFallback: (error) => deleteIncomeOffline(error, incomeId),

@@ -270,6 +270,11 @@ destructive toast, offers no retry, and carries an extra Sentry tag.
 When offline (or the server is down), writes are queued in IndexedDB and
 reconciled on reconnect — see `constants/offlineQueue.ts`.
 
+Every expense and income write is also kept in that queue while it is being
+sent (`keepOnDevice` in the mutation runner, `offlineQueue.withWriteAhead`), so
+closing the app on a slow connection does not lose it. The entry is hidden from
+the sync pass and the pending count until the app is opened again.
+
 **Only expenses and incomes are queued.** `MutationType` in `offlineQueue.ts`
 and the cases in `useOfflineSync` must stay in lock-step — a type queued with
 no matching sync case is silently dropped — and `mutationEntity()` is written

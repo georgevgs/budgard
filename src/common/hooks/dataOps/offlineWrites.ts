@@ -48,21 +48,61 @@ export const withClientId = <Fields extends { id?: string }>(
   }
 };
 
+const toUpdatePayload = (save: OfflineSave, editedId: string) => ({
+  ...save.fields,
+  user_id: save.ownerId,
+  id: editedId,
+});
+
+const toCreatePayload = (save: OfflineSave) => ({
+  ...save.fields,
+  user_id: save.ownerId,
+  __tempId: save.fields.id,
+});
+
 export const queueSaveOffline = async (save: OfflineSave): Promise<void> => {
-  const { entity, fields, editedId, ownerId } = save;
+  const { entity, editedId } = save;
   if (isEditedId(editedId)) {
-    await offlineQueue.enqueueWithReconcile(SAVE_TYPES[entity].update, {
-      ...fields,
-      user_id: ownerId,
-      id: editedId,
-    });
+    await offlineQueue.enqueueWithReconcile(
+      SAVE_TYPES[entity].update,
+      toUpdatePayload(save, editedId),
+    );
   } else {
-    await offlineQueue.enqueueWithReconcile(SAVE_TYPES[entity].create, {
-      ...fields,
-      user_id: ownerId,
-      __tempId: fields.id,
-    });
+    await offlineQueue.enqueueWithReconcile(
+      SAVE_TYPES[entity].create,
+      toCreatePayload(save),
+    );
   }
+};
+
+// Keeps the save on the device while it is being sent, so closing the app on
+// a slow connection does not lose it.
+export const keepSaveOnDevice = <Result>(
+  save: OfflineSave,
+  run: () => Promise<Result>,
+): Promise<Result> => {
+  const { entity, editedId } = save;
+  if (isEditedId(editedId)) {
+    return offlineQueue.withWriteAhead(
+      SAVE_TYPES[entity].update,
+      toUpdatePayload(save, editedId),
+      run,
+    );
+  } else {
+    return offlineQueue.withWriteAhead(
+      SAVE_TYPES[entity].create,
+      toCreatePayload(save),
+      run,
+    );
+  }
+};
+
+export const keepDeleteOnDevice = <Result>(
+  entity: OfflineEntity,
+  rowId: string,
+  run: () => Promise<Result>,
+): Promise<Result> => {
+  return offlineQueue.withWriteAhead(DELETE_TYPES[entity], { id: rowId }, run);
 };
 
 export const applyOfflineSave = (

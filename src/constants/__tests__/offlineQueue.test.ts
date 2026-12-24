@@ -339,4 +339,38 @@ describe('offlineQueue', () => {
     expect([...pending.kept].sort()).toEqual(['edited', 'new']);
     expect([...pending.deleted]).toEqual(['gone']);
   });
+
+  it('keeps a write on the device while it is sent, then removes it', async () => {
+    const readStored = () => offlineQueue.getAllForAnyUser();
+
+    const result = await offlineQueue.withWriteAhead(
+      'createExpense',
+      createFields({ id: 'e1', __tempId: 'e1' }),
+      async () => {
+        expect(await readStored()).toHaveLength(1);
+        expect(await offlineQueue.getAll()).toHaveLength(0);
+
+        return 'saved';
+      },
+    );
+
+    expect(result).toBe('saved');
+    expect(await readStored()).toHaveLength(0);
+  });
+
+  it('offers a write whose app was closed mid-request to the next launch', async () => {
+    void offlineQueue.withWriteAhead(
+      'createExpense',
+      createFields({ id: 'e1', __tempId: 'e1' }),
+      () => new Promise(() => {}),
+    );
+    await vi.waitFor(async () => {
+      expect(await offlineQueue.getAllForAnyUser()).toHaveLength(1);
+    });
+
+    vi.resetModules();
+    const relaunched = await import('@/constants/offlineQueue');
+
+    expect(await relaunched.offlineQueue.getAll()).toHaveLength(1);
+  });
 });

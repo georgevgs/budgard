@@ -55,6 +55,11 @@ vi.mock('@/common/api/receiptService', () => ({
 const mockEnqueue = vi.fn();
 vi.mock('@/constants/offlineQueue', () => ({
   offlineQueue: {
+    withWriteAhead: (
+      _type: string,
+      _payload: unknown,
+      run: () => Promise<unknown>,
+    ) => run(),
     enqueueWithReconcile: (...args: unknown[]) => mockEnqueue(...args),
   },
   createClientId: () => 'client-123',

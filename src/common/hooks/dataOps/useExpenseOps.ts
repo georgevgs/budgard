@@ -21,6 +21,8 @@ import {
   announceOfflineDelete,
   announceOfflineSave,
   applyOfflineSave,
+  keepDeleteOnDevice,
+  keepSaveOnDevice,
   queueDeleteOffline,
   queueSaveOffline,
   withClientId,
@@ -75,6 +77,12 @@ export const useExpenseOps = () => {
     ): Promise<void> => {
       // Chosen once per submit, so every attempt names the same row.
       const writeData = withClientId(expenseData, expenseId);
+      const save: OfflineSave = {
+        entity: 'expense',
+        fields: writeData,
+        editedId: expenseId,
+        ownerId: userId,
+      };
 
       await runMutation({
         operation: pickByEdit(expenseId, 'updateExpense', 'createExpense'),
@@ -84,6 +92,7 @@ export const useExpenseOps = () => {
           t('expenses.toasts.updateFailed'),
           t('expenses.toasts.addFailed'),
         ),
+        keepOnDevice: (send) => keepSaveOnDevice(save, send),
         offlineFallback: (error) =>
           saveExpenseOffline(deps, writeData, expenseId, receiptOptions, error),
         perform: () =>
@@ -103,6 +112,7 @@ export const useExpenseOps = () => {
         operation: 'deleteExpense',
         shouldSkip,
         errorMessage: t('expenses.toasts.deleteFailed'),
+        keepOnDevice: (send) => keepDeleteOnDevice('expense', expenseId, send),
         onStart: () => haptics.warning(),
         successHaptic: 'none',
         offlineFallback: async (error) => {

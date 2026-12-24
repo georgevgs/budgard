@@ -46,6 +46,11 @@ export type MutationSpec<TSaved> = {
   // quietly, keeping whatever the fallback put on screen, instead of rolling
   // back and reporting.
   offlineFallback?: (error: unknown) => Promise<boolean>;
+  // Wraps the whole attempt, retries included, so the transaction hooks can keep
+  // a copy of the write on the device until it settles.
+  keepOnDevice?: (
+    send: () => Promise<TSaved | undefined>,
+  ) => Promise<TSaved | undefined>;
   // Reconciles local state with what the server returned. May be async when
   // reconciling needs a follow-up read; the success toast waits for it, so the
   // "saved" message never lands before the numbers it refers to.
@@ -97,7 +102,7 @@ export const useMutationRunner = () => {
               showErrorToast(spec.errorMessage);
             } else {
               showErrorToast(spec.errorMessage, () => {
-                void run().catch(() => undefined);
+                void start().catch(() => undefined);
               });
             }
 
@@ -106,7 +111,15 @@ export const useMutationRunner = () => {
         }
       };
 
-      return run();
+      const start = (): Promise<TSaved | undefined> => {
+        if (undefined === spec.keepOnDevice) {
+          return run();
+        } else {
+          return spec.keepOnDevice(run);
+        }
+      };
+
+      return start();
     },
     [showErrorToast, toast],
   );

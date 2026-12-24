@@ -164,6 +164,25 @@ export const offlineQueue = {
     notifyChanged();
   },
 
+  // Keeps a copy of the write on the device while `run` sends it. The entry is
+  // hidden from the sync pass and the pending count for as long as this page
+  // lives, a relaunch no longer hides it and sends it again.
+  async withWriteAhead<Type extends MutationType, Result>(
+    type: Type,
+    payload: MutationPayloads[Type],
+    run: () => Promise<Result>,
+  ): Promise<Result> {
+    const entryId = await enqueueInFlightOrNull(type, payload);
+    try {
+      return await run();
+    } finally {
+      if (null !== entryId) {
+        await offlineQueue.remove(entryId).catch(() => undefined);
+        inFlightIds.delete(entryId);
+      }
+    }
+  },
+
   // Enqueue, but first collapse chains that act on a not-yet-synced offline
   // create (identified by its temp id). An edit folds into the pending create;
   // a delete cancels it out entirely — so the server never sees an op for an id
@@ -185,7 +204,11 @@ export const offlineQueue = {
       return [];
     }
 
-    return all.filter((mutation) => mutation.userId === currentUserId);
+    return all.filter(
+      (mutation) =>
+        mutation.userId === currentUserId &&
+        false === inFlightIds.has(mutation.id),
+    );
   },
 
   // Ownership-blind read. Only for maintenance that must see the whole store
@@ -242,6 +265,32 @@ export const offlineQueue = {
 
     return mine.length;
   },
+};
+
+// Entries whose request this page is still sending.
+const inFlightIds = new Set<number>();
+
+const enqueueInFlightOrNull = async <Type extends MutationType>(
+  type: Type,
+  payload: MutationPayloads[Type],
+): Promise<number | null> => {
+  try {
+    const entryId = await withStore('readwrite', (store) => {
+      const request = store.add({
+        type,
+        userId: getCurrentUserId(),
+        payload,
+        createdAt: new Date().toISOString(),
+      });
+      request.onsuccess = () => inFlightIds.add(request.result as number);
+
+      return () => request.result as number;
+    });
+
+    return entryId;
+  } catch {
+    return null;
+  }
 };
 
 // Reconciling is a read-modify-write spread across several IndexedDB
