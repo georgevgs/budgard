@@ -3,6 +3,7 @@ import { captureException } from '@/config/sentry';
 import { useTranslation } from 'react-i18next';
 import { offlineQueue, type QueuedMutation } from '@/constants/offlineQueue';
 import { dataService } from '@/common/api/dataService';
+import { useAuth } from '@/common/contexts/AuthContext';
 import { useDataActions } from '@/common/contexts/DataContext';
 import { toast } from '@/common/hooks/useToast';
 import { isOfflineError } from '@/constants/offlineError';
@@ -14,6 +15,7 @@ const MAX_RETRIES = 5;
 
 export const useOfflineSync = (): void => {
   const { t } = useTranslation();
+  const { accessToken } = useAuth();
   const { refreshExpenses, refreshIncomes } = useDataActions();
   const isSyncing = useRef(false);
 
@@ -96,6 +98,12 @@ export const useOfflineSync = (): void => {
       document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [syncQueue]);
+
+  // A refreshed token means the server is reachable again, even when no
+  // 'online' event fired.
+  useEffect(() => {
+    syncQueue();
+  }, [accessToken, syncQueue]);
 };
 
 type SyncOutcome = { successCount: number; failCount: number };

@@ -13,6 +13,10 @@ vi.mock('@/common/contexts/DataContext', () => ({
   }),
 }));
 
+vi.mock('@/common/contexts/AuthContext', () => ({
+  useAuth: () => ({ accessToken: 'token' }),
+}));
+
 const mockToast = vi.fn();
 vi.mock('@/common/hooks/useToast', () => ({
   toast: (...args: unknown[]) => mockToast(...args),

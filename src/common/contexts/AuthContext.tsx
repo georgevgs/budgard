@@ -4,6 +4,7 @@ import type { Session } from '@supabase/supabase-js';
 type AuthContextType = {
   session: Session | null;
   userId: string;
+  accessToken: string;
   isLoading: boolean;
   isAuthenticated: boolean;
 };

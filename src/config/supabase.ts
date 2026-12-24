@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { hasStoredSession } from '@/config/storedSession';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -11,22 +12,75 @@ const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 // black-hole server.
 const REQUEST_TIMEOUT_MS = 15000;
 
-const fetchWithTimeout: typeof fetch = (input, init) => {
-  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+const REST_PATH = '/rest/v1/';
 
-  // Preserve any caller signal (dataService reads pass one for cancellation) by
-  // combining it with the timeout when AbortSignal.any is available.
-  let signal: AbortSignal = timeout;
-  if (init?.signal) {
-    if (typeof AbortSignal.any === 'function') {
-      signal = AbortSignal.any([init.signal, timeout]);
-    } else {
-      // Older engine without AbortSignal.any: keep cancellation, skip timeout.
-      signal = init.signal;
-    }
+const fetchWithTimeout: typeof fetch = async (input, init) => {
+  if (isMissingUserToken(input, init)) {
+    throw new DOMException(
+      'Request timed out, the session is not refreshed yet',
+      'AbortError',
+    );
   }
 
-  return fetch(input, { ...init, signal });
+  return fetch(input, { ...init, signal: withTimeout(init) });
+};
+
+// When a token refresh cannot reach the server, supabase-js sends the public
+// key instead. The server refuses that as a permission error, and a queued
+// expense would be dropped as if it were invalid.
+const isMissingUserToken = (
+  input: RequestInfo | URL,
+  init: RequestInit | undefined,
+): boolean => {
+  if (readUrl(input).includes(REST_PATH) && hasStoredSession()) {
+    const authorization = new Headers(readHeaders(init)).get('authorization');
+
+    return null === authorization || `Bearer ${supabaseKey}` === authorization;
+  } else {
+    return false;
+  }
+};
+
+const readUrl = (input: RequestInfo | URL): string => {
+  if (input instanceof Request) {
+    return input.url;
+  } else {
+    return input.toString();
+  }
+};
+
+const readHeaders = (init: RequestInit | undefined): HeadersInit => {
+  if (undefined === init || undefined === init.headers) {
+    return {};
+  } else {
+    return init.headers;
+  }
+};
+
+const withTimeout = (init: RequestInit | undefined): AbortSignal => {
+  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+  if (undefined === init || undefined === init.signal || null === init.signal) {
+    return timeout;
+  } else if ('function' === typeof AbortSignal.any) {
+    return AbortSignal.any([init.signal, timeout]);
+  } else {
+    return mergeSignals([init.signal, timeout]);
+  }
+};
+
+// iOS 16, the last version for the iPhone 8 and X, has no AbortSignal.any.
+const mergeSignals = (signals: AbortSignal[]): AbortSignal => {
+  const controller = new AbortController();
+  signals.forEach((signal) => {
+    const forward = () => controller.abort(signal.reason);
+    if (signal.aborted) {
+      forward();
+    } else {
+      signal.addEventListener('abort', forward, { once: true });
+    }
+  });
+
+  return controller.signal;
 };
 
 export const supabase = createClient(supabaseUrl, supabaseKey, {

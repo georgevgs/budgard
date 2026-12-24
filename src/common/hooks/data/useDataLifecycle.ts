@@ -27,6 +27,7 @@ export const useDataLifecycle = (
   setters: DataSetters,
   dispatch: (action: DataAction) => void,
   writeLog: LocalWriteLog,
+  accessToken: string,
 ) => {
   const { t } = useTranslation();
   const { toast } = useToast();
@@ -68,11 +69,25 @@ export const useDataLifecycle = (
         handleVisibilityChange(sessionRef.current);
       }
     };
+    const onOnline = () => {
+      if (null !== sessionRef.current) {
+        refetchWhenStale(sessionRef.current);
+      }
+    };
     document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('online', onOnline);
 
-    return () =>
+    return () => {
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('online', onOnline);
+    };
   }, []);
+
+  useEffect(() => {
+    if (null !== sessionRef.current) {
+      refetchWhenStale(sessionRef.current);
+    }
+  }, [accessToken]);
 
   return useMemo(
     () => ({
@@ -117,10 +132,14 @@ const handleVisibilityChange = (session: DataSession): void => {
 
     return;
   }
-  if (session.wasAborted || Date.now() - session.lastFetchAt >= DATA_FRESH_MS) {
-    void fetchData(session);
-  }
+  refetchWhenStale(session);
   if (session.isHistoryRequested && 'ready' !== session.historyStatus) {
     void loadHistory(session);
+  }
+};
+
+const refetchWhenStale = (session: DataSession): void => {
+  if (session.wasAborted || Date.now() - session.lastFetchAt >= DATA_FRESH_MS) {
+    void fetchData(session);
   }
 };

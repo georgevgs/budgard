@@ -22,6 +22,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const value = {
     session,
     userId: getUserId(session),
+    accessToken: getAccessToken(session),
     isLoading,
     isAuthenticated: !!session?.user,
   };
@@ -35,4 +36,12 @@ const getUserId = (session: Session | null): string => {
   }
 
   return session.user.id;
+};
+
+const getAccessToken = (session: Session | null): string => {
+  if (null === session) {
+    return '';
+  }
+
+  return session.access_token;
 };

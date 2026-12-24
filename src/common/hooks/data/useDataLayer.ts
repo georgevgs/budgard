@@ -16,7 +16,7 @@ import type { DataActions } from '@/common/contexts/DataContext.types';
 import { loadDataSnapshot } from '@/constants/dataCache';
 
 export const useDataLayer = () => {
-  const { userId, isLoading: isAuthLoading } = useAuth();
+  const { accessToken, userId, isLoading: isAuthLoading } = useAuth();
   const [data, dispatch] = useReducer(dataReducer, EMPTY_DATA);
   const [bootedUserId, setBootedUserId] = useState('');
   const setters = useMemo(() => createSetters(dispatch), []);
@@ -28,6 +28,7 @@ export const useDataLayer = () => {
     setters,
     dispatch,
     writeLog,
+    accessToken,
   );
   useDataSnapshot(data, userId);
   const slices = useDataSlices(data);
