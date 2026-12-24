@@ -4,6 +4,7 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 
 const SUPPORTED = ['en', 'el'] as const;
 type Lang = (typeof SUPPORTED)[number];
+const FALLBACK_LANG: Lang = 'en';
 
 const isSupported = (value: string): value is Lang => {
   return (SUPPORTED as readonly string[]).includes(value);
@@ -93,9 +94,18 @@ const handleLanguageChanged = async (lng: string) => {
   await i18n.changeLanguage(lng);
 };
 
+const addInitialTranslation = async (): Promise<void> => {
+  try {
+    const translation = await loadTranslation(initialLang);
+    i18n.addResourceBundle(initialLang, 'translation', translation);
+  } catch {
+    const translation = await loadTranslation(FALLBACK_LANG);
+    i18n.addResourceBundle(FALLBACK_LANG, 'translation', translation);
+  }
+};
+
 const loadInitialBundle = async (): Promise<void> => {
-  const translation = await loadTranslation(initialLang);
-  i18n.addResourceBundle(initialLang, 'translation', translation);
+  await addInitialTranslation();
   // Re-announcing the language is what tells react-i18next to repaint anything
   // already mounted; addResourceBundle on its own is silent.
   await i18n.changeLanguage(initialLang);

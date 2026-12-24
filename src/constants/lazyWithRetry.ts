@@ -20,12 +20,42 @@ const lazyWithRetry = <P>(
     try {
       return await importFn();
     } catch {
-      const returnTo = encodeURIComponent(window.location.pathname);
-      window.location.replace(`/reset.html?from=${returnTo}`);
+      if (await isServerReachable()) {
+        const returnTo = encodeURIComponent(window.location.pathname);
+        window.location.replace(`/reset.html?from=${returnTo}`);
+      } else {
+        await waitForReturn();
+        window.location.assign(window.location.href);
+      }
 
       // Never resolves — the page is navigating away
       return new Promise(() => {});
     }
+  });
+
+// A HEAD request is never answered by the service worker, its routes only match
+// GET.
+const isServerReachable = async (): Promise<boolean> => {
+  try {
+    const response = await fetch('/reset.html', {
+      method: 'HEAD',
+      cache: 'no-store',
+    });
+
+    return response.ok;
+  } catch {
+    return false;
+  }
+};
+
+const waitForReturn = (): Promise<void> =>
+  new Promise((resolve) => {
+    window.addEventListener('online', () => resolve(), { once: true });
+    document.addEventListener('visibilitychange', () => {
+      if ('visible' === document.visibilityState) {
+        resolve();
+      }
+    });
   });
 
 export { lazyWithRetry };

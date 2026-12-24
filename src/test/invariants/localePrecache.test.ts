@@ -2,14 +2,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// The service worker precaches exactly ONE locale — the i18n fallback. Every
-// other language is 20-30 kB gzip that most installs never read, and i18n
-// already fetches only the detected language at runtime; without the
-// globIgnores below, the worker downloads all of them anyway.
-//
-// This is a build-config invariant, not a runtime one: adding a third locale
-// is the moment it silently regresses, because a new `translation.json` gets
-// precached by default and the precache budget absorbs it until it doesn't.
+// The service worker precaches every locale. A locale left to the runtime
+// cache is missing after a background update, the new build asks for a new
+// file name and an offline launch cannot fetch it.
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 
@@ -28,23 +23,10 @@ describe('locale precache policy', () => {
     expect(config).toMatch(/src\\\/locales\\\/\(\[a-z\]\{2\}\)/);
   });
 
-  it('precaches only the fallback language', () => {
+  it('precaches every locale, so an update never leaves a language offline', () => {
     const config = read('vite.config.ts');
 
-    expect(config).toContain(`"**/assets/locale-!(${FALLBACK_LANG})-*.js"`);
-  });
-
-  it('keeps the deferred locales in a runtime cache so they still work offline', () => {
-    // Excluded from precache is not the same as unavailable: the first load in
-    // that language fetches it, and CacheFirst keeps it from then on.
-    const config = read('vite.config.ts');
-    const rule = config.slice(
-      config.indexOf('cacheName: "deferred-chunks"') - 600,
-      config.indexOf('cacheName: "deferred-chunks"') + 200,
-    );
-
-    expect(rule).toContain('locale');
-    expect(rule).toContain('CacheFirst');
+    expect(config).not.toContain('**/assets/locale-');
   });
 
   it('names the fallback language that i18n actually falls back to', () => {

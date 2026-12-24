@@ -288,6 +288,10 @@ assets. Supabase requests are always network-only: REST, Auth, Storage and Edge
 Function responses can contain private, mutable data and Cache Storage is not
 the source of truth for offline reads.
 
+Every signed-in screen and every locale is precached, so an update never leaves
+a screen or a language that only the network can serve. When a chunk is missing
+anyway, `lazyWithRetry` opens the reset page only if the server answers.
+
 Offline data comes from the app-owned snapshot in `constants/dataCache.ts`, which is
 scoped to the authenticated user. Never add a service-worker fallback for an
 authorized API response; extend the user-scoped data cache instead.
