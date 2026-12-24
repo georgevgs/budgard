@@ -186,6 +186,26 @@ describe('authStore', () => {
       expect(localStorage.getItem(SUBSCRIPTION_KEY)).toBeNull();
     });
 
+    it('keeps the session and both snapshots when the refresh never reached the server', async () => {
+      const { authStore } = await import('@/constants/authStore');
+      const stored = {
+        user: { id: 'u1' },
+        access_token: 'expired',
+        refresh_token: 'ref-token',
+      };
+      localStorage.setItem('sb-test-auth-token', JSON.stringify(stored));
+      seedSnapshots();
+
+      emitAuthChange('INITIAL_SESSION', null);
+
+      expect(authStore.getSnapshot()).toEqual({
+        session: stored,
+        isLoading: false,
+      });
+      expect(localStorage.getItem(DATA_KEY)).not.toBeNull();
+      expect(localStorage.getItem(SUBSCRIPTION_KEY)).not.toBeNull();
+    });
+
     it('removes both snapshots when the recovery refresh fails', async () => {
       signIn();
       seedSnapshots();

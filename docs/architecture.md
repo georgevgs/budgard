@@ -122,6 +122,8 @@ Responsible for:
 
 - Managing the Supabase authentication session
 - Listening to `onAuthStateChange`
+- Keeping the user signed in when a token refresh cannot reach the server, an
+  expired access token still opens the cached ledger
 - Backing `useAuth()`, exported from `contexts/AuthContext.tsx`, which also
   exposes `userId` (the session user's id, or `''` when signed out)
 

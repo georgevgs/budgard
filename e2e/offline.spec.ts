@@ -23,6 +23,29 @@ test.describe('offline writes', () => {
     });
   });
 
+  test('opens the cached ledger offline after the access token expired', async ({
+    app,
+  }) => {
+    await app.goto('/today');
+    await expect(app.getByText('Weekly shop')).toBeVisible();
+    await expect
+      .poll(() =>
+        app.evaluate(() => localStorage.getItem('budgard-data-snapshot')),
+      )
+      .toContain('Weekly shop');
+
+    setBackendReachable(false);
+    await app.addInitScript(() => {
+      const key = 'sb-e2e-auth-token';
+      const session = JSON.parse(localStorage.getItem(key) ?? '{}');
+      session.expires_at = Math.floor(Date.now() / 1000) - 60;
+      localStorage.setItem(key, JSON.stringify(session));
+    });
+    await app.reload();
+
+    await expect(app.getByText('Weekly shop')).toBeVisible({ timeout: 5_000 });
+  });
+
   test('queues an expense saved with no server, then syncs it', async ({
     app,
     data,

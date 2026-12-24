@@ -1,46 +1,19 @@
 import { captureException } from '@/config/sentry';
 import { supabase } from '@/config/supabase';
+import { readStoredSessionOrNull } from '@/config/storedSession';
 import { clearSignedInSnapshots } from '@/constants/signedInSnapshots';
 import type { Session } from '@supabase/supabase-js';
 
-const readStoredSession = (): Session | null => {
-  try {
-    const key = Object.keys(localStorage).find(
-      (k) => k.startsWith('sb-') && k.endsWith('-auth-token'),
-    );
-    if (!key) {
-      return null;
-    }
-
-    const raw = localStorage.getItem(key);
-    if (!raw) {
-      return null;
-    }
-
-    return JSON.parse(raw) as Session;
-  } catch {
-    return null;
-  }
-};
-
 type AuthSnapshot = { session: Session | null; isLoading: boolean };
 
-const stored = readStoredSession();
-// Only trust the stored session if the access token is still fresh.
-// An expired token causes a flicker: the app renders authenticated, then
-// onAuthStateChange fires with null (refresh failed) and redirects to login.
-const isTokenFresh =
-  stored !== null &&
-  (stored.expires_at ?? 0) > Math.floor(Date.now() / 1000) + 60;
-
-let initialSession: Session | null = null;
-if (isTokenFresh) {
-  initialSession = stored;
-}
+// An expired access token still opens the app. The cached ledger paints at
+// once, and every request waits for the token refresh on its own. Only a
+// refresh the server refuses signs the user out.
+const initialSession = readStoredSessionOrNull();
 
 let _snapshot: AuthSnapshot = {
   session: initialSession,
-  isLoading: !isTokenFresh,
+  isLoading: null === initialSession,
 };
 
 const listeners = new Set<() => void>();
@@ -65,7 +38,19 @@ export const clearIntentionalSignOut = () => {
   _intentionalSignOut = false;
 };
 
-supabase.auth.onAuthStateChange((event, session) => {
+// auth-js removes the stored session only when the server refuses the refresh
+// token. A session that is still stored means the refresh never reached the
+// server, so the user stays signed in on this device.
+const withKeptSessionOrNull = (session: Session | null): Session | null => {
+  if (null === session && false === _intentionalSignOut) {
+    return readStoredSessionOrNull();
+  } else {
+    return session;
+  }
+};
+
+supabase.auth.onAuthStateChange((event, reportedSession) => {
+  const session = withKeptSessionOrNull(reportedSession);
   if (_recoveryTimer !== null) {
     clearTimeout(_recoveryTimer);
     _recoveryTimer = null;

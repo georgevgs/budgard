@@ -97,9 +97,13 @@ export const mockSupabase = async (
   page: Page,
   dataset: Dataset = buildDataset(),
 ): Promise<Dataset> => {
-  await page.route('https://e2e.supabase.co/auth/v1/**', (route) =>
-    handleAuth(route),
-  );
+  await page.route('https://e2e.supabase.co/auth/v1/**', (route) => {
+    if (backend.reachable) {
+      return handleAuth(route);
+    } else {
+      return route.abort('internetdisconnected');
+    }
+  });
   await page.route('https://e2e.supabase.co/rest/v1/**', (route) =>
     handleRest(route, dataset),
   );
